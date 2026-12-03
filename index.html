@@ -396,8 +396,8 @@
         }
 
         .item-glyph {
-            width: 44px;
-            height: 44px;
+            width: 52px;
+            height: 52px;
             border-radius: 12px;
             background: radial-gradient(circle at 30% 25%, rgba(255, 255, 255, 0.14), rgba(0, 0, 0, 0.35));
             border: 1px solid rgba(255, 255, 255, 0.1);
@@ -405,12 +405,27 @@
             align-items: center;
             justify-content: center;
             color: var(--item-color, #fff);
-            filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.4));
+            filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.45));
+            overflow: hidden;
+            padding: 4px;
         }
 
-        .item-glyph svg {
-            width: 24px;
-            height: 24px;
+        .item-glyph img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            transition: transform 0.2s ease;
+        }
+
+        .item-card:hover .item-glyph img {
+            transform: scale(1.08);
+        }
+
+        .item-fallback-badge {
+            font-size: 13px;
+            font-weight: 800;
+            letter-spacing: 0.04em;
+            color: var(--item-color, #fff);
         }
 
         .item-name {
@@ -543,6 +558,13 @@
         .slot-card.active-target {
             border-color: rgba(0, 187, 249, 0.32);
             background: radial-gradient(circle at 50% 0%, rgba(0, 245, 212, 0.08), rgba(7, 18, 28, 0.72) 70%);
+            cursor: pointer;
+        }
+
+        .slot-card.active-target:hover {
+            border-color: var(--cyan);
+            transform: translateY(-2px);
+            box-shadow: 0 10px 26px rgba(0, 245, 212, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.14);
         }
 
         .slot-tag {
@@ -557,8 +579,8 @@
         }
 
         .slot-visual {
-            width: 84px;
-            height: 84px;
+            width: 96px;
+            height: 96px;
             border-radius: 22px;
             background: radial-gradient(circle at 30% 25%, rgba(255, 255, 255, 0.14), rgba(0, 0, 0, 0.45));
             border: 1px solid rgba(255, 255, 255, 0.14);
@@ -568,11 +590,20 @@
             color: var(--slot-color, var(--text-dim));
             box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.2);
             transition: all 0.3s ease;
+            padding: 8px;
+            overflow: hidden;
         }
 
         .slot-visual svg {
             width: 40px;
             height: 40px;
+        }
+
+        .slot-visual img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            filter: drop-shadow(0 6px 12px rgba(0, 0, 0, 0.5));
         }
 
         .slot-info {
@@ -964,6 +995,174 @@
             font-variant-numeric: tabular-nums;
         }
 
+        /* Модальное окно каталога брейнротов */
+        .modal-backdrop {
+            position: fixed;
+            inset: 0;
+            background: rgba(2, 8, 15, 0.78);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            z-index: 100;
+        }
+
+        .modal-backdrop.open {
+            display: flex;
+        }
+
+        .catalog-modal {
+            width: 100%;
+            max-width: 860px;
+            max-height: 84vh;
+            background: rgba(10, 25, 38, 0.92);
+            border: 1px solid rgba(0, 245, 212, 0.28);
+            border-radius: 24px;
+            box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.16);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .modal-header {
+            padding: 18px 24px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .modal-title {
+            font-size: 16px;
+            font-weight: 700;
+            color: #fff;
+        }
+
+        .modal-sub {
+            font-size: 12px;
+            color: var(--text-dim);
+            margin-top: 2px;
+        }
+
+        .modal-close {
+            width: 34px;
+            height: 34px;
+            border-radius: 10px;
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            background: rgba(255, 255, 255, 0.06);
+            color: #fff;
+            font-size: 18px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-close:hover {
+            border-color: var(--cyan);
+            color: var(--cyan);
+        }
+
+        .catalog-grid {
+            padding: 18px 24px 24px;
+            overflow-y: auto;
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(145px, 1fr));
+            gap: 12px;
+        }
+
+        .catalog-card {
+            background: rgba(15, 34, 52, 0.72);
+            border: 1px solid rgba(255, 255, 255, 0.09);
+            border-radius: 16px;
+            padding: 12px 10px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            gap: 8px;
+            position: relative;
+            transition: all 0.2s ease;
+        }
+
+        .catalog-card.selectable {
+            cursor: pointer;
+        }
+
+        .catalog-card.selectable:hover {
+            border-color: var(--cyan);
+            transform: translateY(-2px);
+            background: rgba(0, 245, 212, 0.1);
+        }
+
+        .catalog-card.selected-target {
+            border-color: var(--cyan);
+            box-shadow: 0 0 0 1px rgba(0, 245, 212, 0.4);
+            background: rgba(0, 245, 212, 0.14);
+        }
+
+        .catalog-card.disabled-target {
+            opacity: 0.42;
+            cursor: not-allowed;
+        }
+
+        .catalog-img-wrap {
+            width: 64px;
+            height: 64px;
+            border-radius: 14px;
+            background: rgba(0, 0, 0, 0.35);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            padding: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .catalog-img-wrap img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+        }
+
+        .catalog-actions {
+            display: flex;
+            gap: 6px;
+            width: 100%;
+            margin-top: 2px;
+        }
+
+        .mini-pill-btn {
+            flex: 1;
+            padding: 5px 6px;
+            border-radius: 8px;
+            border: 1px solid rgba(0, 245, 212, 0.3);
+            background: rgba(0, 245, 212, 0.12);
+            color: var(--cyan);
+            font-size: 11px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.15s;
+        }
+
+        .mini-pill-btn:hover {
+            background: rgba(0, 245, 212, 0.24);
+            color: #fff;
+        }
+
+        .mini-pill-btn.buy {
+            border-color: rgba(255, 209, 102, 0.35);
+            background: rgba(255, 209, 102, 0.12);
+            color: var(--gold);
+        }
+
+        .mini-pill-btn.buy:hover {
+            background: rgba(255, 209, 102, 0.25);
+            color: #fff;
+        }
+
         /* Адаптивность */
         @media (max-width: 1180px) {
             .workspace {
@@ -1064,18 +1263,19 @@
                         <span class="count-badge" id="inv-count">0 / 100</span>
                     </div>
                     <div class="header-actions">
+                        <button class="icon-action-btn" onclick="openCatalogModal('browse')">Каталог (22)</button>
                         <button class="icon-action-btn" onclick="sortInventory()">По цене ↓</button>
                         <button class="icon-action-btn danger" onclick="sellAllItems()">Продать всё</button>
                     </div>
                 </div>
                 <div class="shop-bar">
                     <button class="case-btn" onclick="buyCase('standard')">
-                        <span>Aero Кейс</span>
-                        <span class="case-price">50c</span>
+                        <span>Brainrot Кейс</span>
+                        <span class="case-price">35c</span>
                     </button>
                     <button class="case-btn premium" onclick="buyCase('premium')">
-                        <span>Cyber Кейс</span>
-                        <span class="case-price">250c</span>
+                        <span>Godly Кейс</span>
+                        <span class="case-price">140c</span>
                     </button>
                 </div>
             </div>
@@ -1090,7 +1290,7 @@
                     <span class="status-dot"></span>
                     Зона апгрейда
                 </div>
-                <div class="toast-banner" id="status-banner">Выберите предмет из инвентаря</div>
+                <div class="toast-banner" id="status-banner">Выберите брейнрота из инвентаря</div>
             </div>
 
             <!-- Сцена: Исходный слот -> Колесо -> Целевой результат -->
@@ -1098,7 +1298,7 @@
                 
                 <!-- Слот 1: Текущий предмет -->
                 <div class="slot-card" id="source-slot">
-                    <span class="slot-tag">Исходный предмет</span>
+                    <span class="slot-tag">Ваш брейнрот</span>
                     <div class="slot-visual" id="source-visual">
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
                             <rect x="4" y="4" width="16" height="16" rx="4" stroke-dasharray="3 3"/>
@@ -1126,14 +1326,14 @@
                         <div class="wheel-core" id="wheel-core">
                             <div class="core-sub" id="core-sub">ШАНС УСПЕХА</div>
                             <div class="core-percent" id="core-percent">50%</div>
-                            <div class="core-mult" id="core-mult">x1.80</div>
+                            <div class="core-mult" id="core-mult">x1.84</div>
                         </div>
                     </div>
                 </div>
 
                 <!-- Слот 2: Результат апгрейда -->
-                <div class="slot-card" id="target-slot">
-                    <span class="slot-tag">Цель апгрейда</span>
+                <div class="slot-card" id="target-slot" onclick="handleTargetSlotClick()" title="Нажмите, чтобы выбрать другого целевого брейнрота">
+                    <span class="slot-tag" id="target-tag">Цель апгрейда (Выбрать)</span>
                     <div class="slot-visual" id="target-visual">
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
                             <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>
@@ -1198,38 +1398,60 @@
 
     </main>
 
+    <!-- Модальное окно каталога брейнротов -->
+    <div class="modal-backdrop" id="catalog-modal" onclick="if(event.target === this) closeCatalogModal()">
+        <div class="catalog-modal">
+            <div class="modal-header">
+                <div>
+                    <div class="modal-title" id="modal-title">Каталог Brainrots (22)</div>
+                    <div class="modal-sub" id="modal-sub">Выберите цель для апгрейда или купите брейнрота напрямую</div>
+                </div>
+                <button class="modal-close" onclick="closeCatalogModal()">×</button>
+            </div>
+            <div class="catalog-grid" id="catalog-grid"></div>
+        </div>
+    </div>
+
     <script>
         /* =========================================================
-           1. КОНФИГУРАЦИЯ И SVG-ИКОНКИ РЕДКОСТИ
+           1. КАТАЛОГ ИЗ 22 БРЕЙНРОТОВ И НАСТРОЙКИ РЕДКОСТИ
            ========================================================= */
         const RARITIES = {
-            common:    { label: 'Обычный',     color: '#94a3b8', min: 15,  max: 65 },
-            rare:      { label: 'Редкий',      color: '#38bdf8', min: 66,  max: 180 },
-            epic:      { label: 'Эпический',   color: '#c084fc', min: 181, max: 450 },
-            legendary: { label: 'Легендарный', color: '#fbbf24', min: 451, max: 1200 },
-            mythic:    { label: 'Мифический',  color: '#fb7185', min: 1201, max: Infinity }
+            common:    { label: 'Обычный',     color: '#94a3b8', min: 1,   max: 25 },
+            rare:      { label: 'Редкий',      color: '#38bdf8', min: 26,  max: 58 },
+            epic:      { label: 'Эпический',   color: '#c084fc', min: 59,  max: 159 },
+            legendary: { label: 'Легендарный', color: '#fbbf24', min: 160, max: 290 },
+            mythic:    { label: 'Мифический',  color: '#fb7185', min: 291, max: Infinity }
         };
 
-        const GLYPHS = [
-            // Кристалл
-            `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polygon points="6 3 18 3 22 9 12 21 2 9 6 3"/><line x1="2" y1="9" x2="22" y2="9"/><line x1="12" y1="21" x2="8" y2="9"/><line x1="12" y1="21" x2="16" y2="9"/></svg>`,
-            // Сфера Aero
-            `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8.5 8.5a5 5 0 0 1 7 0"/><circle cx="12" cy="12" r="3"/></svg>`,
-            // Энергоядро
-            `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>`,
-            // Кибер-куб
-            `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg>`,
-            // Орбита
-            `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><ellipse cx="12" cy="12" rx="10" ry="4" transform="rotate(-30 12 12)"/><ellipse cx="12" cy="12" rx="10" ry="4" transform="rotate(30 12 12)"/></svg>`,
-            // Корона
-            `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 18h20l-2-11-5 4-3-6-3 6-5-4-2 11z"/><line x1="4" y1="21" x2="20" y2="21"/></svg>`
+        const BRAINROTS = [
+            { id: 'la_grande',    name: 'La Grande Combination', price: 4,   img: 'https://github.com/forerer-afk/brainroterX/blob/main/lagrande.webp?raw=true' },
+            { id: 'nuclearo',     name: 'Nuclearo Dinasauro',    price: 8,   img: 'https://github.com/forerer-afk/brainroterX/blob/main/nuclearo.png?raw=true' },
+            { id: 'tang_tang',    name: 'Tang Tang Keletang',    price: 12,  img: 'https://github.com/forerer-afk/brainroterX/blob/main/tangtang.png?raw=true' },
+            { id: 'tictac',       name: 'TicTac Sahur',          price: 15,  img: 'https://github.com/forerer-afk/brainroterX/blob/main/tictacsahur.png?raw=true' },
+            { id: 'ventoliero',   name: 'Ventoliero Pavonero',   price: 21,  img: 'https://github.com/forerer-afk/brainroterX/blob/main/ventolieropavlino.png?raw=true' },
+            { id: 'orcaledon',    name: 'Orcaledon',             price: 25,  img: 'https://github.com/forerer-afk/brainroterX/blob/main/orcaledon.png?raw=true' },
+            { id: 'puggy',        name: 'Money Money Puggy',     price: 29,  img: 'https://github.com/forerer-afk/brainroterX/blob/main/moneymoneypuggy.png?raw=true' },
+            { id: 'lavadarito',   name: 'Lavadarito Spinito',    price: 34,  img: 'https://github.com/forerer-afk/brainroterX/blob/main/lavadorito.png?raw=true' },
+            { id: 'la_jolly',     name: 'La Jolly Grande',       price: 41,  img: 'https://github.com/forerer-afk/brainroterX/blob/main/lajollygrande.png?raw=true' },
+            { id: 'garama',       name: 'Garama and Madundung',  price: 46,  img: 'https://github.com/forerer-afk/brainroterX/blob/main/garama.png?raw=true' },
+            { id: 'gold_gold',    name: 'Gold Gold Gold',        price: 51,  img: 'https://github.com/forerer-afk/brainroterX/blob/main/goldgoldgold.png?raw=true' },
+            { id: 'boppin_bunny', name: 'Boppin Bunny',          price: 58,  img: 'https://github.com/forerer-afk/brainroterX/blob/main/bupinbani.png?raw=true' },
+            { id: 'burguro',      name: 'Burguro and Fryuro',    price: 69,  img: 'https://github.com/forerer-afk/brainroterX/blob/main/burguru.png?raw=true' },
+            { id: 'pegasus',      name: 'Celestial Pegasus',     price: 81,  img: 'https://github.com/forerer-afk/brainroterX/blob/main/celestialpegasus.png?raw=true' },
+            { id: 'capitano',     name: 'Capitano Moby',         price: 102, img: 'https://github.com/forerer-afk/brainroterX/blob/main/capitano.png?raw=true' },
+            { id: 'cerberus',     name: 'Cerberus',              price: 131, img: 'https://github.com/forerer-afk/brainroterX/blob/main/cerberus.png?raw=true' },
+            { id: 'cooki_milki',  name: 'Cooki and Milki',       price: 159, img: 'https://github.com/forerer-afk/brainroterX/blob/main/cookiandmilki.png?raw=true' },
+            { id: 'jolly_sahur',  name: 'Jolly Jolly Sahur',     price: 201, img: 'https://github.com/forerer-afk/brainroterX/blob/main/jollyjollysahur.png?raw=true' },
+            { id: 'los_amigos',   name: 'Los Amigos',            price: 241, img: 'https://github.com/forerer-afk/brainroterX/blob/main/losamigos.png?raw=true' },
+            { id: 'rico_dinero',  name: 'Rico Dinero',           price: 290, img: 'https://github.com/forerer-afk/brainroterX/blob/main/ricodinero2.png?raw=true' },
+            { id: 'steakini',     name: 'Steakini Fattini',      price: 340, img: 'https://github.com/forerer-afk/brainroterX/blob/main/stekinifatini.png?raw=true' },
+            { id: 'la_casa_boo',  name: 'La Casa Boo',           price: 410, img: 'https://github.com/forerer-afk/brainroterX/blob/main/lacasaboo2.png?raw=true' }
         ];
 
-        const PREFIXES = ["Aero", "Cyber", "Hydro", "Prism", "Quantum", "Neon", "Crystal", "Lunar", "Solar", "Vortex", "Pulse", "Nova", "Aura", "Zenith", "Echo"];
-        const NOUNS = ["Core", "Sphere", "Prism", "Blade", "Relic", "Matrix", "Amulet", "Capsule", "Catalyst", "Shard", "Module", "Crown", "Beacon", "Engine"];
-
         const MAX_INVENTORY = 100;
-        const STORAGE_KEY = 'aero_upgrader_save_v2';
+        const STORAGE_KEY = 'aero_brainrot_upgrader_v2';
+        const HOUSE_EDGE = 0.92; // 92% RTP для расчёта шанса
 
         /* =========================================================
            2. СОСТОЯНИЕ ПРИЛОЖЕНИЯ
@@ -1238,8 +1460,9 @@
             balance: 1000,
             inventory: [],
             selectedId: null,
+            targetBrainrotId: null,
             chance: 50,
-            multiplier: 1.80,
+            multiplier: 1.84,
             fastSpin: false,
             shieldActive: false,
             isSpinning: false,
@@ -1247,7 +1470,7 @@
         };
 
         /* =========================================================
-           3. УТИЛИТЫ И ГЕНЕРАЦИЯ ПРЕДМЕТОВ
+           3. УТИЛИТЫ, КАРТИНКИ И ГЕНЕРАЦИЯ ДРОПА
            ========================================================= */
         function getRarityByPrice(price) {
             for (const [key, data] of Object.entries(RARITIES)) {
@@ -1258,34 +1481,50 @@
             return { key: 'common', ...RARITIES.common };
         }
 
-        function generateItem(tier = 'standard') {
-            const pre = PREFIXES[Math.floor(Math.random() * PREFIXES.length)];
-            const noun = NOUNS[Math.floor(Math.random() * NOUNS.length)];
-            const glyphIndex = Math.floor(Math.random() * GLYPHS.length);
+        function getBrainrotById(id) {
+            return BRAINROTS.find(b => b.id === id) || BRAINROTS[0];
+        }
 
-            let price;
-            const roll = Math.random() * 100;
+        function createBrainrotImgHTML(brainrot) {
+            const initials = brainrot.name
+                .split(' ')
+                .slice(0, 2)
+                .map(w => w[0])
+                .join('')
+                .toUpperCase();
+            return `<img src="${brainrot.img}" alt="${brainrot.name}" loading="lazy" onerror="this.style.display='none'; this.nextElementSibling.style.display='inline';"><span class="item-fallback-badge" style="display:none;">${initials}</span>`;
+        }
 
-            if (tier === 'standard') {
-                // Кейс за 50c
-                if (roll < 55) price = Math.floor(20 + Math.random() * 35);        // Common
-                else if (roll < 85) price = Math.floor(66 + Math.random() * 65);   // Rare
-                else if (roll < 97) price = Math.floor(185 + Math.random() * 110); // Epic
-                else price = Math.floor(460 + Math.random() * 200);                // Legendary
-            } else {
-                // Премиум кейс за 250c
-                if (roll < 45) price = Math.floor(110 + Math.random() * 70);       // Rare
-                else if (roll < 80) price = Math.floor(200 + Math.random() * 220); // Epic
-                else if (roll < 96) price = Math.floor(480 + Math.random() * 450); // Legendary
-                else price = Math.floor(1250 + Math.random() * 600);               // Mythic
-            }
-
+        function createInventoryEntry(brainrot) {
             return {
-                id: 'itm_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7),
-                name: `${pre} ${noun}`,
-                price,
-                glyphIndex
+                uid: 'br_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7),
+                brainrotId: brainrot.id,
+                name: brainrot.name,
+                price: brainrot.price,
+                img: brainrot.img
             };
+        }
+
+        function rollBrainrotFromCase(tier = 'standard') {
+            // Взвешенный дроп в зависимости от кейса
+            const weights = BRAINROTS.map(b => {
+                if (tier === 'standard') {
+                    // Кейс за 35c: чаще падают недорогие и средние, редкие имеют небольшой шанс
+                    return Math.pow(450 / b.price, 1.45);
+                } else {
+                    // Godly кейс за 140c: отсекаем самые дешевые (< 34c), повышенный шанс на дорогих
+                    if (b.price < 34) return 0;
+                    return Math.pow(450 / b.price, 0.85);
+                }
+            });
+
+            const totalWeight = weights.reduce((acc, w) => acc + w, 0);
+            let r = Math.random() * totalWeight;
+            for (let i = 0; i < BRAINROTS.length; i++) {
+                r -= weights[i];
+                if (r <= 0) return BRAINROTS[i];
+            }
+            return BRAINROTS[0];
         }
 
         function saveState() {
@@ -1307,14 +1546,28 @@
                 if (raw) {
                     const parsed = JSON.parse(raw);
                     if (typeof parsed.balance === 'number') state.balance = parsed.balance;
-                    if (Array.isArray(parsed.inventory)) state.inventory = parsed.inventory;
+                    if (Array.isArray(parsed.inventory)) {
+                        // Валидируем и синхронизируем с актуальным каталогом
+                        state.inventory = parsed.inventory
+                            .filter(item => item && item.brainrotId && BRAINROTS.some(b => b.id === item.brainrotId))
+                            .map(item => {
+                                const ref = getBrainrotById(item.brainrotId);
+                                return {
+                                    uid: item.uid || ('br_' + Math.random().toString(36).slice(2, 8)),
+                                    brainrotId: ref.id,
+                                    name: ref.name,
+                                    price: ref.price,
+                                    img: ref.img
+                                };
+                            });
+                    }
                     if (typeof parsed.fastSpin === 'boolean') state.fastSpin = parsed.fastSpin;
                 } else {
-                    // Стартовый набор из 3 предметов для нового игрока
+                    // Стартовый набор для нового игрока
                     state.inventory = [
-                        generateItem('standard'),
-                        generateItem('standard'),
-                        generateItem('standard')
+                        createInventoryEntry(BRAINROTS[0]), // La Grande Combination (4c)
+                        createInventoryEntry(BRAINROTS[2]), // Tang Tang Keletang (12c)
+                        createInventoryEntry(BRAINROTS[5])  // Orcaledon (25c)
                     ];
                 }
             } catch (e) {
@@ -1323,36 +1576,121 @@
         }
 
         /* =========================================================
-           4. РАСЧЕТ ШАНСОВ И МНОЖИТЕЛЕЙ
+           4. ПОДБОР ЦЕЛЕВОГО БРЕЙНРОТА И РАСЧЁТ ШАНСА
            ========================================================= */
+        function findClosestTargetBrainrot(sourcePrice, desiredTargetPrice) {
+            // Ищем всех брейнротов дороже текущего
+            const candidates = BRAINROTS.filter(b => b.price > sourcePrice);
+            if (candidates.length === 0) {
+                // Если уже максимальный (La Casa Boo — 410c), оставляем его же
+                return BRAINROTS[BRAINROTS.length - 1];
+            }
+
+            let best = candidates[0];
+            let minDiff = Math.abs(best.price - desiredTargetPrice);
+
+            for (const cand of candidates) {
+                const diff = Math.abs(cand.price - desiredTargetPrice);
+                if (diff < minDiff) {
+                    minDiff = diff;
+                    best = cand;
+                }
+            }
+            return best;
+        }
+
+        function computeChanceForPair(sourcePrice, targetPrice) {
+            if (targetPrice <= sourcePrice) {
+                // Для максимального брейнрота (410c -> 410c) даем 45% шанс удвоить (получить второго)
+                return 45;
+            }
+            const rawChance = (sourcePrice / targetPrice) * HOUSE_EDGE * 100;
+            return Math.min(85, Math.max(1, parseFloat(rawChance.toFixed(2))));
+        }
+
+        function syncTargetWithPreset(mode, value) {
+            const source = getSelectedItem();
+            if (!source) {
+                if (mode === 'mult') {
+                    state.multiplier = parseFloat(value);
+                    state.chance = Math.min(85, Math.max(1, parseFloat(((HOUSE_EDGE / state.multiplier) * 100).toFixed(1))));
+                } else {
+                    state.chance = parseFloat(value);
+                    state.multiplier = parseFloat(((HOUSE_EDGE * 100) / state.chance).toFixed(2));
+                }
+                return;
+            }
+
+            let desiredMult = mode === 'mult'
+                ? parseFloat(value)
+                : (HOUSE_EDGE * 100) / parseFloat(value);
+
+            const desiredPrice = Math.round(source.price * desiredMult);
+            const target = findClosestTargetBrainrot(source.price, desiredPrice);
+
+            state.targetBrainrotId = target.id;
+            recalculateFromSelectedTarget();
+        }
+
+        function recalculateFromSelectedTarget() {
+            const source = getSelectedItem();
+            if (!source) return;
+
+            let target = state.targetBrainrotId ? getBrainrotById(state.targetBrainrotId) : null;
+            if (!target || (target.price <= source.price && source.price < BRAINROTS[BRAINROTS.length - 1].price)) {
+                target = findClosestTargetBrainrot(source.price, Math.round(source.price * 1.8));
+                state.targetBrainrotId = target.id;
+            }
+
+            state.chance = computeChanceForPair(source.price, target.price);
+            state.multiplier = target.price > source.price
+                ? parseFloat((target.price / source.price).toFixed(2))
+                : 2.00;
+        }
+
         function setUpgradeParams(mode, value) {
             if (state.isSpinning) return;
 
-            if (mode === 'mult') {
-                state.multiplier = parseFloat(value);
-                // Формула шанса с небольшим преимуществом системы (90 / multiplier)
-                state.chance = Math.min(85, Math.max(5, Math.round(90 / state.multiplier)));
-            } else if (mode === 'chance') {
-                state.chance = parseInt(value, 10);
-                state.multiplier = parseFloat((90 / state.chance).toFixed(2));
-            }
-
-            // Обновляем активные кнопки пресетов
             document.querySelectorAll('.preset-btn').forEach(btn => {
                 const isMatch = btn.dataset.mode === mode && parseFloat(btn.dataset.val) === parseFloat(value);
                 btn.classList.toggle('active', isMatch);
             });
 
+            syncTargetWithPreset(mode, value);
             updateUpgradeZoneUI();
         }
 
+        function selectExactTargetBrainrot(brainrotId) {
+            if (state.isSpinning) return;
+            const source = getSelectedItem();
+            const target = getBrainrotById(brainrotId);
+
+            if (!source) {
+                showBanner('Сначала выберите своего брейнрота в инвентаре', 'lose');
+                closeCatalogModal();
+                return;
+            }
+
+            if (target.price <= source.price && source.price < BRAINROTS[BRAINROTS.length - 1].price) {
+                showBanner('Выберите брейнрота дороже текущего!', 'lose');
+                return;
+            }
+
+            state.targetBrainrotId = target.id;
+            document.querySelectorAll('.preset-btn').forEach(btn => btn.classList.remove('active'));
+            recalculateFromSelectedTarget();
+            updateUpgradeZoneUI();
+            closeCatalogModal();
+            showBanner(`Цель установлена: ${target.name} (${target.price}c • шанс ${state.chance}%)`);
+        }
+
         function getSelectedItem() {
-            return state.inventory.find(item => item.id === state.selectedId) || null;
+            return state.inventory.find(item => item.uid === state.selectedId) || null;
         }
 
         function getShieldCost(item) {
             if (!item) return 0;
-            return Math.max(5, Math.round(item.price * 0.35));
+            return Math.max(2, Math.round(item.price * 0.35));
         }
 
         /* =========================================================
@@ -1379,7 +1717,7 @@
                 grid.innerHTML = `
                     <div class="empty-state">
                         <div style="font-size: 14px; font-weight: 700; color: #fff;">Инвентарь пуст</div>
-                        <div style="font-size: 12px;">Откройте Aero или Cyber кейс выше, чтобы получить предметы для апгрейда</div>
+                        <div style="font-size: 12px;">Откройте Brainrot Кейс (35c) или выберите брейнрота в Каталоге</div>
                     </div>
                 `;
                 return;
@@ -1389,13 +1727,13 @@
             state.inventory.forEach(item => {
                 const rarity = getRarityByPrice(item.price);
                 const card = document.createElement('div');
-                card.className = `item-card ${item.id === state.selectedId ? 'selected' : ''}`;
+                card.className = `item-card ${item.uid === state.selectedId ? 'selected' : ''}`;
                 card.style.setProperty('--item-color', rarity.color);
-                card.onclick = () => selectItem(item.id);
+                card.onclick = () => selectItem(item.uid);
 
                 card.innerHTML = `
-                    <div class="item-glyph">${GLYPHS[item.glyphIndex]}</div>
-                    <div class="item-name">${item.name}</div>
+                    <div class="item-glyph">${createBrainrotImgHTML(item)}</div>
+                    <div class="item-name" title="${item.name}">${item.name}</div>
                     <div class="item-price-tag">${item.price}c</div>
                 `;
                 grid.appendChild(card);
@@ -1410,13 +1748,15 @@
             const multHint = document.getElementById('mult-hint');
             const chanceHint = document.getElementById('chance-hint');
 
+            const displayChance = Number.isInteger(state.chance) ? `${state.chance}%` : `${state.chance.toFixed(1)}%`;
+
             // Обновляем сектор колеса
             const deg = (state.chance / 100) * 360;
             sector.style.setProperty('--chance-deg', `${deg}deg`);
-            corePercent.textContent = `${state.chance}%`;
+            corePercent.textContent = displayChance;
             coreMult.textContent = `x${state.multiplier.toFixed(2)}`;
             multHint.textContent = `x${state.multiplier.toFixed(2)}`;
-            chanceHint.textContent = `${state.chance}%`;
+            chanceHint.textContent = displayChance;
 
             // Модификаторы
             document.getElementById('fast-btn').classList.toggle('active', state.fastSpin);
@@ -1435,52 +1775,63 @@
                 document.getElementById('source-visual').style.removeProperty('--slot-color');
                 document.getElementById('source-visual').innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="4" width="16" height="16" rx="4" stroke-dasharray="3 3"/><path d="M12 8v8M8 12h8"/></svg>`;
                 document.getElementById('source-name').textContent = 'Не выбран';
-                document.getElementById('source-rarity').textContent = 'Выберите предмет слева';
+                document.getElementById('source-rarity').textContent = 'Выберите брейнрота слева';
                 document.getElementById('source-price').textContent = '—';
 
                 document.getElementById('target-visual').style.removeProperty('--slot-color');
                 document.getElementById('target-visual').innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>`;
                 document.getElementById('target-name').textContent = 'Ожидание выбора';
-                document.getElementById('target-rarity').textContent = 'Целевой предмет';
+                document.getElementById('target-rarity').textContent = 'Целевой брейнрот';
                 document.getElementById('target-price').textContent = '—';
                 document.getElementById('target-profit').textContent = 'Прирост: +0c';
 
                 sellBtn.disabled = true;
                 sellBtn.textContent = 'Продать';
                 upgradeBtn.disabled = true;
+                upgradeBtn.innerHTML = '<span>Прокачать</span>';
                 shieldCostEl.textContent = '0c';
                 return;
             }
 
             // Если предмет выбран
+            recalculateFromSelectedTarget();
             const currentRarity = getRarityByPrice(item.price);
-            const targetPrice = Math.max(item.price + 1, Math.round(item.price * state.multiplier));
-            const targetRarity = getRarityByPrice(targetPrice);
-            const profit = targetPrice - item.price;
+            const targetBrainrot = getBrainrotById(state.targetBrainrotId);
+            const targetRarity = getRarityByPrice(targetBrainrot.price);
+            const isMaxTier = item.price >= BRAINROTS[BRAINROTS.length - 1].price && targetBrainrot.id === item.brainrotId;
+            const profit = isMaxTier ? item.price : (targetBrainrot.price - item.price);
             const shieldCost = getShieldCost(item);
+
+            // Обновляем цифры после пересчета под конкретного targetBrainrot
+            const exactChanceStr = Number.isInteger(state.chance) ? `${state.chance}%` : `${state.chance.toFixed(1)}%`;
+            sector.style.setProperty('--chance-deg', `${(state.chance / 100) * 360}deg`);
+            corePercent.textContent = exactChanceStr;
+            coreMult.textContent = `x${state.multiplier.toFixed(2)}`;
+            multHint.textContent = `x${state.multiplier.toFixed(2)}`;
+            chanceHint.textContent = exactChanceStr;
 
             sourceSlot.classList.add('active-source');
             targetSlot.classList.add('active-target');
 
-            // Левый слот (исходный)
+            // Левый слот (исходный брейнрот)
             const sourceVis = document.getElementById('source-visual');
             sourceVis.style.setProperty('--slot-color', currentRarity.color);
-            sourceVis.innerHTML = GLYPHS[item.glyphIndex];
+            sourceVis.innerHTML = createBrainrotImgHTML(item);
             document.getElementById('source-name').textContent = item.name;
             const sourceRarEl = document.getElementById('source-rarity');
             sourceRarEl.textContent = currentRarity.label;
             sourceRarEl.style.setProperty('--slot-color', currentRarity.color);
             document.getElementById('source-price').textContent = `${item.price}c`;
 
-            // Правый слот (результат апгрейда)
+            // Правый слот (целевой брейнрот)
             const targetVis = document.getElementById('target-visual');
             targetVis.style.setProperty('--slot-color', targetRarity.color);
-            targetVis.innerHTML = GLYPHS[item.glyphIndex];
-            document.getElementById('target-name').textContent = `${item.name} +`;
+            targetVis.innerHTML = createBrainrotImgHTML(targetBrainrot);
+            document.getElementById('target-name').textContent = isMaxTier ? `${targetBrainrot.name} (x2)` : targetBrainrot.name;
             const targetRarEl = document.getElementById('target-rarity');
             targetRarEl.textContent = targetRarity.label;
             targetRarEl.style.setProperty('--slot-color', targetRarity.color);
-            document.getElementById('target-price').textContent = `${targetPrice}c`;
+            document.getElementById('target-price').textContent = isMaxTier ? `${targetBrainrot.price * 2}c (2 шт.)` : `${targetBrainrot.price}c`;
             document.getElementById('target-profit').textContent = `Прирост: +${profit}c`;
 
             // Кнопки
@@ -1492,35 +1843,125 @@
             upgradeBtn.disabled = state.isSpinning || !canAffordShield;
             upgradeBtn.innerHTML = state.shieldActive && !canAffordShield
                 ? '<span>Недостаточно монет для страховки</span>'
-                : `<span>Прокачать (${state.chance}%)</span>`;
+                : `<span>Прокачать (${exactChanceStr})</span>`;
         }
 
         /* =========================================================
-           6. ДЕЙСТВИЯ ПОЛЬЗОВАТЕЛЯ
+           6. ДЕЙСТВИЯ ПОЛЬЗОВАТЕЛЯ И КАТАЛОГ
            ========================================================= */
-        function selectItem(id) {
+        function selectItem(uid) {
             if (state.isSpinning) return;
-            state.selectedId = id;
+            state.selectedId = uid;
 
-            // Сбрасываем подсветку результата прошлой игры
+            const source = getSelectedItem();
+            if (source) {
+                const desiredPrice = Math.round(source.price * (state.multiplier || 1.8));
+                const nextTarget = findClosestTargetBrainrot(source.price, desiredPrice);
+                state.targetBrainrotId = nextTarget.id;
+            }
+
             const core = document.getElementById('wheel-core');
             core.classList.remove('state-win', 'state-lose');
             document.getElementById('core-sub').textContent = 'ШАНС УСПЕХА';
 
             renderInventory();
             updateUpgradeZoneUI();
-            const item = getSelectedItem();
-            if (item) {
-                showBanner(`Выбран предмет: ${item.name} (${item.price}c)`);
+            if (source) {
+                showBanner(`Выбран: ${source.name} (${source.price}c)`);
             }
+        }
+
+        function handleTargetSlotClick() {
+            if (state.isSpinning) return;
+            openCatalogModal('target');
+        }
+
+        function openCatalogModal(mode = 'browse') {
+            if (state.isSpinning) return;
+            const modal = document.getElementById('catalog-modal');
+            const grid = document.getElementById('catalog-grid');
+            const titleEl = document.getElementById('modal-title');
+            const subEl = document.getElementById('modal-sub');
+
+            const source = getSelectedItem();
+
+            if (mode === 'target' && source) {
+                titleEl.textContent = `Выберите цель для ${source.name} (${source.price}c)`;
+                subEl.textContent = 'Нажмите на любого брейнрота дороже текущего, чтобы рассчитать точный шанс';
+            } else {
+                titleEl.textContent = 'Каталог Brainrots (22)';
+                subEl.textContent = 'Все доступные брейнроты: можно купить в инвентарь или выбрать целью';
+            }
+
+            grid.innerHTML = '';
+            BRAINROTS.forEach(b => {
+                const rarity = getRarityByPrice(b.price);
+                const isHigherThanSource = source && (b.price > source.price || (source.price >= 410 && b.id === 'la_casa_boo'));
+                const isCurrentTarget = source && state.targetBrainrotId === b.id;
+
+                const card = document.createElement('div');
+                card.className = `catalog-card ${isCurrentTarget ? 'selected-target' : ''}`;
+                card.style.setProperty('--item-color', rarity.color);
+
+                const previewChance = source && isHigherThanSource
+                    ? `${computeChanceForPair(source.price, b.price)}%`
+                    : null;
+
+                card.innerHTML = `
+                    <div class="catalog-img-wrap">${createBrainrotImgHTML(b)}</div>
+                    <div class="item-name" style="height:auto; min-height:26px;" title="${b.name}">${b.name}</div>
+                    <div style="font-size:10px; font-weight:700; color:${rarity.color};">${rarity.label}</div>
+                    <div class="item-price-tag">${b.price}c</div>
+                    <div class="catalog-actions">
+                        ${isHigherThanSource ? `<button class="mini-pill-btn" onclick="selectExactTargetBrainrot('${b.id}')">Цель (${previewChance})</button>` : ''}
+                        <button class="mini-pill-btn buy" onclick="buyDirectBrainrot('${b.id}')">Купить</button>
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+
+            modal.classList.add('open');
+        }
+
+        function closeCatalogModal() {
+            document.getElementById('catalog-modal').classList.remove('open');
+        }
+
+        function buyDirectBrainrot(brainrotId) {
+            if (state.isSpinning) return;
+            const target = getBrainrotById(brainrotId);
+
+            if (state.inventory.length >= MAX_INVENTORY) {
+                showBanner('Инвентарь заполнен!', 'lose');
+                return;
+            }
+            if (state.balance < target.price) {
+                showBanner(`Не хватает монет (нужно ${target.price}c)`, 'lose');
+                return;
+            }
+
+            state.balance -= target.price;
+            const entry = createInventoryEntry(target);
+            state.inventory.unshift(entry);
+            state.selectedId = entry.uid;
+
+            const nextTarget = findClosestTargetBrainrot(entry.price, Math.round(entry.price * 1.8));
+            state.targetBrainrotId = nextTarget.id;
+
+            updateBalanceUI();
+            renderInventory();
+            updateUpgradeZoneUI();
+            saveState();
+            closeCatalogModal();
+            showBanner(`Куплен ${target.name} за ${target.price}c!`, 'win');
         }
 
         function buyCase(tier) {
             if (state.isSpinning) return;
-            const cost = tier === 'premium' ? 250 : 50;
+            const cost = tier === 'premium' ? 140 : 35;
 
             if (state.inventory.length >= MAX_INVENTORY) {
-                showBanner('Инвентарь заполнен! Продайте лишние предметы.', 'lose');
+                showBanner('Инвентарь заполнен! Продайте лишних брейнротов.', 'lose');
                 return;
             }
             if (state.balance < cost) {
@@ -1529,9 +1970,13 @@
             }
 
             state.balance -= cost;
-            const newItem = generateItem(tier);
+            const droppedBrainrot = rollBrainrotFromCase(tier);
+            const newItem = createInventoryEntry(droppedBrainrot);
             state.inventory.unshift(newItem);
-            state.selectedId = newItem.id;
+            state.selectedId = newItem.uid;
+
+            const nextTarget = findClosestTargetBrainrot(newItem.price, Math.round(newItem.price * 1.8));
+            state.targetBrainrotId = nextTarget.id;
 
             updateBalanceUI();
             renderInventory();
@@ -1539,7 +1984,7 @@
             saveState();
 
             const rarity = getRarityByPrice(newItem.price);
-            showBanner(`Выпал предмет: ${newItem.name} (${rarity.label} • ${newItem.price}c)`, 'win');
+            showBanner(`Выпал: ${newItem.name} (${rarity.label} • ${newItem.price}c)`, 'win');
         }
 
         function sellSelectedItem() {
@@ -1548,14 +1993,21 @@
             if (!item) return;
 
             state.balance += item.price;
-            state.inventory = state.inventory.filter(i => i.id !== item.id);
-            state.selectedId = state.inventory.length > 0 ? state.inventory[0].id : null;
+            state.inventory = state.inventory.filter(i => i.uid !== item.uid);
+            state.selectedId = state.inventory.length > 0 ? state.inventory[0].uid : null;
+
+            if (state.selectedId) {
+                const nextSource = getSelectedItem();
+                state.targetBrainrotId = findClosestTargetBrainrot(nextSource.price, Math.round(nextSource.price * 1.8)).id;
+            } else {
+                state.targetBrainrotId = null;
+            }
 
             updateBalanceUI();
             renderInventory();
             updateUpgradeZoneUI();
             saveState();
-            showBanner(`Предмет продан за +${item.price}c`, 'win');
+            showBanner(`Брейнрот ${item.name} продан за +${item.price}c`, 'win');
         }
 
         function sellAllItems() {
@@ -1565,12 +2017,13 @@
             state.balance += total;
             state.inventory = [];
             state.selectedId = null;
+            state.targetBrainrotId = null;
 
             updateBalanceUI();
             renderInventory();
             updateUpgradeZoneUI();
             saveState();
-            showBanner(`Проданы все предметы на сумму +${total}c`, 'win');
+            showBanner(`Проданы все брейнроты на сумму +${total}c`, 'win');
         }
 
         function sortInventory() {
@@ -1594,8 +2047,8 @@
         }
 
         function claimBonus() {
-            if (state.balance >= 100) {
-                showBanner('Бонус доступен, когда на балансе меньше 100c');
+            if (state.balance >= 50) {
+                showBanner('Бонус доступен, когда на балансе меньше 50c');
                 return;
             }
             state.balance += 250;
@@ -1631,29 +2084,27 @@
 
             core.classList.remove('state-win', 'state-lose');
             coreSub.textContent = 'КРУТИМ...';
-            showBanner('Выполняется апгрейд...');
+            showBanner('Выполняется апгрейд брейнрота...');
 
             // Честный бросок от 0 до 100
             const roll = Math.random() * 100;
             const isWin = roll < state.chance;
 
             // Рассчитываем точный угол остановки стрелки (0..360 градусов)
-            // Сектор победы занимает диапазон [0, winAngleDeg]
             const winAngleDeg = (state.chance / 100) * 360;
-            const safeMargin = 3; // небольшой отступ от самой границы сектора
+            const safeMargin = Math.min(2.5, winAngleDeg * 0.2);
             let targetSectorAngle;
 
             if (isWin) {
-                const maxAngle = Math.max(1, winAngleDeg - safeMargin);
+                const maxAngle = Math.max(0.5, winAngleDeg - safeMargin);
                 const minAngle = Math.min(safeMargin, maxAngle);
                 targetSectorAngle = minAngle + Math.random() * (maxAngle - minAngle);
             } else {
-                const minAngle = Math.min(359, winAngleDeg + safeMargin);
-                const maxAngle = Math.max(minAngle, 360 - safeMargin);
+                const minAngle = Math.min(359.5, winAngleDeg + 2.5);
+                const maxAngle = Math.max(minAngle, 358);
                 targetSectorAngle = minAngle + Math.random() * (maxAngle - minAngle);
             }
 
-            // Вычисляем дельту вращения, чтобы стрелка сделала несколько полных оборотов и встала ровно в targetSectorAngle
             const extraSpins = state.fastSpin ? 2 : 5;
             const currentMod = ((state.currentRotation % 360) + 360) % 360;
             let delta = targetSectorAngle - currentMod;
@@ -1669,25 +2120,46 @@
                 state.isSpinning = false;
 
                 if (isWin) {
-                    const newPrice = Math.max(item.price + 1, Math.round(item.price * state.multiplier));
-                    item.price = newPrice;
-                    if (!item.name.endsWith('+')) {
-                        item.name = `${item.name} +`;
+                    const wonBrainrot = getBrainrotById(state.targetBrainrotId);
+                    const isMaxDuplicate = item.price >= BRAINROTS[BRAINROTS.length - 1].price && wonBrainrot.id === item.brainrotId;
+
+                    if (isMaxDuplicate && state.inventory.length < MAX_INVENTORY) {
+                        // Если прокачали La Casa Boo (410c), получаем вторую копию!
+                        const bonusCopy = createInventoryEntry(wonBrainrot);
+                        state.inventory.unshift(bonusCopy);
+                        state.selectedId = bonusCopy.uid;
+                        showBanner(`Джекпот! Вы получили второго ${wonBrainrot.name} (${wonBrainrot.price}c)!`, 'win');
+                    } else {
+                        // Заменяем текущего брейнрота на выигранного
+                        item.brainrotId = wonBrainrot.id;
+                        item.name = wonBrainrot.name;
+                        item.price = wonBrainrot.price;
+                        item.img = wonBrainrot.img;
+                        showBanner(`Успех! Получен ${wonBrainrot.name} (${wonBrainrot.price}c)!`, 'win');
                     }
+
+                    // Автоматически подбираем следующую цель выше
+                    const nextTarget = findClosestTargetBrainrot(item.price, Math.round(item.price * 1.8));
+                    state.targetBrainrotId = nextTarget.id;
 
                     core.classList.add('state-win');
                     coreSub.textContent = 'УСПЕШНО!';
-                    showBanner(`Апгрейд удался! Новая стоимость: ${newPrice}c`, 'win');
                 } else {
                     core.classList.add('state-lose');
                     if (state.shieldActive) {
                         coreSub.textContent = 'ЗАЩИЩЕНО 🛡';
-                        showBanner('Неудача, но страховка спасла ваш предмет!', 'lose');
+                        showBanner(`Неудача, но страховка спасла ${item.name}!`, 'lose');
                     } else {
                         coreSub.textContent = 'НЕУДАЧА';
-                        showBanner(`Предмет ${item.name} сгорел при апгрейде`, 'lose');
-                        state.inventory = state.inventory.filter(i => i.id !== item.id);
-                        state.selectedId = state.inventory.length > 0 ? state.inventory[0].id : null;
+                        showBanner(`${item.name} сгорел при апгрейде`, 'lose');
+                        state.inventory = state.inventory.filter(i => i.uid !== item.uid);
+                        state.selectedId = state.inventory.length > 0 ? state.inventory[0].uid : null;
+                        if (state.selectedId) {
+                            const nextSrc = getSelectedItem();
+                            state.targetBrainrotId = findClosestTargetBrainrot(nextSrc.price, Math.round(nextSrc.price * 1.8)).id;
+                        } else {
+                            state.targetBrainrotId = null;
+                        }
                     }
                 }
 
@@ -1721,7 +2193,9 @@
             initTicks();
             loadState();
             if (state.inventory.length > 0) {
-                state.selectedId = state.inventory[0].id;
+                state.selectedId = state.inventory[0].uid;
+                const first = getSelectedItem();
+                state.targetBrainrotId = findClosestTargetBrainrot(first.price, Math.round(first.price * 1.8)).id;
             }
             updateBalanceUI();
             renderInventory();
