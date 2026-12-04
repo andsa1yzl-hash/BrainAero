@@ -2,14 +2,14 @@
 <html lang="ru">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Aero Upgrader</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@600;700;800&display=swap" rel="stylesheet">
     <style>
         /* =========================================================
-           1. БАЗОВЫЙ СБРОС, ЗАПРЕТ ZOOM И ПЕРЕМЕННЫЕ
+           1. БАЗОВЫЙ СБРОС И ПЕРЕМЕННЫЕ
            ========================================================= */
         * {
             margin: 0;
@@ -18,7 +18,6 @@
             font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
             -webkit-tap-highlight-color: transparent;
             user-select: none;
-            touch-action: manipulation;
         }
 
         :root {
@@ -27,23 +26,25 @@
             --aero-mint: #38f9d7;
             --aero-gold: #ffd166;
             --aero-red: #ff4d6d;
+            --aero-violet: #9b5de5;
 
-            --glass-surface: rgba(8, 22, 34, 0.56);
-            --glass-card: rgba(15, 36, 54, 0.62);
-            --glass-specular: rgba(255, 255, 255, 0.28);
+            --glass-surface: rgba(7, 20, 32, 0.58);
+            --glass-card: rgba(14, 34, 52, 0.64);
+            --glass-specular: rgba(255, 255, 255, 0.34);
 
             --text-main: #f4fbff;
             --text-muted: #8cb4c9;
             --text-dim: #5d8499;
         }
 
-        html, body {
-            touch-action: pan-x pan-y;
-            overscroll-behavior: none;
+        @property --border-angle {
+            syntax: '<angle>';
+            initial-value: 0deg;
+            inherits: false;
         }
 
         body {
-            background-color: #041019;
+            background-color: #030e17;
             background-image: url('https://github.com/andsa1yzl-hash/BrainAero/blob/main/AeroFrutiger.jpg?raw=true');
             background-size: cover;
             background-position: center;
@@ -61,12 +62,77 @@
             position: fixed;
             inset: 0;
             background:
-                radial-gradient(circle at 18% 15%, rgba(0, 245, 212, 0.14) 0%, transparent 45%),
-                radial-gradient(circle at 85% 20%, rgba(0, 187, 249, 0.16) 0%, transparent 48%),
-                radial-gradient(circle at 50% 85%, rgba(56, 249, 215, 0.08) 0%, transparent 55%),
-                linear-gradient(180deg, rgba(3, 12, 20, 0.62) 0%, rgba(2, 9, 16, 0.84) 100%);
+                radial-gradient(circle at 18% 15%, rgba(0, 245, 212, 0.16) 0%, transparent 45%),
+                radial-gradient(circle at 85% 20%, rgba(0, 187, 249, 0.18) 0%, transparent 48%),
+                radial-gradient(circle at 50% 85%, rgba(56, 249, 215, 0.1) 0%, transparent 55%),
+                linear-gradient(180deg, rgba(2, 10, 18, 0.58) 0%, rgba(2, 8, 15, 0.85) 100%);
+            z-index: -3;
+            pointer-events: none;
+            animation: auroraShift 14s ease-in-out infinite alternate;
+        }
+
+        @keyframes auroraShift {
+            0% { filter: hue-rotate(0deg) brightness(1); }
+            100% { filter: hue-rotate(12deg) brightness(1.06); }
+        }
+
+        /* Парящие каустические световые орбы на фоне */
+        .ambient-orbs {
+            position: fixed;
+            inset: 0;
+            overflow: hidden;
             z-index: -2;
             pointer-events: none;
+        }
+
+        .orb {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(65px);
+            opacity: 0.36;
+            mix-blend-mode: screen;
+        }
+
+        .orb-1 {
+            width: 420px;
+            height: 420px;
+            top: -80px;
+            left: 10%;
+            background: radial-gradient(circle, var(--aero-cyan), transparent 70%);
+            animation: orbFloat1 18s ease-in-out infinite alternate;
+        }
+
+        .orb-2 {
+            width: 480px;
+            height: 480px;
+            bottom: -120px;
+            right: 8%;
+            background: radial-gradient(circle, var(--aero-aqua), transparent 70%);
+            animation: orbFloat2 22s ease-in-out infinite alternate;
+        }
+
+        .orb-3 {
+            width: 320px;
+            height: 320px;
+            top: 40%;
+            left: 48%;
+            background: radial-gradient(circle, var(--aero-mint), transparent 72%);
+            animation: orbFloat3 16s ease-in-out infinite alternate;
+        }
+
+        @keyframes orbFloat1 {
+            0% { transform: translate(0, 0) scale(1); }
+            100% { transform: translate(80px, 60px) scale(1.18); }
+        }
+
+        @keyframes orbFloat2 {
+            0% { transform: translate(0, 0) scale(1.05); }
+            100% { transform: translate(-90px, -50px) scale(0.92); }
+        }
+
+        @keyframes orbFloat3 {
+            0% { transform: translate(-50%, -50%) scale(0.9); }
+            100% { transform: translate(-35%, -60%) scale(1.15); }
         }
 
         #aero-canvas {
@@ -79,19 +145,31 @@
         }
 
         /* =========================================================
-           2. ПРИЗМАТИЧЕСКОЕ СТЕКЛО (LIQUID PRISM GLASS)
+           2. ПРИЗМАТИЧЕСКОЕ СТЕКЛО С ПЕРЕЛИВАЮЩЕЙСЯ РАМКОЙ
            ========================================================= */
         .prism-panel {
             background: var(--glass-surface);
-            backdrop-filter: blur(28px) saturate(155%);
-            -webkit-backdrop-filter: blur(28px) saturate(155%);
-            border-radius: 26px;
+            backdrop-filter: blur(30px) saturate(165%);
+            -webkit-backdrop-filter: blur(30px) saturate(165%);
+            border-radius: 28px;
             position: relative;
             box-shadow:
-                0 20px 50px rgba(0, 0, 0, 0.45),
+                0 24px 60px rgba(0, 0, 0, 0.52),
                 inset 0 1px 0 var(--glass-specular),
-                inset 0 0 32px rgba(0, 245, 212, 0.04);
-            border: 1px solid rgba(255, 255, 255, 0.12);
+                inset 0 0 38px rgba(0, 245, 212, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            animation: panelEntrance 0.7s cubic-bezier(0.16, 1, 0.3, 1) both;
+        }
+
+        @keyframes panelEntrance {
+            from {
+                opacity: 0;
+                transform: translateY(18px) scale(0.985);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
         }
 
         .prism-panel::before {
@@ -99,18 +177,35 @@
             position: absolute;
             inset: 0;
             border-radius: inherit;
-            padding: 1px;
-            background: linear-gradient(
-                135deg,
-                rgba(255, 255, 255, 0.34) 0%,
-                rgba(0, 245, 212, 0.25) 35%,
-                rgba(0, 187, 249, 0.08) 70%,
-                rgba(255, 255, 255, 0.22) 100%
+            padding: 1.5px;
+            background: conic-gradient(
+                from var(--border-angle),
+                rgba(255, 255, 255, 0.42) 0deg,
+                rgba(0, 245, 212, 0.55) 75deg,
+                rgba(0, 187, 249, 0.16) 160deg,
+                rgba(56, 249, 215, 0.48) 250deg,
+                rgba(255, 255, 255, 0.42) 360deg
             );
             -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
             -webkit-mask-composite: xor;
             mask-composite: exclude;
             pointer-events: none;
+            animation: spinConicBorder 9s linear infinite;
+        }
+
+        .prism-panel::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 12%;
+            right: 12%;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.75), transparent);
+            pointer-events: none;
+        }
+
+        @keyframes spinConicBorder {
+            to { --border-angle: 360deg; }
         }
 
         /* =========================================================
@@ -122,6 +217,12 @@
             margin: 0 auto;
             padding: 16px 28px 4px;
             z-index: 20;
+            animation: headerSlideDown 0.6s cubic-bezier(0.16, 1, 0.3, 1) both;
+        }
+
+        @keyframes headerSlideDown {
+            from { opacity: 0; transform: translateY(-14px); }
+            to { opacity: 1; transform: translateY(0); }
         }
 
         .top-bar {
@@ -138,20 +239,21 @@
         }
 
         .logo {
-            height: 46px;
+            height: 48px;
             width: auto;
-            filter: drop-shadow(0 4px 16px rgba(0, 245, 212, 0.38));
-            transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
-            animation: gentleFloat 4.5s ease-in-out infinite;
+            filter: drop-shadow(0 4px 18px rgba(0, 245, 212, 0.45));
+            transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), filter 0.35s;
+            animation: gentleFloat 4.8s ease-in-out infinite;
         }
 
         .logo:hover {
-            transform: scale(1.07) rotate(-2deg);
+            transform: scale(1.09) rotate(-2.5deg);
+            filter: drop-shadow(0 6px 26px rgba(0, 245, 212, 0.75));
         }
 
         @keyframes gentleFloat {
             0%, 100% { transform: translateY(0px); }
-            50% { transform: translateY(-4px); }
+            50% { transform: translateY(-5px); }
         }
 
         .header-controls {
@@ -165,36 +267,58 @@
             display: flex;
             align-items: center;
             gap: 7px;
-            padding: 10px 16px;
+            padding: 10px 18px;
             border-radius: 99px;
-            background: rgba(12, 30, 46, 0.66);
-            border: 1px solid rgba(255, 255, 255, 0.14);
+            background: rgba(12, 30, 46, 0.72);
+            border: 1px solid rgba(255, 255, 255, 0.16);
             color: var(--text-main);
             font-size: 12px;
             font-weight: 800;
-            letter-spacing: 0.03em;
+            letter-spacing: 0.04em;
             cursor: pointer;
-            backdrop-filter: blur(16px);
-            transition: all 0.22s ease;
-            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14);
+            backdrop-filter: blur(18px);
+            transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1), border-color 0.22s, box-shadow 0.22s, color 0.22s;
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .hud-btn::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 60%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.25), transparent);
+            transform: skewX(-20deg);
+            transition: left 0.45s ease;
+        }
+
+        .hud-btn:hover::after {
+            left: 140%;
         }
 
         .hud-btn:hover {
             border-color: var(--aero-cyan);
             color: var(--aero-cyan);
-            transform: translateY(-1px);
-            box-shadow: 0 6px 18px rgba(0, 245, 212, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+            transform: translateY(-2px) scale(1.03);
+            box-shadow: 0 8px 22px rgba(0, 245, 212, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.3);
+        }
+
+        .hud-btn:active {
+            transform: translateY(0) scale(0.97);
         }
 
         .hud-btn.cases-highlight {
-            background: linear-gradient(135deg, rgba(0, 245, 212, 0.22), rgba(0, 187, 249, 0.18));
-            border-color: rgba(0, 245, 212, 0.45);
+            background: linear-gradient(135deg, rgba(0, 245, 212, 0.25), rgba(0, 187, 249, 0.2));
+            border-color: rgba(0, 245, 212, 0.5);
             color: #ffffff;
         }
 
         .hud-btn.admin-btn {
-            background: linear-gradient(135deg, rgba(255, 209, 102, 0.22), rgba(0, 245, 212, 0.16));
-            border-color: rgba(255, 209, 102, 0.48);
+            background: linear-gradient(135deg, rgba(255, 209, 102, 0.24), rgba(0, 245, 212, 0.18));
+            border-color: rgba(255, 209, 102, 0.52);
             color: var(--aero-gold);
             text-transform: uppercase;
             letter-spacing: 0.08em;
@@ -203,7 +327,7 @@
         .hud-btn.admin-btn:hover {
             border-color: var(--aero-gold);
             color: #ffffff;
-            box-shadow: 0 6px 20px rgba(255, 209, 102, 0.24);
+            box-shadow: 0 8px 24px rgba(255, 209, 102, 0.28);
         }
 
         .balance-capsule {
@@ -212,13 +336,22 @@
             gap: 10px;
             padding: 8px 18px 8px 12px;
             border-radius: 99px;
-            background: linear-gradient(180deg, rgba(16, 40, 60, 0.78) 0%, rgba(8, 22, 34, 0.85) 100%);
-            border: 1px solid rgba(0, 245, 212, 0.38);
+            background: linear-gradient(180deg, rgba(16, 42, 64, 0.84) 0%, rgba(7, 20, 32, 0.9) 100%);
+            border: 1px solid rgba(0, 245, 212, 0.42);
             box-shadow:
-                0 8px 24px rgba(0, 0, 0, 0.35),
-                0 0 20px rgba(0, 245, 212, 0.14),
-                inset 0 1px 0 rgba(255, 255, 255, 0.28);
+                0 8px 26px rgba(0, 0, 0, 0.38),
+                0 0 22px rgba(0, 245, 212, 0.16),
+                inset 0 1px 0 rgba(255, 255, 255, 0.32);
             backdrop-filter: blur(20px);
+            transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.25s;
+        }
+
+        .balance-capsule.pop-pulse {
+            transform: scale(1.07);
+            box-shadow:
+                0 10px 30px rgba(0, 245, 212, 0.35),
+                0 0 28px rgba(255, 209, 102, 0.35),
+                inset 0 1px 0 rgba(255, 255, 255, 0.5);
         }
 
         .aero-coin {
@@ -226,7 +359,7 @@
             height: 24px;
             border-radius: 50%;
             background: radial-gradient(circle at 32% 28%, #ffffff 0%, #9ef01a 18%, var(--aero-cyan) 55%, #0077b6 100%);
-            box-shadow: 0 0 12px rgba(0, 245, 212, 0.65), inset 0 -2px 4px rgba(0, 0, 0, 0.35);
+            box-shadow: 0 0 14px rgba(0, 245, 212, 0.75), inset 0 -2px 4px rgba(0, 0, 0, 0.35);
             display: flex;
             align-items: center;
             justify-content: center;
@@ -234,6 +367,12 @@
             font-weight: 900;
             color: #03202c;
             flex-shrink: 0;
+            animation: coinShimmer 4s ease-in-out infinite;
+        }
+
+        @keyframes coinShimmer {
+            0%, 100% { filter: brightness(1); transform: rotateY(0deg); }
+            50% { filter: brightness(1.22); transform: rotateY(180deg); }
         }
 
         .balance-val {
@@ -267,13 +406,14 @@
         }
 
         /* =========================================================
-           5. ЛЕВАЯ ПАНЕЛЬ: ИНВЕНТАРЬ (БЕЗ РЕДКОСТЕЙ)
+           5. ЛЕВАЯ ПАНЕЛЬ: ИНВЕНТАРЬ
            ========================================================= */
         .inventory-panel {
             display: flex;
             flex-direction: column;
             height: 720px;
             z-index: 5;
+            animation-delay: 0.06s;
         }
 
         .inv-header {
@@ -305,9 +445,9 @@
             font-size: 12px;
             font-weight: 700;
             color: var(--aero-cyan);
-            background: rgba(0, 245, 212, 0.1);
-            border: 1px solid rgba(0, 245, 212, 0.25);
-            padding: 2px 8px;
+            background: rgba(0, 245, 212, 0.12);
+            border: 1px solid rgba(0, 245, 212, 0.28);
+            padding: 2px 9px;
             border-radius: 99px;
         }
 
@@ -325,12 +465,17 @@
             font-size: 11px;
             font-weight: 700;
             cursor: pointer;
-            transition: all 0.2s;
+            transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), background 0.2s, color 0.2s, border-color 0.2s;
         }
 
         .mini-btn:hover {
-            background: rgba(255, 255, 255, 0.12);
+            background: rgba(255, 255, 255, 0.14);
             color: #fff;
+            transform: translateY(-1px);
+        }
+
+        .mini-btn:active {
+            transform: scale(0.95);
         }
 
         .mini-btn.sell-all:hover {
@@ -348,7 +493,7 @@
 
         @keyframes pulseWarn {
             from { box-shadow: 0 0 6px rgba(255, 77, 109, 0.3); }
-            to { box-shadow: 0 0 16px rgba(255, 77, 109, 0.7); }
+            to { box-shadow: 0 0 18px rgba(255, 77, 109, 0.75); }
         }
 
         .search-box {
@@ -360,13 +505,13 @@
             width: 100%;
             padding: 9px 12px 9px 34px;
             border-radius: 12px;
-            border: 1px solid rgba(255, 255, 255, 0.1);
-            background: rgba(4, 14, 22, 0.55);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            background: rgba(4, 14, 22, 0.58);
             color: #fff;
             font-size: 12px;
             font-weight: 500;
             outline: none;
-            transition: border-color 0.2s, box-shadow 0.2s;
+            transition: border-color 0.22s, box-shadow 0.22s, background 0.22s;
         }
 
         .search-input::placeholder {
@@ -375,7 +520,8 @@
 
         .search-input:focus {
             border-color: var(--aero-cyan);
-            box-shadow: 0 0 0 3px rgba(0, 245, 212, 0.12);
+            background: rgba(6, 20, 32, 0.78);
+            box-shadow: 0 0 0 3px rgba(0, 245, 212, 0.14);
         }
 
         .search-icon {
@@ -405,7 +551,7 @@
         }
 
         .inventory-grid::-webkit-scrollbar-thumb {
-            background: rgba(255, 255, 255, 0.16);
+            background: rgba(255, 255, 255, 0.18);
             border-radius: 99px;
         }
 
@@ -425,9 +571,22 @@
             cursor: pointer;
             position: relative;
             overflow: hidden;
-            transition: transform 0.18s ease-out, border-color 0.2s, box-shadow 0.2s, background 0.2s;
+            transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.22s, box-shadow 0.22s, background 0.22s;
             transform-style: preserve-3d;
-            box-shadow: 0 6px 16px rgba(0, 0, 0, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+            box-shadow: 0 6px 18px rgba(0, 0, 0, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.16);
+            animation: cardCascadeIn 0.36s cubic-bezier(0.16, 1, 0.3, 1) backwards;
+            animation-delay: calc(var(--stagger, 0) * 24ms);
+        }
+
+        @keyframes cardCascadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(12px) scale(0.93);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
         }
 
         .br-card::before {
@@ -436,8 +595,9 @@
             inset: 0;
             background: radial-gradient(
                 circle at var(--mx, 50%) var(--my, 50%),
-                rgba(255, 255, 255, 0.22) 0%,
-                transparent 65%
+                rgba(255, 255, 255, 0.28) 0%,
+                rgba(0, 245, 212, 0.12) 35%,
+                transparent 70%
             );
             opacity: 0;
             transition: opacity 0.2s;
@@ -449,23 +609,28 @@
         }
 
         .br-card:hover {
-            border-color: rgba(0, 245, 212, 0.45);
-            background: rgba(20, 46, 68, 0.78);
-            box-shadow: 0 12px 24px rgba(0, 0, 0, 0.42), 0 0 16px rgba(0, 245, 212, 0.14);
+            border-color: rgba(0, 245, 212, 0.55);
+            background: rgba(20, 48, 72, 0.82);
+            box-shadow: 0 14px 28px rgba(0, 0, 0, 0.45), 0 0 18px rgba(0, 245, 212, 0.18);
         }
 
         .br-card.selected {
             border-color: var(--aero-cyan);
-            background: linear-gradient(180deg, rgba(0, 245, 212, 0.18) 0%, rgba(12, 34, 52, 0.85) 100%);
-            box-shadow: 0 0 0 1px var(--aero-cyan), 0 10px 26px rgba(0, 245, 212, 0.22);
+            background: linear-gradient(180deg, rgba(0, 245, 212, 0.22) 0%, rgba(12, 34, 52, 0.88) 100%);
+            animation: selectedCardPulse 2.4s ease-in-out infinite alternate;
+        }
+
+        @keyframes selectedCardPulse {
+            0% { box-shadow: 0 0 0 1px var(--aero-cyan), 0 8px 20px rgba(0, 245, 212, 0.2); }
+            100% { box-shadow: 0 0 0 1.5px var(--aero-cyan), 0 12px 30px rgba(0, 245, 212, 0.42); }
         }
 
         .br-card-img {
             width: 56px;
             height: 56px;
             border-radius: 13px;
-            background: radial-gradient(circle at 30% 25%, rgba(255, 255, 255, 0.16), rgba(3, 12, 20, 0.55));
-            border: 1px solid rgba(255, 255, 255, 0.1);
+            background: radial-gradient(circle at 30% 25%, rgba(255, 255, 255, 0.18), rgba(3, 12, 20, 0.58));
+            border: 1px solid rgba(255, 255, 255, 0.12);
             display: flex;
             align-items: center;
             justify-content: center;
@@ -476,12 +641,12 @@
             width: 100%;
             height: 100%;
             object-fit: contain;
-            filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.5));
-            transition: transform 0.25s ease;
+            filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.55));
+            transition: transform 0.28s cubic-bezier(0.34, 1.56, 0.64, 1);
         }
 
         .br-card:hover .br-card-img img {
-            transform: scale(1.1) translateZ(10px);
+            transform: scale(1.14) translateZ(12px) rotate(-3deg);
         }
 
         .br-card-name {
@@ -502,10 +667,10 @@
             font-size: 11px;
             font-weight: 800;
             color: var(--aero-gold);
-            background: rgba(0, 0, 0, 0.38);
+            background: rgba(0, 0, 0, 0.42);
             padding: 2px 8px;
             border-radius: 7px;
-            border: 1px solid rgba(255, 209, 102, 0.18);
+            border: 1px solid rgba(255, 209, 102, 0.22);
         }
 
         .fallback-monogram {
@@ -527,7 +692,7 @@
         }
 
         /* =========================================================
-           6. ПЕРЕТАСКИВАЕМАЯ ЗОНА АПГРЕЙДА (DRAGGABLE ARENA)
+           6. ЖЁСТКО ЗАФИКСИРОВАННАЯ ЗОНА АПГРЕЙДА (БЕЗ ПЕРЕТАСКИВАНИЯ)
            ========================================================= */
         .arena-panel {
             display: flex;
@@ -535,106 +700,54 @@
             justify-content: space-between;
             padding: 18px 26px 22px;
             min-height: 720px;
-            z-index: 15;
-            cursor: grab;
-            will-change: transform;
-            touch-action: none;
-        }
-
-        .arena-panel.is-dragging {
-            cursor: grabbing;
-            box-shadow:
-                0 32px 70px rgba(0, 0, 0, 0.65),
-                0 0 36px rgba(0, 245, 212, 0.22),
-                inset 0 1px 0 rgba(255, 255, 255, 0.38);
-            z-index: 40;
+            z-index: 10;
+            animation-delay: 0.14s;
         }
 
         .arena-panel.shake .stage-grid {
-            animation: arenaShake 0.45s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+            animation: arenaShake 0.48s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
         }
 
         @keyframes arenaShake {
-            10%, 90% { transform: translate3d(-2px, 0, 0); }
-            20%, 80% { transform: translate3d(4px, 0, 0); }
-            30%, 50%, 70% { transform: translate3d(-6px, 0, 0); }
-            40%, 60% { transform: translate3d(6px, 0, 0); }
+            10%, 90% { transform: translate3d(-3px, 0, 0); }
+            20%, 80% { transform: translate3d(5px, 0, 0); }
+            30%, 50%, 70% { transform: translate3d(-7px, 0, 0); }
+            40%, 60% { transform: translate3d(7px, 0, 0); }
         }
 
         .arena-top {
             display: flex;
             align-items: center;
-            justify-content: space-between;
-            gap: 12px;
-            flex-wrap: wrap;
-        }
-
-        .drag-grip {
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            padding: 6px 12px;
-            border-radius: 99px;
-            background: rgba(255, 255, 255, 0.06);
-            border: 1px solid rgba(255, 255, 255, 0.1);
-            font-size: 11px;
-            font-weight: 700;
-            color: var(--text-muted);
-        }
-
-        .drag-dots {
-            letter-spacing: 1px;
-            color: var(--aero-cyan);
-            font-weight: 900;
-        }
-
-        .reset-pos-btn {
-            padding: 5px 10px;
-            border-radius: 99px;
-            border: 1px solid rgba(0, 245, 212, 0.35);
-            background: rgba(0, 245, 212, 0.14);
-            color: var(--aero-cyan);
-            font-size: 11px;
-            font-weight: 700;
-            cursor: pointer;
-            display: none;
-            transition: all 0.2s;
-        }
-
-        .reset-pos-btn.visible {
-            display: inline-flex;
-            align-items: center;
-            gap: 4px;
-        }
-
-        .reset-pos-btn:hover {
-            background: rgba(0, 245, 212, 0.28);
-            color: #ffffff;
+            justify-content: center;
+            min-height: 36px;
         }
 
         .status-toast {
-            padding: 7px 16px;
+            padding: 8px 20px;
             border-radius: 99px;
-            background: rgba(6, 18, 28, 0.65);
-            border: 1px solid rgba(255, 255, 255, 0.1);
-            font-size: 12px;
-            font-weight: 600;
+            background: rgba(6, 18, 28, 0.72);
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            font-size: 12.5px;
+            font-weight: 700;
             color: var(--text-main);
-            transition: all 0.25s ease;
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+            transition: all 0.28s cubic-bezier(0.22, 1, 0.36, 1);
         }
 
         .status-toast.win {
-            background: rgba(0, 245, 212, 0.16);
-            border-color: rgba(0, 245, 212, 0.5);
+            background: rgba(0, 245, 212, 0.18);
+            border-color: rgba(0, 245, 212, 0.6);
             color: var(--aero-cyan);
-            box-shadow: 0 0 20px rgba(0, 245, 212, 0.2);
+            box-shadow: 0 0 26px rgba(0, 245, 212, 0.28);
+            transform: scale(1.03);
         }
 
         .status-toast.lose {
-            background: rgba(255, 77, 109, 0.16);
-            border-color: rgba(255, 77, 109, 0.5);
+            background: rgba(255, 77, 109, 0.18);
+            border-color: rgba(255, 77, 109, 0.6);
             color: #ff8fa3;
-            box-shadow: 0 0 20px rgba(255, 77, 109, 0.2);
+            box-shadow: 0 0 26px rgba(255, 77, 109, 0.28);
+            transform: scale(1.03);
         }
 
         /* Центральная 3-колоночная сцена */
@@ -647,42 +760,51 @@
             margin: 8px 0;
         }
 
-        .energy-bridge {
+        /* Плазменный поток энергии от исходного слота к реактору и к цели */
+        .plasma-bridge {
             position: absolute;
             top: 50%;
-            left: 18%;
-            right: 18%;
-            height: 2px;
-            background: linear-gradient(90deg,
-                transparent 0%,
-                rgba(0, 245, 212, 0.35) 25%,
-                rgba(0, 187, 249, 0.55) 50%,
-                rgba(0, 245, 212, 0.35) 75%,
-                transparent 100%
-            );
+            left: 16%;
+            right: 16%;
+            height: 28px;
             transform: translateY(-50%);
             z-index: 0;
             pointer-events: none;
+            overflow: visible;
         }
 
-        .energy-bridge::after {
-            content: '';
-            position: absolute;
-            top: -3px;
-            left: 0;
-            width: 48px;
-            height: 8px;
-            border-radius: 99px;
-            background: radial-gradient(circle, #ffffff 0%, var(--aero-cyan) 60%, transparent 100%);
-            filter: blur(2px);
-            animation: energyFlow 2.4s linear infinite;
+        .plasma-svg {
+            width: 100%;
+            height: 100%;
+            overflow: visible;
         }
 
-        @keyframes energyFlow {
-            0% { left: 0%; opacity: 0; }
-            15% { opacity: 1; }
-            85% { opacity: 1; }
-            100% { left: 100%; opacity: 0; }
+        .plasma-base-line {
+            stroke: rgba(0, 245, 212, 0.24);
+            stroke-width: 2;
+            stroke-dasharray: 6 6;
+            animation: dashFlow 1.8s linear infinite;
+        }
+
+        @keyframes dashFlow {
+            to { stroke-dashoffset: -24; }
+        }
+
+        .plasma-photon {
+            fill: #ffffff;
+            filter: drop-shadow(0 0 8px var(--aero-cyan)) drop-shadow(0 0 14px var(--aero-aqua));
+            animation: photonTravel 2.2s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+        }
+
+        .plasma-photon.delay-2 {
+            animation-delay: 1.1s;
+        }
+
+        @keyframes photonTravel {
+            0% { transform: translateX(0%); opacity: 0; }
+            12% { opacity: 1; }
+            88% { opacity: 1; }
+            100% { transform: translateX(100%); opacity: 0; }
         }
 
         /* =========================================================
@@ -691,28 +813,46 @@
         .pedestal-card {
             position: relative;
             z-index: 2;
-            background: linear-gradient(180deg, rgba(12, 30, 46, 0.78) 0%, rgba(6, 16, 26, 0.86) 100%);
-            border: 1px solid rgba(255, 255, 255, 0.12);
-            border-radius: 24px;
+            background: linear-gradient(180deg, rgba(12, 32, 48, 0.82) 0%, rgba(5, 15, 25, 0.9) 100%);
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            border-radius: 26px;
             padding: 18px 16px;
             display: flex;
             flex-direction: column;
             align-items: center;
             text-align: center;
             gap: 12px;
-            min-height: 300px;
+            min-height: 306px;
             justify-content: space-between;
-            box-shadow: 0 14px 34px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.16);
-            transition: all 0.3s ease;
+            box-shadow: 0 16px 38px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.18);
+            transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.3s, box-shadow 0.3s;
+            overflow: hidden;
+        }
+
+        .pedestal-card::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(125deg, transparent 30%, rgba(255, 255, 255, 0.06) 50%, transparent 70%);
+            transform: translateX(-100%);
+            animation: pedestalSheen 6s ease-in-out infinite;
+            pointer-events: none;
+        }
+
+        @keyframes pedestalSheen {
+            0%, 60% { transform: translateX(-100%); }
+            100% { transform: translateX(100%); }
         }
 
         .pedestal-card.source-active {
-            border-color: rgba(0, 245, 212, 0.35);
+            border-color: rgba(0, 245, 212, 0.42);
+            box-shadow: 0 16px 40px rgba(0, 0, 0, 0.48), 0 0 24px rgba(0, 245, 212, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.24);
         }
 
         .pedestal-card.target-active {
-            border-color: rgba(0, 187, 249, 0.38);
-            background: radial-gradient(circle at 50% 15%, rgba(0, 245, 212, 0.12), rgba(6, 16, 26, 0.88) 70%);
+            border-color: rgba(0, 187, 249, 0.48);
+            background: radial-gradient(circle at 50% 15%, rgba(0, 245, 212, 0.16), rgba(5, 15, 25, 0.9) 70%);
+            box-shadow: 0 16px 40px rgba(0, 0, 0, 0.48), 0 0 26px rgba(0, 187, 249, 0.15), inset 0 1px 0 rgba(255, 255, 255, 0.24);
         }
 
         .pedestal-header {
@@ -720,21 +860,21 @@
             display: flex;
             align-items: center;
             justify-content: flex-end;
-            min-height: 26px;
+            min-height: 28px;
         }
 
         .target-switcher {
             display: flex;
             align-items: center;
-            gap: 5px;
+            gap: 6px;
         }
 
         .step-arrow {
             width: 28px;
             height: 28px;
             border-radius: 9px;
-            border: 1px solid rgba(255, 255, 255, 0.14);
-            background: rgba(255, 255, 255, 0.07);
+            border: 1px solid rgba(255, 255, 255, 0.16);
+            background: rgba(255, 255, 255, 0.08);
             color: #fff;
             font-size: 14px;
             font-weight: 800;
@@ -742,13 +882,18 @@
             display: flex;
             align-items: center;
             justify-content: center;
-            transition: all 0.18s;
+            transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), border-color 0.18s, background 0.18s, color 0.18s;
         }
 
         .step-arrow:hover:not(:disabled) {
             border-color: var(--aero-cyan);
-            background: rgba(0, 245, 212, 0.2);
+            background: rgba(0, 245, 212, 0.24);
             color: var(--aero-cyan);
+            transform: scale(1.12);
+        }
+
+        .step-arrow:active:not(:disabled) {
+            transform: scale(0.92);
         }
 
         .step-arrow:disabled {
@@ -758,8 +903,8 @@
 
         .orbit-stage {
             position: relative;
-            width: 126px;
-            height: 126px;
+            width: 132px;
+            height: 132px;
             display: flex;
             align-items: center;
             justify-content: center;
@@ -768,18 +913,19 @@
 
         .orbit-ring {
             position: absolute;
-            inset: 4px;
+            inset: 2px;
             border-radius: 50%;
-            border: 1.5px dashed rgba(0, 245, 212, 0.32);
-            animation: spinSlow 18s linear infinite;
-            opacity: 0.75;
+            border: 1.5px dashed rgba(0, 245, 212, 0.42);
+            animation: spinSlow 16s linear infinite;
+            opacity: 0.85;
         }
 
         .orbit-ring.inner {
             inset: 14px;
             border-style: solid;
-            border-color: rgba(255, 255, 255, 0.1);
-            animation: spinReverse 12s linear infinite;
+            border-color: rgba(0, 187, 249, 0.28);
+            border-top-color: rgba(255, 255, 255, 0.65);
+            animation: spinReverse 10s linear infinite;
         }
 
         @keyframes spinSlow {
@@ -794,20 +940,26 @@
 
         .pedestal-glow {
             position: absolute;
-            width: 84px;
-            height: 84px;
+            width: 92px;
+            height: 92px;
             border-radius: 50%;
-            background: radial-gradient(circle, rgba(0, 245, 212, 0.28) 0%, transparent 72%);
-            filter: blur(12px);
-            opacity: 0.55;
+            background: radial-gradient(circle, rgba(0, 245, 212, 0.36) 0%, transparent 72%);
+            filter: blur(14px);
+            opacity: 0.65;
             pointer-events: none;
+            animation: glowBreathe 3.2s ease-in-out infinite alternate;
+        }
+
+        @keyframes glowBreathe {
+            0% { transform: scale(0.9); opacity: 0.5; }
+            100% { transform: scale(1.15); opacity: 0.85; }
         }
 
         .pedestal-sprite {
             position: relative;
             z-index: 2;
-            width: 88px;
-            height: 88px;
+            width: 92px;
+            height: 92px;
             display: flex;
             align-items: center;
             justify-content: center;
@@ -818,21 +970,21 @@
             width: 100%;
             height: 100%;
             object-fit: contain;
-            filter: drop-shadow(0 10px 16px rgba(0, 0, 0, 0.65));
-            transition: transform 0.3s ease;
+            filter: drop-shadow(0 12px 18px rgba(0, 0, 0, 0.7));
+            transition: transform 0.32s cubic-bezier(0.34, 1.56, 0.64, 1);
         }
 
         .orbit-stage:hover .pedestal-sprite img {
-            transform: scale(1.08);
+            transform: scale(1.12) rotate(3deg);
         }
 
         .holo-projection img {
-            filter: drop-shadow(0 0 14px rgba(0, 245, 212, 0.55)) drop-shadow(0 10px 16px rgba(0, 0, 0, 0.65));
+            filter: drop-shadow(0 0 16px rgba(0, 245, 212, 0.62)) drop-shadow(0 12px 18px rgba(0, 0, 0, 0.7));
         }
 
         @keyframes levitateSprite {
             0%, 100% { transform: translateY(0px); }
-            50% { transform: translateY(-7px); }
+            50% { transform: translateY(-8px); }
         }
 
         .pedestal-meta {
@@ -866,32 +1018,40 @@
             font-size: 12px;
             font-weight: 800;
             cursor: pointer;
-            transition: all 0.2s ease;
+            transition: transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1), background 0.2s, border-color 0.2s, color 0.2s;
             border: 1px solid rgba(255, 255, 255, 0.14);
             background: rgba(255, 255, 255, 0.06);
             color: var(--text-main);
         }
 
+        .pedestal-btn:hover:not(:disabled) {
+            transform: translateY(-2px);
+        }
+
+        .pedestal-btn:active:not(:disabled) {
+            transform: scale(0.96);
+        }
+
         .pedestal-btn.sell {
-            border-color: rgba(255, 77, 109, 0.38);
-            background: rgba(255, 77, 109, 0.14);
+            border-color: rgba(255, 77, 109, 0.42);
+            background: rgba(255, 77, 109, 0.15);
             color: #ff9ebb;
         }
 
         .pedestal-btn.sell:hover:not(:disabled) {
-            background: rgba(255, 77, 109, 0.28);
+            background: rgba(255, 77, 109, 0.3);
             border-color: var(--aero-red);
             color: #ffffff;
         }
 
         .pedestal-btn.choose-target {
-            border-color: rgba(0, 245, 212, 0.38);
-            background: rgba(0, 245, 212, 0.12);
+            border-color: rgba(0, 245, 212, 0.42);
+            background: rgba(0, 245, 212, 0.14);
             color: var(--aero-cyan);
         }
 
         .pedestal-btn.choose-target:hover:not(:disabled) {
-            background: rgba(0, 245, 212, 0.24);
+            background: rgba(0, 245, 212, 0.28);
             border-color: var(--aero-cyan);
             color: #ffffff;
         }
@@ -902,16 +1062,25 @@
         }
 
         /* =========================================================
-           7. ЦЕНТРАЛЬНОЕ КОЛЕСО ШАНСОВ
+           7. ЦЕНТРАЛЬНОЕ КОЛЕСО ШАНСОВ (РЕАКТОР)
            ========================================================= */
         .reactor-wrap {
             position: relative;
-            width: 334px;
-            height: 334px;
+            width: 342px;
+            height: 342px;
             display: flex;
             align-items: center;
             justify-content: center;
             z-index: 3;
+        }
+
+        .reactor-halo {
+            position: absolute;
+            inset: 6px;
+            border-radius: 50%;
+            border: 1px dashed rgba(0, 245, 212, 0.28);
+            animation: spinSlow 28s linear infinite;
+            pointer-events: none;
         }
 
         .shockwave-ring {
@@ -923,35 +1092,49 @@
             pointer-events: none;
         }
 
+        .shockwave-ring.second {
+            animation-delay: 0.14s !important;
+        }
+
         .shockwave-ring.burst-win {
             border-color: var(--aero-cyan);
-            animation: shockwaveExpand 0.85s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+            box-shadow: 0 0 24px var(--aero-cyan);
+            animation: shockwaveExpand 0.95s cubic-bezier(0.16, 1, 0.3, 1) forwards;
         }
 
         .shockwave-ring.burst-lose {
             border-color: var(--aero-red);
-            animation: shockwaveExpand 0.85s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+            box-shadow: 0 0 24px var(--aero-red);
+            animation: shockwaveExpand 0.95s cubic-bezier(0.16, 1, 0.3, 1) forwards;
         }
 
         @keyframes shockwaveExpand {
-            0% { transform: scale(0.85); opacity: 0.95; }
-            100% { transform: scale(1.38); opacity: 0; }
+            0% { transform: scale(0.84); opacity: 0.98; }
+            100% { transform: scale(1.44); opacity: 0; }
         }
 
         .reactor-chassis {
             position: relative;
-            width: 316px;
-            height: 316px;
+            width: 318px;
+            height: 318px;
             border-radius: 50%;
-            background: radial-gradient(circle at 50% 50%, rgba(8, 22, 34, 0.94) 55%, rgba(3, 10, 18, 0.98) 100%);
-            border: 2px solid rgba(255, 255, 255, 0.16);
+            background: radial-gradient(circle at 50% 50%, rgba(8, 22, 34, 0.95) 55%, rgba(3, 10, 18, 0.99) 100%);
+            border: 2px solid rgba(255, 255, 255, 0.18);
             box-shadow:
-                0 24px 60px rgba(0, 0, 0, 0.65),
-                0 0 40px rgba(0, 245, 212, 0.12),
-                inset 0 0 30px rgba(0, 0, 0, 0.85);
+                0 26px 65px rgba(0, 0, 0, 0.7),
+                0 0 46px rgba(0, 245, 212, 0.16),
+                inset 0 0 32px rgba(0, 0, 0, 0.88);
             display: flex;
             align-items: center;
             justify-content: center;
+            transition: box-shadow 0.35s ease, transform 0.35s ease;
+        }
+
+        .reactor-chassis.is-spinning {
+            box-shadow:
+                0 26px 70px rgba(0, 0, 0, 0.75),
+                0 0 65px rgba(0, 245, 212, 0.34),
+                inset 0 0 36px rgba(0, 245, 212, 0.14);
         }
 
         .reactor-svg {
@@ -974,8 +1157,14 @@
             stroke: url(#aeroSectorGrad);
             stroke-width: 24;
             stroke-linecap: butt;
-            filter: drop-shadow(0 0 10px rgba(0, 245, 212, 0.55));
+            filter: drop-shadow(0 0 12px rgba(0, 245, 212, 0.65));
             transition: stroke-dashoffset 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+            animation: arcPulse 2.8s ease-in-out infinite alternate;
+        }
+
+        @keyframes arcPulse {
+            0% { filter: drop-shadow(0 0 9px rgba(0, 245, 212, 0.55)); }
+            100% { filter: drop-shadow(0 0 18px rgba(0, 245, 212, 0.9)); }
         }
 
         .reactor-ticks {
@@ -991,15 +1180,15 @@
             left: 50%;
             width: 2px;
             height: 6px;
-            background: rgba(255, 255, 255, 0.25);
-            transform-origin: 50% 144px;
+            background: rgba(255, 255, 255, 0.26);
+            transform-origin: 50% 145px;
             margin-left: -1px;
         }
 
         .reactor-ticks span.major {
-            height: 11px;
-            background: rgba(255, 255, 255, 0.75);
-            box-shadow: 0 0 6px rgba(255, 255, 255, 0.4);
+            height: 12px;
+            background: rgba(255, 255, 255, 0.85);
+            box-shadow: 0 0 8px rgba(0, 245, 212, 0.55);
         }
 
         .rotor-arm {
@@ -1014,44 +1203,45 @@
 
         .rotor-needle {
             position: absolute;
-            top: -8px;
+            top: -9px;
             left: 50%;
             transform: translateX(-50%);
-            width: 24px;
-            height: 28px;
+            width: 26px;
+            height: 30px;
             display: flex;
             flex-direction: column;
             align-items: center;
-            filter: drop-shadow(0 0 10px var(--aero-cyan)) drop-shadow(0 3px 6px rgba(0, 0, 0, 0.85));
+            filter: drop-shadow(0 0 12px var(--aero-cyan)) drop-shadow(0 3px 6px rgba(0, 0, 0, 0.9));
         }
 
         .rotor-needle-cap {
-            width: 10px;
-            height: 10px;
+            width: 11px;
+            height: 11px;
             border-radius: 50%;
             background: #ffffff;
             border: 2px solid var(--aero-cyan);
+            box-shadow: 0 0 10px #ffffff;
         }
 
         .rotor-needle-tip {
             width: 0;
             height: 0;
-            border-left: 9px solid transparent;
-            border-right: 9px solid transparent;
-            border-top: 16px solid #ffffff;
+            border-left: 9.5px solid transparent;
+            border-right: 9.5px solid transparent;
+            border-top: 17px solid #ffffff;
             margin-top: -2px;
         }
 
         .reactor-hub {
-            width: 184px;
-            height: 184px;
+            width: 186px;
+            height: 186px;
             border-radius: 50%;
-            background: radial-gradient(circle at 35% 25%, rgba(22, 48, 68, 0.96), rgba(5, 14, 22, 0.99));
-            border: 1.5px solid rgba(255, 255, 255, 0.2);
+            background: radial-gradient(circle at 35% 25%, rgba(24, 52, 74, 0.96), rgba(5, 14, 22, 0.99));
+            border: 1.5px solid rgba(255, 255, 255, 0.24);
             box-shadow:
-                0 12px 32px rgba(0, 0, 0, 0.7),
-                inset 0 2px 4px rgba(255, 255, 255, 0.24),
-                inset 0 0 24px rgba(0, 245, 212, 0.08);
+                0 12px 34px rgba(0, 0, 0, 0.72),
+                inset 0 2px 5px rgba(255, 255, 255, 0.28),
+                inset 0 0 26px rgba(0, 245, 212, 0.1);
             display: flex;
             flex-direction: column;
             align-items: center;
@@ -1059,23 +1249,25 @@
             z-index: 5;
             padding: 12px;
             text-align: center;
-            transition: border-color 0.3s, box-shadow 0.3s;
+            transition: border-color 0.3s, box-shadow 0.3s, transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
         }
 
         .reactor-hub.win-glow {
             border-color: var(--aero-cyan);
-            box-shadow: 0 0 42px rgba(0, 245, 212, 0.45), inset 0 0 28px rgba(0, 245, 212, 0.28);
+            transform: scale(1.04);
+            box-shadow: 0 0 48px rgba(0, 245, 212, 0.55), inset 0 0 32px rgba(0, 245, 212, 0.34);
         }
 
         .reactor-hub.lose-glow {
             border-color: var(--aero-red);
-            box-shadow: 0 0 42px rgba(255, 77, 109, 0.45), inset 0 0 28px rgba(255, 77, 109, 0.28);
+            transform: scale(0.97);
+            box-shadow: 0 0 48px rgba(255, 77, 109, 0.55), inset 0 0 32px rgba(255, 77, 109, 0.34);
         }
 
         .hub-kicker {
             font-size: 10px;
             font-weight: 800;
-            letter-spacing: 0.12em;
+            letter-spacing: 0.13em;
             text-transform: uppercase;
             color: var(--text-muted);
             margin-bottom: 2px;
@@ -1088,7 +1280,7 @@
             letter-spacing: -0.04em;
             color: #ffffff;
             line-height: 1.05;
-            text-shadow: 0 0 20px rgba(0, 245, 212, 0.35);
+            text-shadow: 0 0 22px rgba(0, 245, 212, 0.42);
         }
 
         .hub-mult {
@@ -1097,24 +1289,24 @@
             font-weight: 800;
             color: var(--aero-cyan);
             margin-top: 4px;
-            padding: 2px 10px;
+            padding: 2px 11px;
             border-radius: 99px;
-            background: rgba(0, 245, 212, 0.12);
-            border: 1px solid rgba(0, 245, 212, 0.25);
+            background: rgba(0, 245, 212, 0.14);
+            border: 1px solid rgba(0, 245, 212, 0.3);
         }
 
         /* =========================================================
            8. ПАНЕЛЬ НАСТРОЕК И ЗАПУСКА
            ========================================================= */
         .control-deck {
-            background: rgba(5, 15, 24, 0.68);
-            border: 1px solid rgba(255, 255, 255, 0.1);
+            background: rgba(5, 15, 24, 0.72);
+            border: 1px solid rgba(255, 255, 255, 0.12);
             border-radius: 22px;
             padding: 18px 20px;
             display: flex;
             flex-direction: column;
             gap: 16px;
-            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1);
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12);
         }
 
         .deck-grid {
@@ -1142,10 +1334,10 @@
             display: grid;
             grid-template-columns: repeat(6, 1fr);
             gap: 5px;
-            background: rgba(0, 0, 0, 0.35);
+            background: rgba(0, 0, 0, 0.38);
             padding: 4px;
             border-radius: 12px;
-            border: 1px solid rgba(255, 255, 255, 0.06);
+            border: 1px solid rgba(255, 255, 255, 0.08);
         }
 
         .pill-selector.four-cols {
@@ -1162,18 +1354,23 @@
             font-size: 11px;
             font-weight: 800;
             cursor: pointer;
-            transition: all 0.18s ease;
+            transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), background 0.18s, color 0.18s, box-shadow 0.18s;
         }
 
         .p-opt:hover {
             color: #ffffff;
-            background: rgba(255, 255, 255, 0.07);
+            background: rgba(255, 255, 255, 0.08);
+            transform: translateY(-1px);
+        }
+
+        .p-opt:active {
+            transform: scale(0.94);
         }
 
         .p-opt.active {
-            background: linear-gradient(180deg, rgba(0, 245, 212, 0.28) 0%, rgba(0, 187, 249, 0.18) 100%);
+            background: linear-gradient(180deg, rgba(0, 245, 212, 0.3) 0%, rgba(0, 187, 249, 0.2) 100%);
             color: var(--aero-cyan);
-            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.3), 0 2px 8px rgba(0, 0, 0, 0.3);
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.34), 0 3px 10px rgba(0, 245, 212, 0.18);
         }
 
         .slider-row {
@@ -1189,7 +1386,7 @@
             flex: 1;
             height: 6px;
             border-radius: 99px;
-            background: rgba(255, 255, 255, 0.12);
+            background: rgba(255, 255, 255, 0.14);
             outline: none;
             cursor: pointer;
         }
@@ -1197,18 +1394,18 @@
         .aero-range::-webkit-slider-thumb {
             -webkit-appearance: none;
             appearance: none;
-            width: 18px;
-            height: 18px;
+            width: 19px;
+            height: 19px;
             border-radius: 50%;
             background: radial-gradient(circle at 35% 30%, #ffffff, var(--aero-cyan));
             border: 2px solid #041522;
-            box-shadow: 0 0 12px var(--aero-cyan);
+            box-shadow: 0 0 14px var(--aero-cyan);
             cursor: pointer;
-            transition: transform 0.15s;
+            transition: transform 0.18s cubic-bezier(0.34, 1.56, 0.64, 1);
         }
 
         .aero-range::-webkit-slider-thumb:hover {
-            transform: scale(1.18);
+            transform: scale(1.24);
         }
 
         .launch-bar {
@@ -1224,25 +1421,26 @@
             gap: 7px;
             padding: 14px 18px;
             border-radius: 15px;
-            background: rgba(255, 255, 255, 0.05);
-            border: 1px solid rgba(255, 255, 255, 0.11);
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid rgba(255, 255, 255, 0.12);
             color: var(--text-muted);
             font-size: 13px;
             font-weight: 700;
             cursor: pointer;
-            transition: all 0.2s ease;
+            transition: transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1), background 0.2s, border-color 0.2s, color 0.2s, box-shadow 0.2s;
         }
 
         .toggle-chip:hover {
-            background: rgba(255, 255, 255, 0.1);
+            background: rgba(255, 255, 255, 0.11);
             color: #ffffff;
+            transform: translateY(-2px);
         }
 
         .toggle-chip.active {
-            background: rgba(0, 245, 212, 0.15);
-            border-color: rgba(0, 245, 212, 0.48);
+            background: rgba(0, 245, 212, 0.18);
+            border-color: rgba(0, 245, 212, 0.55);
             color: var(--aero-cyan);
-            box-shadow: 0 0 18px rgba(0, 245, 212, 0.16);
+            box-shadow: 0 0 22px rgba(0, 245, 212, 0.22);
         }
 
         .upgrade-cta {
@@ -1250,11 +1448,11 @@
             min-width: 220px;
             padding: 15px 26px;
             border-radius: 16px;
-            border: 1px solid rgba(0, 245, 212, 0.65);
-            background: linear-gradient(135deg, rgba(0, 245, 212, 0.36) 0%, rgba(0, 187, 249, 0.26) 50%, rgba(56, 249, 215, 0.32) 100%);
+            border: 1px solid rgba(0, 245, 212, 0.72);
+            background: linear-gradient(135deg, rgba(0, 245, 212, 0.38) 0%, rgba(0, 187, 249, 0.28) 50%, rgba(56, 249, 215, 0.36) 100%);
             box-shadow:
-                0 10px 28px rgba(0, 245, 212, 0.24),
-                inset 0 1px 0 rgba(255, 255, 255, 0.45);
+                0 10px 30px rgba(0, 245, 212, 0.26),
+                inset 0 1px 0 rgba(255, 255, 255, 0.48);
             color: #ffffff;
             font-size: 15px;
             font-weight: 900;
@@ -1263,11 +1461,17 @@
             cursor: pointer;
             position: relative;
             overflow: hidden;
-            transition: all 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+            transition: transform 0.24s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.24s;
             display: flex;
             align-items: center;
             justify-content: center;
             gap: 10px;
+            animation: ctaAmbientGlow 3s ease-in-out infinite alternate;
+        }
+
+        @keyframes ctaAmbientGlow {
+            0% { box-shadow: 0 10px 26px rgba(0, 245, 212, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.45); }
+            100% { box-shadow: 0 14px 38px rgba(0, 245, 212, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.65); }
         }
 
         .upgrade-cta::before {
@@ -1277,9 +1481,9 @@
             left: -120%;
             width: 60%;
             height: 100%;
-            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.35), transparent);
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.42), transparent);
             transform: skewX(-22deg);
-            animation: ctaSweep 3.4s infinite;
+            animation: ctaSweep 3.2s infinite;
         }
 
         @keyframes ctaSweep {
@@ -1289,20 +1493,21 @@
         }
 
         .upgrade-cta:hover:not(:disabled) {
-            transform: translateY(-2px);
+            transform: translateY(-3px) scale(1.015);
             box-shadow:
-                0 14px 36px rgba(0, 245, 212, 0.38),
-                inset 0 1px 0 rgba(255, 255, 255, 0.6);
+                0 16px 42px rgba(0, 245, 212, 0.48),
+                inset 0 1px 0 rgba(255, 255, 255, 0.7);
         }
 
         .upgrade-cta:active:not(:disabled) {
-            transform: translateY(1px);
+            transform: translateY(1px) scale(0.985);
         }
 
         .upgrade-cta:disabled {
             opacity: 0.42;
             cursor: not-allowed;
             filter: grayscale(0.65);
+            animation: none;
         }
 
         .upgrade-cta:disabled::before {
@@ -1315,9 +1520,9 @@
         .modal-overlay {
             position: fixed;
             inset: 0;
-            background: rgba(2, 9, 16, 0.82);
-            backdrop-filter: blur(14px);
-            -webkit-backdrop-filter: blur(14px);
+            background: rgba(2, 9, 16, 0.84);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
             display: none;
             align-items: center;
             justify-content: center;
@@ -1327,7 +1532,7 @@
 
         .modal-overlay.open {
             display: flex;
-            animation: fadeModal 0.22s ease-out;
+            animation: fadeModal 0.25s ease-out;
         }
 
         @keyframes fadeModal {
@@ -1337,15 +1542,27 @@
 
         .hub-modal {
             width: 100%;
-            max-width: 960px;
+            max-width: 980px;
             max-height: 88vh;
-            background: rgba(8, 22, 34, 0.95);
-            border: 1px solid rgba(0, 245, 212, 0.32);
-            border-radius: 26px;
-            box-shadow: 0 28px 70px rgba(0, 0, 0, 0.72), inset 0 1px 0 rgba(255, 255, 255, 0.2);
+            background: rgba(8, 22, 34, 0.96);
+            border: 1px solid rgba(0, 245, 212, 0.36);
+            border-radius: 28px;
+            box-shadow: 0 32px 80px rgba(0, 0, 0, 0.78), inset 0 1px 0 rgba(255, 255, 255, 0.24);
             display: flex;
             flex-direction: column;
             overflow: hidden;
+            animation: modalPopIn 0.32s cubic-bezier(0.16, 1, 0.3, 1) both;
+        }
+
+        @keyframes modalPopIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px) scale(0.95);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
         }
 
         .modal-top {
@@ -1358,12 +1575,9 @@
         }
 
         .modal-title {
-            font-size: 17px;
-            font-weight: 900;
+            font-size: 18px;
+            font-weight: 800;
             color: #ffffff;
-            display: flex;
-            align-items: center;
-            gap: 10px;
         }
 
         .close-modal-btn {
@@ -1372,264 +1586,103 @@
             border-radius: 12px;
             border: 1px solid rgba(255, 255, 255, 0.14);
             background: rgba(255, 255, 255, 0.06);
-            color: #ffffff;
+            color: var(--text-muted);
             font-size: 20px;
             cursor: pointer;
             display: flex;
             align-items: center;
             justify-content: center;
-            transition: all 0.2s;
+            transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), background 0.2s, color 0.2s;
         }
 
         .close-modal-btn:hover {
-            border-color: var(--aero-red);
-            color: var(--aero-red);
+            background: rgba(255, 77, 109, 0.2);
+            border-color: rgba(255, 77, 109, 0.5);
+            color: #ffffff;
+            transform: rotate(90deg);
         }
 
         .modal-body {
             padding: 20px 24px 24px;
             overflow-y: auto;
-            flex: 1;
             display: flex;
             flex-direction: column;
             gap: 18px;
         }
 
-        /* Сетка выбора цели / админ-выдачи */
-        .catalog-grid {
+        /* Кейсы */
+        .cases-cards {
             display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(156px, 1fr));
+            grid-template-columns: repeat(4, 1fr);
             gap: 12px;
         }
 
-        .cat-card {
+        .case-box {
             background: rgba(14, 34, 52, 0.72);
-            border: 1px solid rgba(255, 255, 255, 0.1);
-            border-radius: 18px;
-            padding: 12px 10px;
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            border-radius: 20px;
+            padding: 16px 12px;
             display: flex;
             flex-direction: column;
             align-items: center;
             text-align: center;
-            gap: 7px;
-            transition: all 0.2s ease;
+            gap: 8px;
+            transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1), border-color 0.25s, box-shadow 0.25s;
         }
 
-        .cat-card:hover {
-            transform: translateY(-3px);
+        .case-box:hover {
+            transform: translateY(-4px);
             border-color: var(--aero-cyan);
-            background: rgba(20, 46, 68, 0.85);
+            box-shadow: 0 12px 26px rgba(0, 245, 212, 0.2);
         }
 
-        .cat-card.is-target {
-            border-color: var(--aero-cyan);
-            box-shadow: 0 0 0 1px var(--aero-cyan), 0 8px 20px rgba(0, 245, 212, 0.2);
-        }
-
-        .cat-img {
+        .case-box img {
             width: 68px;
             height: 68px;
-            border-radius: 14px;
-            background: rgba(0, 0, 0, 0.36);
-            border: 1px solid rgba(255, 255, 255, 0.08);
-            padding: 6px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-        }
-
-        .cat-img img {
-            width: 100%;
-            height: 100%;
             object-fit: contain;
+            filter: drop-shadow(0 8px 16px rgba(0, 0, 0, 0.6));
+            transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
         }
 
-        .cat-btns {
-            display: flex;
-            gap: 6px;
+        .case-box:hover img {
+            transform: scale(1.1) rotate(-3deg);
+        }
+
+        .case-open-btn {
             width: 100%;
-            margin-top: 2px;
-        }
-
-        .cat-btn {
-            flex: 1;
-            padding: 7px 6px;
-            border-radius: 9px;
-            font-size: 11px;
-            font-weight: 800;
-            cursor: pointer;
-            border: 1px solid rgba(0, 245, 212, 0.35);
-            background: rgba(0, 245, 212, 0.14);
-            color: var(--aero-cyan);
-            transition: all 0.15s;
-        }
-
-        .cat-btn:hover {
-            background: rgba(0, 245, 212, 0.28);
-            color: #ffffff;
-        }
-
-        .cat-btn.gold {
-            border-color: rgba(255, 209, 102, 0.42);
-            background: rgba(255, 209, 102, 0.15);
-            color: var(--aero-gold);
-        }
-
-        .cat-btn.gold:hover {
-            background: rgba(255, 209, 102, 0.3);
-            color: #ffffff;
-        }
-
-        /* Блок выдачи баланса в Админ-панели */
-        .admin-balance-box {
-            background: rgba(12, 30, 46, 0.72);
-            border: 1px solid rgba(255, 209, 102, 0.28);
-            border-radius: 20px;
-            padding: 18px;
-            display: flex;
-            flex-direction: column;
-            gap: 12px;
-        }
-
-        .admin-balance-row {
-            display: flex;
-            gap: 10px;
-            flex-wrap: wrap;
-        }
-
-        .admin-input {
-            flex: 1;
-            min-width: 160px;
-            padding: 11px 14px;
+            padding: 9px 10px;
             border-radius: 12px;
-            border: 1px solid rgba(255, 255, 255, 0.16);
-            background: rgba(4, 14, 22, 0.75);
-            color: #ffffff;
-            font-family: 'JetBrains Mono', monospace;
-            font-size: 15px;
-            font-weight: 800;
-            outline: none;
-            user-select: text;
-        }
-
-        .admin-input:focus {
-            border-color: var(--aero-gold);
-            box-shadow: 0 0 0 3px rgba(255, 209, 102, 0.16);
-        }
-
-        .admin-action-btn {
-            padding: 11px 18px;
-            border-radius: 12px;
-            border: 1px solid rgba(255, 209, 102, 0.5);
-            background: linear-gradient(135deg, rgba(255, 209, 102, 0.26), rgba(0, 245, 212, 0.2));
+            border: 1px solid rgba(0, 245, 212, 0.48);
+            background: linear-gradient(135deg, rgba(0, 245, 212, 0.26), rgba(0, 187, 249, 0.18));
             color: #ffffff;
             font-size: 12px;
             font-weight: 800;
             cursor: pointer;
-            transition: all 0.2s;
+            transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), background 0.2s;
         }
 
-        .admin-action-btn:hover {
-            transform: translateY(-1px);
-            box-shadow: 0 6px 18px rgba(255, 209, 102, 0.25);
+        .case-open-btn:hover:not(:disabled) {
+            background: rgba(0, 245, 212, 0.36);
+            transform: scale(1.03);
         }
 
-        .admin-presets {
-            display: flex;
-            gap: 8px;
-            flex-wrap: wrap;
-        }
-
-        /* Кейсы и Рулетка */
-        .cases-cards {
-            display: grid;
-            grid-template-columns: repeat(3, 1fr);
-            gap: 14px;
-        }
-
-        .case-tier-card {
-            background: linear-gradient(180deg, rgba(16, 40, 60, 0.76) 0%, rgba(8, 22, 34, 0.88) 100%);
-            border: 1px solid rgba(255, 255, 255, 0.14);
-            border-radius: 20px;
-            padding: 18px 16px;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            text-align: center;
-            gap: 10px;
-            transition: all 0.22s ease;
-        }
-
-        .case-tier-card:hover {
-            transform: translateY(-3px);
-            border-color: var(--aero-cyan);
-            box-shadow: 0 12px 28px rgba(0, 0, 0, 0.45);
-        }
-
-        .case-preview-img {
-            width: 82px;
-            height: 82px;
-            object-fit: contain;
-            filter: drop-shadow(0 8px 16px rgba(0, 0, 0, 0.55));
-        }
-
-        .open-case-btn {
-            width: 100%;
-            padding: 11px 14px;
-            border-radius: 12px;
-            border: 1px solid var(--aero-cyan);
-            background: rgba(0, 245, 212, 0.16);
-            color: #ffffff;
-            font-size: 13px;
-            font-weight: 800;
-            cursor: pointer;
-            transition: all 0.2s;
-        }
-
-        .open-case-btn:hover:not(:disabled) {
-            background: rgba(0, 245, 212, 0.32);
-        }
-
-        .open-case-btn:disabled {
-            opacity: 0.45;
+        .case-open-btn:disabled {
+            opacity: 0.4;
             cursor: not-allowed;
         }
 
         .roulette-viewport {
             position: relative;
-            width: 100%;
-            height: 136px;
+            height: 128px;
             border-radius: 18px;
-            background: rgba(3, 10, 18, 0.85);
-            border: 1px solid rgba(0, 245, 212, 0.32);
+            background: rgba(3, 10, 18, 0.9);
+            border: 1px solid rgba(0, 245, 212, 0.3);
             overflow: hidden;
             display: flex;
             align-items: center;
-            box-shadow: inset 0 0 30px rgba(0, 0, 0, 0.8);
         }
 
-        .roulette-viewport::before,
-        .roulette-viewport::after {
-            content: '';
-            position: absolute;
-            top: 0;
-            bottom: 0;
-            width: 70px;
-            z-index: 4;
-            pointer-events: none;
-        }
-
-        .roulette-viewport::before {
-            left: 0;
-            background: linear-gradient(90deg, rgba(4, 12, 20, 0.96), transparent);
-        }
-
-        .roulette-viewport::after {
-            right: 0;
-            background: linear-gradient(-90deg, rgba(4, 12, 20, 0.96), transparent);
-        }
-
-        .roulette-center-line {
+        .roulette-pin {
             position: absolute;
             top: 0;
             bottom: 0;
@@ -1649,63 +1702,376 @@
             will-change: transform;
         }
 
-        .roulette-item {
-            width: 106px;
-            height: 112px;
+        .roulette-cell {
+            width: 104px;
+            height: 104px;
             flex-shrink: 0;
             border-radius: 14px;
-            background: rgba(14, 34, 52, 0.8);
-            border: 1px solid rgba(255, 255, 255, 0.12);
-            border-bottom: 3px solid var(--aero-cyan);
-            padding: 8px 6px;
+            background: rgba(14, 34, 52, 0.88);
+            border: 1px solid rgba(255, 255, 255, 0.14);
             display: flex;
             flex-direction: column;
             align-items: center;
             justify-content: center;
-            gap: 5px;
+            gap: 4px;
+            padding: 6px;
             text-align: center;
         }
 
-        .roulette-item img {
+        .roulette-cell img {
             width: 50px;
             height: 50px;
             object-fit: contain;
         }
 
-        .floating-coin-pop {
-            position: fixed;
-            font-family: 'JetBrains Mono', monospace;
-            font-size: 16px;
-            font-weight: 900;
-            color: var(--aero-gold);
-            text-shadow: 0 2px 10px rgba(0, 0, 0, 0.8);
-            pointer-events: none;
-            z-index: 200;
-            animation: floatUpFade 1.1s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        /* Каталог выбора цели */
+        .catalog-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(156px, 1fr));
+            gap: 12px;
         }
 
-        @keyframes floatUpFade {
-            0% { opacity: 1; transform: translateY(0) scale(0.9); }
-            100% { opacity: 0; transform: translateY(-48px) scale(1.15); }
+        .cat-card {
+            background: rgba(12, 30, 46, 0.72);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            border-radius: 18px;
+            padding: 12px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            gap: 8px;
+            transition: transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1), border-color 0.2s, box-shadow 0.2s;
+        }
+
+        .cat-card:hover {
+            transform: translateY(-3px);
+            border-color: var(--aero-cyan);
+            box-shadow: 0 10px 22px rgba(0, 245, 212, 0.16);
+        }
+
+        .cat-card img {
+            width: 64px;
+            height: 64px;
+            object-fit: contain;
+            filter: drop-shadow(0 6px 12px rgba(0, 0, 0, 0.55));
+        }
+
+        .cat-action-btn {
+            width: 100%;
+            padding: 7px 8px;
+            border-radius: 10px;
+            border: 1px solid rgba(0, 245, 212, 0.4);
+            background: rgba(0, 245, 212, 0.14);
+            color: var(--aero-cyan);
+            font-size: 11px;
+            font-weight: 800;
+            cursor: pointer;
+            transition: background 0.18s, color 0.18s;
+        }
+
+        .cat-action-btn:hover {
+            background: rgba(0, 245, 212, 0.3);
+            color: #ffffff;
         }
 
         /* =========================================================
-           10. АДАПТИВНОСТЬ
+           10. АДМИН-ПАНЕЛЬ (3 РАЗДЕЛА + WINDOWS CMD КОНСОЛЬ)
            ========================================================= */
-        @media (max-width: 1240px) {
+        .admin-tabs {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            padding-bottom: 12px;
+        }
+
+        .admin-tab-btn {
+            padding: 10px 18px;
+            border-radius: 12px;
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            background: rgba(255, 255, 255, 0.05);
+            color: var(--text-muted);
+            font-size: 12px;
+            font-weight: 800;
+            letter-spacing: 0.06em;
+            text-transform: uppercase;
+            cursor: pointer;
+            transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), background 0.2s, border-color 0.2s, color 0.2s;
+        }
+
+        .admin-tab-btn:hover {
+            color: #ffffff;
+            background: rgba(255, 255, 255, 0.1);
+            transform: translateY(-1px);
+        }
+
+        .admin-tab-btn.active {
+            background: linear-gradient(135deg, rgba(255, 209, 102, 0.26), rgba(0, 245, 212, 0.18));
+            border-color: rgba(255, 209, 102, 0.6);
+            color: var(--aero-gold);
+            box-shadow: 0 0 18px rgba(255, 209, 102, 0.2);
+        }
+
+        .admin-section {
+            background: rgba(14, 34, 52, 0.65);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 18px;
+            padding: 18px;
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+
+        .admin-section-title {
+            font-size: 13px;
+            font-weight: 800;
+            color: var(--aero-gold);
+            letter-spacing: 0.05em;
+            text-transform: uppercase;
+        }
+
+        .admin-balance-row {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+
+        .admin-input {
+            padding: 11px 14px;
+            border-radius: 12px;
+            border: 1px solid rgba(255, 255, 255, 0.16);
+            background: rgba(4, 14, 22, 0.78);
+            color: #ffffff;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 13px;
+            font-weight: 700;
+            outline: none;
+            min-width: 170px;
+        }
+
+        .admin-input:focus {
+            border-color: var(--aero-gold);
+        }
+
+        .admin-preset-btn {
+            padding: 10px 14px;
+            border-radius: 12px;
+            border: 1px solid rgba(255, 209, 102, 0.36);
+            background: rgba(255, 209, 102, 0.14);
+            color: var(--aero-gold);
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 12px;
+            font-weight: 800;
+            cursor: pointer;
+            transition: transform 0.18s cubic-bezier(0.34, 1.56, 0.64, 1), background 0.18s, color 0.18s;
+        }
+
+        .admin-preset-btn:hover {
+            background: rgba(255, 209, 102, 0.3);
+            color: #ffffff;
+            transform: translateY(-1px);
+        }
+
+        .admin-give-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(154px, 1fr));
+            gap: 10px;
+            max-height: 410px;
+            overflow-y: auto;
+            padding-right: 4px;
+        }
+
+        .admin-give-grid::-webkit-scrollbar {
+            width: 5px;
+        }
+
+        .admin-give-grid::-webkit-scrollbar-thumb {
+            background: rgba(255, 209, 102, 0.4);
+            border-radius: 99px;
+        }
+
+        .admin-item-card {
+            background: rgba(8, 22, 34, 0.86);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            border-radius: 16px;
+            padding: 10px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            gap: 6px;
+            transition: border-color 0.2s, transform 0.2s;
+        }
+
+        .admin-item-card:hover {
+            border-color: rgba(0, 245, 212, 0.45);
+            transform: translateY(-2px);
+        }
+
+        .admin-item-card img {
+            width: 52px;
+            height: 52px;
+            object-fit: contain;
+        }
+
+        .admin-give-btns {
+            display: flex;
+            gap: 5px;
+            width: 100%;
+        }
+
+        .admin-give-btn {
+            flex: 1;
+            padding: 6px 4px;
+            border-radius: 8px;
+            border: 1px solid rgba(0, 245, 212, 0.4);
+            background: rgba(0, 245, 212, 0.16);
+            color: var(--aero-cyan);
+            font-size: 11px;
+            font-weight: 800;
+            cursor: pointer;
+            transition: background 0.18s, color 0.18s;
+        }
+
+        .admin-give-btn:hover {
+            background: rgba(0, 245, 212, 0.34);
+            color: #ffffff;
+        }
+
+        /* Окно в стиле Windows CMD */
+        .cmd-window {
+            background: #0c0c0c;
+            border: 1px solid #3c3c3c;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 18px 42px rgba(0, 0, 0, 0.85);
+            font-family: 'JetBrains Mono', Consolas, 'Courier New', monospace;
+            user-select: text;
+        }
+
+        .cmd-titlebar {
+            background: #1f1f1f;
+            border-bottom: 1px solid #333333;
+            padding: 8px 12px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            color: #cccccc;
+            font-size: 12px;
+            user-select: none;
+        }
+
+        .cmd-title-left {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .cmd-icon-box {
+            background: #000000;
+            border: 1px solid #666666;
+            color: #ffffff;
+            font-size: 10px;
+            font-weight: 800;
+            padding: 1px 4px;
+            line-height: 1.1;
+        }
+
+        .cmd-win-controls {
+            display: flex;
+            gap: 12px;
+            font-size: 12px;
+            color: #999999;
+        }
+
+        .cmd-screen {
+            padding: 14px 16px;
+            height: 360px;
+            overflow-y: auto;
+            color: #cccccc;
+            font-size: 12.5px;
+            line-height: 1.65;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .cmd-screen::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        .cmd-screen::-webkit-scrollbar-track {
+            background: #0c0c0c;
+        }
+
+        .cmd-screen::-webkit-scrollbar-thumb {
+            background: #3a3a3a;
+        }
+
+        .cmd-header-text {
+            color: #9a9a9a;
+            margin-bottom: 8px;
+        }
+
+        .cmd-log-line {
+            color: #e5e5e5;
+            word-break: break-word;
+        }
+
+        .cmd-log-line .cmd-time {
+            color: #76c893;
+        }
+
+        .cmd-log-line .cmd-br {
+            color: #4cc9f0;
+            font-weight: 700;
+        }
+
+        .cmd-log-line .cmd-cost {
+            color: #ffd166;
+            font-weight: 700;
+        }
+
+        .cmd-log-line .cmd-tag-admin {
+            color: #f77f00;
+        }
+
+        .cmd-log-line .cmd-tag-lose {
+            color: #ff4d6d;
+        }
+
+        .cmd-cursor-line {
+            margin-top: 6px;
+            color: #cccccc;
+        }
+
+        .cmd-cursor {
+            display: inline-block;
+            width: 8px;
+            height: 14px;
+            background: #cccccc;
+            vertical-align: middle;
+            animation: cmdBlink 1s steps(1) infinite;
+        }
+
+        @keyframes cmdBlink {
+            50% { opacity: 0; }
+        }
+
+        /* =========================================================
+           11. АДАПТИВНОСТЬ
+           ========================================================= */
+        @media (max-width: 1180px) {
             .main-grid {
                 grid-template-columns: 1fr;
             }
-            .arena-panel {
-                order: 1;
-                min-height: auto;
-            }
             .inventory-panel {
-                order: 2;
-                height: 430px;
+                height: 440px;
             }
-            .inventory-grid {
-                grid-template-columns: repeat(auto-fill, minmax(112px, 1fr));
+            .cases-cards {
+                grid-template-columns: repeat(2, 1fr);
             }
         }
 
@@ -1718,7 +2084,7 @@
                 grid-template-columns: 1fr;
                 justify-items: center;
             }
-            .energy-bridge {
+            .plasma-bridge {
                 display: none;
             }
             .pedestal-card {
@@ -1765,6 +2131,12 @@
     </style>
 </head>
 <body>
+
+    <div class="ambient-orbs">
+        <div class="orb orb-1"></div>
+        <div class="orb orb-2"></div>
+        <div class="orb orb-3"></div>
+    </div>
 
     <canvas id="aero-canvas"></canvas>
 
@@ -1822,23 +2194,21 @@
             <div class="inventory-grid" id="inventory-grid"></div>
         </aside>
 
-        <!-- Правая панель: Перетаскиваемая Зона Апгрейда -->
+        <!-- Правая панель: Жёстко зафиксированная Зона Апгрейда -->
         <section class="arena-panel prism-panel" id="arena-panel">
             <div class="arena-top">
-                <div style="display: flex; align-items: center; gap: 8px;">
-                    <div class="drag-grip" title="Зажмите зону апгрейда и перетащите в любое место">
-                        <span class="drag-dots">⋮⋮</span>
-                        <span>Зона апгрейда</span>
-                    </div>
-                    <button class="reset-pos-btn" id="reset-pos-btn" onclick="resetArenaPosition()">↺ Вернуть</button>
-                </div>
-
                 <div class="status-toast" id="status-toast">Выберите брейнрота слева для запуска</div>
             </div>
 
             <!-- 3-колоночная сцена -->
             <div class="stage-grid">
-                <div class="energy-bridge"></div>
+                <div class="plasma-bridge">
+                    <svg class="plasma-svg" viewBox="0 0 400 28" preserveAspectRatio="none">
+                        <line x1="0" y1="14" x2="400" y2="14" class="plasma-base-line"></line>
+                        <circle cx="0" cy="14" r="4.5" class="plasma-photon"></circle>
+                        <circle cx="0" cy="14" r="3.5" class="plasma-photon delay-2"></circle>
+                    </svg>
+                </div>
 
                 <!-- Левый пьедестал -->
                 <div class="pedestal-card" id="source-pedestal">
@@ -1865,9 +2235,11 @@
 
                 <!-- Центр: Колесо шансов -->
                 <div class="reactor-wrap">
+                    <div class="reactor-halo"></div>
                     <div class="shockwave-ring" id="shockwave-ring"></div>
+                    <div class="shockwave-ring second" id="shockwave-ring-2"></div>
 
-                    <div class="reactor-chassis">
+                    <div class="reactor-chassis" id="reactor-chassis">
                         <svg class="reactor-svg" viewBox="0 0 316 316">
                             <defs>
                                 <linearGradient id="aeroSectorGrad" x1="0%" y1="0%" x2="100%" y2="100%">
@@ -1892,7 +2264,7 @@
                         <div class="reactor-hub" id="reactor-hub">
                             <div class="hub-kicker" id="hub-kicker">ШАНС УСПЕХА</div>
                             <div class="hub-chance" id="hub-chance">50.0%</div>
-                            <div class="hub-mult" id="hub-mult">x1.84</div>
+                            <div class="hub-mult" id="hub-mult">x1.92</div>
                         </div>
                     </div>
                 </div>
@@ -1932,7 +2304,7 @@
                     <div class="deck-block">
                         <div class="deck-label-row">
                             <span>Пресеты множителя</span>
-                            <span id="deck-mult-readout" style="color: var(--aero-cyan); font-family: 'JetBrains Mono', monospace;">x1.84</span>
+                            <span id="deck-mult-readout" style="color: var(--aero-cyan); font-family: 'JetBrains Mono', monospace;">x1.92</span>
                         </div>
                         <div class="pill-selector" id="mult-pills">
                             <button class="p-opt" data-mode="mult" data-val="1.5">x1.5</button>
@@ -1960,7 +2332,7 @@
 
                 <div class="slider-row">
                     <span style="font-size: 11px; font-weight: 700; color: var(--text-muted); white-space: nowrap;">Точный шанс:</span>
-                    <input type="range" class="aero-range" id="chance-slider" min="1" max="85" step="1" value="50" oninput="handleSliderInput(this.value)">
+                    <input type="range" class="aero-range" id="chance-slider" min="1" max="95" step="1" value="50" oninput="handleSliderInput(this.value)">
                     <span id="slider-val-tag" style="font-family: 'JetBrains Mono', monospace; font-size: 12px; font-weight: 800; color: var(--aero-cyan); min-width: 44px; text-align: right;">50%</span>
                 </div>
 
@@ -1970,7 +2342,7 @@
                     </button>
 
                     <button class="upgrade-cta" id="upgrade-btn" onclick="launchUpgrade()" disabled>
-                        <span>Апгрейд</span>
+                        <span>ПРОКАЧАТЬ</span>
                     </button>
                 </div>
             </div>
@@ -1991,65 +2363,37 @@
 
     <script>
         /* =========================================================
-           0. СТРОГАЯ БЛОКИРОВКА ПРИБЛИЖЕНИЯ (ANTI-ZOOM)
-           ========================================================= */
-        document.addEventListener('gesturestart', e => e.preventDefault(), { passive: false });
-        document.addEventListener('gesturechange', e => e.preventDefault(), { passive: false });
-        document.addEventListener('gestureend', e => e.preventDefault(), { passive: false });
-
-        document.addEventListener('wheel', e => {
-            if (e.ctrlKey || e.metaKey) {
-                e.preventDefault();
-            }
-        }, { passive: false });
-
-        document.addEventListener('keydown', e => {
-            if ((e.ctrlKey || e.metaKey) && (e.key === '+' || e.key === '-' || e.key === '=' || e.key === '0')) {
-                e.preventDefault();
-            }
-        });
-
-        document.addEventListener('touchmove', e => {
-            if (e.touches && e.touches.length > 1) {
-                e.preventDefault();
-            }
-        }, { passive: false });
-
-        let lastTouchEndTime = 0;
-        document.addEventListener('touchend', e => {
-            const now = Date.now();
-            if (now - lastTouchEndTime <= 280) {
-                e.preventDefault();
-            }
-            lastTouchEndTime = now;
-        }, { passive: false });
-
-        /* =========================================================
-           1. БАЗА ИЗ 22 БРЕЙНРОТОВ И КЕЙСОВ (БЕЗ РЕДКОСТЕЙ)
+           1. БАЗА ИЗ 28 БРЕЙНРОТОВ И КЕЙСОВ (RTP 96%)
            ========================================================= */
         const BRAINROTS = [
-            { id: 'la_grande',    name: 'La Grande Combination', price: 4,   img: 'https://github.com/forerer-afk/brainroterX/blob/main/lagrande.webp?raw=true' },
-            { id: 'nuclearo',     name: 'Nuclearo Dinasauro',    price: 8,   img: 'https://github.com/forerer-afk/brainroterX/blob/main/nuclearo.png?raw=true' },
-            { id: 'tang_tang',    name: 'Tang Tang Keletang',    price: 12,  img: 'https://github.com/forerer-afk/brainroterX/blob/main/tangtang.png?raw=true' },
-            { id: 'tictac',       name: 'TicTac Sahur',          price: 15,  img: 'https://github.com/forerer-afk/brainroterX/blob/main/tictacsahur.png?raw=true' },
-            { id: 'ventoliero',   name: 'Ventoliero Pavonero',   price: 21,  img: 'https://github.com/forerer-afk/brainroterX/blob/main/ventolieropavlino.png?raw=true' },
-            { id: 'orcaledon',    name: 'Orcaledon',             price: 25,  img: 'https://github.com/forerer-afk/brainroterX/blob/main/orcaledon.png?raw=true' },
-            { id: 'puggy',        name: 'Money Money Puggy',     price: 29,  img: 'https://github.com/forerer-afk/brainroterX/blob/main/moneymoneypuggy.png?raw=true' },
-            { id: 'lavadarito',   name: 'Lavadarito Spinito',    price: 34,  img: 'https://github.com/forerer-afk/brainroterX/blob/main/lavadorito.png?raw=true' },
-            { id: 'la_jolly',     name: 'La Jolly Grande',       price: 41,  img: 'https://github.com/forerer-afk/brainroterX/blob/main/lajollygrande.png?raw=true' },
-            { id: 'garama',       name: 'Garama and Madundung',  price: 46,  img: 'https://github.com/forerer-afk/brainroterX/blob/main/garama.png?raw=true' },
-            { id: 'gold_gold',    name: 'Gold Gold Gold',        price: 51,  img: 'https://github.com/forerer-afk/brainroterX/blob/main/goldgoldgold.png?raw=true' },
-            { id: 'boppin_bunny', name: 'Boppin Bunny',          price: 58,  img: 'https://github.com/forerer-afk/brainroterX/blob/main/bupinbani.png?raw=true' },
-            { id: 'burguro',      name: 'Burguro and Fryuro',    price: 69,  img: 'https://github.com/forerer-afk/brainroterX/blob/main/burguru.png?raw=true' },
-            { id: 'pegasus',      name: 'Celestial Pegasus',     price: 81,  img: 'https://github.com/forerer-afk/brainroterX/blob/main/celestialpegasus.png?raw=true' },
-            { id: 'capitano',     name: 'Capitano Moby',         price: 102, img: 'https://github.com/forerer-afk/brainroterX/blob/main/capitano.png?raw=true' },
-            { id: 'cerberus',     name: 'Cerberus',              price: 131, img: 'https://github.com/forerer-afk/brainroterX/blob/main/cerberus.png?raw=true' },
-            { id: 'cooki_milki',  name: 'Cooki and Milki',       price: 159, img: 'https://github.com/forerer-afk/brainroterX/blob/main/cookiandmilki.png?raw=true' },
-            { id: 'jolly_sahur',  name: 'Jolly Jolly Sahur',     price: 201, img: 'https://github.com/forerer-afk/brainroterX/blob/main/jollyjollysahur.png?raw=true' },
-            { id: 'los_amigos',   name: 'Los Amigos',            price: 241, img: 'https://github.com/forerer-afk/brainroterX/blob/main/losamigos.png?raw=true' },
-            { id: 'rico_dinero',  name: 'Rico Dinero',           price: 290, img: 'https://github.com/forerer-afk/brainroterX/blob/main/ricodinero2.png?raw=true' },
-            { id: 'steakini',     name: 'Steakini Fattini',      price: 340, img: 'https://github.com/forerer-afk/brainroterX/blob/main/stekinifatini.png?raw=true' },
-            { id: 'la_casa_boo',  name: 'La Casa Boo',           price: 410, img: 'https://github.com/forerer-afk/brainroterX/blob/main/lacasaboo2.png?raw=true' }
+            { id: 'la_grande',    name: 'La Grande Combination', price: 4,    img: 'https://github.com/forerer-afk/brainroterX/blob/main/lagrande.webp?raw=true' },
+            { id: 'nuclearo',     name: 'Nuclearo Dinasauro',    price: 8,    img: 'https://github.com/forerer-afk/brainroterX/blob/main/nuclearo.png?raw=true' },
+            { id: 'tang_tang',    name: 'Tang Tang Keletang',    price: 12,   img: 'https://github.com/forerer-afk/brainroterX/blob/main/tangtang.png?raw=true' },
+            { id: 'tictac',       name: 'TicTac Sahur',          price: 15,   img: 'https://github.com/forerer-afk/brainroterX/blob/main/tictacsahur.png?raw=true' },
+            { id: 'ventoliero',   name: 'Ventoliero Pavonero',   price: 21,   img: 'https://github.com/forerer-afk/brainroterX/blob/main/ventolieropavlino.png?raw=true' },
+            { id: 'orcaledon',    name: 'Orcaledon',             price: 25,   img: 'https://github.com/forerer-afk/brainroterX/blob/main/orcaledon.png?raw=true' },
+            { id: 'puggy',        name: 'Money Money Puggy',     price: 29,   img: 'https://github.com/forerer-afk/brainroterX/blob/main/moneymoneypuggy.png?raw=true' },
+            { id: 'lavadarito',   name: 'Lavadarito Spinito',    price: 34,   img: 'https://github.com/forerer-afk/brainroterX/blob/main/lavadorito.png?raw=true' },
+            { id: 'la_jolly',     name: 'La Jolly Grande',       price: 41,   img: 'https://github.com/forerer-afk/brainroterX/blob/main/lajollygrande.png?raw=true' },
+            { id: 'garama',       name: 'Garama and Madundung',  price: 46,   img: 'https://github.com/forerer-afk/brainroterX/blob/main/garama.png?raw=true' },
+            { id: 'gold_gold',    name: 'Gold Gold Gold',        price: 51,   img: 'https://github.com/forerer-afk/brainroterX/blob/main/goldgoldgold.png?raw=true' },
+            { id: 'boppin_bunny', name: 'Boppin Bunny',          price: 58,   img: 'https://github.com/forerer-afk/brainroterX/blob/main/bupinbani.png?raw=true' },
+            { id: 'burguro',      name: 'Burguro and Fryuro',    price: 69,   img: 'https://github.com/forerer-afk/brainroterX/blob/main/burguru.png?raw=true' },
+            { id: 'pegasus',      name: 'Celestial Pegasus',     price: 81,   img: 'https://github.com/forerer-afk/brainroterX/blob/main/celestialpegasus.png?raw=true' },
+            { id: 'capitano',     name: 'Capitano Moby',         price: 102,  img: 'https://github.com/forerer-afk/brainroterX/blob/main/capitano.png?raw=true' },
+            { id: 'cerberus',     name: 'Cerberus',              price: 131,  img: 'https://github.com/forerer-afk/brainroterX/blob/main/cerberus.png?raw=true' },
+            { id: 'cooki_milki',  name: 'Cooki and Milki',       price: 159,  img: 'https://github.com/forerer-afk/brainroterX/blob/main/cookiandmilki.png?raw=true' },
+            { id: 'jolly_sahur',  name: 'Jolly Jolly Sahur',     price: 201,  img: 'https://github.com/forerer-afk/brainroterX/blob/main/jollyjollysahur.png?raw=true' },
+            { id: 'los_amigos',   name: 'Los Amigos',            price: 241,  img: 'https://github.com/forerer-afk/brainroterX/blob/main/losamigos.png?raw=true' },
+            { id: 'rico_dinero',  name: 'Rico Dinero',           price: 290,  img: 'https://github.com/forerer-afk/brainroterX/blob/main/ricodinero2.png?raw=true' },
+            { id: 'steakini',     name: 'Steakini Fattini',      price: 340,  img: 'https://github.com/forerer-afk/brainroterX/blob/main/stekinifatini.png?raw=true' },
+            { id: 'la_casa_boo',  name: 'La Casa Boo',           price: 410,  img: 'https://github.com/forerer-afk/brainroterX/blob/main/lacasaboo2.png?raw=true' },
+            { id: 'duggy_bros',   name: 'Duggy Bros',            price: 610,  img: 'https://github.com/forerer-afk/brainroterX/blob/main/Duggy_Bros.webp?raw=true' },
+            { id: 'grabatron',    name: 'Grabatron',             price: 721,  img: 'https://github.com/forerer-afk/brainroterX/blob/main/grebatron.png?raw=true' },
+            { id: 'dragon_can',   name: 'Dragon Cannelloni',     price: 891,  img: 'https://github.com/forerer-afk/brainroterX/blob/main/dragoncannelloni.png?raw=true' },
+            { id: 'ginger_gerat', name: 'Ginger Gerat',          price: 1001, img: 'https://github.com/forerer-afk/brainroterX/blob/main/gingergerat.png?raw=true' },
+            { id: 'jelly_moby',   name: 'Jelly Moby',            price: 1201, img: 'https://github.com/forerer-afk/brainroterX/blob/main/jellymoby.png?raw=true' },
+            { id: 'kraken',       name: 'Kraken',                price: 1541, img: 'https://github.com/forerer-afk/brainroterX/blob/main/kraken.png.webp?raw=true' }
         ];
 
         const CASE_TIERS = [
@@ -2057,7 +2401,7 @@
                 id: 'basic',
                 name: 'Базовый Кейс',
                 price: 15,
-                desc: 'Брейнроты от 4c до 69c',
+                desc: '4c — 69c (RTP 96%)',
                 cover: BRAINROTS[3].img,
                 minPrice: 4,
                 maxPrice: 69
@@ -2066,28 +2410,38 @@
                 id: 'premium',
                 name: 'Премиум Кейс',
                 price: 65,
-                desc: 'Брейнроты от 29c до 241c',
+                desc: '29c — 241c (RTP 96%)',
                 cover: BRAINROTS[13].img,
                 minPrice: 29,
                 maxPrice: 241
             },
             {
-                id: 'epic',
-                name: 'Высший Кейс',
+                id: 'mythic',
+                name: 'Мифический Кейс',
                 price: 180,
-                desc: 'Брейнроты от 81c до 410c',
-                cover: BRAINROTS[21].img,
+                desc: '81c — 610c (RTP 96%)',
+                cover: BRAINROTS[22].img,
                 minPrice: 81,
-                maxPrice: 410
+                maxPrice: 610
+            },
+            {
+                id: 'elite',
+                name: 'Легендарный Кейс',
+                price: 450,
+                desc: '241c — 1541c (RTP 96%)',
+                cover: BRAINROTS[27].img,
+                minPrice: 241,
+                maxPrice: 1541
             }
         ];
 
         const MAX_INV = 100;
-        const RTP_FACTOR = 0.92;
-        const SAVE_KEY = 'aero_upgrader_clean_v4';
+        const RTP_FACTOR = 0.96;
+        const SAVE_KEY = 'aero_upgrader_v6_rtp96';
+        const MAX_BRAINROT = BRAINROTS[BRAINROTS.length - 1];
 
         /* =========================================================
-           2. ЭЛЕКТРОННАЯ ФОНОВАЯ МУЗЫКА + ЗВУКОВЫЕ ЭФФЕКТЫ (WEB AUDIO)
+           2. МЕДЛЕННАЯ ГИПНОТИЧНАЯ ЭЛЕКТРОННАЯ МУЗЫКА (95 BPM DOWNTEMPO)
            ========================================================= */
         class AeroElectronicEngine {
             constructor() {
@@ -2095,6 +2449,7 @@
                 this.musicStarted = false;
                 this.step = 0;
                 this.timer = null;
+                this.tensionMode = false;
             }
 
             init() {
@@ -2106,123 +2461,157 @@
                     this.ctx.resume();
                 }
                 if (this.ctx && !this.musicStarted) {
-                    this.startAmbientElectronicMusic();
+                    this.startDowntempoMusic();
                 }
                 return this.ctx;
             }
 
-            startAmbientElectronicMusic() {
-                this.musicStarted = true;
-                // Атмосферная электронная секвенция (118 BPM, 16-е ноты ~127 мс)
-                const bassScale = [55.00, 55.00, 65.41, 73.42, 49.00, 49.00, 65.41, 82.41]; // A1, C2, D2, G1, E2
-                const arpNotes = [
-                    220.00, 261.63, 329.63, 392.00, 440.00, 392.00, 329.63, 261.63,
-                    196.00, 246.94, 293.66, 392.00, 493.88, 392.00, 293.66, 246.94
-                ];
+            setTension(active) {
+                this.tensionMode = active;
+            }
 
-                const stepIntervalMs = 135;
+            startDowntempoMusic() {
+                this.musicStarted = true;
+                // 95 BPM -> 16-я нота = ~158 мс (плавный, глубокий электронный грув)
+                const stepIntervalMs = 158;
+
+                // Глубокая минорная прогрессия (F1 -> Db1 -> Ab1 -> Eb1)
+                const bassRootProgression = [43.65, 34.65, 51.91, 38.89];
+                const arpMelody = [
+                    349.23, 0, 415.30, 523.25, 0, 466.16, 415.30, 0,
+                    349.23, 415.30, 0, 523.25, 622.25, 0, 523.25, 415.30
+                ];
 
                 this.timer = setInterval(() => {
                     if (!this.ctx || this.ctx.state !== 'running') return;
                     const now = this.ctx.currentTime;
                     const s = this.step % 16;
+                    const bar = Math.floor(this.step / 16) % 4;
+                    const rootFreq = bassRootProgression[bar];
+                    const tensionBoost = this.tensionMode ? 1.24 : 1.0;
 
-                    // 1. Мягкая электронная бочка (Kick) на каждую 4-ю долю
-                    if (s % 4 === 0) {
+                    // 1. Мягкий глубокий Kick на 0 и 8 доле
+                    if (s === 0 || s === 8) {
                         const kickOsc = this.ctx.createOscillator();
                         const kickGain = this.ctx.createGain();
                         kickOsc.type = 'sine';
-                        kickOsc.frequency.setValueAtTime(115, now);
-                        kickOsc.frequency.exponentialRampToValueAtTime(36, now + 0.14);
+                        kickOsc.frequency.setValueAtTime(118, now);
+                        kickOsc.frequency.exponentialRampToValueAtTime(34, now + 0.18);
 
-                        kickGain.gain.setValueAtTime(0.11, now);
-                        kickGain.gain.exponentialRampToValueAtTime(0.001, now + 0.16);
+                        kickGain.gain.setValueAtTime(0.14 * tensionBoost, now);
+                        kickGain.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
 
                         kickOsc.connect(kickGain);
                         kickGain.connect(this.ctx.destination);
                         kickOsc.start(now);
-                        kickOsc.stop(now + 0.17);
+                        kickOsc.stop(now + 0.23);
                     }
 
-                    // 2. Легкий высокочастотный хэт (Hi-Hat) на слабую долю
-                    if (s % 2 === 1) {
+                    // 2. Деликатный мягкий Римшот / Клэп на 4 и 12 доле
+                    if (s === 4 || s === 12) {
+                        const rimOsc = this.ctx.createOscillator();
+                        const rimFilter = this.ctx.createBiquadFilter();
+                        const rimGain = this.ctx.createGain();
+
+                        rimOsc.type = 'triangle';
+                        rimOsc.frequency.setValueAtTime(240, now);
+                        rimOsc.frequency.exponentialRampToValueAtTime(95, now + 0.12);
+
+                        rimFilter.type = 'bandpass';
+                        rimFilter.frequency.setValueAtTime(980, now);
+
+                        rimGain.gain.setValueAtTime(0.055 * tensionBoost, now);
+                        rimGain.gain.exponentialRampToValueAtTime(0.001, now + 0.14);
+
+                        rimOsc.connect(rimFilter);
+                        rimFilter.connect(rimGain);
+                        rimGain.connect(this.ctx.destination);
+                        rimOsc.start(now);
+                        rimOsc.stop(now + 0.15);
+                    }
+
+                    // 3. Воздушный хай-хэт на слабые доли (и мягкие 16-е при саспенсе)
+                    if (s % 2 === 1 || (this.tensionMode && s % 2 === 0)) {
                         const hatOsc = this.ctx.createOscillator();
                         const hatGain = this.ctx.createGain();
-                        hatOsc.type = 'square';
-                        hatOsc.frequency.setValueAtTime(6400, now);
-                        hatGain.gain.setValueAtTime(0.012, now);
-                        hatGain.gain.exponentialRampToValueAtTime(0.0005, now + 0.035);
+                        hatOsc.type = 'sine';
+                        hatOsc.frequency.setValueAtTime(s % 4 === 2 ? 6800 : 8400, now);
+
+                        const hatVol = (s % 4 === 2 ? 0.016 : 0.008) * tensionBoost;
+                        hatGain.gain.setValueAtTime(hatVol, now);
+                        hatGain.gain.exponentialRampToValueAtTime(0.0004, now + 0.045);
+
                         hatOsc.connect(hatGain);
                         hatGain.connect(this.ctx.destination);
                         hatOsc.start(now);
-                        hatOsc.stop(now + 0.04);
+                        hatOsc.stop(now + 0.05);
                     }
 
-                    // 3. Глубокий синт-бас (каждые 2 шага)
-                    if (s % 2 === 0) {
-                        const bassFreq = bassScale[Math.floor(this.step / 2) % bassScale.length];
+                    // 4. Глубокий тёплый Sub/Synth-Bass на 0, 3, 6, 10, 14
+                    if (s === 0 || s === 3 || s === 6 || s === 10 || s === 14) {
                         const bassOsc = this.ctx.createOscillator();
                         const bassFilter = this.ctx.createBiquadFilter();
                         const bassGain = this.ctx.createGain();
 
                         bassOsc.type = 'sawtooth';
-                        bassOsc.frequency.setValueAtTime(bassFreq, now);
+                        bassOsc.frequency.setValueAtTime(rootFreq * (s === 14 ? 2 : 1), now);
 
                         bassFilter.type = 'lowpass';
-                        bassFilter.frequency.setValueAtTime(240, now);
-                        bassFilter.frequency.exponentialRampToValueAtTime(110, now + 0.24);
+                        bassFilter.frequency.setValueAtTime(this.tensionMode ? 360 : 240, now);
+                        bassFilter.frequency.exponentialRampToValueAtTime(95, now + 0.28);
 
-                        bassGain.gain.setValueAtTime(0.06, now);
-                        bassGain.gain.exponentialRampToValueAtTime(0.001, now + 0.25);
+                        bassGain.gain.setValueAtTime(0.075 * tensionBoost, now);
+                        bassGain.gain.exponentialRampToValueAtTime(0.001, now + 0.32);
 
                         bassOsc.connect(bassFilter);
                         bassFilter.connect(bassGain);
                         bassGain.connect(this.ctx.destination);
                         bassOsc.start(now);
-                        bassOsc.stop(now + 0.26);
+                        bassOsc.stop(now + 0.34);
                     }
 
-                    // 4. Кристальное Liquid-арпеджио
-                    const arpFreq = arpNotes[s];
-                    const arpOsc = this.ctx.createOscillator();
-                    const arpFilter = this.ctx.createBiquadFilter();
-                    const arpGain = this.ctx.createGain();
+                    // 5. Плавное стеклянное арпеджио
+                    const noteFreq = arpMelody[s];
+                    if (noteFreq > 0) {
+                        const pitchShift = this.tensionMode ? 1.25 : 1.0;
+                        const arpOsc = this.ctx.createOscillator();
+                        const arpFilter = this.ctx.createBiquadFilter();
+                        const arpGain = this.ctx.createGain();
 
-                    arpOsc.type = 'triangle';
-                    arpOsc.frequency.setValueAtTime(arpFreq, now);
+                        arpOsc.type = 'sine';
+                        arpOsc.frequency.setValueAtTime(noteFreq * pitchShift, now);
 
-                    arpFilter.type = 'lowpass';
-                    arpFilter.frequency.setValueAtTime(1400, now);
+                        arpFilter.type = 'lowpass';
+                        arpFilter.frequency.setValueAtTime(this.tensionMode ? 2200 : 1450, now);
 
-                    arpGain.gain.setValueAtTime(0.001, now);
-                    arpGain.gain.linearRampToValueAtTime(0.032, now + 0.015);
-                    arpGain.gain.exponentialRampToValueAtTime(0.0008, now + 0.22);
+                        arpGain.gain.setValueAtTime(0.001, now);
+                        arpGain.gain.linearRampToValueAtTime(0.032 * tensionBoost, now + 0.03);
+                        arpGain.gain.exponentialRampToValueAtTime(0.0006, now + 0.26);
 
-                    arpOsc.connect(arpFilter);
-                    arpFilter.connect(arpGain);
-                    arpGain.connect(this.ctx.destination);
-                    arpOsc.start(now);
-                    arpOsc.stop(now + 0.24);
+                        arpOsc.connect(arpFilter);
+                        arpFilter.connect(arpGain);
+                        arpGain.connect(this.ctx.destination);
+                        arpOsc.start(now);
+                        arpOsc.stop(now + 0.28);
+                    }
 
-                    // 5. Атмосферный синт-пэд раз в такт (каждые 16 шагов)
+                    // 6. Широкий тёплый Aero-пэд в начале каждого такта
                     if (s === 0) {
-                        const chord = (Math.floor(this.step / 16) % 2 === 0)
-                            ? [220.00, 261.63, 329.63]
-                            : [196.00, 246.94, 293.66];
+                        const chord = [rootFreq * 4, rootFreq * 6, rootFreq * 7];
                         chord.forEach(freq => {
                             const padOsc = this.ctx.createOscillator();
                             const padGain = this.ctx.createGain();
-                            padOsc.type = 'sine';
+                            padOsc.type = 'triangle';
                             padOsc.frequency.setValueAtTime(freq, now);
 
-                            padGain.gain.setValueAtTime(0.001, now);
-                            padGain.gain.linearRampToValueAtTime(0.022, now + 0.45);
-                            padGain.gain.exponentialRampToValueAtTime(0.0008, now + 2.05);
+                            padGain.gain.setValueAtTime(0.0008, now);
+                            padGain.gain.linearRampToValueAtTime(0.022, now + 0.35);
+                            padGain.gain.exponentialRampToValueAtTime(0.0006, now + 2.3);
 
                             padOsc.connect(padGain);
                             padGain.connect(this.ctx.destination);
                             padOsc.start(now);
-                            padOsc.stop(now + 2.1);
+                            padOsc.stop(now + 2.35);
                         });
                     }
 
@@ -2230,62 +2619,58 @@
                 }, stepIntervalMs);
             }
 
-            playClick(pitch = 720) {
+            playClick() {
                 const ctx = this.init();
                 if (!ctx) return;
                 const now = ctx.currentTime;
                 const osc = ctx.createOscillator();
                 const gain = ctx.createGain();
                 osc.type = 'sine';
-                osc.frequency.setValueAtTime(pitch, now);
-                osc.frequency.exponentialRampToValueAtTime(pitch * 1.4, now + 0.045);
-
-                gain.gain.setValueAtTime(0.07, now);
+                osc.frequency.setValueAtTime(760, now);
+                osc.frequency.exponentialRampToValueAtTime(340, now + 0.045);
+                gain.gain.setValueAtTime(0.055, now);
                 gain.gain.exponentialRampToValueAtTime(0.001, now + 0.05);
-
                 osc.connect(gain);
                 gain.connect(ctx.destination);
                 osc.start(now);
                 osc.stop(now + 0.055);
             }
 
-            playTick(speedRatio = 1) {
+            playTick(pitchNorm = 0.5) {
                 const ctx = this.init();
                 if (!ctx) return;
                 const now = ctx.currentTime;
                 const osc = ctx.createOscillator();
                 const gain = ctx.createGain();
                 osc.type = 'triangle';
-                osc.frequency.setValueAtTime(420 + speedRatio * 240, now);
-                osc.frequency.exponentialRampToValueAtTime(160, now + 0.03);
-
-                gain.gain.setValueAtTime(0.065, now);
-                gain.gain.exponentialRampToValueAtTime(0.001, now + 0.032);
-
+                const freq = 520 + pitchNorm * 480;
+                osc.frequency.setValueAtTime(freq, now);
+                osc.frequency.exponentialRampToValueAtTime(freq * 0.55, now + 0.032);
+                gain.gain.setValueAtTime(0.075, now);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + 0.036);
                 osc.connect(gain);
                 gain.connect(ctx.destination);
                 osc.start(now);
-                osc.stop(now + 0.035);
+                osc.stop(now + 0.04);
             }
 
             playWin() {
                 const ctx = this.init();
                 if (!ctx) return;
-                const now = ctx.currentTime;
                 const notes = [523.25, 659.25, 783.99, 1046.50, 1318.51];
                 notes.forEach((freq, idx) => {
+                    const now = ctx.currentTime + idx * 0.07;
                     const osc = ctx.createOscillator();
                     const gain = ctx.createGain();
                     osc.type = 'sine';
-                    const t = now + idx * 0.06;
-                    osc.frequency.setValueAtTime(freq, t);
-                    gain.gain.setValueAtTime(0.001, t);
-                    gain.gain.linearRampToValueAtTime(0.1, t + 0.02);
-                    gain.gain.exponentialRampToValueAtTime(0.0008, t + 0.5);
+                    osc.frequency.setValueAtTime(freq, now);
+                    gain.gain.setValueAtTime(0.001, now);
+                    gain.gain.linearRampToValueAtTime(0.11, now + 0.025);
+                    gain.gain.exponentialRampToValueAtTime(0.0008, now + 0.52);
                     osc.connect(gain);
                     gain.connect(ctx.destination);
-                    osc.start(t);
-                    osc.stop(t + 0.52);
+                    osc.start(now);
+                    osc.stop(now + 0.55);
                 });
             }
 
@@ -2296,144 +2681,134 @@
                 const osc = ctx.createOscillator();
                 const gain = ctx.createGain();
                 osc.type = 'sawtooth';
-                osc.frequency.setValueAtTime(180, now);
+                osc.frequency.setValueAtTime(195, now);
                 osc.frequency.exponentialRampToValueAtTime(52, now + 0.42);
-
-                gain.gain.setValueAtTime(0.1, now);
+                gain.gain.setValueAtTime(0.09, now);
                 gain.gain.exponentialRampToValueAtTime(0.001, now + 0.45);
-
                 osc.connect(gain);
                 gain.connect(ctx.destination);
                 osc.start(now);
-                osc.stop(now + 0.48);
+                osc.stop(now + 0.46);
             }
         }
 
         const audioEngine = new AeroElectronicEngine();
 
-        // Автоматический старт электронной музыки при первом взаимодействии с экраном
-        ['pointerdown', 'keydown'].forEach(evt => {
-            window.addEventListener(evt, () => audioEngine.init(), { once: true });
-        });
+        window.addEventListener('pointerdown', () => {
+            audioEngine.init();
+        }, { passive: true });
 
         /* =========================================================
-           3. CANVAS ЧАСТИЦЫ И САЛЮТЫ
+           3. ЖИВОЙ ФОН AERO НА CANVAS И ВЗРЫВЫ ЧАСТИЦ
            ========================================================= */
         class AeroParticleField {
             constructor(canvas) {
                 this.canvas = canvas;
                 this.ctx = canvas.getContext('2d');
-                this.ambient = [];
-                this.bursts = [];
-                this.mouse = { x: -999, y: -999 };
+                this.bubbles = [];
+                this.sparks = [];
+                this.pointer = { x: -999, y: -999 };
                 this.resize();
+                this.seedBubbles();
                 window.addEventListener('resize', () => this.resize());
                 window.addEventListener('mousemove', e => {
-                    this.mouse.x = e.clientX;
-                    this.mouse.y = e.clientY;
+                    this.pointer.x = e.clientX;
+                    this.pointer.y = e.clientY;
                 });
-                this.initAmbient();
                 this.loop();
             }
 
             resize() {
-                this.canvas.width = window.innerWidth;
-                this.canvas.height = window.innerHeight;
+                this.w = this.canvas.width = window.innerWidth;
+                this.h = this.canvas.height = window.innerHeight;
             }
 
-            initAmbient() {
-                this.ambient = [];
-                const count = Math.min(44, Math.floor((window.innerWidth * window.innerHeight) / 30000));
+            seedBubbles() {
+                this.bubbles = [];
+                const count = Math.min(46, Math.floor((this.w * this.h) / 34000));
                 for (let i = 0; i < count; i++) {
-                    this.ambient.push({
-                        x: Math.random() * this.canvas.width,
-                        y: Math.random() * this.canvas.height,
-                        r: 2 + Math.random() * 5.5,
-                        vy: -0.25 - Math.random() * 0.55,
-                        vx: (Math.random() - 0.5) * 0.3,
-                        alpha: 0.15 + Math.random() * 0.35,
-                        hue: Math.random() > 0.4 ? '#00f5d4' : '#00bbf9'
+                    this.bubbles.push({
+                        x: Math.random() * this.w,
+                        y: Math.random() * this.h,
+                        r: 3 + Math.random() * 14,
+                        vy: 0.16 + Math.random() * 0.42,
+                        vx: (Math.random() - 0.5) * 0.22,
+                        alpha: 0.08 + Math.random() * 0.24,
+                        phase: Math.random() * Math.PI * 2
                     });
                 }
             }
 
-            spawnExplosion(x, y, color = '#00f5d4', count = 55) {
+            spawnExplosion(x, y, color = '#00f5d4', count = 70) {
                 for (let i = 0; i < count; i++) {
                     const angle = Math.random() * Math.PI * 2;
-                    const speed = 2.2 + Math.random() * 7.5;
-                    this.bursts.push({
+                    const speed = 2.2 + Math.random() * 9.5;
+                    this.sparks.push({
                         x,
                         y,
                         vx: Math.cos(angle) * speed,
-                        vy: Math.sin(angle) * speed - 1.5,
-                        r: 2.5 + Math.random() * 4.5,
+                        vy: Math.sin(angle) * speed,
+                        r: 2 + Math.random() * 4.5,
+                        color,
                         life: 1,
-                        decay: 0.015 + Math.random() * 0.018,
-                        color: i % 3 === 0 ? '#ffffff' : color
+                        decay: 0.015 + Math.random() * 0.02
                     });
                 }
             }
 
             loop() {
                 const ctx = this.ctx;
-                ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
+                ctx.clearRect(0, 0, this.w, this.h);
 
-                for (const p of this.ambient) {
-                    p.x += p.vx;
-                    p.y += p.vy;
+                for (const b of this.bubbles) {
+                    b.phase += 0.016;
+                    b.y -= b.vy;
+                    b.x += b.vx + Math.sin(b.phase) * 0.18;
 
-                    const dx = p.x - this.mouse.x;
-                    const dy = p.y - this.mouse.y;
+                    const dx = b.x - this.pointer.x;
+                    const dy = b.y - this.pointer.y;
                     const dist = Math.hypot(dx, dy);
-                    if (dist < 110 && dist > 0.1) {
-                        p.x += (dx / dist) * 1.4;
-                        p.y += (dy / dist) * 1.4;
+                    if (dist < 130 && dist > 1) {
+                        b.x += (dx / dist) * 1.15;
+                        b.y += (dy / dist) * 1.15;
                     }
 
-                    if (p.y < -20) {
-                        p.y = this.canvas.height + 20;
-                        p.x = Math.random() * this.canvas.width;
+                    if (b.y < -30) {
+                        b.y = this.h + 30;
+                        b.x = Math.random() * this.w;
                     }
-                    if (p.x < -20) p.x = this.canvas.width + 20;
-                    if (p.x > this.canvas.width + 20) p.x = -20;
 
-                    ctx.save();
-                    ctx.beginPath();
-                    ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
-                    ctx.fillStyle = p.hue;
-                    ctx.globalAlpha = p.alpha;
-                    ctx.shadowBlur = 12;
-                    ctx.shadowColor = p.hue;
-                    ctx.fill();
+                    const grad = ctx.createRadialGradient(b.x - b.r * 0.3, b.y - b.r * 0.3, 1, b.x, b.y, b.r);
+                    grad.addColorStop(0, `rgba(255, 255, 255, ${b.alpha * 1.4})`);
+                    grad.addColorStop(0.55, `rgba(0, 245, 212, ${b.alpha * 0.65})`);
+                    grad.addColorStop(1, 'rgba(0, 187, 249, 0)');
 
                     ctx.beginPath();
-                    ctx.arc(p.x - p.r * 0.3, p.y - p.r * 0.3, p.r * 0.28, 0, Math.PI * 2);
-                    ctx.fillStyle = '#ffffff';
-                    ctx.globalAlpha = p.alpha * 1.4;
+                    ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2);
+                    ctx.fillStyle = grad;
                     ctx.fill();
-                    ctx.restore();
                 }
 
-                for (let i = this.bursts.length - 1; i >= 0; i--) {
-                    const b = this.bursts[i];
-                    b.x += b.vx;
-                    b.y += b.vy;
-                    b.vy += 0.14;
-                    b.vx *= 0.98;
-                    b.life -= b.decay;
+                for (let i = this.sparks.length - 1; i >= 0; i--) {
+                    const s = this.sparks[i];
+                    s.x += s.vx;
+                    s.y += s.vy;
+                    s.vx *= 0.96;
+                    s.vy = s.vy * 0.96 + 0.07;
+                    s.life -= s.decay;
 
-                    if (b.life <= 0) {
-                        this.bursts.splice(i, 1);
+                    if (s.life <= 0) {
+                        this.sparks.splice(i, 1);
                         continue;
                     }
 
                     ctx.save();
+                    ctx.globalAlpha = Math.max(0, s.life);
                     ctx.beginPath();
-                    ctx.arc(b.x, b.y, b.r * b.life, 0, Math.PI * 2);
-                    ctx.fillStyle = b.color;
-                    ctx.globalAlpha = Math.max(0, b.life);
-                    ctx.shadowBlur = 14;
-                    ctx.shadowColor = b.color;
+                    ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+                    ctx.fillStyle = s.color;
+                    ctx.shadowColor = s.color;
+                    ctx.shadowBlur = 12;
                     ctx.fill();
                     ctx.restore();
                 }
@@ -2445,78 +2820,7 @@
         let particleField = null;
 
         /* =========================================================
-           4. ПЕРЕТАСКИВАНИЕ ЗОНЫ АПГРЕЙДА (DRAGGABLE UPGRADE ZONE)
-           ========================================================= */
-        function initDraggableArena() {
-            const panel = document.getElementById('arena-panel');
-            const resetBtn = document.getElementById('reset-pos-btn');
-
-            let isDragging = false;
-            let startClientX = 0;
-            let startClientY = 0;
-            let currentX = 0;
-            let currentY = 0;
-            let baseOffsetX = 0;
-            let baseOffsetY = 0;
-
-            panel.addEventListener('pointerdown', e => {
-                // Игнорируем клики по кнопкам, инпутам, ползункам и кликабельным орбитам
-                if (e.target.closest('button, input, .orbit-stage, .p-opt, .aero-range')) {
-                    return;
-                }
-                if (e.button !== 0 && e.pointerType === 'mouse') return;
-
-                isDragging = true;
-                startClientX = e.clientX;
-                startClientY = e.clientY;
-                baseOffsetX = currentX;
-                baseOffsetY = currentY;
-                panel.classList.add('is-dragging');
-                panel.setPointerCapture(e.pointerId);
-            });
-
-            panel.addEventListener('pointermove', e => {
-                if (!isDragging) return;
-                const dx = e.clientX - startClientX;
-                const dy = e.clientY - startClientY;
-                currentX = baseOffsetX + dx;
-                currentY = baseOffsetY + dy;
-                panel.style.transform = `translate3d(${currentX}px, ${currentY}px, 0)`;
-
-                if (Math.abs(currentX) > 4 || Math.abs(currentY) > 4) {
-                    resetBtn.classList.add('visible');
-                }
-            });
-
-            const stopDrag = e => {
-                if (!isDragging) return;
-                isDragging = false;
-                panel.classList.remove('is-dragging');
-                try {
-                    panel.releasePointerCapture(e.pointerId);
-                } catch (err) {}
-            };
-
-            panel.addEventListener('pointerup', stopDrag);
-            panel.addEventListener('pointercancel', stopDrag);
-
-            window.resetArenaPosition = function () {
-                audioEngine.playClick(760);
-                currentX = 0;
-                currentY = 0;
-                baseOffsetX = 0;
-                baseOffsetY = 0;
-                panel.style.transition = 'transform 0.35s cubic-bezier(0.22, 1, 0.36, 1)';
-                panel.style.transform = 'translate3d(0px, 0px, 0)';
-                resetBtn.classList.remove('visible');
-                setTimeout(() => {
-                    panel.style.transition = '';
-                }, 360);
-            };
-        }
-
-        /* =========================================================
-           5. СОСТОЯНИЕ ИГРЫ И ВСПОМОГАТЕЛЬНЫЕ ФУНКЦИИ
+           4. СОСТОЯНИЕ ИГРЫ, КОНСОЛЬ И СОХРАНЕНИЕ
            ========================================================= */
         let appState = {
             balance: 1000,
@@ -2524,30 +2828,31 @@
             inventory: [],
             selectedUid: null,
             targetBrainrotId: null,
-            chance: 50,
-            multiplier: 1.84,
+            chance: 50.0,
             turbo: false,
-            isSpinning: false,
-            isOpeningCase: false,
-            currentAngle: 0,
             sortDesc: true,
-            sellAllConfirm: false
+            isSpinning: false,
+            currentAngle: 0,
+            sellAllArmed: false,
+            adminTab: 'give',
+            consoleLogs: []
         };
 
-        const CIRCUMFERENCE = 2 * Math.PI * 134;
+        let toastTimer = null;
+        let sellAllTimer = null;
+        let balanceAnimId = null;
+
+        function generateUid() {
+            return 'br_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 7);
+        }
 
         function findBrainrot(id) {
             return BRAINROTS.find(b => b.id === id) || BRAINROTS[0];
         }
 
-        function renderSpriteMarkup(brainrot) {
-            const initials = brainrot.name.split(' ').slice(0, 2).map(w => w[0]).join('').toUpperCase();
-            return `<img src="${brainrot.img}" alt="${brainrot.name}" loading="lazy" onerror="this.style.display='none'; this.nextElementSibling.style.display='inline';"><span class="fallback-monogram" style="display:none;">${initials}</span>`;
-        }
-
         function makeInventoryItem(brainrot) {
             return {
-                uid: 'u_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 7),
+                uid: generateUid(),
                 brainrotId: brainrot.id,
                 name: brainrot.name,
                 price: brainrot.price,
@@ -2555,40 +2860,37 @@
             };
         }
 
-        function getSelectedEntry() {
-            return appState.inventory.find(i => i.uid === appState.selectedUid) || null;
+        function formatNowTime() {
+            const d = new Date();
+            const hh = String(d.getHours()).padStart(2, '0');
+            const mm = String(d.getMinutes()).padStart(2, '0');
+            const ss = String(d.getSeconds()).padStart(2, '0');
+            return `${hh}:${mm}:${ss}`;
         }
 
-        function computeUpgradeChance(sourcePrice, targetPrice) {
-            if (targetPrice <= sourcePrice) return 45;
-            const raw = (sourcePrice / targetPrice) * RTP_FACTOR * 100;
-            return Math.min(85, Math.max(1, parseFloat(raw.toFixed(1))));
-        }
-
-        function findBestTargetByPrice(sourcePrice, desiredPrice) {
-            const higher = BRAINROTS.filter(b => b.price > sourcePrice);
-            if (higher.length === 0) return BRAINROTS[BRAINROTS.length - 1];
-            let best = higher[0];
-            let minDiff = Math.abs(best.price - desiredPrice);
-            for (const cand of higher) {
-                const diff = Math.abs(cand.price - desiredPrice);
-                if (diff < minDiff) {
-                    minDiff = diff;
-                    best = cand;
-                }
+        function appendConsoleLog(brainrotName, costText, tag = '', tagType = 'default') {
+            appState.consoleLogs.push({
+                time: formatNowTime(),
+                brainrot: brainrotName,
+                cost: costText,
+                tag,
+                tagType
+            });
+            if (appState.consoleLogs.length > 200) {
+                appState.consoleLogs.shift();
             }
-            return best;
+            if (document.getElementById('cmd-screen-output')) {
+                refreshCmdScreen();
+            }
         }
 
-        /* =========================================================
-           6. СОХРАНЕНИЕ / ЗАГРУЗКА И АНИМАЦИЯ БАЛАНСА
-           ========================================================= */
         function persistData() {
             try {
                 localStorage.setItem(SAVE_KEY, JSON.stringify({
                     balance: appState.balance,
                     inventory: appState.inventory,
-                    turbo: appState.turbo
+                    turbo: appState.turbo,
+                    consoleLogs: appState.consoleLogs
                 }));
             } catch (e) {}
         }
@@ -2597,40 +2899,32 @@
             try {
                 const raw = localStorage.getItem(SAVE_KEY);
                 if (raw) {
-                    const data = JSON.parse(raw);
-                    if (typeof data.balance === 'number') {
-                        appState.balance = data.balance;
-                        appState.displayedBalance = data.balance;
-                    }
-                    if (Array.isArray(data.inventory)) {
-                        appState.inventory = data.inventory
-                            .filter(x => x && BRAINROTS.some(b => b.id === x.brainrotId))
-                            .map(x => {
-                                const b = findBrainrot(x.brainrotId);
-                                return {
-                                    uid: x.uid || ('u_' + Math.random().toString(36).slice(2, 8)),
-                                    brainrotId: b.id,
-                                    name: b.name,
-                                    price: b.price,
-                                    img: b.img
-                                };
-                            });
-                    }
-                    if (typeof data.turbo === 'boolean') appState.turbo = data.turbo;
-                } else {
-                    appState.inventory = [
-                        makeInventoryItem(BRAINROTS[0]),
-                        makeInventoryItem(BRAINROTS[2]),
-                        makeInventoryItem(BRAINROTS[4]),
-                        makeInventoryItem(BRAINROTS[7])
-                    ];
+                    const parsed = JSON.parse(raw);
+                    if (typeof parsed.balance === 'number') appState.balance = parsed.balance;
+                    if (Array.isArray(parsed.inventory)) appState.inventory = parsed.inventory;
+                    if (typeof parsed.turbo === 'boolean') appState.turbo = parsed.turbo;
+                    if (Array.isArray(parsed.consoleLogs)) appState.consoleLogs = parsed.consoleLogs;
+                    appState.displayedBalance = appState.balance;
+                    return;
                 }
             } catch (e) {}
+
+            appState.inventory = [
+                makeInventoryItem(BRAINROTS[0]),
+                makeInventoryItem(BRAINROTS[2]),
+                makeInventoryItem(BRAINROTS[5])
+            ];
+            appendConsoleLog('Система инициализирована', 'RTP 96%', '[SYSTEM]', 'admin');
+            persistData();
         }
 
-        let balanceAnimId = null;
         function animateBalanceTo(targetVal) {
             if (balanceAnimId) cancelAnimationFrame(balanceAnimId);
+            const capsule = document.getElementById('balance-capsule');
+            if (capsule) {
+                capsule.classList.add('pop-pulse');
+                setTimeout(() => capsule.classList.remove('pop-pulse'), 320);
+            }
             const startVal = appState.displayedBalance;
             const diff = targetVal - startVal;
             const duration = 380;
@@ -2651,32 +2945,122 @@
             balanceAnimId = requestAnimationFrame(step);
         }
 
-        function spawnFloatingCoins(x, y, amountText) {
-            const el = document.createElement('div');
-            el.className = 'floating-coin-pop';
-            el.textContent = amountText;
-            el.style.left = `${x}px`;
-            el.style.top = `${y}px`;
-            document.body.appendChild(el);
-            setTimeout(() => el.remove(), 1150);
+        function setBalance(newVal) {
+            appState.balance = Math.max(0, Math.round(newVal));
+            animateBalanceTo(appState.balance);
+            persistData();
         }
 
-        function showToast(msg, tone = 'neutral') {
+        function showToast(text, type = 'normal') {
             const el = document.getElementById('status-toast');
-            el.textContent = msg;
+            el.textContent = text;
             el.className = 'status-toast';
-            if (tone === 'win') el.classList.add('win');
-            if (tone === 'lose') el.classList.add('lose');
+            if (type === 'win') el.classList.add('win');
+            if (type === 'lose') el.classList.add('lose');
+
+            clearTimeout(toastTimer);
+            if (type !== 'normal') {
+                toastTimer = setTimeout(() => {
+                    el.className = 'status-toast';
+                    if (!appState.isSpinning) {
+                        const sel = getSelectedEntry();
+                        el.textContent = sel
+                            ? `Готово к запуску: ${sel.name} (${sel.price}c)`
+                            : 'Выберите брейнрота слева для запуска';
+                    }
+                }, 3200);
+            }
+        }
+
+        function renderSpriteMarkup(brainrot) {
+            const initials = brainrot.name
+                .split(/\s+/)
+                .slice(0, 2)
+                .map(w => w[0] || '')
+                .join('')
+                .toUpperCase();
+            return `<img src="${brainrot.img}" alt="${brainrot.name}" loading="lazy" onerror="this.outerHTML='<span class=\\'fallback-monogram\\'>${initials}</span>'">`;
         }
 
         /* =========================================================
-           7. РЕНДЕР ИНВЕНТАРЯ (ЧИСТЫЙ СТЕКЛЯННЫЙ СТИЛЬ БЕЗ РЕДКОСТЕЙ)
+           5. МАТЕМАТИКА ШАНСОВ И МНОЖИТЕЛЕЙ (RTP = 96%)
+           ========================================================= */
+        function calcUpgradeChance(sourcePrice, targetPrice) {
+            if (sourcePrice >= MAX_BRAINROT.price && targetPrice >= MAX_BRAINROT.price) {
+                return 48.0;
+            }
+            if (!targetPrice || targetPrice <= sourcePrice) return 95.0;
+            const raw = (sourcePrice / targetPrice) * 100 * RTP_FACTOR;
+            return Number(Math.min(95.0, Math.max(1.0, raw)).toFixed(1));
+        }
+
+        function getValidTargets(sourcePrice) {
+            if (sourcePrice >= MAX_BRAINROT.price) {
+                return [MAX_BRAINROT];
+            }
+            return BRAINROTS.filter(b => b.price > sourcePrice);
+        }
+
+        function findBestTargetByPrice(sourcePrice, desiredPrice) {
+            const candidates = getValidTargets(sourcePrice);
+            if (candidates.length === 0) return MAX_BRAINROT;
+            return candidates.reduce((best, cur) =>
+                Math.abs(cur.price - desiredPrice) < Math.abs(best.price - desiredPrice) ? cur : best
+            , candidates[0]);
+        }
+
+        function getSelectedEntry() {
+            return appState.inventory.find(i => i.uid === appState.selectedUid) || null;
+        }
+
+        /* =========================================================
+           6. ОТРИСОВКА ИНВЕНТАРЯ
            ========================================================= */
         function toggleSortMode() {
-            audioEngine.playClick(680);
+            audioEngine.playClick();
             appState.sortDesc = !appState.sortDesc;
-            document.getElementById('sort-btn').textContent = appState.sortDesc ? 'Цена ↓' : 'Новые';
+            document.getElementById('sort-btn').textContent = appState.sortDesc ? 'Цена ↓' : 'Цена ↑';
             renderInventory();
+        }
+
+        function handleSellAllClick() {
+            audioEngine.playClick();
+            if (appState.isSpinning) return;
+            const btn = document.getElementById('sell-all-btn');
+
+            if (!appState.sellAllArmed) {
+                if (appState.inventory.length === 0) {
+                    showToast('Инвентарь уже пуст', 'lose');
+                    return;
+                }
+                const total = appState.inventory.reduce((s, item) => s + item.price, 0);
+                appState.sellAllArmed = true;
+                btn.classList.add('confirm-state');
+                btn.textContent = `Точно? (+${total}c)`;
+                clearTimeout(sellAllTimer);
+                sellAllTimer = setTimeout(() => {
+                    appState.sellAllArmed = false;
+                    btn.classList.remove('confirm-state');
+                    btn.textContent = 'Продать всё';
+                }, 3000);
+                return;
+            }
+
+            clearTimeout(sellAllTimer);
+            appState.sellAllArmed = false;
+            btn.classList.remove('confirm-state');
+            btn.textContent = 'Продать всё';
+
+            const count = appState.inventory.length;
+            const total = appState.inventory.reduce((s, item) => s + item.price, 0);
+            appState.inventory = [];
+            appState.selectedUid = null;
+            appState.targetBrainrotId = null;
+            setBalance(appState.balance + total);
+            appendConsoleLog(`Продажа инвентаря (${count} шт.)`, `+${total}c`, '[ПРОДАЖА]', 'default');
+            showToast(`Весь инвентарь продан за +${total}c`, 'win');
+            renderInventory();
+            syncArenaUI();
         }
 
         function renderInventory() {
@@ -2684,28 +3068,26 @@
             const query = document.getElementById('inv-search').value.trim().toLowerCase();
             document.getElementById('inv-count').textContent = `${appState.inventory.length}/${MAX_INV}`;
 
-            let list = [...appState.inventory];
-            if (query) {
-                list = list.filter(item => item.name.toLowerCase().includes(query));
-            }
-            if (appState.sortDesc) {
-                list.sort((a, b) => b.price - a.price);
-            }
+            const list = appState.inventory
+                .filter(item => item.name.toLowerCase().includes(query))
+                .sort((a, b) => appState.sortDesc ? b.price - a.price : a.price - b.price);
 
             if (list.length === 0) {
                 grid.innerHTML = `
                     <div class="inv-empty">
-                        <div style="font-size: 14px; font-weight: 800; color: #fff;">Инвентарь пуст</div>
-                        <div style="font-size: 12px;">Откройте кейс или выдайте брейнротов через АДМИН</div>
+                        <div style="font-size: 32px; opacity: 0.65;">🫧</div>
+                        <div style="font-size: 13px; font-weight: 700;">${appState.inventory.length === 0 ? 'Инвентарь пуст' : 'Ничего не найдено'}</div>
+                        <button class="hud-btn cases-highlight" style="margin-top: 6px;" onclick="openModal('cases')">Открыть кейсы</button>
                     </div>
                 `;
                 return;
             }
 
             grid.innerHTML = '';
-            list.forEach(item => {
+            list.forEach((item, idx) => {
                 const card = document.createElement('div');
                 card.className = `br-card ${item.uid === appState.selectedUid ? 'selected' : ''}`;
+                card.style.setProperty('--stagger', Math.min(idx, 18));
                 card.onclick = () => selectInventoryItem(item.uid);
 
                 card.addEventListener('mousemove', e => {
@@ -2716,7 +3098,7 @@
                     const ry = ((x / rect.width) - 0.5) * 14;
                     card.style.setProperty('--mx', `${(x / rect.width) * 100}%`);
                     card.style.setProperty('--my', `${(y / rect.height) * 100}%`);
-                    card.style.transform = `rotateX(${rx}deg) rotateY(${ry}deg) translateY(-2px)`;
+                    card.style.transform = `rotateX(${rx}deg) rotateY(${ry}deg) translateY(-3px)`;
                 });
 
                 card.addEventListener('mouseleave', () => {
@@ -2732,221 +3114,237 @@
             });
         }
 
-        /* =========================================================
-           8. ЛОГИКА АРЕНЫ АПГРЕЙДА
-           ========================================================= */
         function selectInventoryItem(uid) {
             if (appState.isSpinning) return;
-            audioEngine.playClick(760);
+            audioEngine.playClick();
             appState.selectedUid = uid;
             const entry = getSelectedEntry();
-
             if (entry) {
-                const desiredPrice = Math.round(entry.price * (appState.multiplier || 1.8));
-                appState.targetBrainrotId = findBestTargetByPrice(entry.price, desiredPrice).id;
+                const defaultTarget = findBestTargetByPrice(entry.price, Math.round(entry.price * 1.9));
+                appState.targetBrainrotId = defaultTarget.id;
+                showToast(`Выбран: ${entry.name} (${entry.price}c)`);
             }
-
-            document.getElementById('reactor-hub').classList.remove('win-glow', 'lose-glow');
-            document.getElementById('hub-kicker').textContent = 'ШАНС УСПЕХА';
-
             renderInventory();
             syncArenaUI();
-            if (entry) {
-                showToast(`Выбран ${entry.name} (${entry.price}c)`);
-            }
         }
 
-        function applyPreset(mode, rawVal) {
-            if (appState.isSpinning) return;
-            audioEngine.playClick(820);
-            const val = parseFloat(rawVal);
-
-            document.querySelectorAll('.p-opt').forEach(btn => {
-                btn.classList.toggle('active', btn.dataset.mode === mode && parseFloat(btn.dataset.val) === val);
-            });
-
-            const entry = getSelectedEntry();
-            if (!entry) {
-                if (mode === 'mult') {
-                    appState.multiplier = val === 999 ? 10 : val;
-                    appState.chance = Math.min(85, Math.max(1, parseFloat(((RTP_FACTOR / appState.multiplier) * 100).toFixed(1))));
-                } else {
-                    appState.chance = val;
-                    appState.multiplier = parseFloat(((RTP_FACTOR * 100) / val).toFixed(2));
-                }
-                syncArenaUI();
-                return;
-            }
-
-            if (mode === 'mult' && val === 999) {
-                appState.targetBrainrotId = BRAINROTS[BRAINROTS.length - 1].id;
-            } else {
-                const targetMult = mode === 'mult' ? val : (RTP_FACTOR * 100) / val;
-                const desiredPrice = Math.round(entry.price * targetMult);
-                appState.targetBrainrotId = findBestTargetByPrice(entry.price, desiredPrice).id;
-            }
-            syncArenaUI();
-        }
-
-        function handleSliderInput(val) {
-            if (appState.isSpinning) return;
-            const desiredChance = parseFloat(val);
-            document.getElementById('slider-val-tag').textContent = `${desiredChance}%`;
-            document.querySelectorAll('.p-opt').forEach(b => b.classList.remove('active'));
-
-            const entry = getSelectedEntry();
-            if (!entry) {
-                appState.chance = desiredChance;
-                appState.multiplier = parseFloat(((RTP_FACTOR * 100) / desiredChance).toFixed(2));
-                syncArenaUI();
-                return;
-            }
-
-            const desiredMult = (RTP_FACTOR * 100) / desiredChance;
-            const desiredPrice = Math.round(entry.price * desiredMult);
-            appState.targetBrainrotId = findBestTargetByPrice(entry.price, desiredPrice).id;
-            syncArenaUI();
-        }
-
-        function stepTargetBrainrot(direction) {
+        function sellSelectedBrainrot(e) {
+            if (e) e.stopPropagation();
             if (appState.isSpinning) return;
             const entry = getSelectedEntry();
             if (!entry) return;
 
-            const validTargets = BRAINROTS.filter(b => b.price > entry.price || (entry.price >= 410 && b.id === 'la_casa_boo'));
-            if (validTargets.length === 0) return;
+            audioEngine.playClick();
+            const soldName = entry.name;
+            const gain = entry.price;
+            appState.inventory = appState.inventory.filter(i => i.uid !== entry.uid);
+            appState.selectedUid = appState.inventory.length > 0 ? appState.inventory[0].uid : null;
 
-            let idx = validTargets.findIndex(b => b.id === appState.targetBrainrotId);
-            if (idx === -1) idx = 0;
-            idx = (idx + direction + validTargets.length) % validTargets.length;
+            if (appState.selectedUid) {
+                const nextEntry = getSelectedEntry();
+                appState.targetBrainrotId = findBestTargetByPrice(nextEntry.price, Math.round(nextEntry.price * 1.9)).id;
+            } else {
+                appState.targetBrainrotId = null;
+            }
 
-            audioEngine.playClick(direction > 0 ? 860 : 640);
-            appState.targetBrainrotId = validTargets[idx].id;
-            document.querySelectorAll('.p-opt').forEach(b => b.classList.remove('active'));
+            setBalance(appState.balance + gain);
+            appendConsoleLog(soldName, `+${gain}c`, '[ПРОДАЖА]', 'default');
+            showToast(`Продано за +${gain}c`, 'win');
+            renderInventory();
             syncArenaUI();
         }
 
-        function pickSpecificTarget(brainrotId) {
-            if (appState.isSpinning) return;
-            const entry = getSelectedEntry();
-            const target = findBrainrot(brainrotId);
-
-            if (!entry) {
-                showToast('Сначала выберите брейнрота в инвентаре', 'lose');
-                closeModal();
-                return;
+        /* =========================================================
+           7. СИНХРОНИЗАЦИЯ ЗОНЫ АПГРЕЙДА И РЕАКТОРА
+           ========================================================= */
+        function buildReactorTicks() {
+            const container = document.getElementById('reactor-ticks');
+            container.innerHTML = '';
+            const total = 60;
+            for (let i = 0; i < total; i++) {
+                const tick = document.createElement('span');
+                tick.style.transform = `rotate(${i * (360 / total)}deg)`;
+                if (i % 5 === 0) tick.classList.add('major');
+                container.appendChild(tick);
             }
-            if (target.price <= entry.price && entry.price < 410) {
-                showToast('Выберите брейнрота дороже текущего!', 'lose');
-                return;
-            }
+        }
 
-            audioEngine.playClick(880);
-            appState.targetBrainrotId = target.id;
-            document.querySelectorAll('.p-opt').forEach(b => b.classList.remove('active'));
-            syncArenaUI();
-            closeModal();
-            showToast(`Цель: ${target.name} (${target.price}c • шанс ${appState.chance}%)`);
+        function updateSectorArc(chancePercent) {
+            const arc = document.getElementById('sector-arc');
+            const radius = 134;
+            const circumference = 2 * Math.PI * radius;
+            const clamped = Math.min(95, Math.max(1, chancePercent));
+            const dashLen = (clamped / 100) * circumference;
+
+            arc.style.strokeDasharray = `${dashLen} ${circumference}`;
+            arc.style.strokeDashoffset = '0';
         }
 
         function syncArenaUI() {
             const entry = getSelectedEntry();
-            const arc = document.getElementById('sector-arc');
-            const hubChance = document.getElementById('hub-chance');
-            const hubMult = document.getElementById('hub-mult');
-
-            document.getElementById('turbo-btn').classList.toggle('active', appState.turbo);
-
-            const sourcePed = document.getElementById('source-pedestal');
-            const targetPed = document.getElementById('target-pedestal');
+            const srcPedestal = document.getElementById('source-pedestal');
+            const tgtPedestal = document.getElementById('target-pedestal');
             const sellBtn = document.getElementById('sell-single-btn');
-            const upgradeBtn = document.getElementById('upgrade-btn');
-            const chooseTargetBtn = document.getElementById('choose-target-btn');
+            const chooseTgtBtn = document.getElementById('choose-target-btn');
             const prevBtn = document.getElementById('prev-target-btn');
             const nextBtn = document.getElementById('next-target-btn');
+            const upgradeBtn = document.getElementById('upgrade-btn');
+            const turboBtn = document.getElementById('turbo-btn');
+
+            turboBtn.classList.toggle('active', appState.turbo);
 
             if (!entry) {
-                sourcePed.classList.remove('source-active');
-                targetPed.classList.remove('target-active');
-
-                document.getElementById('source-sprite').innerHTML = '<span class="fallback-monogram">?</span>';
+                srcPedestal.className = 'pedestal-card';
+                document.getElementById('source-sprite').innerHTML = `<span class="fallback-monogram">?</span>`;
                 document.getElementById('source-name').textContent = 'Не выбран';
                 document.getElementById('source-price').textContent = '—';
-
-                document.getElementById('target-sprite').innerHTML = '<span class="fallback-monogram">✦</span>';
-                document.getElementById('target-name').textContent = 'Ожидание выбора';
-                document.getElementById('target-price').textContent = '—';
-
                 sellBtn.disabled = true;
                 sellBtn.textContent = 'Продать';
-                upgradeBtn.disabled = true;
-                upgradeBtn.innerHTML = '<span>Апгрейд</span>';
-                chooseTargetBtn.disabled = true;
+
+                tgtPedestal.className = 'pedestal-card';
+                document.getElementById('target-sprite').innerHTML = `<span class="fallback-monogram">✦</span>`;
+                document.getElementById('target-name').textContent = 'Ожидание выбора';
+                document.getElementById('target-price').textContent = '—';
+                chooseTgtBtn.disabled = true;
                 prevBtn.disabled = true;
                 nextBtn.disabled = true;
-            } else {
-                let target = appState.targetBrainrotId ? findBrainrot(appState.targetBrainrotId) : null;
-                if (!target || (target.price <= entry.price && entry.price < 410)) {
-                    target = findBestTargetByPrice(entry.price, Math.round(entry.price * 1.8));
-                    appState.targetBrainrotId = target.id;
-                }
 
-                appState.chance = computeUpgradeChance(entry.price, target.price);
-                appState.multiplier = target.price > entry.price
-                    ? parseFloat((target.price / entry.price).toFixed(2))
-                    : 2.00;
-
-                const isMaxCopy = entry.price >= 410 && target.id === 'la_casa_boo';
-
-                sourcePed.classList.add('source-active');
-                targetPed.classList.add('target-active');
-
-                document.getElementById('source-sprite').innerHTML = renderSpriteMarkup(entry);
-                document.getElementById('source-name').textContent = entry.name;
-                document.getElementById('source-price').textContent = `${entry.price}c`;
-
-                document.getElementById('target-sprite').innerHTML = renderSpriteMarkup(target);
-                document.getElementById('target-name').textContent = isMaxCopy ? `${target.name} (x2)` : target.name;
-                document.getElementById('target-price').textContent = isMaxCopy ? `${target.price * 2}c (2 шт.)` : `${target.price}c`;
-
-                sellBtn.disabled = appState.isSpinning;
-                sellBtn.textContent = `Продать (+${entry.price}c)`;
-                chooseTargetBtn.disabled = appState.isSpinning;
-                prevBtn.disabled = appState.isSpinning;
-                nextBtn.disabled = appState.isSpinning;
-
-                upgradeBtn.disabled = appState.isSpinning;
-                upgradeBtn.innerHTML = `<span>Апгрейд • ${appState.chance.toFixed(1)}%</span>`;
+                appState.chance = 50.0;
+                updateSectorArc(50.0);
+                document.getElementById('hub-chance').textContent = '50.0%';
+                document.getElementById('hub-mult').textContent = 'x1.92';
+                document.getElementById('deck-mult-readout').textContent = 'x1.92';
+                document.getElementById('deck-chance-readout').textContent = '50.0%';
+                upgradeBtn.disabled = true;
+                upgradeBtn.innerHTML = `<span>ПРОКАЧАТЬ</span>`;
+                return;
             }
 
-            const arcLength = (appState.chance / 100) * CIRCUMFERENCE;
-            arc.style.strokeDasharray = `${arcLength} ${CIRCUMFERENCE}`;
+            srcPedestal.className = 'pedestal-card source-active';
+            document.getElementById('source-sprite').innerHTML = renderSpriteMarkup(entry);
+            document.getElementById('source-name').textContent = entry.name;
+            document.getElementById('source-price').textContent = `${entry.price}c`;
+            sellBtn.disabled = appState.isSpinning;
+            sellBtn.textContent = `Продать за ${entry.price}c`;
 
-            hubChance.textContent = `${appState.chance.toFixed(1)}%`;
-            hubMult.textContent = `x${appState.multiplier.toFixed(2)}`;
-            document.getElementById('deck-mult-readout').textContent = `x${appState.multiplier.toFixed(2)}`;
-            document.getElementById('deck-chance-readout').textContent = `${appState.chance.toFixed(1)}%`;
-            document.getElementById('chance-slider').value = Math.round(appState.chance);
-            document.getElementById('slider-val-tag').textContent = `${Math.round(appState.chance)}%`;
+            const validTargets = getValidTargets(entry.price);
+            let targetObj = findBrainrot(appState.targetBrainrotId);
+            if (!validTargets.some(t => t.id === targetObj.id)) {
+                targetObj = validTargets[0];
+                appState.targetBrainrotId = targetObj.id;
+            }
+
+            tgtPedestal.className = 'pedestal-card target-active';
+            document.getElementById('target-sprite').innerHTML = renderSpriteMarkup(targetObj);
+            document.getElementById('target-name').textContent = targetObj.name;
+            document.getElementById('target-price').textContent = `${targetObj.price}c`;
+            chooseTgtBtn.disabled = appState.isSpinning;
+            prevBtn.disabled = appState.isSpinning || validTargets.length <= 1;
+            nextBtn.disabled = appState.isSpinning || validTargets.length <= 1;
+
+            const chance = calcUpgradeChance(entry.price, targetObj.price);
+            const mult = (targetObj.price / entry.price).toFixed(2);
+            appState.chance = chance;
+
+            updateSectorArc(chance);
+            document.getElementById('hub-chance').textContent = `${chance.toFixed(1)}%`;
+            document.getElementById('hub-mult').textContent = `x${mult}`;
+            document.getElementById('deck-mult-readout').textContent = `x${mult}`;
+            document.getElementById('deck-chance-readout').textContent = `${chance.toFixed(1)}%`;
+
+            const slider = document.getElementById('chance-slider');
+            slider.value = Math.round(chance);
+            document.getElementById('slider-val-tag').textContent = `${Math.round(chance)}%`;
+
+            upgradeBtn.disabled = appState.isSpinning;
+            upgradeBtn.innerHTML = `<span>ПРОКАЧАТЬ</span>`;
+        }
+
+        function stepTargetBrainrot(dir) {
+            const entry = getSelectedEntry();
+            if (!entry || appState.isSpinning) return;
+            const list = getValidTargets(entry.price);
+            if (list.length <= 1) return;
+            audioEngine.playClick();
+            const idx = list.findIndex(b => b.id === appState.targetBrainrotId);
+            const nextIdx = (idx + dir + list.length) % list.length;
+            appState.targetBrainrotId = list[nextIdx].id;
+            clearPillActiveStates();
+            syncArenaUI();
+        }
+
+        function clearPillActiveStates() {
+            document.querySelectorAll('.p-opt').forEach(b => b.classList.remove('active'));
+        }
+
+        document.querySelectorAll('.p-opt').forEach(btn => {
+            btn.addEventListener('click', () => {
+                if (appState.isSpinning) return;
+                audioEngine.playClick();
+                clearPillActiveStates();
+                btn.classList.add('active');
+
+                const mode = btn.dataset.mode;
+                const val = parseFloat(btn.dataset.val);
+                const entry = getSelectedEntry();
+                if (!entry) return;
+
+                if (mode === 'mult') {
+                    if (val >= 900) {
+                        appState.targetBrainrotId = MAX_BRAINROT.id;
+                    } else {
+                        const desired = Math.round(entry.price * val);
+                        appState.targetBrainrotId = findBestTargetByPrice(entry.price, desired).id;
+                    }
+                } else if (mode === 'chance') {
+                    const desired = Math.round((entry.price * 100 * RTP_FACTOR) / val);
+                    appState.targetBrainrotId = findBestTargetByPrice(entry.price, desired).id;
+                }
+                syncArenaUI();
+            });
+        });
+
+        function handleSliderInput(rawVal) {
+            const entry = getSelectedEntry();
+            const val = parseInt(rawVal, 10);
+            document.getElementById('slider-val-tag').textContent = `${val}%`;
+            if (!entry || appState.isSpinning) return;
+            clearPillActiveStates();
+            const desiredPrice = Math.round((entry.price * 100 * RTP_FACTOR) / Math.max(1, val));
+            appState.targetBrainrotId = findBestTargetByPrice(entry.price, desiredPrice).id;
+            syncArenaUI();
+        }
+
+        function toggleTurbo() {
+            if (appState.isSpinning) return;
+            audioEngine.playClick();
+            appState.turbo = !appState.turbo;
+            syncArenaUI();
+            persistData();
         }
 
         /* =========================================================
-           9. ЗАПУСК АПГРЕЙДА
+           8. ЗАПУСК АПГРЕЙДА
            ========================================================= */
         function launchUpgrade() {
             const entry = getSelectedEntry();
             if (!entry || appState.isSpinning) return;
 
             appState.isSpinning = true;
+            audioEngine.setTension(true);
             syncArenaUI();
 
             const hub = document.getElementById('reactor-hub');
+            const chassis = document.getElementById('reactor-chassis');
             const kicker = document.getElementById('hub-kicker');
             const rotor = document.getElementById('rotor-arm');
             const shockwave = document.getElementById('shockwave-ring');
+            const shockwave2 = document.getElementById('shockwave-ring-2');
 
             hub.classList.remove('win-glow', 'lose-glow');
+            chassis.classList.add('is-spinning');
             shockwave.className = 'shockwave-ring';
+            shockwave2.className = 'shockwave-ring second';
             kicker.textContent = 'КРУТИМ...';
             showToast('Колесо запущено...');
 
@@ -3002,24 +3400,31 @@
 
         function finishUpgradeRoll(isWin, entry) {
             appState.isSpinning = false;
+            audioEngine.setTension(false);
+
             const hub = document.getElementById('reactor-hub');
+            const chassis = document.getElementById('reactor-chassis');
             const kicker = document.getElementById('hub-kicker');
             const shockwave = document.getElementById('shockwave-ring');
+            const shockwave2 = document.getElementById('shockwave-ring-2');
+            chassis.classList.remove('is-spinning');
+
             const reactorRect = document.querySelector('.reactor-wrap').getBoundingClientRect();
             const cx = reactorRect.left + reactorRect.width / 2;
             const cy = reactorRect.top + reactorRect.height / 2;
 
             if (isWin) {
                 const wonBrainrot = findBrainrot(appState.targetBrainrotId);
-                const isMaxDuplicate = entry.price >= 410 && wonBrainrot.id === 'la_casa_boo';
+                const isMaxDuplicate = entry.price >= MAX_BRAINROT.price && wonBrainrot.id === MAX_BRAINROT.id;
 
                 audioEngine.playWin();
                 hub.classList.add('win-glow');
                 kicker.textContent = 'УСПЕХ!';
                 shockwave.classList.add('burst-win');
+                shockwave2.classList.add('burst-win');
 
                 if (particleField) {
-                    particleField.spawnExplosion(cx, cy, '#00f5d4', 70);
+                    particleField.spawnExplosion(cx, cy, '#00f5d4', 85);
                 }
 
                 if (isMaxDuplicate && appState.inventory.length < MAX_INV) {
@@ -3035,18 +3440,24 @@
                     showToast(`УСПЕХ! Получен ${wonBrainrot.name} (${wonBrainrot.price}c)!`, 'win');
                 }
 
+                appendConsoleLog(wonBrainrot.name, `${wonBrainrot.price}c`, '[АПГРЕЙД УСПЕХ]', 'default');
                 appState.targetBrainrotId = findBestTargetByPrice(entry.price, Math.round(entry.price * 1.8)).id;
             } else {
+                const lostName = entry.name;
+                const lostPrice = entry.price;
+
                 audioEngine.playLose();
                 hub.classList.add('lose-glow');
                 shockwave.classList.add('burst-lose');
+                shockwave2.classList.add('burst-lose');
                 kicker.textContent = 'СГОРЕЛО';
-                showToast(`${entry.name} (${entry.price}c) сгорел`, 'lose');
+                showToast(`${lostName} (${lostPrice}c) сгорел`, 'lose');
+                appendConsoleLog(lostName, `${lostPrice}c`, '[СГОРЕЛО]', 'lose');
 
                 const arena = document.getElementById('arena-panel');
                 arena.classList.add('shake');
                 setTimeout(() => arena.classList.remove('shake'), 500);
-                if (particleField) particleField.spawnExplosion(cx, cy, '#ff4d6d', 60);
+                if (particleField) particleField.spawnExplosion(cx, cy, '#ff4d6d', 65);
 
                 appState.inventory = appState.inventory.filter(i => i.uid !== entry.uid);
                 appState.selectedUid = appState.inventory.length > 0 ? appState.inventory[0].uid : null;
@@ -3064,378 +3475,375 @@
         }
 
         /* =========================================================
-           10. ПРОДАЖА И ТУРБО
+           9. МОДАЛЬНЫЕ ОКНА (КЕЙСЫ / ВЫБОР ЦЕЛИ / АДМИН-ПАНЕЛЬ)
            ========================================================= */
-        function sellSelectedBrainrot(e) {
-            if (appState.isSpinning) return;
-            const entry = getSelectedEntry();
-            if (!entry) return;
+        let isCaseSpinning = false;
 
-            audioEngine.playClick(920);
-            appState.balance += entry.price;
-            animateBalanceTo(appState.balance);
-
-            if (e && e.clientX) {
-                spawnFloatingCoins(e.clientX, e.clientY - 12, `+${entry.price}c`);
-            }
-
-            appState.inventory = appState.inventory.filter(i => i.uid !== entry.uid);
-            appState.selectedUid = appState.inventory.length > 0 ? appState.inventory[0].uid : null;
-            if (appState.selectedUid) {
-                const next = getSelectedEntry();
-                appState.targetBrainrotId = findBestTargetByPrice(next.price, Math.round(next.price * 1.8)).id;
-            } else {
-                appState.targetBrainrotId = null;
-            }
-
-            renderInventory();
-            syncArenaUI();
-            persistData();
-            showToast(`Продано: ${entry.name} (+${entry.price}c)`, 'win');
-        }
-
-        let sellAllTimer = null;
-        function handleSellAllClick() {
-            if (appState.isSpinning || appState.inventory.length === 0) return;
-            const btn = document.getElementById('sell-all-btn');
-
-            if (!appState.sellAllConfirm) {
-                audioEngine.playClick(600);
-                appState.sellAllConfirm = true;
-                btn.classList.add('confirm-state');
-                btn.textContent = 'Точно?';
-                sellAllTimer = setTimeout(() => {
-                    appState.sellAllConfirm = false;
-                    btn.classList.remove('confirm-state');
-                    btn.textContent = 'Продать всё';
-                }, 2600);
-                return;
-            }
-
-            clearTimeout(sellAllTimer);
-            appState.sellAllConfirm = false;
-            btn.classList.remove('confirm-state');
-            btn.textContent = 'Продать всё';
-
-            const sum = appState.inventory.reduce((acc, x) => acc + x.price, 0);
-            appState.balance += sum;
-            animateBalanceTo(appState.balance);
-            audioEngine.playWin();
-
-            appState.inventory = [];
-            appState.selectedUid = null;
-            appState.targetBrainrotId = null;
-
-            renderInventory();
-            syncArenaUI();
-            persistData();
-            showToast(`Весь инвентарь продан за +${sum}c!`, 'win');
-        }
-
-        function toggleTurbo() {
-            if (appState.isSpinning) return;
-            appState.turbo = !appState.turbo;
-            audioEngine.playClick(appState.turbo ? 940 : 620);
-            syncArenaUI();
-            persistData();
-        }
-
-        /* =========================================================
-           11. МОДАЛЬНЫЕ ОКНА: КЕЙСЫ, ВЫБОР ЦЕЛИ И АДМИН-ПАНЕЛЬ
-           ========================================================= */
-        function openModal(mode) {
-            if (appState.isSpinning) return;
-            audioEngine.playClick(780);
+        function openModal(tab) {
+            audioEngine.playClick();
             const modal = document.getElementById('hub-modal');
             const title = document.getElementById('modal-title');
             const body = document.getElementById('modal-body');
 
-            modal.classList.add('open');
-
-            if (mode === 'cases') {
-                title.innerHTML = '<span>🎁 Кейсы</span>';
-                renderCasesView(body);
-            } else if (mode === 'target') {
-                title.innerHTML = '<span>🎯 Выбрать цель апгрейда</span>';
-                renderTargetPickerView(body);
-            } else if (mode === 'admin') {
-                title.innerHTML = '<span>⚡ Панель Администратора</span>';
-                renderAdminView(body);
+            if (tab === 'cases') {
+                title.textContent = 'Aero Кейсы (RTP 96%)';
+                renderCasesModal(body);
+            } else if (tab === 'target') {
+                title.textContent = 'Выбор целевого брейнрота';
+                renderTargetModal(body);
+            } else if (tab === 'admin') {
+                title.textContent = '⚡ АДМИН-ПАНЕЛЬ';
+                renderAdminModal(body);
             }
+
+            modal.classList.add('open');
         }
 
         function closeModal() {
-            if (appState.isOpeningCase) return;
+            if (isCaseSpinning) return;
+            audioEngine.playClick();
             document.getElementById('hub-modal').classList.remove('open');
         }
 
-        /* --- Вкладка выбора цели --- */
-        function renderTargetPickerView(container) {
-            const source = getSelectedEntry();
-            let html = `<div class="catalog-grid">`;
-
-            BRAINROTS.forEach(b => {
-                const canBeTarget = source && (b.price > source.price || (source.price >= 410 && b.id === 'la_casa_boo'));
-                if (!canBeTarget) return;
-
-                const isCurTarget = source && appState.targetBrainrotId === b.id;
-                const chancePreview = `${computeUpgradeChance(source.price, b.price)}%`;
-
-                html += `
-                    <div class="cat-card ${isCurTarget ? 'is-target' : ''}">
-                        <div class="cat-img">${renderSpriteMarkup(b)}</div>
-                        <div class="br-card-name" style="height:auto; min-height:26px;" title="${b.name}">${b.name}</div>
-                        <div class="br-card-price">${b.price}c</div>
-                        <div class="cat-btns">
-                            <button class="cat-btn" onclick="pickSpecificTarget('${b.id}')">Выбрать (${chancePreview})</button>
+        function renderCasesModal(container) {
+            container.innerHTML = `
+                <div class="cases-cards">
+                    ${CASE_TIERS.map(c => `
+                        <div class="case-box">
+                            <img src="${c.cover}" alt="${c.name}">
+                            <div style="font-size: 13px; font-weight: 800; color: #fff;">${c.name}</div>
+                            <div style="font-size: 11px; color: var(--text-muted);">${c.desc}</div>
+                            <button class="case-open-btn" onclick="openAeroCase('${c.id}')" ${appState.balance < c.price || appState.inventory.length >= MAX_INV ? 'disabled' : ''}>
+                                Открыть за ${c.price}c
+                            </button>
                         </div>
-                    </div>
-                `;
-            });
-
-            html += `</div>`;
-            container.innerHTML = html;
-        }
-
-        /* --- Вкладка АДМИН: выдача баланса и любых брейнротов --- */
-        function renderAdminView(container) {
-            let cardsHtml = BRAINROTS.map(b => `
-                <div class="cat-card">
-                    <div class="cat-img">${renderSpriteMarkup(b)}</div>
-                    <div class="br-card-name" style="height:auto; min-height:26px;" title="${b.name}">${b.name}</div>
-                    <div class="br-card-price">${b.price}c</div>
-                    <div class="cat-btns">
-                        <button class="cat-btn" onclick="adminGrantBrainrot('${b.id}', 1)">+1 шт</button>
-                        <button class="cat-btn gold" onclick="adminGrantBrainrot('${b.id}', 5)">+5 шт</button>
-                    </div>
-                </div>
-            `).join('');
-
-            container.innerHTML = `
-                <div class="admin-balance-box">
-                    <div style="font-size: 13px; font-weight: 800; color: var(--aero-gold);">💰 Выдача баланса (монет)</div>
-                    <div class="admin-balance-row">
-                        <input type="number" class="admin-input" id="admin-amount-input" value="1000" min="1" max="100000000" placeholder="Введите сумму...">
-                        <button class="admin-action-btn" onclick="adminAddBalanceFromInput()">Добавить к балансу</button>
-                        <button class="admin-action-btn" onclick="adminSetBalanceFromInput()">Установить баланс</button>
-                    </div>
-                    <div class="admin-presets">
-                        <button class="mini-btn" onclick="adminQuickAdd(100)">+100c</button>
-                        <button class="mini-btn" onclick="adminQuickAdd(1000)">+1 000c</button>
-                        <button class="mini-btn" onclick="adminQuickAdd(10000)">+10 000c</button>
-                        <button class="mini-btn" onclick="adminQuickAdd(100000)">+100 000c</button>
-                        <button class="mini-btn" style="color:#ff8fa3;" onclick="adminSetExact(0)">Обнулить (0c)</button>
-                    </div>
+                    `).join('')}
                 </div>
 
-                <div style="font-size: 13px; font-weight: 800; color: var(--aero-cyan); margin-top: 4px;">
-                    🧠 Выдача любых брейнротов в инвентарь (22 шт.)
-                </div>
-                <div class="catalog-grid">${cardsHtml}</div>
-            `;
-        }
-
-        function adminQuickAdd(amount) {
-            appState.balance += amount;
-            animateBalanceTo(appState.balance);
-            audioEngine.playWin();
-            persistData();
-            showToast(`АДМИН: выдано +${amount}c`, 'win');
-        }
-
-        function adminSetExact(amount) {
-            appState.balance = Math.max(0, amount);
-            animateBalanceTo(appState.balance);
-            audioEngine.playClick(760);
-            persistData();
-            showToast(`АДМИН: баланс установлен на ${appState.balance}c`);
-        }
-
-        function adminAddBalanceFromInput() {
-            const inp = document.getElementById('admin-amount-input');
-            const val = parseInt(inp.value, 10);
-            if (isNaN(val) || val <= 0) {
-                showToast('Введите корректное число больше 0', 'lose');
-                return;
-            }
-            adminQuickAdd(val);
-        }
-
-        function adminSetBalanceFromInput() {
-            const inp = document.getElementById('admin-amount-input');
-            const val = parseInt(inp.value, 10);
-            if (isNaN(val) || val < 0) {
-                showToast('Введите корректное число (0 или больше)', 'lose');
-                return;
-            }
-            adminSetExact(val);
-        }
-
-        function adminGrantBrainrot(brainrotId, count = 1) {
-            const b = findBrainrot(brainrotId);
-            const freeSlots = MAX_INV - appState.inventory.length;
-            if (freeSlots <= 0) {
-                showToast('Инвентарь полностью заполнен (100/100)!', 'lose');
-                return;
-            }
-
-            const toAdd = Math.min(count, freeSlots);
-            let lastEntry = null;
-            for (let i = 0; i < toAdd; i++) {
-                lastEntry = makeInventoryItem(b);
-                appState.inventory.unshift(lastEntry);
-            }
-
-            if (lastEntry) {
-                appState.selectedUid = lastEntry.uid;
-                appState.targetBrainrotId = findBestTargetByPrice(lastEntry.price, Math.round(lastEntry.price * 1.8)).id;
-            }
-
-            audioEngine.playWin();
-            renderInventory();
-            syncArenaUI();
-            persistData();
-            showToast(`АДМИН: выдано ${b.name} (${toAdd} шт.)`, 'win');
-        }
-
-        /* --- Вкладка Кейсов --- */
-        function renderCasesView(container) {
-            let cardsHtml = CASE_TIERS.map(c => `
-                <div class="case-tier-card">
-                    <img src="${c.cover}" alt="${c.name}" class="case-preview-img" onerror="this.style.display='none'">
-                    <div style="font-size:15px; font-weight:800; color:#fff;">${c.name}</div>
-                    <div style="font-size:12px; color:var(--text-muted);">${c.desc}</div>
-                    <button class="open-case-btn" id="open-case-${c.id}" onclick="rollCaseRoulette('${c.id}')">
-                        Открыть за ${c.price}c
-                    </button>
-                </div>
-            `).join('');
-
-            container.innerHTML = `
-                <div class="cases-cards">${cardsHtml}</div>
-                <div class="roulette-viewport">
-                    <div class="roulette-center-line"></div>
+                <div class="roulette-viewport" id="roulette-viewport">
+                    <div class="roulette-pin"></div>
                     <div class="roulette-strip" id="roulette-strip">
-                        <div style="color:var(--text-muted); font-size:13px; font-weight:600; transform:translateX(-50%);">
-                            Выберите кейс выше, чтобы запустить рулетку
+                        <div style="padding-left: 20px; color: var(--text-muted); font-size: 13px; font-weight: 700;">
+                            Выберите кейс выше для запуска рулетки
                         </div>
                     </div>
                 </div>
             `;
         }
 
-        function rollCaseRoulette(tierId) {
-            if (appState.isOpeningCase || appState.isSpinning) return;
-            const tier = CASE_TIERS.find(t => t.id === tierId);
-            if (!tier) return;
-
-            if (appState.inventory.length >= MAX_INV) {
-                showToast('Инвентарь заполнен! Продайте лишних брейнротов.', 'lose');
-                return;
-            }
-            if (appState.balance < tier.price) {
-                audioEngine.playLose();
-                showToast(`Недостаточно монет (нужно ${tier.price}c)`, 'lose');
-                return;
-            }
-
-            appState.balance -= tier.price;
-            animateBalanceTo(appState.balance);
-            appState.isOpeningCase = true;
-
-            document.querySelectorAll('.open-case-btn').forEach(b => b.disabled = true);
-
+        function rollCaseReward(tier) {
             const pool = BRAINROTS.filter(b => b.price >= tier.minPrice && b.price <= tier.maxPrice);
-            const weights = pool.map(b => Math.pow((tier.maxPrice + 40) / b.price, 1.25));
-            const totalW = weights.reduce((a, b) => a + b, 0);
-            let r = Math.random() * totalW;
-            let winner = pool[0];
+            const weights = pool.map(b => Math.pow(tier.price / b.price, 1.38));
+            const sum = weights.reduce((a, b) => a + b, 0);
+            let r = Math.random() * sum;
             for (let i = 0; i < pool.length; i++) {
                 r -= weights[i];
-                if (r <= 0) {
-                    winner = pool[i];
-                    break;
-                }
+                if (r <= 0) return pool[i];
             }
+            return pool[0];
+        }
 
+        function openAeroCase(tierId) {
+            if (isCaseSpinning || appState.isSpinning) return;
+            const tier = CASE_TIERS.find(t => t.id === tierId);
+            if (!tier || appState.balance < tier.price || appState.inventory.length >= MAX_INV) return;
+
+            audioEngine.playClick();
+            audioEngine.setTension(true);
+            isCaseSpinning = true;
+            setBalance(appState.balance - tier.price);
+
+            document.querySelectorAll('.case-open-btn').forEach(b => b.disabled = true);
+
+            const winner = rollCaseReward(tier);
+            const pool = BRAINROTS.filter(b => b.price >= tier.minPrice && b.price <= tier.maxPrice);
+            const winIdx = 34;
             const strip = document.getElementById('roulette-strip');
-            const winIdx = 35;
-            const totalCards = 42;
             strip.style.transition = 'none';
             strip.style.transform = 'translateX(0px)';
 
-            let itemsHtml = '';
-            for (let i = 0; i < totalCards; i++) {
+            let cellsHtml = '';
+            for (let i = 0; i < 42; i++) {
                 const item = i === winIdx ? winner : pool[Math.floor(Math.random() * pool.length)];
-                itemsHtml += `
-                    <div class="roulette-item">
-                        <img src="${item.img}" alt="${item.name}" onerror="this.style.display='none'">
-                        <div style="font-size:10px; font-weight:700; color:#fff; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; width:100%;">${item.name}</div>
-                        <div style="font-family:'JetBrains Mono',monospace; font-size:10px; font-weight:800; color:var(--aero-gold);">${item.price}c</div>
+                cellsHtml += `
+                    <div class="roulette-cell">
+                        ${renderSpriteMarkup(item)}
+                        <div style="font-size: 9.5px; font-weight: 700; color: #fff; line-height: 1.1; overflow: hidden; max-height: 22px;">${item.name}</div>
+                        <div style="font-family: 'JetBrains Mono', monospace; font-size: 10px; font-weight: 800; color: var(--aero-gold);">${item.price}c</div>
                     </div>
                 `;
             }
-            strip.innerHTML = itemsHtml;
+            strip.innerHTML = cellsHtml;
 
-            const cardStride = 116;
-            const jitter = (Math.random() - 0.5) * 56;
-            const targetOffset = winIdx * cardStride + 53 + jitter;
+            const cellStep = 114;
+            const jitter = (Math.random() - 0.5) * 44;
+            const finalShift = -(winIdx * cellStep + 52 + jitter);
 
             requestAnimationFrame(() => {
                 requestAnimationFrame(() => {
-                    strip.style.transition = 'transform 3.1s cubic-bezier(0.12, 0.86, 0.2, 1)';
-                    strip.style.transform = `translateX(-${targetOffset}px)`;
+                    strip.style.transition = 'transform 3.0s cubic-bezier(0.12, 0.85, 0.22, 1)';
+                    strip.style.transform = `translateX(${finalShift}px)`;
                 });
             });
 
-            let tickCount = 0;
-            const tickTimer = setInterval(() => {
-                tickCount++;
-                audioEngine.playTick(Math.max(0.25, 1 - tickCount * 0.035));
-                if (tickCount >= 24) clearInterval(tickTimer);
-            }, 115);
-
             setTimeout(() => {
-                clearInterval(tickTimer);
-                appState.isOpeningCase = false;
-                document.querySelectorAll('.open-case-btn').forEach(b => b.disabled = false);
+                isCaseSpinning = false;
+                audioEngine.setTension(false);
+                audioEngine.playWin();
 
                 const newEntry = makeInventoryItem(winner);
                 appState.inventory.unshift(newEntry);
                 appState.selectedUid = newEntry.uid;
-                appState.targetBrainrotId = findBestTargetByPrice(newEntry.price, Math.round(newEntry.price * 1.8)).id;
+                appState.targetBrainrotId = findBestTargetByPrice(winner.price, Math.round(winner.price * 1.9)).id;
 
-                audioEngine.playWin();
+                appendConsoleLog(winner.name, `${winner.price}c`, `[КЕЙС: ${tier.name}]`, 'default');
                 renderInventory();
                 syncArenaUI();
                 persistData();
-                showToast(`Выпал ${winner.name} (${winner.price}c)!`, 'win');
-            }, 3200);
+                showToast(`Из кейса выпал ${winner.name} (${winner.price}c)!`, 'win');
+
+                document.querySelectorAll('.case-open-btn').forEach((b, i) => {
+                    const t = CASE_TIERS[i];
+                    b.disabled = appState.balance < t.price || appState.inventory.length >= MAX_INV;
+                });
+            }, 3150);
+        }
+
+        function renderTargetModal(container) {
+            const entry = getSelectedEntry();
+            if (!entry) {
+                container.innerHTML = `<div style="text-align:center; padding: 30px; color: var(--text-muted);">Сначала выберите брейнрота в инвентаре</div>`;
+                return;
+            }
+            const validTargets = getValidTargets(entry.price);
+            container.innerHTML = `
+                <div class="catalog-grid">
+                    ${validTargets.map(b => {
+                        const chance = calcUpgradeChance(entry.price, b.price);
+                        const mult = (b.price / entry.price).toFixed(2);
+                        return `
+                            <div class="cat-card">
+                                ${renderSpriteMarkup(b)}
+                                <div style="font-size: 12px; font-weight: 800; color: #fff; line-height: 1.2;">${b.name}</div>
+                                <div style="font-family: 'JetBrains Mono', monospace; font-size: 13px; font-weight: 800; color: var(--aero-gold);">${b.price}c</div>
+                                <div style="font-family: 'JetBrains Mono', monospace; font-size: 11px; font-weight: 700; color: var(--aero-cyan);">Шанс ${chance}% (x${mult})</div>
+                                <button class="cat-action-btn" onclick="pickTargetFromModal('${b.id}')">Выбрать цель</button>
+                            </div>
+                        `;
+                    }).join('')}
+                </div>
+            `;
+        }
+
+        function pickTargetFromModal(id) {
+            audioEngine.playClick();
+            appState.targetBrainrotId = id;
+            clearPillActiveStates();
+            syncArenaUI();
+            closeModal();
         }
 
         /* =========================================================
-           12. ИНИЦИАЛИЗАЦИЯ
+           10. АДМИН-ПАНЕЛЬ (ВЫДАЧА БРАИНРОТОВ / БАЛАНС / КОНСОЛЬ)
            ========================================================= */
-        function buildReactorTicks() {
-            const box = document.getElementById('reactor-ticks');
-            const total = 60;
-            for (let i = 0; i < total; i++) {
-                const sp = document.createElement('span');
-                if (i % 5 === 0) sp.className = 'major';
-                sp.style.transform = `rotate(${i * (360 / total)}deg)`;
-                box.appendChild(sp);
+        function switchAdminTab(tabName) {
+            audioEngine.playClick();
+            appState.adminTab = tabName;
+            const body = document.getElementById('modal-body');
+            if (body) renderAdminModal(body);
+        }
+
+        function renderAdminModal(container) {
+            const tab = appState.adminTab;
+            let contentHtml = '';
+
+            if (tab === 'give') {
+                contentHtml = `
+                    <div class="admin-section">
+                        <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap;">
+                            <div class="admin-section-title">Выдача любых брейнротов (${BRAINROTS.length})</div>
+                            <input type="text" class="admin-input" id="admin-br-filter" placeholder="Поиск по имени..." oninput="filterAdminBrainrots()">
+                        </div>
+                        <div class="admin-give-grid" id="admin-give-grid">
+                            ${buildAdminBrainrotCards('')}
+                        </div>
+                    </div>
+                `;
+            } else if (tab === 'balance') {
+                contentHtml = `
+                    <div class="admin-section">
+                        <div class="admin-section-title">Управление балансом монет</div>
+                        <div style="font-size: 13px; color: var(--text-muted);">
+                            Текущий баланс: <strong style="color: var(--aero-gold); font-family: 'JetBrains Mono', monospace;">${Math.round(appState.balance)}c</strong>
+                        </div>
+                        <div class="admin-balance-row">
+                            <button class="admin-preset-btn" onclick="adminAddBalance(100)">+100c</button>
+                            <button class="admin-preset-btn" onclick="adminAddBalance(500)">+500c</button>
+                            <button class="admin-preset-btn" onclick="adminAddBalance(2500)">+2500c</button>
+                            <button class="admin-preset-btn" onclick="adminAddBalance(10000)">+10000c</button>
+                        </div>
+                        <div class="admin-balance-row" style="margin-top: 6px;">
+                            <input type="number" class="admin-input" id="admin-bal-input" placeholder="Сумма монет..." value="1000">
+                            <button class="admin-preset-btn" onclick="adminApplyCustomBalance('add')">Выдать (+)</button>
+                            <button class="admin-preset-btn" onclick="adminApplyCustomBalance('set')">Установить (=)</button>
+                            <button class="admin-preset-btn" style="border-color: rgba(255,77,109,0.5); color: #ff8fa3;" onclick="adminSetZeroBalance()">Обнулить</button>
+                        </div>
+                    </div>
+                `;
+            } else if (tab === 'console') {
+                contentHtml = `
+                    <div class="cmd-window">
+                        <div class="cmd-titlebar">
+                            <div class="cmd-title-left">
+                                <span class="cmd-icon-box">C:\\</span>
+                                <span>Администратор: Command Prompt — AeroConsole.exe</span>
+                            </div>
+                            <div class="cmd-win-controls">
+                                <button class="mini-btn" style="padding: 2px 8px; font-size: 10px;" onclick="clearAdminConsole()">Очистить</button>
+                                <span>—</span>
+                                <span>□</span>
+                                <span>×</span>
+                            </div>
+                        </div>
+                        <div class="cmd-screen" id="cmd-screen-output"></div>
+                    </div>
+                `;
+            }
+
+            container.innerHTML = `
+                <div class="admin-tabs">
+                    <button class="admin-tab-btn ${tab === 'give' ? 'active' : ''}" onclick="switchAdminTab('give')">ВЫДАЧА БРАИНРОТОВ</button>
+                    <button class="admin-tab-btn ${tab === 'balance' ? 'active' : ''}" onclick="switchAdminTab('balance')">БАЛАНС</button>
+                    <button class="admin-tab-btn ${tab === 'console' ? 'active' : ''}" onclick="switchAdminTab('console')">КОНСОЛЬ</button>
+                </div>
+                ${contentHtml}
+            `;
+
+            if (tab === 'console') {
+                refreshCmdScreen();
             }
         }
 
-        document.querySelectorAll('.p-opt').forEach(btn => {
-            btn.addEventListener('click', () => {
-                applyPreset(btn.dataset.mode, btn.dataset.val);
-            });
-        });
+        function refreshCmdScreen() {
+            const screen = document.getElementById('cmd-screen-output');
+            if (!screen) return;
 
+            const linesHtml = appState.consoleLogs.map(entry => {
+                const tagClass = entry.tagType === 'lose' ? 'cmd-tag-lose' : 'cmd-tag-admin';
+                const tagMarkup = entry.tag ? ` <span class="${tagClass}">${entry.tag}</span>` : '';
+                return `<div class="cmd-log-line"><span class="cmd-time">${entry.time}</span> - <span class="cmd-br">${entry.brainrot}</span> - <span class="cmd-cost">${entry.cost}</span>${tagMarkup}</div>`;
+            }).join('');
+
+            screen.innerHTML = `
+                <div class="cmd-header-text">Microsoft Windows [Version 10.0.22631.4460]<br>(c) AeroBrain Corporation. Все права защищены.<br>Формат журнала: ВРЕМЯ - БРАИНРОТ - СТОИМОСТЬ</div>
+                ${linesHtml || '<div style="color:#666666;">Журнал событий пуст...</div>'}
+                <div class="cmd-cursor-line">C:\\AeroUpgrader\\Admin&gt; <span class="cmd-cursor"></span></div>
+            `;
+            screen.scrollTop = screen.scrollHeight;
+        }
+
+        function clearAdminConsole() {
+            audioEngine.playClick();
+            appState.consoleLogs = [];
+            persistData();
+            refreshCmdScreen();
+        }
+
+        function buildAdminBrainrotCards(filterText) {
+            const q = filterText.trim().toLowerCase();
+            return BRAINROTS
+                .filter(b => b.name.toLowerCase().includes(q))
+                .map(b => `
+                    <div class="admin-item-card">
+                        ${renderSpriteMarkup(b)}
+                        <div style="font-size: 11px; font-weight: 800; color: #fff; line-height: 1.2;">${b.name}</div>
+                        <div style="font-family: 'JetBrains Mono', monospace; font-size: 11px; font-weight: 800; color: var(--aero-gold);">${b.price}c</div>
+                        <div class="admin-give-btns">
+                            <button class="admin-give-btn" onclick="adminGiveBrainrot('${b.id}', 1)">+1 шт</button>
+                            <button class="admin-give-btn" onclick="adminGiveBrainrot('${b.id}', 5)">+5 шт</button>
+                        </div>
+                    </div>
+                `).join('');
+        }
+
+        function filterAdminBrainrots() {
+            const inp = document.getElementById('admin-br-filter');
+            const grid = document.getElementById('admin-give-grid');
+            if (inp && grid) {
+                grid.innerHTML = buildAdminBrainrotCards(inp.value);
+            }
+        }
+
+        function adminAddBalance(amount) {
+            audioEngine.playWin();
+            setBalance(appState.balance + amount);
+            appendConsoleLog('Пополнение баланса', `+${amount}c`, '[АДМИН]', 'admin');
+            showToast(`Выдано +${amount}c`, 'win');
+            if (appState.adminTab === 'balance') {
+                renderAdminModal(document.getElementById('modal-body'));
+            }
+        }
+
+        function adminApplyCustomBalance(mode) {
+            const inp = document.getElementById('admin-bal-input');
+            const val = parseInt(inp ? inp.value : '0', 10);
+            if (isNaN(val) || val < 0) return;
+            audioEngine.playWin();
+            if (mode === 'set') {
+                setBalance(val);
+                appendConsoleLog('Установка баланса', `${val}c`, '[АДМИН]', 'admin');
+                showToast(`Баланс установлен: ${val}c`, 'win');
+            } else {
+                setBalance(appState.balance + val);
+                appendConsoleLog('Пополнение баланса', `+${val}c`, '[АДМИН]', 'admin');
+                showToast(`Выдано +${val}c`, 'win');
+            }
+            if (appState.adminTab === 'balance') {
+                renderAdminModal(document.getElementById('modal-body'));
+            }
+        }
+
+        function adminSetZeroBalance() {
+            audioEngine.playClick();
+            setBalance(0);
+            appendConsoleLog('Обнуление баланса', '0c', '[АДМИН]', 'admin');
+            showToast('Баланс обнулён', 'normal');
+            if (appState.adminTab === 'balance') {
+                renderAdminModal(document.getElementById('modal-body'));
+            }
+        }
+
+        function adminGiveBrainrot(brainrotId, qty) {
+            const br = findBrainrot(brainrotId);
+            if (!br) return;
+            const freeSlots = MAX_INV - appState.inventory.length;
+            if (freeSlots <= 0) {
+                showToast('Инвентарь переполнен (100/100)!', 'lose');
+                return;
+            }
+            audioEngine.playWin();
+            const toAdd = Math.min(qty, freeSlots);
+            let lastItem = null;
+            for (let i = 0; i < toAdd; i++) {
+                lastItem = makeInventoryItem(br);
+                appState.inventory.unshift(lastItem);
+                appendConsoleLog(br.name, `${br.price}c`, '[ВЫДАНО АДМИН]', 'admin');
+            }
+            if (lastItem) {
+                appState.selectedUid = lastItem.uid;
+                appState.targetBrainrotId = findBestTargetByPrice(br.price, Math.round(br.price * 1.9)).id;
+            }
+            renderInventory();
+            syncArenaUI();
+            persistData();
+            showToast(`Выдано: ${br.name} x${toAdd}`, 'win');
+        }
+
+        /* =========================================================
+           11. ИНИЦИАЛИЗАЦИЯ ПРИ ЗАГРУЗКЕ
+           ========================================================= */
         window.addEventListener('DOMContentLoaded', () => {
             particleField = new AeroParticleField(document.getElementById('aero-canvas'));
-            initDraggableArena();
             buildReactorTicks();
             restoreData();
 
