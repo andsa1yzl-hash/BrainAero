@@ -2,14 +2,14 @@
 <html lang="ru">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Aero Upgrader — Brainrot Edition</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Aero Upgrader</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@600;700;800&display=swap" rel="stylesheet">
     <style>
         /* =========================================================
-           1. БАЗОВЫЙ СБРОС И ПЕРЕМЕННЫЕ ДИЗАЙН-СИСТЕМЫ
+           1. БАЗОВЫЙ СБРОС, ЗАПРЕТ ZOOM И ПЕРЕМЕННЫЕ
            ========================================================= */
         * {
             margin: 0;
@@ -18,33 +18,28 @@
             font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
             -webkit-tap-highlight-color: transparent;
             user-select: none;
+            touch-action: manipulation;
         }
 
         :root {
             --aero-cyan: #00f5d4;
             --aero-aqua: #00bbf9;
             --aero-mint: #38f9d7;
-            --aero-blue: #3a86ff;
             --aero-gold: #ffd166;
             --aero-red: #ff4d6d;
-            --aero-purple: #c77dff;
 
-            --glass-surface: rgba(8, 22, 34, 0.54);
-            --glass-elevated: rgba(12, 30, 46, 0.68);
-            --glass-card: rgba(15, 36, 54, 0.58);
-            --glass-border: rgba(255, 255, 255, 0.14);
+            --glass-surface: rgba(8, 22, 34, 0.56);
+            --glass-card: rgba(15, 36, 54, 0.62);
             --glass-specular: rgba(255, 255, 255, 0.28);
 
             --text-main: #f4fbff;
             --text-muted: #8cb4c9;
             --text-dim: #5d8499;
+        }
 
-            /* Цвета редкостей */
-            --r-common: #7dd3fc;
-            --r-uncommon: #34d399;
-            --r-rare: #60a5fa;
-            --r-epic: #c084fc;
-            --r-mythic: #fbbf24;
+        html, body {
+            touch-action: pan-x pan-y;
+            overscroll-behavior: none;
         }
 
         body {
@@ -61,7 +56,6 @@
             position: relative;
         }
 
-        /* Многослойная атмосферная подложка + каустики */
         body::before {
             content: '';
             position: fixed;
@@ -75,7 +69,6 @@
             pointer-events: none;
         }
 
-        /* Интерактивный Canvas слой для частиц и эффектов */
         #aero-canvas {
             position: fixed;
             inset: 0;
@@ -101,7 +94,6 @@
             border: 1px solid rgba(255, 255, 255, 0.12);
         }
 
-        /* Градиентная окантовка с преломлением */
         .prism-panel::before {
             content: '';
             position: absolute;
@@ -122,16 +114,13 @@
         }
 
         /* =========================================================
-           3. ШАПКА И ЖИВАЯ ЛЕНТА СОБЫТИЙ (LIVE TICKER)
+           3. ШАПКА
            ========================================================= */
         .top-wrapper {
             width: 100%;
             max-width: 1580px;
             margin: 0 auto;
-            padding: 14px 28px 0;
-            display: flex;
-            flex-direction: column;
-            gap: 12px;
+            padding: 16px 28px 4px;
             z-index: 20;
         }
 
@@ -143,17 +132,9 @@
             flex-wrap: wrap;
         }
 
-        .brand-cluster {
-            display: flex;
-            align-items: center;
-            gap: 14px;
-        }
-
         .logo-wrap {
-            position: relative;
             display: flex;
             align-items: center;
-            justify-content: center;
         }
 
         .logo {
@@ -173,45 +154,6 @@
             50% { transform: translateY(-4px); }
         }
 
-        .brand-titles {
-            display: flex;
-            flex-direction: column;
-            gap: 2px;
-        }
-
-        .brand-title {
-            font-size: 20px;
-            font-weight: 900;
-            letter-spacing: -0.02em;
-            background: linear-gradient(120deg, #ffffff 15%, var(--aero-cyan) 60%, var(--aero-aqua) 100%);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            display: flex;
-            align-items: center;
-            gap: 8px;
-        }
-
-        .edition-pill {
-            font-size: 10px;
-            font-weight: 800;
-            letter-spacing: 0.08em;
-            text-transform: uppercase;
-            padding: 3px 9px;
-            border-radius: 99px;
-            background: linear-gradient(135deg, rgba(0, 245, 212, 0.2), rgba(0, 187, 249, 0.15));
-            border: 1px solid rgba(0, 245, 212, 0.4);
-            color: var(--aero-cyan);
-            -webkit-text-fill-color: var(--aero-cyan);
-            box-shadow: 0 0 14px rgba(0, 245, 212, 0.18);
-        }
-
-        .brand-sub {
-            font-size: 11px;
-            color: var(--text-muted);
-            font-weight: 500;
-        }
-
-        /* Правый кластер шапки */
         .header-controls {
             display: flex;
             align-items: center;
@@ -219,32 +161,18 @@
             flex-wrap: wrap;
         }
 
-        .streak-badge {
-            display: flex;
-            align-items: center;
-            gap: 6px;
-            padding: 8px 14px;
-            border-radius: 99px;
-            background: rgba(10, 26, 40, 0.65);
-            border: 1px solid rgba(255, 209, 102, 0.25);
-            backdrop-filter: blur(16px);
-            font-size: 12px;
-            font-weight: 700;
-            color: var(--aero-gold);
-            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12);
-        }
-
         .hud-btn {
             display: flex;
             align-items: center;
-            gap: 6px;
-            padding: 9px 14px;
+            gap: 7px;
+            padding: 10px 16px;
             border-radius: 99px;
-            background: rgba(12, 30, 46, 0.62);
+            background: rgba(12, 30, 46, 0.66);
             border: 1px solid rgba(255, 255, 255, 0.14);
             color: var(--text-main);
             font-size: 12px;
-            font-weight: 700;
+            font-weight: 800;
+            letter-spacing: 0.03em;
             cursor: pointer;
             backdrop-filter: blur(16px);
             transition: all 0.22s ease;
@@ -264,11 +192,18 @@
             color: #ffffff;
         }
 
-        .hud-btn.icon-only {
-            width: 38px;
-            height: 38px;
-            padding: 0;
-            justify-content: center;
+        .hud-btn.admin-btn {
+            background: linear-gradient(135deg, rgba(255, 209, 102, 0.22), rgba(0, 245, 212, 0.16));
+            border-color: rgba(255, 209, 102, 0.48);
+            color: var(--aero-gold);
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+        }
+
+        .hud-btn.admin-btn:hover {
+            border-color: var(--aero-gold);
+            color: #ffffff;
+            box-shadow: 0 6px 20px rgba(255, 209, 102, 0.24);
         }
 
         .balance-capsule {
@@ -284,7 +219,6 @@
                 0 0 20px rgba(0, 245, 212, 0.14),
                 inset 0 1px 0 rgba(255, 255, 255, 0.28);
             backdrop-filter: blur(20px);
-            position: relative;
         }
 
         .aero-coin {
@@ -317,98 +251,8 @@
             margin-left: -4px;
         }
 
-        /* Живая лента событий (Live Ticker) */
-        .live-ticker-bar {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            padding: 7px 14px;
-            border-radius: 16px;
-            background: rgba(6, 18, 28, 0.55);
-            border: 1px solid rgba(255, 255, 255, 0.08);
-            backdrop-filter: blur(18px);
-            overflow: hidden;
-        }
-
-        .live-indicator {
-            display: flex;
-            align-items: center;
-            gap: 6px;
-            font-size: 10px;
-            font-weight: 800;
-            letter-spacing: 0.08em;
-            text-transform: uppercase;
-            color: var(--aero-cyan);
-            padding-right: 10px;
-            border-right: 1px solid rgba(255, 255, 255, 0.1);
-            flex-shrink: 0;
-        }
-
-        .pulse-dot {
-            width: 7px;
-            height: 7px;
-            border-radius: 50%;
-            background: var(--aero-cyan);
-            box-shadow: 0 0 8px var(--aero-cyan);
-            animation: liveBlink 1.6s infinite ease-in-out;
-        }
-
-        @keyframes liveBlink {
-            0%, 100% { opacity: 1; transform: scale(1); }
-            50% { opacity: 0.4; transform: scale(0.75); }
-        }
-
-        .ticker-track {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            overflow-x: auto;
-            scrollbar-width: none;
-            flex: 1;
-        }
-
-        .ticker-track::-webkit-scrollbar {
-            display: none;
-        }
-
-        .ticker-chip {
-            display: flex;
-            align-items: center;
-            gap: 7px;
-            padding: 4px 10px 4px 6px;
-            border-radius: 99px;
-            background: rgba(255, 255, 255, 0.05);
-            border: 1px solid rgba(255, 255, 255, 0.08);
-            font-size: 11px;
-            white-space: nowrap;
-            animation: chipSlideIn 0.35s cubic-bezier(0.22, 1, 0.36, 1);
-            flex-shrink: 0;
-        }
-
-        .ticker-chip.win {
-            border-color: rgba(0, 245, 212, 0.3);
-            background: rgba(0, 245, 212, 0.08);
-        }
-
-        .ticker-chip.lose {
-            border-color: rgba(255, 77, 109, 0.25);
-            background: rgba(255, 77, 109, 0.07);
-        }
-
-        .ticker-chip img {
-            width: 18px;
-            height: 18px;
-            object-fit: contain;
-            border-radius: 4px;
-        }
-
-        @keyframes chipSlideIn {
-            from { opacity: 0; transform: translateX(-14px) scale(0.94); }
-            to { opacity: 1; transform: translateX(0) scale(1); }
-        }
-
         /* =========================================================
-           4. ОСНОВНАЯ РАБОЧАЯ СЕТКА
+           4. ОСНОВНАЯ СЕТКА
            ========================================================= */
         .main-grid {
             width: 100%;
@@ -416,19 +260,20 @@
             margin: 0 auto;
             padding: 14px 28px 32px;
             display: grid;
-            grid-template-columns: 410px 1fr;
+            grid-template-columns: 400px 1fr;
             gap: 22px;
             flex: 1;
             align-items: stretch;
         }
 
         /* =========================================================
-           5. ЛЕВАЯ ПАНЕЛЬ: ИНВЕНТАРЬ БРЕЙНРОТОВ
+           5. ЛЕВАЯ ПАНЕЛЬ: ИНВЕНТАРЬ (БЕЗ РЕДКОСТЕЙ)
            ========================================================= */
         .inventory-panel {
             display: flex;
             flex-direction: column;
-            height: 740px;
+            height: 720px;
+            z-index: 5;
         }
 
         .inv-header {
@@ -506,20 +351,14 @@
             to { box-shadow: 0 0 16px rgba(255, 77, 109, 0.7); }
         }
 
-        /* Поиск и фильтры редкости */
-        .inv-search-row {
-            display: flex;
-            gap: 8px;
-        }
-
         .search-box {
-            flex: 1;
             position: relative;
+            width: 100%;
         }
 
         .search-input {
             width: 100%;
-            padding: 8px 12px 8px 32px;
+            padding: 9px 12px 9px 34px;
             border-radius: 12px;
             border: 1px solid rgba(255, 255, 255, 0.1);
             background: rgba(4, 14, 22, 0.55);
@@ -541,7 +380,7 @@
 
         .search-icon {
             position: absolute;
-            left: 10px;
+            left: 11px;
             top: 50%;
             transform: translateY(-50%);
             width: 14px;
@@ -550,42 +389,6 @@
             pointer-events: none;
         }
 
-        .rarity-tabs {
-            display: flex;
-            gap: 5px;
-            overflow-x: auto;
-            scrollbar-width: none;
-        }
-
-        .rarity-tabs::-webkit-scrollbar {
-            display: none;
-        }
-
-        .r-tab {
-            padding: 5px 10px;
-            border-radius: 8px;
-            border: 1px solid rgba(255, 255, 255, 0.08);
-            background: rgba(255, 255, 255, 0.04);
-            color: var(--text-muted);
-            font-size: 11px;
-            font-weight: 700;
-            cursor: pointer;
-            white-space: nowrap;
-            transition: all 0.2s;
-        }
-
-        .r-tab:hover {
-            color: #fff;
-            background: rgba(255, 255, 255, 0.09);
-        }
-
-        .r-tab.active {
-            background: rgba(0, 245, 212, 0.16);
-            border-color: rgba(0, 245, 212, 0.45);
-            color: var(--aero-cyan);
-        }
-
-        /* Сетка карточек с 3D-наклоном */
         .inventory-grid {
             flex: 1;
             overflow-y: auto;
@@ -612,7 +415,7 @@
 
         .br-card {
             background: var(--glass-card);
-            border: 1px solid rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.12);
             border-radius: 16px;
             padding: 10px 8px 9px;
             display: flex;
@@ -627,7 +430,6 @@
             box-shadow: 0 6px 16px rgba(0, 0, 0, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.14);
         }
 
-        /* Голографический блик при наведении */
         .br-card::before {
             content: '';
             position: absolute;
@@ -646,24 +448,10 @@
             opacity: 1;
         }
 
-        /* Нижняя полоска редкости */
-        .br-card::after {
-            content: '';
-            position: absolute;
-            bottom: 0;
-            left: 16%;
-            right: 16%;
-            height: 3px;
-            border-radius: 3px 3px 0 0;
-            background: var(--r-color, var(--r-common));
-            box-shadow: 0 0 10px var(--r-color, var(--r-common));
-            opacity: 0.85;
-        }
-
         .br-card:hover {
-            border-color: var(--r-color, rgba(255, 255, 255, 0.35));
+            border-color: rgba(0, 245, 212, 0.45);
             background: rgba(20, 46, 68, 0.78);
-            box-shadow: 0 12px 24px rgba(0, 0, 0, 0.42), 0 0 16px rgba(0, 245, 212, 0.12);
+            box-shadow: 0 12px 24px rgba(0, 0, 0, 0.42), 0 0 16px rgba(0, 245, 212, 0.14);
         }
 
         .br-card.selected {
@@ -682,7 +470,6 @@
             align-items: center;
             justify-content: center;
             padding: 4px;
-            position: relative;
         }
 
         .br-card-img img {
@@ -725,7 +512,7 @@
             font-family: 'JetBrains Mono', monospace;
             font-size: 14px;
             font-weight: 800;
-            color: var(--r-color, var(--aero-cyan));
+            color: var(--aero-cyan);
         }
 
         .inv-empty {
@@ -740,18 +527,30 @@
         }
 
         /* =========================================================
-           6. ПРАВАЯ ПАНЕЛЬ: АРЕНА АПГРЕЙДА (3-КОЛОНОЧНАЯ СЦЕНА)
+           6. ПЕРЕТАСКИВАЕМАЯ ЗОНА АПГРЕЙДА (DRAGGABLE ARENA)
            ========================================================= */
         .arena-panel {
             display: flex;
             flex-direction: column;
             justify-content: space-between;
-            padding: 22px 26px;
-            min-height: 740px;
-            transition: transform 0.1s;
+            padding: 18px 26px 22px;
+            min-height: 720px;
+            z-index: 15;
+            cursor: grab;
+            will-change: transform;
+            touch-action: none;
         }
 
-        .arena-panel.shake {
+        .arena-panel.is-dragging {
+            cursor: grabbing;
+            box-shadow:
+                0 32px 70px rgba(0, 0, 0, 0.65),
+                0 0 36px rgba(0, 245, 212, 0.22),
+                inset 0 1px 0 rgba(255, 255, 255, 0.38);
+            z-index: 40;
+        }
+
+        .arena-panel.shake .stage-grid {
             animation: arenaShake 0.45s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
         }
 
@@ -770,15 +569,47 @@
             flex-wrap: wrap;
         }
 
-        .arena-badge {
+        .drag-grip {
             display: flex;
             align-items: center;
             gap: 8px;
-            font-size: 12px;
-            font-weight: 800;
-            text-transform: uppercase;
-            letter-spacing: 0.1em;
+            padding: 6px 12px;
+            border-radius: 99px;
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            font-size: 11px;
+            font-weight: 700;
             color: var(--text-muted);
+        }
+
+        .drag-dots {
+            letter-spacing: 1px;
+            color: var(--aero-cyan);
+            font-weight: 900;
+        }
+
+        .reset-pos-btn {
+            padding: 5px 10px;
+            border-radius: 99px;
+            border: 1px solid rgba(0, 245, 212, 0.35);
+            background: rgba(0, 245, 212, 0.14);
+            color: var(--aero-cyan);
+            font-size: 11px;
+            font-weight: 700;
+            cursor: pointer;
+            display: none;
+            transition: all 0.2s;
+        }
+
+        .reset-pos-btn.visible {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .reset-pos-btn:hover {
+            background: rgba(0, 245, 212, 0.28);
+            color: #ffffff;
         }
 
         .status-toast {
@@ -806,7 +637,7 @@
             box-shadow: 0 0 20px rgba(255, 77, 109, 0.2);
         }
 
-        /* Центральная 3-колоночная сцена с энергетическими потоками */
+        /* Центральная 3-колоночная сцена */
         .stage-grid {
             display: grid;
             grid-template-columns: 1fr auto 1fr;
@@ -816,7 +647,6 @@
             margin: 8px 0;
         }
 
-        /* Энергетические потоки частиц между пьедесталами и реактором */
         .energy-bridge {
             position: absolute;
             top: 50%;
@@ -870,7 +700,7 @@
             align-items: center;
             text-align: center;
             gap: 12px;
-            min-height: 310px;
+            min-height: 300px;
             justify-content: space-between;
             box-shadow: 0 14px 34px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.16);
             transition: all 0.3s ease;
@@ -889,35 +719,24 @@
             width: 100%;
             display: flex;
             align-items: center;
-            justify-content: space-between;
-            gap: 6px;
-        }
-
-        .pedestal-tag {
-            font-size: 10px;
-            font-weight: 800;
-            text-transform: uppercase;
-            letter-spacing: 0.08em;
-            color: var(--text-muted);
-            background: rgba(255, 255, 255, 0.06);
-            padding: 4px 10px;
-            border-radius: 99px;
+            justify-content: flex-end;
+            min-height: 26px;
         }
 
         .target-switcher {
             display: flex;
             align-items: center;
-            gap: 4px;
+            gap: 5px;
         }
 
         .step-arrow {
-            width: 26px;
-            height: 26px;
-            border-radius: 8px;
+            width: 28px;
+            height: 28px;
+            border-radius: 9px;
             border: 1px solid rgba(255, 255, 255, 0.14);
             background: rgba(255, 255, 255, 0.07);
             color: #fff;
-            font-size: 13px;
+            font-size: 14px;
             font-weight: 800;
             cursor: pointer;
             display: flex;
@@ -937,7 +756,6 @@
             cursor: not-allowed;
         }
 
-        /* 3D Орбитальная платформа брейнрота */
         .orbit-stage {
             position: relative;
             width: 126px;
@@ -952,9 +770,9 @@
             position: absolute;
             inset: 4px;
             border-radius: 50%;
-            border: 1.5px dashed var(--p-color, rgba(255, 255, 255, 0.2));
+            border: 1.5px dashed rgba(0, 245, 212, 0.32);
             animation: spinSlow 18s linear infinite;
-            opacity: 0.7;
+            opacity: 0.75;
         }
 
         .orbit-ring.inner {
@@ -979,7 +797,7 @@
             width: 84px;
             height: 84px;
             border-radius: 50%;
-            background: radial-gradient(circle, var(--p-color, rgba(0, 245, 212, 0.25)) 0%, transparent 72%);
+            background: radial-gradient(circle, rgba(0, 245, 212, 0.28) 0%, transparent 72%);
             filter: blur(12px);
             opacity: 0.55;
             pointer-events: none;
@@ -1020,7 +838,7 @@
         .pedestal-meta {
             display: flex;
             flex-direction: column;
-            gap: 4px;
+            gap: 5px;
             width: 100%;
         }
 
@@ -1032,12 +850,6 @@
             overflow: hidden;
             text-overflow: ellipsis;
             padding: 0 4px;
-        }
-
-        .pedestal-rarity {
-            font-size: 11px;
-            font-weight: 700;
-            color: var(--p-color, var(--text-muted));
         }
 
         .pedestal-price {
@@ -1090,7 +902,7 @@
         }
 
         /* =========================================================
-           7. ЦЕНТРАЛЬНЫЙ КИНЕТИЧЕСКИЙ РЕАКТОР (КОЛЕСО ШАНСОВ)
+           7. ЦЕНТРАЛЬНОЕ КОЛЕСО ШАНСОВ
            ========================================================= */
         .reactor-wrap {
             position: relative;
@@ -1102,7 +914,6 @@
             z-index: 3;
         }
 
-        /* Вспышка ударной волны при исходе */
         .shockwave-ring {
             position: absolute;
             inset: 16px;
@@ -1143,7 +954,6 @@
             justify-content: center;
         }
 
-        /* SVG дуга сектора шанса */
         .reactor-svg {
             position: absolute;
             inset: 0;
@@ -1168,7 +978,6 @@
             transition: stroke-dashoffset 0.35s cubic-bezier(0.22, 1, 0.36, 1);
         }
 
-        /* Шкала делений */
         .reactor-ticks {
             position: absolute;
             inset: 14px;
@@ -1193,7 +1002,6 @@
             box-shadow: 0 0 6px rgba(255, 255, 255, 0.4);
         }
 
-        /* Ротор со стрелкой-бегунком */
         .rotor-arm {
             position: absolute;
             inset: 0;
@@ -1234,7 +1042,6 @@
             margin-top: -2px;
         }
 
-        /* Центральный хаб реактора */
         .reactor-hub {
             width: 184px;
             height: 184px;
@@ -1297,7 +1104,7 @@
         }
 
         /* =========================================================
-           8. ПАНЕЛЬ УПРАВЛЕНИЯ И МОДИФИКАТОРОВ
+           8. ПАНЕЛЬ НАСТРОЕК И ЗАПУСКА
            ========================================================= */
         .control-deck {
             background: rgba(5, 15, 24, 0.68);
@@ -1369,7 +1176,6 @@
             box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.3), 0 2px 8px rgba(0, 0, 0, 0.3);
         }
 
-        /* Ползунок точной настройки шанса */
         .slider-row {
             display: flex;
             align-items: center;
@@ -1405,11 +1211,10 @@
             transform: scale(1.18);
         }
 
-        /* Нижняя панель: переключатели и главная кнопка АПГРЕЙД */
         .launch-bar {
             display: flex;
             align-items: center;
-            gap: 10px;
+            gap: 12px;
             flex-wrap: wrap;
         }
 
@@ -1417,12 +1222,12 @@
             display: flex;
             align-items: center;
             gap: 7px;
-            padding: 13px 15px;
-            border-radius: 14px;
+            padding: 14px 18px;
+            border-radius: 15px;
             background: rgba(255, 255, 255, 0.05);
             border: 1px solid rgba(255, 255, 255, 0.11);
             color: var(--text-muted);
-            font-size: 12px;
+            font-size: 13px;
             font-weight: 700;
             cursor: pointer;
             transition: all 0.2s ease;
@@ -1440,24 +1245,9 @@
             box-shadow: 0 0 18px rgba(0, 245, 212, 0.16);
         }
 
-        .toggle-chip.shield.active {
-            background: rgba(56, 189, 248, 0.18);
-            border-color: rgba(56, 189, 248, 0.55);
-            color: #7dd3fc;
-        }
-
-        .cost-badge {
-            font-family: 'JetBrains Mono', monospace;
-            font-size: 11px;
-            padding: 2px 7px;
-            border-radius: 6px;
-            background: rgba(0, 0, 0, 0.38);
-            color: #bae6fd;
-        }
-
         .upgrade-cta {
             flex: 1;
-            min-width: 210px;
+            min-width: 220px;
             padding: 15px 26px;
             border-radius: 16px;
             border: 1px solid rgba(0, 245, 212, 0.65);
@@ -1520,12 +1310,12 @@
         }
 
         /* =========================================================
-           9. МОДАЛЬНОЕ ОКНО: КАТАЛОГ И AERO КЕЙСЫ (С РУЛЕТКОЙ)
+           9. МОДАЛЬНЫЕ ОКНА (КЕЙСЫ, ВЫБОР ЦЕЛИ, АДМИН-ПАНЕЛЬ)
            ========================================================= */
         .modal-overlay {
             position: fixed;
             inset: 0;
-            background: rgba(2, 9, 16, 0.8);
+            background: rgba(2, 9, 16, 0.82);
             backdrop-filter: blur(14px);
             -webkit-backdrop-filter: blur(14px);
             display: none;
@@ -1549,7 +1339,7 @@
             width: 100%;
             max-width: 960px;
             max-height: 88vh;
-            background: rgba(8, 22, 34, 0.94);
+            background: rgba(8, 22, 34, 0.95);
             border: 1px solid rgba(0, 245, 212, 0.32);
             border-radius: 26px;
             box-shadow: 0 28px 70px rgba(0, 0, 0, 0.72), inset 0 1px 0 rgba(255, 255, 255, 0.2);
@@ -1565,30 +1355,15 @@
             align-items: center;
             justify-content: space-between;
             gap: 12px;
-            flex-wrap: wrap;
         }
 
-        .modal-tabs {
-            display: flex;
-            gap: 8px;
-        }
-
-        .m-tab {
-            padding: 9px 16px;
-            border-radius: 12px;
-            border: 1px solid rgba(255, 255, 255, 0.12);
-            background: rgba(255, 255, 255, 0.05);
-            color: var(--text-muted);
-            font-size: 13px;
-            font-weight: 800;
-            cursor: pointer;
-            transition: all 0.2s;
-        }
-
-        .m-tab.active {
-            background: linear-gradient(135deg, rgba(0, 245, 212, 0.24), rgba(0, 187, 249, 0.18));
-            border-color: var(--aero-cyan);
+        .modal-title {
+            font-size: 17px;
+            font-weight: 900;
             color: #ffffff;
+            display: flex;
+            align-items: center;
+            gap: 10px;
         }
 
         .close-modal-btn {
@@ -1615,9 +1390,12 @@
             padding: 20px 24px 24px;
             overflow-y: auto;
             flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 18px;
         }
 
-        /* Сетка каталога */
+        /* Сетка выбора цели / админ-выдачи */
         .catalog-grid {
             display: grid;
             grid-template-columns: repeat(auto-fill, minmax(156px, 1fr));
@@ -1634,13 +1412,12 @@
             align-items: center;
             text-align: center;
             gap: 7px;
-            position: relative;
             transition: all 0.2s ease;
         }
 
         .cat-card:hover {
             transform: translateY(-3px);
-            border-color: var(--r-color, var(--aero-cyan));
+            border-color: var(--aero-cyan);
             background: rgba(20, 46, 68, 0.85);
         }
 
@@ -1676,7 +1453,7 @@
 
         .cat-btn {
             flex: 1;
-            padding: 6px 6px;
+            padding: 7px 6px;
             border-radius: 9px;
             font-size: 11px;
             font-weight: 800;
@@ -1692,24 +1469,78 @@
             color: #ffffff;
         }
 
-        .cat-btn.buy {
-            border-color: rgba(255, 209, 102, 0.38);
-            background: rgba(255, 209, 102, 0.14);
+        .cat-btn.gold {
+            border-color: rgba(255, 209, 102, 0.42);
+            background: rgba(255, 209, 102, 0.15);
             color: var(--aero-gold);
         }
 
-        .cat-btn.buy:hover {
-            background: rgba(255, 209, 102, 0.28);
+        .cat-btn.gold:hover {
+            background: rgba(255, 209, 102, 0.3);
             color: #ffffff;
         }
 
-        /* Вкладка Кейсов и Рулетка */
-        .cases-section {
+        /* Блок выдачи баланса в Админ-панели */
+        .admin-balance-box {
+            background: rgba(12, 30, 46, 0.72);
+            border: 1px solid rgba(255, 209, 102, 0.28);
+            border-radius: 20px;
+            padding: 18px;
             display: flex;
             flex-direction: column;
-            gap: 20px;
+            gap: 12px;
         }
 
+        .admin-balance-row {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .admin-input {
+            flex: 1;
+            min-width: 160px;
+            padding: 11px 14px;
+            border-radius: 12px;
+            border: 1px solid rgba(255, 255, 255, 0.16);
+            background: rgba(4, 14, 22, 0.75);
+            color: #ffffff;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 15px;
+            font-weight: 800;
+            outline: none;
+            user-select: text;
+        }
+
+        .admin-input:focus {
+            border-color: var(--aero-gold);
+            box-shadow: 0 0 0 3px rgba(255, 209, 102, 0.16);
+        }
+
+        .admin-action-btn {
+            padding: 11px 18px;
+            border-radius: 12px;
+            border: 1px solid rgba(255, 209, 102, 0.5);
+            background: linear-gradient(135deg, rgba(255, 209, 102, 0.26), rgba(0, 245, 212, 0.2));
+            color: #ffffff;
+            font-size: 12px;
+            font-weight: 800;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .admin-action-btn:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 6px 18px rgba(255, 209, 102, 0.25);
+        }
+
+        .admin-presets {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        /* Кейсы и Рулетка */
         .cases-cards {
             display: grid;
             grid-template-columns: repeat(3, 1fr);
@@ -1731,7 +1562,7 @@
 
         .case-tier-card:hover {
             transform: translateY(-3px);
-            border-color: var(--tier-color, var(--aero-cyan));
+            border-color: var(--aero-cyan);
             box-shadow: 0 12px 28px rgba(0, 0, 0, 0.45);
         }
 
@@ -1746,7 +1577,7 @@
             width: 100%;
             padding: 11px 14px;
             border-radius: 12px;
-            border: 1px solid var(--tier-color, var(--aero-cyan));
+            border: 1px solid var(--aero-cyan);
             background: rgba(0, 245, 212, 0.16);
             color: #ffffff;
             font-size: 13px;
@@ -1764,7 +1595,6 @@
             cursor: not-allowed;
         }
 
-        /* Горизонтальная рулетка открытия кейса */
         .roulette-viewport {
             position: relative;
             width: 100%;
@@ -1826,7 +1656,7 @@
             border-radius: 14px;
             background: rgba(14, 34, 52, 0.8);
             border: 1px solid rgba(255, 255, 255, 0.12);
-            border-bottom: 3px solid var(--r-color, var(--aero-cyan));
+            border-bottom: 3px solid var(--aero-cyan);
             padding: 8px 6px;
             display: flex;
             flex-direction: column;
@@ -1842,7 +1672,6 @@
             object-fit: contain;
         }
 
-        /* Плавающие цифры начисления монет */
         .floating-coin-pop {
             position: fixed;
             font-family: 'JetBrains Mono', monospace;
@@ -1861,7 +1690,7 @@
         }
 
         /* =========================================================
-           10. АДАПТИВНОСТЬ ДЛЯ ПЛАНШЕТОВ И СМАРТФОНОВ
+           10. АДАПТИВНОСТЬ
            ========================================================= */
         @media (max-width: 1240px) {
             .main-grid {
@@ -1937,45 +1766,22 @@
 </head>
 <body>
 
-    <!-- Живой Canvas фон с пузырьками Aero и эффектами взрыва частиц -->
     <canvas id="aero-canvas"></canvas>
 
-    <!-- Верхняя панель и Live Ticker -->
+    <!-- Верхняя панель -->
     <div class="top-wrapper">
         <header class="top-bar">
-            <div class="brand-cluster">
-                <div class="logo-wrap">
-                    <img src="https://github.com/andsa1yzl-hash/BrainAero/blob/main/aerobrainlogo.png?raw=true" alt="AeroBrain" class="logo" onerror="this.style.display='none'">
-                </div>
-                <div class="brand-titles">
-                    <div class="brand-title">
-                        Aero Upgrader
-                        <span class="edition-pill">Brainrot Edition</span>
-                    </div>
-                    <div class="brand-sub">Кинетический синтезатор эволюции • 22 коллекционных брейнрота</div>
-                </div>
+            <div class="logo-wrap">
+                <img src="https://github.com/andsa1yzl-hash/BrainAero/blob/main/aerobrainlogo.png?raw=true" alt="Aero" class="logo" onerror="this.style.display='none'">
             </div>
 
             <div class="header-controls">
-                <div class="streak-badge" title="Текущая серия успешных апгрейдов подряд">
-                    <span>🔥 Серия:</span>
-                    <span id="streak-val">0</span>
-                </div>
-
-                <button class="hud-btn cases-highlight" onclick="openHubModal('cases')">
-                    <span>🎁 Aero Кейсы</span>
+                <button class="hud-btn cases-highlight" onclick="openModal('cases')">
+                    <span>🎁 Кейсы</span>
                 </button>
 
-                <button class="hud-btn" onclick="openHubModal('catalog')">
-                    <span>📖 Каталог (22)</span>
-                </button>
-
-                <button class="hud-btn" id="bonus-btn" onclick="claimStarterBonus()" title="Получить +250 монет, если баланс ниже 50c">
-                    <span>+250c Бонус</span>
-                </button>
-
-                <button class="hud-btn icon-only" id="sound-toggle-btn" onclick="toggleSound()" title="Включить / выключить звук">
-                    🔊
+                <button class="hud-btn admin-btn" onclick="openModal('admin')">
+                    <span>⚡ АДМИН</span>
                 </button>
 
                 <div class="balance-capsule" id="balance-capsule">
@@ -1985,15 +1791,6 @@
                 </div>
             </div>
         </header>
-
-        <!-- Живая лента последних событий -->
-        <div class="live-ticker-bar">
-            <div class="live-indicator">
-                <span class="pulse-dot"></span>
-                <span>Эфир</span>
-            </div>
-            <div class="ticker-track" id="ticker-track"></div>
-        </div>
     </div>
 
     <!-- Основная сетка -->
@@ -2013,36 +1810,29 @@
                     </div>
                 </div>
 
-                <div class="inv-search-row">
-                    <div class="search-box">
-                        <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
-                            <circle cx="11" cy="11" r="8"></circle>
-                            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
-                        </svg>
-                        <input type="text" class="search-input" id="inv-search" placeholder="Поиск брейнрота..." oninput="renderInventory()">
-                    </div>
-                </div>
-
-                <div class="rarity-tabs" id="rarity-tabs">
-                    <button class="r-tab active" data-rarity="all" onclick="setRarityFilter('all')">Все</button>
-                    <button class="r-tab" data-rarity="common" onclick="setRarityFilter('common')">Обычные</button>
-                    <button class="r-tab" data-rarity="uncommon" onclick="setRarityFilter('uncommon')">Необычные</button>
-                    <button class="r-tab" data-rarity="rare" onclick="setRarityFilter('rare')">Редкие</button>
-                    <button class="r-tab" data-rarity="epic" onclick="setRarityFilter('epic')">Эпические</button>
-                    <button class="r-tab" data-rarity="mythic" onclick="setRarityFilter('mythic')">Мифические</button>
+                <div class="search-box">
+                    <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                        <circle cx="11" cy="11" r="8"></circle>
+                        <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                    </svg>
+                    <input type="text" class="search-input" id="inv-search" placeholder="Поиск брейнрота..." oninput="renderInventory()">
                 </div>
             </div>
 
             <div class="inventory-grid" id="inventory-grid"></div>
         </aside>
 
-        <!-- Правая панель: Арена Апгрейда -->
+        <!-- Правая панель: Перетаскиваемая Зона Апгрейда -->
         <section class="arena-panel prism-panel" id="arena-panel">
             <div class="arena-top">
-                <div class="arena-badge">
-                    <span class="pulse-dot"></span>
-                    <span>Реактор эволюции</span>
+                <div style="display: flex; align-items: center; gap: 8px;">
+                    <div class="drag-grip" title="Зажмите зону апгрейда и перетащите в любое место">
+                        <span class="drag-dots">⋮⋮</span>
+                        <span>Зона апгрейда</span>
+                    </div>
+                    <button class="reset-pos-btn" id="reset-pos-btn" onclick="resetArenaPosition()">↺ Вернуть</button>
                 </div>
+
                 <div class="status-toast" id="status-toast">Выберите брейнрота слева для запуска</div>
             </div>
 
@@ -2050,17 +1840,14 @@
             <div class="stage-grid">
                 <div class="energy-bridge"></div>
 
-                <!-- Левый пьедестал: Исходник -->
+                <!-- Левый пьедестал -->
                 <div class="pedestal-card" id="source-pedestal">
-                    <div class="pedestal-header">
-                        <span class="pedestal-tag">Исходник</span>
-                        <span class="pedestal-tag" id="source-tier-badge" style="color: var(--aero-cyan);">—</span>
-                    </div>
+                    <div class="pedestal-header"></div>
 
-                    <div class="orbit-stage" onclick="openHubModal('cases')" title="Открыть кейсы для получения новых брейнротов">
+                    <div class="orbit-stage" onclick="openModal('cases')" title="Открыть кейсы">
                         <div class="orbit-ring"></div>
                         <div class="orbit-ring inner"></div>
-                        <div class="pedestal-glow" id="source-glow"></div>
+                        <div class="pedestal-glow"></div>
                         <div class="pedestal-sprite" id="source-sprite">
                             <span class="fallback-monogram">?</span>
                         </div>
@@ -2068,7 +1855,6 @@
 
                     <div class="pedestal-meta">
                         <div class="pedestal-name" id="source-name">Не выбран</div>
-                        <div class="pedestal-rarity" id="source-rarity">Кликните по карточке</div>
                         <div class="pedestal-price" id="source-price">—</div>
                     </div>
 
@@ -2077,7 +1863,7 @@
                     </button>
                 </div>
 
-                <!-- Центр: Кинетический Реактор -->
+                <!-- Центр: Колесо шансов -->
                 <div class="reactor-wrap">
                     <div class="shockwave-ring" id="shockwave-ring"></div>
 
@@ -2111,20 +1897,19 @@
                     </div>
                 </div>
 
-                <!-- Правый пьедестал: Цель апгрейда -->
+                <!-- Правый пьедестал: Цель -->
                 <div class="pedestal-card" id="target-pedestal">
                     <div class="pedestal-header">
-                        <span class="pedestal-tag">Цель</span>
                         <div class="target-switcher">
                             <button class="step-arrow" id="prev-target-btn" onclick="stepTargetBrainrot(-1)" title="Предыдущий брейнрот" disabled>‹</button>
                             <button class="step-arrow" id="next-target-btn" onclick="stepTargetBrainrot(1)" title="Следующий брейнрот" disabled>›</button>
                         </div>
                     </div>
 
-                    <div class="orbit-stage" onclick="openHubModal('catalog')" title="Нажмите, чтобы выбрать конкретного целевого брейнрота">
+                    <div class="orbit-stage" onclick="openModal('target')" title="Выбрать целевого брейнрота">
                         <div class="orbit-ring"></div>
                         <div class="orbit-ring inner"></div>
-                        <div class="pedestal-glow" id="target-glow"></div>
+                        <div class="pedestal-glow"></div>
                         <div class="pedestal-sprite holo-projection" id="target-sprite">
                             <span class="fallback-monogram">✦</span>
                         </div>
@@ -2132,17 +1917,16 @@
 
                     <div class="pedestal-meta">
                         <div class="pedestal-name" id="target-name">Ожидание выбора</div>
-                        <div class="pedestal-rarity" id="target-rarity">Следующий уровень</div>
                         <div class="pedestal-price" id="target-price">—</div>
                     </div>
 
-                    <button class="pedestal-btn choose-target" id="choose-target-btn" onclick="openHubModal('catalog')" disabled>
+                    <button class="pedestal-btn choose-target" id="choose-target-btn" onclick="openModal('target')" disabled>
                         Выбрать цель
                     </button>
                 </div>
             </div>
 
-            <!-- Нижняя панель настроек -->
+            <!-- Панель настроек и запуска -->
             <div class="control-deck">
                 <div class="deck-grid">
                     <div class="deck-block">
@@ -2174,26 +1958,15 @@
                     </div>
                 </div>
 
-                <!-- Плавный ползунок точной настройки желаемого шанса -->
                 <div class="slider-row">
                     <span style="font-size: 11px; font-weight: 700; color: var(--text-muted); white-space: nowrap;">Точный шанс:</span>
                     <input type="range" class="aero-range" id="chance-slider" min="1" max="85" step="1" value="50" oninput="handleSliderInput(this.value)">
                     <span id="slider-val-tag" style="font-family: 'JetBrains Mono', monospace; font-size: 12px; font-weight: 800; color: var(--aero-cyan); min-width: 44px; text-align: right;">50%</span>
                 </div>
 
-                <!-- Модификаторы и главная кнопка запуска -->
                 <div class="launch-bar">
-                    <button class="toggle-chip" id="turbo-btn" onclick="toggleTurbo()" title="Мгновенная прокрутка колеса за 0.45 сек">
+                    <button class="toggle-chip" id="turbo-btn" onclick="toggleTurbo()" title="Мгновенная прокрутка колеса">
                         <span>⚡ Турбо</span>
-                    </button>
-
-                    <button class="toggle-chip shield" id="shield-btn" onclick="toggleShield()" title="Защита от сгорания при неудаче за 35% цены предмета">
-                        <span>🛡 Страховка</span>
-                        <span class="cost-badge" id="shield-cost-tag">0c</span>
-                    </button>
-
-                    <button class="toggle-chip" id="reverse-btn" onclick="toggleReverse()" title="Переключить выигрышную зону между верхней и нижней дугой">
-                        <span>🎲 Реверс: Верх</span>
                     </button>
 
                     <button class="upgrade-cta" id="upgrade-btn" onclick="launchUpgrade()" disabled>
@@ -2205,33 +1978,55 @@
 
     </main>
 
-    <!-- Модальное окно: Каталог (22 брейнрота) и Aero Кейсы -->
-    <div class="modal-overlay" id="hub-modal" onclick="if(event.target === this) closeHubModal()">
+    <!-- Универсальное модальное окно (Кейсы / Выбор цели / АДМИН) -->
+    <div class="modal-overlay" id="hub-modal" onclick="if(event.target === this) closeModal()">
         <div class="hub-modal">
             <div class="modal-top">
-                <div class="modal-tabs">
-                    <button class="m-tab active" id="tab-catalog" onclick="switchModalTab('catalog')">📖 Все 22 брейнрота</button>
-                    <button class="m-tab" id="tab-cases" onclick="switchModalTab('cases')">🎁 Aero Кейсы (Рулетка)</button>
-                </div>
-                <button class="close-modal-btn" onclick="closeHubModal()">×</button>
+                <div class="modal-title" id="modal-title">Панель</div>
+                <button class="close-modal-btn" onclick="closeModal()">×</button>
             </div>
-
             <div class="modal-body" id="modal-body"></div>
         </div>
     </div>
 
     <script>
         /* =========================================================
-           1. ТОЧНЫЙ СПИСОК ИЗ 22 БРЕЙНРОТОВ И СИСТЕМА РЕДКОСТЕЙ
+           0. СТРОГАЯ БЛОКИРОВКА ПРИБЛИЖЕНИЯ (ANTI-ZOOM)
            ========================================================= */
-        const RARITY_META = {
-            common:   { key: 'common',   label: 'Обычный',    color: '#7dd3fc', min: 1,   max: 21 },
-            uncommon: { key: 'uncommon', label: 'Необычный',  color: '#34d399', min: 22,  max: 46 },
-            rare:     { key: 'rare',     label: 'Редкий',     color: '#60a5fa', min: 47,  max: 102 },
-            epic:     { key: 'epic',     label: 'Эпический',  color: '#c084fc', min: 103, max: 241 },
-            mythic:   { key: 'mythic',   label: 'Мифический', color: '#fbbf24', min: 242, max: Infinity }
-        };
+        document.addEventListener('gesturestart', e => e.preventDefault(), { passive: false });
+        document.addEventListener('gesturechange', e => e.preventDefault(), { passive: false });
+        document.addEventListener('gestureend', e => e.preventDefault(), { passive: false });
 
+        document.addEventListener('wheel', e => {
+            if (e.ctrlKey || e.metaKey) {
+                e.preventDefault();
+            }
+        }, { passive: false });
+
+        document.addEventListener('keydown', e => {
+            if ((e.ctrlKey || e.metaKey) && (e.key === '+' || e.key === '-' || e.key === '=' || e.key === '0')) {
+                e.preventDefault();
+            }
+        });
+
+        document.addEventListener('touchmove', e => {
+            if (e.touches && e.touches.length > 1) {
+                e.preventDefault();
+            }
+        }, { passive: false });
+
+        let lastTouchEndTime = 0;
+        document.addEventListener('touchend', e => {
+            const now = Date.now();
+            if (now - lastTouchEndTime <= 280) {
+                e.preventDefault();
+            }
+            lastTouchEndTime = now;
+        }, { passive: false });
+
+        /* =========================================================
+           1. БАЗА ИЗ 22 БРЕЙНРОТОВ И КЕЙСОВ (БЕЗ РЕДКОСТЕЙ)
+           ========================================================= */
         const BRAINROTS = [
             { id: 'la_grande',    name: 'La Grande Combination', price: 4,   img: 'https://github.com/forerer-afk/brainroterX/blob/main/lagrande.webp?raw=true' },
             { id: 'nuclearo',     name: 'Nuclearo Dinasauro',    price: 8,   img: 'https://github.com/forerer-afk/brainroterX/blob/main/nuclearo.png?raw=true' },
@@ -2260,30 +2055,27 @@
         const CASE_TIERS = [
             {
                 id: 'basic',
-                name: 'Базовый Aero Кейс',
+                name: 'Базовый Кейс',
                 price: 15,
-                desc: 'Отличный старт: брейнроты от 4c до 58c с шансом на редкий дроп',
-                color: '#7dd3fc',
+                desc: 'Брейнроты от 4c до 69c',
                 cover: BRAINROTS[3].img,
                 minPrice: 4,
                 maxPrice: 69
             },
             {
                 id: 'premium',
-                name: 'Премиум Prism Кейс',
+                name: 'Премиум Кейс',
                 price: 65,
-                desc: 'Высокий класс: брейнроты от 29c до 201c без дешевых дубликатов',
-                color: '#c084fc',
+                desc: 'Брейнроты от 29c до 241c',
                 cover: BRAINROTS[13].img,
                 minPrice: 29,
                 maxPrice: 241
             },
             {
-                id: 'mythic',
-                name: 'Мифический Godly Кейс',
+                id: 'epic',
+                name: 'Высший Кейс',
                 price: 180,
-                desc: 'Элитная коллекция: шанс выбить Steakini Fattini и La Casa Boo (410c)',
-                color: '#fbbf24',
+                desc: 'Брейнроты от 81c до 410c',
                 cover: BRAINROTS[21].img,
                 minPrice: 81,
                 maxPrice: 410
@@ -2292,19 +2084,20 @@
 
         const MAX_INV = 100;
         const RTP_FACTOR = 0.92;
-        const SAVE_KEY = 'aero_upgrader_brainrot_aaa_v3';
+        const SAVE_KEY = 'aero_upgrader_clean_v4';
 
         /* =========================================================
-           2. ПРОЦЕДУРНЫЙ САУНД-ДИЗАЙН (WEB AUDIO API)
+           2. ЭЛЕКТРОННАЯ ФОНОВАЯ МУЗЫКА + ЗВУКОВЫЕ ЭФФЕКТЫ (WEB AUDIO)
            ========================================================= */
-        class AeroSoundEngine {
+        class AeroElectronicEngine {
             constructor() {
                 this.ctx = null;
-                this.enabled = true;
+                this.musicStarted = false;
+                this.step = 0;
+                this.timer = null;
             }
 
-            ensureContext() {
-                if (!this.enabled) return null;
+            init() {
                 if (!this.ctx) {
                     const AudioCtx = window.AudioContext || window.webkitAudioContext;
                     if (AudioCtx) this.ctx = new AudioCtx();
@@ -2312,20 +2105,142 @@
                 if (this.ctx && this.ctx.state === 'suspended') {
                     this.ctx.resume();
                 }
+                if (this.ctx && !this.musicStarted) {
+                    this.startAmbientElectronicMusic();
+                }
                 return this.ctx;
             }
 
-            playClick(pitch = 680) {
-                const ctx = this.ensureContext();
+            startAmbientElectronicMusic() {
+                this.musicStarted = true;
+                // Атмосферная электронная секвенция (118 BPM, 16-е ноты ~127 мс)
+                const bassScale = [55.00, 55.00, 65.41, 73.42, 49.00, 49.00, 65.41, 82.41]; // A1, C2, D2, G1, E2
+                const arpNotes = [
+                    220.00, 261.63, 329.63, 392.00, 440.00, 392.00, 329.63, 261.63,
+                    196.00, 246.94, 293.66, 392.00, 493.88, 392.00, 293.66, 246.94
+                ];
+
+                const stepIntervalMs = 135;
+
+                this.timer = setInterval(() => {
+                    if (!this.ctx || this.ctx.state !== 'running') return;
+                    const now = this.ctx.currentTime;
+                    const s = this.step % 16;
+
+                    // 1. Мягкая электронная бочка (Kick) на каждую 4-ю долю
+                    if (s % 4 === 0) {
+                        const kickOsc = this.ctx.createOscillator();
+                        const kickGain = this.ctx.createGain();
+                        kickOsc.type = 'sine';
+                        kickOsc.frequency.setValueAtTime(115, now);
+                        kickOsc.frequency.exponentialRampToValueAtTime(36, now + 0.14);
+
+                        kickGain.gain.setValueAtTime(0.11, now);
+                        kickGain.gain.exponentialRampToValueAtTime(0.001, now + 0.16);
+
+                        kickOsc.connect(kickGain);
+                        kickGain.connect(this.ctx.destination);
+                        kickOsc.start(now);
+                        kickOsc.stop(now + 0.17);
+                    }
+
+                    // 2. Легкий высокочастотный хэт (Hi-Hat) на слабую долю
+                    if (s % 2 === 1) {
+                        const hatOsc = this.ctx.createOscillator();
+                        const hatGain = this.ctx.createGain();
+                        hatOsc.type = 'square';
+                        hatOsc.frequency.setValueAtTime(6400, now);
+                        hatGain.gain.setValueAtTime(0.012, now);
+                        hatGain.gain.exponentialRampToValueAtTime(0.0005, now + 0.035);
+                        hatOsc.connect(hatGain);
+                        hatGain.connect(this.ctx.destination);
+                        hatOsc.start(now);
+                        hatOsc.stop(now + 0.04);
+                    }
+
+                    // 3. Глубокий синт-бас (каждые 2 шага)
+                    if (s % 2 === 0) {
+                        const bassFreq = bassScale[Math.floor(this.step / 2) % bassScale.length];
+                        const bassOsc = this.ctx.createOscillator();
+                        const bassFilter = this.ctx.createBiquadFilter();
+                        const bassGain = this.ctx.createGain();
+
+                        bassOsc.type = 'sawtooth';
+                        bassOsc.frequency.setValueAtTime(bassFreq, now);
+
+                        bassFilter.type = 'lowpass';
+                        bassFilter.frequency.setValueAtTime(240, now);
+                        bassFilter.frequency.exponentialRampToValueAtTime(110, now + 0.24);
+
+                        bassGain.gain.setValueAtTime(0.06, now);
+                        bassGain.gain.exponentialRampToValueAtTime(0.001, now + 0.25);
+
+                        bassOsc.connect(bassFilter);
+                        bassFilter.connect(bassGain);
+                        bassGain.connect(this.ctx.destination);
+                        bassOsc.start(now);
+                        bassOsc.stop(now + 0.26);
+                    }
+
+                    // 4. Кристальное Liquid-арпеджио
+                    const arpFreq = arpNotes[s];
+                    const arpOsc = this.ctx.createOscillator();
+                    const arpFilter = this.ctx.createBiquadFilter();
+                    const arpGain = this.ctx.createGain();
+
+                    arpOsc.type = 'triangle';
+                    arpOsc.frequency.setValueAtTime(arpFreq, now);
+
+                    arpFilter.type = 'lowpass';
+                    arpFilter.frequency.setValueAtTime(1400, now);
+
+                    arpGain.gain.setValueAtTime(0.001, now);
+                    arpGain.gain.linearRampToValueAtTime(0.032, now + 0.015);
+                    arpGain.gain.exponentialRampToValueAtTime(0.0008, now + 0.22);
+
+                    arpOsc.connect(arpFilter);
+                    arpFilter.connect(arpGain);
+                    arpGain.connect(this.ctx.destination);
+                    arpOsc.start(now);
+                    arpOsc.stop(now + 0.24);
+
+                    // 5. Атмосферный синт-пэд раз в такт (каждые 16 шагов)
+                    if (s === 0) {
+                        const chord = (Math.floor(this.step / 16) % 2 === 0)
+                            ? [220.00, 261.63, 329.63]
+                            : [196.00, 246.94, 293.66];
+                        chord.forEach(freq => {
+                            const padOsc = this.ctx.createOscillator();
+                            const padGain = this.ctx.createGain();
+                            padOsc.type = 'sine';
+                            padOsc.frequency.setValueAtTime(freq, now);
+
+                            padGain.gain.setValueAtTime(0.001, now);
+                            padGain.gain.linearRampToValueAtTime(0.022, now + 0.45);
+                            padGain.gain.exponentialRampToValueAtTime(0.0008, now + 2.05);
+
+                            padOsc.connect(padGain);
+                            padGain.connect(this.ctx.destination);
+                            padOsc.start(now);
+                            padOsc.stop(now + 2.1);
+                        });
+                    }
+
+                    this.step++;
+                }, stepIntervalMs);
+            }
+
+            playClick(pitch = 720) {
+                const ctx = this.init();
                 if (!ctx) return;
                 const now = ctx.currentTime;
                 const osc = ctx.createOscillator();
                 const gain = ctx.createGain();
                 osc.type = 'sine';
                 osc.frequency.setValueAtTime(pitch, now);
-                osc.frequency.exponentialRampToValueAtTime(pitch * 1.45, now + 0.045);
+                osc.frequency.exponentialRampToValueAtTime(pitch * 1.4, now + 0.045);
 
-                gain.gain.setValueAtTime(0.08, now);
+                gain.gain.setValueAtTime(0.07, now);
                 gain.gain.exponentialRampToValueAtTime(0.001, now + 0.05);
 
                 osc.connect(gain);
@@ -2335,17 +2250,16 @@
             }
 
             playTick(speedRatio = 1) {
-                const ctx = this.ensureContext();
+                const ctx = this.init();
                 if (!ctx) return;
                 const now = ctx.currentTime;
                 const osc = ctx.createOscillator();
                 const gain = ctx.createGain();
                 osc.type = 'triangle';
-                const freq = 420 + speedRatio * 240;
-                osc.frequency.setValueAtTime(freq, now);
+                osc.frequency.setValueAtTime(420 + speedRatio * 240, now);
                 osc.frequency.exponentialRampToValueAtTime(160, now + 0.03);
 
-                gain.gain.setValueAtTime(0.07, now);
+                gain.gain.setValueAtTime(0.065, now);
                 gain.gain.exponentialRampToValueAtTime(0.001, now + 0.032);
 
                 osc.connect(gain);
@@ -2355,37 +2269,37 @@
             }
 
             playWin() {
-                const ctx = this.ensureContext();
+                const ctx = this.init();
                 if (!ctx) return;
                 const now = ctx.currentTime;
-                const notes = [523.25, 659.25, 783.99, 1046.50, 1318.51]; // C5 E5 G5 C6 E6
+                const notes = [523.25, 659.25, 783.99, 1046.50, 1318.51];
                 notes.forEach((freq, idx) => {
                     const osc = ctx.createOscillator();
                     const gain = ctx.createGain();
                     osc.type = 'sine';
-                    const t = now + idx * 0.065;
+                    const t = now + idx * 0.06;
                     osc.frequency.setValueAtTime(freq, t);
                     gain.gain.setValueAtTime(0.001, t);
-                    gain.gain.linearRampToValueAtTime(0.11, t + 0.02);
-                    gain.gain.exponentialRampToValueAtTime(0.0008, t + 0.55);
+                    gain.gain.linearRampToValueAtTime(0.1, t + 0.02);
+                    gain.gain.exponentialRampToValueAtTime(0.0008, t + 0.5);
                     osc.connect(gain);
                     gain.connect(ctx.destination);
                     osc.start(t);
-                    osc.stop(t + 0.58);
+                    osc.stop(t + 0.52);
                 });
             }
 
-            playLose(shielded = false) {
-                const ctx = this.ensureContext();
+            playLose() {
+                const ctx = this.init();
                 if (!ctx) return;
                 const now = ctx.currentTime;
                 const osc = ctx.createOscillator();
                 const gain = ctx.createGain();
-                osc.type = shielded ? 'triangle' : 'sawtooth';
-                osc.frequency.setValueAtTime(shielded ? 320 : 180, now);
-                osc.frequency.exponentialRampToValueAtTime(shielded ? 220 : 52, now + 0.42);
+                osc.type = 'sawtooth';
+                osc.frequency.setValueAtTime(180, now);
+                osc.frequency.exponentialRampToValueAtTime(52, now + 0.42);
 
-                gain.gain.setValueAtTime(0.12, now);
+                gain.gain.setValueAtTime(0.1, now);
                 gain.gain.exponentialRampToValueAtTime(0.001, now + 0.45);
 
                 osc.connect(gain);
@@ -2395,10 +2309,15 @@
             }
         }
 
-        const sound = new AeroSoundEngine();
+        const audioEngine = new AeroElectronicEngine();
+
+        // Автоматический старт электронной музыки при первом взаимодействии с экраном
+        ['pointerdown', 'keydown'].forEach(evt => {
+            window.addEventListener(evt, () => audioEngine.init(), { once: true });
+        });
 
         /* =========================================================
-           3. ИНТЕРАКТИВНЫЙ CANVAS С ЧАСТИЦАМИ AERO И ВЗРЫВАМИ
+           3. CANVAS ЧАСТИЦЫ И САЛЮТЫ
            ========================================================= */
         class AeroParticleField {
             constructor(canvas) {
@@ -2424,7 +2343,7 @@
 
             initAmbient() {
                 this.ambient = [];
-                const count = Math.min(48, Math.floor((window.innerWidth * window.innerHeight) / 28000));
+                const count = Math.min(44, Math.floor((window.innerWidth * window.innerHeight) / 30000));
                 for (let i = 0; i < count; i++) {
                     this.ambient.push({
                         x: Math.random() * this.canvas.width,
@@ -2459,12 +2378,10 @@
                 const ctx = this.ctx;
                 ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
 
-                // Фоновые пузырьки Frutiger Aero
                 for (const p of this.ambient) {
                     p.x += p.vx;
                     p.y += p.vy;
 
-                    // Легкое отталкивание от курсора
                     const dx = p.x - this.mouse.x;
                     const dy = p.y - this.mouse.y;
                     const dist = Math.hypot(dx, dy);
@@ -2489,7 +2406,6 @@
                     ctx.shadowColor = p.hue;
                     ctx.fill();
 
-                    // Блик на пузырьке
                     ctx.beginPath();
                     ctx.arc(p.x - p.r * 0.3, p.y - p.r * 0.3, p.r * 0.28, 0, Math.PI * 2);
                     ctx.fillStyle = '#ffffff';
@@ -2498,12 +2414,11 @@
                     ctx.restore();
                 }
 
-                // Частицы эффектов победы / сгорания
                 for (let i = this.bursts.length - 1; i >= 0; i--) {
                     const b = this.bursts[i];
                     b.x += b.vx;
                     b.y += b.vy;
-                    b.vy += 0.14; // гравитация
+                    b.vy += 0.14;
                     b.vx *= 0.98;
                     b.life -= b.decay;
 
@@ -2530,7 +2445,78 @@
         let particleField = null;
 
         /* =========================================================
-           4. СОСТОЯНИЕ ИГРЫ И ВСПОМОГАТЕЛЬНЫЕ ФУНКЦИИ
+           4. ПЕРЕТАСКИВАНИЕ ЗОНЫ АПГРЕЙДА (DRAGGABLE UPGRADE ZONE)
+           ========================================================= */
+        function initDraggableArena() {
+            const panel = document.getElementById('arena-panel');
+            const resetBtn = document.getElementById('reset-pos-btn');
+
+            let isDragging = false;
+            let startClientX = 0;
+            let startClientY = 0;
+            let currentX = 0;
+            let currentY = 0;
+            let baseOffsetX = 0;
+            let baseOffsetY = 0;
+
+            panel.addEventListener('pointerdown', e => {
+                // Игнорируем клики по кнопкам, инпутам, ползункам и кликабельным орбитам
+                if (e.target.closest('button, input, .orbit-stage, .p-opt, .aero-range')) {
+                    return;
+                }
+                if (e.button !== 0 && e.pointerType === 'mouse') return;
+
+                isDragging = true;
+                startClientX = e.clientX;
+                startClientY = e.clientY;
+                baseOffsetX = currentX;
+                baseOffsetY = currentY;
+                panel.classList.add('is-dragging');
+                panel.setPointerCapture(e.pointerId);
+            });
+
+            panel.addEventListener('pointermove', e => {
+                if (!isDragging) return;
+                const dx = e.clientX - startClientX;
+                const dy = e.clientY - startClientY;
+                currentX = baseOffsetX + dx;
+                currentY = baseOffsetY + dy;
+                panel.style.transform = `translate3d(${currentX}px, ${currentY}px, 0)`;
+
+                if (Math.abs(currentX) > 4 || Math.abs(currentY) > 4) {
+                    resetBtn.classList.add('visible');
+                }
+            });
+
+            const stopDrag = e => {
+                if (!isDragging) return;
+                isDragging = false;
+                panel.classList.remove('is-dragging');
+                try {
+                    panel.releasePointerCapture(e.pointerId);
+                } catch (err) {}
+            };
+
+            panel.addEventListener('pointerup', stopDrag);
+            panel.addEventListener('pointercancel', stopDrag);
+
+            window.resetArenaPosition = function () {
+                audioEngine.playClick(760);
+                currentX = 0;
+                currentY = 0;
+                baseOffsetX = 0;
+                baseOffsetY = 0;
+                panel.style.transition = 'transform 0.35s cubic-bezier(0.22, 1, 0.36, 1)';
+                panel.style.transform = 'translate3d(0px, 0px, 0)';
+                resetBtn.classList.remove('visible');
+                setTimeout(() => {
+                    panel.style.transition = '';
+                }, 360);
+            };
+        }
+
+        /* =========================================================
+           5. СОСТОЯНИЕ ИГРЫ И ВСПОМОГАТЕЛЬНЫЕ ФУНКЦИИ
            ========================================================= */
         let appState = {
             balance: 1000,
@@ -2541,35 +2527,22 @@
             chance: 50,
             multiplier: 1.84,
             turbo: false,
-            shield: false,
-            reverseSector: false,
             isSpinning: false,
             isOpeningCase: false,
             currentAngle: 0,
-            winStreak: 0,
-            rarityFilter: 'all',
             sortDesc: true,
-            sellAllConfirm: false,
-            activeModalTab: 'catalog',
-            feed: []
+            sellAllConfirm: false
         };
 
-        const CIRCUMFERENCE = 2 * Math.PI * 134; // r = 134 для SVG реактора
-
-        function getRarity(price) {
-            for (const item of Object.values(RARITY_META)) {
-                if (price >= item.min && price <= item.max) return item;
-            }
-            return RARITY_META.common;
-        }
+        const CIRCUMFERENCE = 2 * Math.PI * 134;
 
         function findBrainrot(id) {
             return BRAINROTS.find(b => b.id === id) || BRAINROTS[0];
         }
 
-        function renderSpriteMarkup(brainrot, extraClass = '') {
+        function renderSpriteMarkup(brainrot) {
             const initials = brainrot.name.split(' ').slice(0, 2).map(w => w[0]).join('').toUpperCase();
-            return `<img src="${brainrot.img}" alt="${brainrot.name}" class="${extraClass}" loading="lazy" onerror="this.style.display='none'; this.nextElementSibling.style.display='inline';"><span class="fallback-monogram" style="display:none;">${initials}</span>`;
+            return `<img src="${brainrot.img}" alt="${brainrot.name}" loading="lazy" onerror="this.style.display='none'; this.nextElementSibling.style.display='inline';"><span class="fallback-monogram" style="display:none;">${initials}</span>`;
         }
 
         function makeInventoryItem(brainrot) {
@@ -2584,11 +2557,6 @@
 
         function getSelectedEntry() {
             return appState.inventory.find(i => i.uid === appState.selectedUid) || null;
-        }
-
-        function calcShieldPrice(entry) {
-            if (!entry) return 0;
-            return Math.max(2, Math.round(entry.price * 0.35));
         }
 
         function computeUpgradeChance(sourcePrice, targetPrice) {
@@ -2613,16 +2581,14 @@
         }
 
         /* =========================================================
-           5. СОХРАНЕНИЕ / ЗАГРУЗКА И ЖИВОЙ ЭФИР (LIVE TICKER)
+           6. СОХРАНЕНИЕ / ЗАГРУЗКА И АНИМАЦИЯ БАЛАНСА
            ========================================================= */
         function persistData() {
             try {
                 localStorage.setItem(SAVE_KEY, JSON.stringify({
                     balance: appState.balance,
                     inventory: appState.inventory,
-                    turbo: appState.turbo,
-                    winStreak: appState.winStreak,
-                    soundEnabled: sound.enabled
+                    turbo: appState.turbo
                 }));
             } catch (e) {}
         }
@@ -2651,61 +2617,23 @@
                             });
                     }
                     if (typeof data.turbo === 'boolean') appState.turbo = data.turbo;
-                    if (typeof data.winStreak === 'number') appState.winStreak = data.winStreak;
-                    if (typeof data.soundEnabled === 'boolean') sound.enabled = data.soundEnabled;
                 } else {
-                    // Стартовый набор из 4 брейнротов для комфортного начала
                     appState.inventory = [
-                        makeInventoryItem(BRAINROTS[0]), // La Grande Combination (4c)
-                        makeInventoryItem(BRAINROTS[2]), // Tang Tang Keletang (12c)
-                        makeInventoryItem(BRAINROTS[4]), // Ventoliero Pavonero (21c)
-                        makeInventoryItem(BRAINROTS[7])  // Lavadarito Spinito (34c)
+                        makeInventoryItem(BRAINROTS[0]),
+                        makeInventoryItem(BRAINROTS[2]),
+                        makeInventoryItem(BRAINROTS[4]),
+                        makeInventoryItem(BRAINROTS[7])
                     ];
                 }
             } catch (e) {}
         }
 
-        function pushTickerEvent(brainrot, type, labelText) {
-            appState.feed.unshift({ brainrot, type, labelText });
-            if (appState.feed.length > 14) appState.feed.pop();
-            renderTicker();
-        }
-
-        function renderTicker() {
-            const track = document.getElementById('ticker-track');
-            track.innerHTML = '';
-            appState.feed.forEach(ev => {
-                const chip = document.createElement('div');
-                chip.className = `ticker-chip ${ev.type}`;
-                chip.innerHTML = `
-                    <img src="${ev.brainrot.img}" alt="" onerror="this.style.display='none'">
-                    <span style="font-weight:700; color:#fff;">${ev.brainrot.name}</span>
-                    <span style="color:${ev.type === 'win' ? 'var(--aero-cyan)' : '#ff8fa3'}; font-weight:800;">${ev.labelText}</span>
-                `;
-                track.appendChild(chip);
-            });
-        }
-
-        function seedInitialTicker() {
-            const samples = [
-                { b: BRAINROTS[14], t: 'win',  l: 'x2.1 • 102c' },
-                { b: BRAINROTS[9],  t: 'win',  l: 'Кейс • 46c' },
-                { b: BRAINROTS[18], t: 'win',  l: 'x1.8 • 241c' },
-                { b: BRAINROTS[6],  t: 'lose', l: 'Сгорел • 29c' }
-            ];
-            samples.forEach(s => appState.feed.push({ brainrot: s.b, type: s.t, labelText: s.l }));
-            renderTicker();
-        }
-
-        /* =========================================================
-           6. ПЛАВНАЯ АНИМАЦИЯ БАЛАНСА И ВСПЛЫВАЮЩИЕ МОНЕТЫ
-           ========================================================= */
         let balanceAnimId = null;
         function animateBalanceTo(targetVal) {
             if (balanceAnimId) cancelAnimationFrame(balanceAnimId);
             const startVal = appState.displayedBalance;
             const diff = targetVal - startVal;
-            const duration = 420;
+            const duration = 380;
             const startTime = performance.now();
 
             function step(now) {
@@ -2742,19 +2670,10 @@
         }
 
         /* =========================================================
-           7. РЕНДЕР ИНВЕНТАРЯ С 3D-ПАРАЛЛАКСОМ
+           7. РЕНДЕР ИНВЕНТАРЯ (ЧИСТЫЙ СТЕКЛЯННЫЙ СТИЛЬ БЕЗ РЕДКОСТЕЙ)
            ========================================================= */
-        function setRarityFilter(key) {
-            sound.playClick(740);
-            appState.rarityFilter = key;
-            document.querySelectorAll('.r-tab').forEach(btn => {
-                btn.classList.toggle('active', btn.dataset.rarity === key);
-            });
-            renderInventory();
-        }
-
         function toggleSortMode() {
-            sound.playClick(680);
+            audioEngine.playClick(680);
             appState.sortDesc = !appState.sortDesc;
             document.getElementById('sort-btn').textContent = appState.sortDesc ? 'Цена ↓' : 'Новые';
             renderInventory();
@@ -2766,9 +2685,6 @@
             document.getElementById('inv-count').textContent = `${appState.inventory.length}/${MAX_INV}`;
 
             let list = [...appState.inventory];
-            if (appState.rarityFilter !== 'all') {
-                list = list.filter(item => getRarity(item.price).key === appState.rarityFilter);
-            }
             if (query) {
                 list = list.filter(item => item.name.toLowerCase().includes(query));
             }
@@ -2779,8 +2695,8 @@
             if (list.length === 0) {
                 grid.innerHTML = `
                     <div class="inv-empty">
-                        <div style="font-size: 14px; font-weight: 800; color: #fff;">Брейнроты не найдены</div>
-                        <div style="font-size: 12px;">Откройте Aero Кейс или сбросьте фильтры</div>
+                        <div style="font-size: 14px; font-weight: 800; color: #fff;">Инвентарь пуст</div>
+                        <div style="font-size: 12px;">Откройте кейс или выдайте брейнротов через АДМИН</div>
                     </div>
                 `;
                 return;
@@ -2788,13 +2704,10 @@
 
             grid.innerHTML = '';
             list.forEach(item => {
-                const rarity = getRarity(item.price);
                 const card = document.createElement('div');
                 card.className = `br-card ${item.uid === appState.selectedUid ? 'selected' : ''}`;
-                card.style.setProperty('--r-color', rarity.color);
                 card.onclick = () => selectInventoryItem(item.uid);
 
-                // 3D-наклон карточки при движении мыши
                 card.addEventListener('mousemove', e => {
                     const rect = card.getBoundingClientRect();
                     const x = e.clientX - rect.left;
@@ -2820,11 +2733,11 @@
         }
 
         /* =========================================================
-           8. ЛОГИКА ВЫБОРА ЦЕЛИ И ОБНОВЛЕНИЯ АРЕНЫ АПГРЕЙДА
+           8. ЛОГИКА АРЕНЫ АПГРЕЙДА
            ========================================================= */
         function selectInventoryItem(uid) {
             if (appState.isSpinning) return;
-            sound.playClick(760);
+            audioEngine.playClick(760);
             appState.selectedUid = uid;
             const entry = getSelectedEntry();
 
@@ -2845,7 +2758,7 @@
 
         function applyPreset(mode, rawVal) {
             if (appState.isSpinning) return;
-            sound.playClick(820);
+            audioEngine.playClick(820);
             const val = parseFloat(rawVal);
 
             document.querySelectorAll('.p-opt').forEach(btn => {
@@ -2866,7 +2779,6 @@
             }
 
             if (mode === 'mult' && val === 999) {
-                // MAX — ставим самого дорогого брейнрота (La Casa Boo 410c)
                 appState.targetBrainrotId = BRAINROTS[BRAINROTS.length - 1].id;
             } else {
                 const targetMult = mode === 'mult' ? val : (RTP_FACTOR * 100) / val;
@@ -2908,7 +2820,7 @@
             if (idx === -1) idx = 0;
             idx = (idx + direction + validTargets.length) % validTargets.length;
 
-            sound.playClick(direction > 0 ? 860 : 640);
+            audioEngine.playClick(direction > 0 ? 860 : 640);
             appState.targetBrainrotId = validTargets[idx].id;
             document.querySelectorAll('.p-opt').forEach(b => b.classList.remove('active'));
             syncArenaUI();
@@ -2920,8 +2832,8 @@
             const target = findBrainrot(brainrotId);
 
             if (!entry) {
-                showToast('Сначала выберите своего брейнрота в инвентаре', 'lose');
-                closeHubModal();
+                showToast('Сначала выберите брейнрота в инвентаре', 'lose');
+                closeModal();
                 return;
             }
             if (target.price <= entry.price && entry.price < 410) {
@@ -2929,11 +2841,11 @@
                 return;
             }
 
-            sound.playClick(880);
+            audioEngine.playClick(880);
             appState.targetBrainrotId = target.id;
             document.querySelectorAll('.p-opt').forEach(b => b.classList.remove('active'));
             syncArenaUI();
-            closeHubModal();
+            closeModal();
             showToast(`Цель: ${target.name} (${target.price}c • шанс ${appState.chance}%)`);
         }
 
@@ -2943,12 +2855,7 @@
             const hubChance = document.getElementById('hub-chance');
             const hubMult = document.getElementById('hub-mult');
 
-            document.getElementById('streak-val').textContent = appState.winStreak;
             document.getElementById('turbo-btn').classList.toggle('active', appState.turbo);
-            document.getElementById('shield-btn').classList.toggle('active', appState.shield);
-            document.getElementById('reverse-btn').classList.toggle('active', appState.reverseSector);
-            document.getElementById('reverse-btn').innerHTML = `<span>🎲 Реверс: ${appState.reverseSector ? 'Низ' : 'Верх'}</span>`;
-            document.getElementById('sound-toggle-btn').textContent = sound.enabled ? '🔊' : '🔇';
 
             const sourcePed = document.getElementById('source-pedestal');
             const targetPed = document.getElementById('target-pedestal');
@@ -2962,15 +2869,12 @@
                 sourcePed.classList.remove('source-active');
                 targetPed.classList.remove('target-active');
 
-                document.getElementById('source-tier-badge').textContent = '—';
                 document.getElementById('source-sprite').innerHTML = '<span class="fallback-monogram">?</span>';
                 document.getElementById('source-name').textContent = 'Не выбран';
-                document.getElementById('source-rarity').textContent = 'Выберите слева';
                 document.getElementById('source-price').textContent = '—';
 
                 document.getElementById('target-sprite').innerHTML = '<span class="fallback-monogram">✦</span>';
                 document.getElementById('target-name').textContent = 'Ожидание выбора';
-                document.getElementById('target-rarity').textContent = 'Следующий уровень';
                 document.getElementById('target-price').textContent = '—';
 
                 sellBtn.disabled = true;
@@ -2980,7 +2884,6 @@
                 chooseTargetBtn.disabled = true;
                 prevBtn.disabled = true;
                 nextBtn.disabled = true;
-                document.getElementById('shield-cost-tag').textContent = '0c';
             } else {
                 let target = appState.targetBrainrotId ? findBrainrot(appState.targetBrainrotId) : null;
                 if (!target || (target.price <= entry.price && entry.price < 410)) {
@@ -2993,26 +2896,17 @@
                     ? parseFloat((target.price / entry.price).toFixed(2))
                     : 2.00;
 
-                const srcRarity = getRarity(entry.price);
-                const tgtRarity = getRarity(target.price);
                 const isMaxCopy = entry.price >= 410 && target.id === 'la_casa_boo';
-                const shieldCost = calcShieldPrice(entry);
 
                 sourcePed.classList.add('source-active');
-                sourcePed.style.setProperty('--p-color', srcRarity.color);
                 targetPed.classList.add('target-active');
-                targetPed.style.setProperty('--p-color', tgtRarity.color);
 
-                document.getElementById('source-tier-badge').textContent = srcRarity.label;
-                document.getElementById('source-tier-badge').style.color = srcRarity.color;
                 document.getElementById('source-sprite').innerHTML = renderSpriteMarkup(entry);
                 document.getElementById('source-name').textContent = entry.name;
-                document.getElementById('source-rarity').textContent = srcRarity.label;
                 document.getElementById('source-price').textContent = `${entry.price}c`;
 
                 document.getElementById('target-sprite').innerHTML = renderSpriteMarkup(target);
                 document.getElementById('target-name').textContent = isMaxCopy ? `${target.name} (x2)` : target.name;
-                document.getElementById('target-rarity').textContent = tgtRarity.label;
                 document.getElementById('target-price').textContent = isMaxCopy ? `${target.price * 2}c (2 шт.)` : `${target.price}c`;
 
                 sellBtn.disabled = appState.isSpinning;
@@ -3020,21 +2914,13 @@
                 chooseTargetBtn.disabled = appState.isSpinning;
                 prevBtn.disabled = appState.isSpinning;
                 nextBtn.disabled = appState.isSpinning;
-                document.getElementById('shield-cost-tag').textContent = `${shieldCost}c`;
 
-                const canPayShield = !appState.shield || appState.balance >= shieldCost;
-                upgradeBtn.disabled = appState.isSpinning || !canPayShield;
-                upgradeBtn.innerHTML = !canPayShield
-                    ? '<span>Мало монет для страховки</span>'
-                    : `<span>Апгрейд • ${appState.chance.toFixed(1)}%</span>`;
+                upgradeBtn.disabled = appState.isSpinning;
+                upgradeBtn.innerHTML = `<span>Апгрейд • ${appState.chance.toFixed(1)}%</span>`;
             }
 
-            // Обновление SVG дуги реактора
             const arcLength = (appState.chance / 100) * CIRCUMFERENCE;
             arc.style.strokeDasharray = `${arcLength} ${CIRCUMFERENCE}`;
-            // Если включен реверс, поворачиваем сектор на 180 градусов
-            arc.style.transform = appState.reverseSector ? 'rotate(180deg)' : 'rotate(0deg)';
-            arc.style.transformOrigin = '158px 158px';
 
             hubChance.textContent = `${appState.chance.toFixed(1)}%`;
             hubMult.textContent = `x${appState.multiplier.toFixed(2)}`;
@@ -3045,21 +2931,11 @@
         }
 
         /* =========================================================
-           9. ЗАПУСК АПГРЕЙДА И РЕАЛИСТИЧНАЯ ФИЗИКА ВРАЩЕНИЯ
+           9. ЗАПУСК АПГРЕЙДА
            ========================================================= */
         function launchUpgrade() {
             const entry = getSelectedEntry();
             if (!entry || appState.isSpinning) return;
-
-            const shieldCost = calcShieldPrice(entry);
-            if (appState.shield) {
-                if (appState.balance < shieldCost) {
-                    showToast('Недостаточно монет для оплаты страховки', 'lose');
-                    return;
-                }
-                appState.balance -= shieldCost;
-                animateBalanceTo(appState.balance);
-            }
 
             appState.isSpinning = true;
             syncArenaUI();
@@ -3071,28 +2947,22 @@
 
             hub.classList.remove('win-glow', 'lose-glow');
             shockwave.className = 'shockwave-ring';
-            kicker.textContent = 'СИНТЕЗ...';
-            showToast('Реактор запущен! Ждем остановки...');
+            kicker.textContent = 'КРУТИМ...';
+            showToast('Колесо запущено...');
 
-            // Определяем результат
             const roll = Math.random() * 100;
             const isWin = roll < appState.chance;
 
-            // Вычисляем выигрышный диапазон углов (0..360 от 12 часов по часовой стрелке)
             const sectorDeg = (appState.chance / 100) * 360;
-            const winStart = appState.reverseSector ? 180 : 0;
-            const winEnd = winStart + sectorDeg;
-
             let landingDeg;
             if (isWin) {
                 const pad = Math.min(3, sectorDeg * 0.18);
-                landingDeg = (winStart + pad + Math.random() * Math.max(0.5, sectorDeg - pad * 2)) % 360;
+                landingDeg = (pad + Math.random() * Math.max(0.5, sectorDeg - pad * 2)) % 360;
             } else {
-                // Выбираем угол строго вне выигрышного сектора
                 const loseSpan = 360 - sectorDeg;
                 const pad = Math.min(4, loseSpan * 0.12);
                 const offset = pad + Math.random() * Math.max(1, loseSpan - pad * 2);
-                landingDeg = (winEnd + offset) % 360;
+                landingDeg = (sectorDeg + offset) % 360;
             }
 
             const spins = appState.turbo ? 2 : 6;
@@ -3109,17 +2979,15 @@
             function animateRotor(now) {
                 const elapsed = now - startTime;
                 const t = Math.min(1, elapsed / duration);
-                // Плавное замедление (easeOutQuint)
                 const ease = 1 - Math.pow(1 - t, 5);
                 const angle = startAngle + (targetAngle - startAngle) * ease;
                 appState.currentAngle = angle;
                 rotor.style.transform = `rotate(${angle}deg)`;
 
-                // Звук тиканья при прохождении каждых 15 градусов
                 const bucket = Math.floor(angle / 15);
                 if (bucket !== lastTickBucket) {
                     lastTickBucket = bucket;
-                    sound.playTick(1 - t * 0.65);
+                    audioEngine.playTick(1 - t * 0.65);
                 }
 
                 if (t < 1) {
@@ -3145,8 +3013,7 @@
                 const wonBrainrot = findBrainrot(appState.targetBrainrotId);
                 const isMaxDuplicate = entry.price >= 410 && wonBrainrot.id === 'la_casa_boo';
 
-                appState.winStreak += 1;
-                sound.playWin();
+                audioEngine.playWin();
                 hub.classList.add('win-glow');
                 kicker.textContent = 'УСПЕХ!';
                 shockwave.classList.add('burst-win');
@@ -3165,37 +3032,29 @@
                     entry.name = wonBrainrot.name;
                     entry.price = wonBrainrot.price;
                     entry.img = wonBrainrot.img;
-                    showToast(`УСПЕХ! Эволюция в ${wonBrainrot.name} (${wonBrainrot.price}c)!`, 'win');
+                    showToast(`УСПЕХ! Получен ${wonBrainrot.name} (${wonBrainrot.price}c)!`, 'win');
                 }
 
-                pushTickerEvent(wonBrainrot, 'win', `x${appState.multiplier.toFixed(2)} • ${wonBrainrot.price}c`);
                 appState.targetBrainrotId = findBestTargetByPrice(entry.price, Math.round(entry.price * 1.8)).id;
             } else {
-                appState.winStreak = 0;
-                sound.playLose(appState.shield);
+                audioEngine.playLose();
                 hub.classList.add('lose-glow');
                 shockwave.classList.add('burst-lose');
+                kicker.textContent = 'СГОРЕЛО';
+                showToast(`${entry.name} (${entry.price}c) сгорел`, 'lose');
 
-                if (appState.shield) {
-                    kicker.textContent = 'ЩИТ СРАБОТАЛ';
-                    showToast(`Неудача, но 🛡 страховка спасла ${entry.name}!`, 'lose');
-                    if (particleField) particleField.spawnExplosion(cx, cy, '#38bdf8', 45);
+                const arena = document.getElementById('arena-panel');
+                arena.classList.add('shake');
+                setTimeout(() => arena.classList.remove('shake'), 500);
+                if (particleField) particleField.spawnExplosion(cx, cy, '#ff4d6d', 60);
+
+                appState.inventory = appState.inventory.filter(i => i.uid !== entry.uid);
+                appState.selectedUid = appState.inventory.length > 0 ? appState.inventory[0].uid : null;
+                if (appState.selectedUid) {
+                    const nextSrc = getSelectedEntry();
+                    appState.targetBrainrotId = findBestTargetByPrice(nextSrc.price, Math.round(nextSrc.price * 1.8)).id;
                 } else {
-                    kicker.textContent = 'СГОРЕЛО';
-                    showToast(`${entry.name} (${entry.price}c) сгорел в реакторе`, 'lose');
-                    document.getElementById('arena-panel').classList.add('shake');
-                    setTimeout(() => document.getElementById('arena-panel').classList.remove('shake'), 500);
-                    if (particleField) particleField.spawnExplosion(cx, cy, '#ff4d6d', 60);
-
-                    pushTickerEvent(entry, 'lose', `Сгорел • ${entry.price}c`);
-                    appState.inventory = appState.inventory.filter(i => i.uid !== entry.uid);
-                    appState.selectedUid = appState.inventory.length > 0 ? appState.inventory[0].uid : null;
-                    if (appState.selectedUid) {
-                        const nextSrc = getSelectedEntry();
-                        appState.targetBrainrotId = findBestTargetByPrice(nextSrc.price, Math.round(nextSrc.price * 1.8)).id;
-                    } else {
-                        appState.targetBrainrotId = null;
-                    }
+                    appState.targetBrainrotId = null;
                 }
             }
 
@@ -3205,14 +3064,14 @@
         }
 
         /* =========================================================
-           10. ПРОДАЖА, ПЕРЕКЛЮЧАТЕЛИ И БОНУС
+           10. ПРОДАЖА И ТУРБО
            ========================================================= */
         function sellSelectedBrainrot(e) {
             if (appState.isSpinning) return;
             const entry = getSelectedEntry();
             if (!entry) return;
 
-            sound.playClick(920);
+            audioEngine.playClick(920);
             appState.balance += entry.price;
             animateBalanceTo(appState.balance);
 
@@ -3241,7 +3100,7 @@
             const btn = document.getElementById('sell-all-btn');
 
             if (!appState.sellAllConfirm) {
-                sound.playClick(600);
+                audioEngine.playClick(600);
                 appState.sellAllConfirm = true;
                 btn.classList.add('confirm-state');
                 btn.textContent = 'Точно?';
@@ -3261,7 +3120,7 @@
             const sum = appState.inventory.reduce((acc, x) => acc + x.price, 0);
             appState.balance += sum;
             animateBalanceTo(appState.balance);
-            sound.playWin();
+            audioEngine.playWin();
 
             appState.inventory = [];
             appState.selectedUid = null;
@@ -3276,94 +3135,59 @@
         function toggleTurbo() {
             if (appState.isSpinning) return;
             appState.turbo = !appState.turbo;
-            sound.playClick(appState.turbo ? 940 : 620);
+            audioEngine.playClick(appState.turbo ? 940 : 620);
             syncArenaUI();
             persistData();
-        }
-
-        function toggleShield() {
-            if (appState.isSpinning) return;
-            appState.shield = !appState.shield;
-            sound.playClick(appState.shield ? 880 : 620);
-            syncArenaUI();
-        }
-
-        function toggleReverse() {
-            if (appState.isSpinning) return;
-            appState.reverseSector = !appState.reverseSector;
-            sound.playClick(780);
-            syncArenaUI();
-        }
-
-        function toggleSound() {
-            sound.enabled = !sound.enabled;
-            if (sound.enabled) sound.playClick(840);
-            syncArenaUI();
-            persistData();
-        }
-
-        function claimStarterBonus() {
-            if (appState.balance >= 50) {
-                sound.playClick(500);
-                showToast('Бонус +250c доступен, когда баланс меньше 50c');
-                return;
-            }
-            appState.balance += 250;
-            animateBalanceTo(appState.balance);
-            sound.playWin();
-            syncArenaUI();
-            persistData();
-            showToast('Получен спасательный бонус +250c!', 'win');
         }
 
         /* =========================================================
-           11. МОДАЛЬНОЕ ОКНО: КАТАЛОГ И AERO КЕЙСЫ С РУЛЕТКОЙ
+           11. МОДАЛЬНЫЕ ОКНА: КЕЙСЫ, ВЫБОР ЦЕЛИ И АДМИН-ПАНЕЛЬ
            ========================================================= */
-        function openHubModal(tab = 'catalog') {
+        function openModal(mode) {
             if (appState.isSpinning) return;
-            sound.playClick(780);
-            document.getElementById('hub-modal').classList.add('open');
-            switchModalTab(tab);
+            audioEngine.playClick(780);
+            const modal = document.getElementById('hub-modal');
+            const title = document.getElementById('modal-title');
+            const body = document.getElementById('modal-body');
+
+            modal.classList.add('open');
+
+            if (mode === 'cases') {
+                title.innerHTML = '<span>🎁 Кейсы</span>';
+                renderCasesView(body);
+            } else if (mode === 'target') {
+                title.innerHTML = '<span>🎯 Выбрать цель апгрейда</span>';
+                renderTargetPickerView(body);
+            } else if (mode === 'admin') {
+                title.innerHTML = '<span>⚡ Панель Администратора</span>';
+                renderAdminView(body);
+            }
         }
 
-        function closeHubModal() {
+        function closeModal() {
             if (appState.isOpeningCase) return;
             document.getElementById('hub-modal').classList.remove('open');
         }
 
-        function switchModalTab(tab) {
-            if (appState.isOpeningCase) return;
-            appState.activeModalTab = tab;
-            document.getElementById('tab-catalog').classList.toggle('active', tab === 'catalog');
-            document.getElementById('tab-cases').classList.toggle('active', tab === 'cases');
-
-            const body = document.getElementById('modal-body');
-            if (tab === 'catalog') {
-                renderCatalogView(body);
-            } else {
-                renderCasesView(body);
-            }
-        }
-
-        function renderCatalogView(container) {
+        /* --- Вкладка выбора цели --- */
+        function renderTargetPickerView(container) {
             const source = getSelectedEntry();
             let html = `<div class="catalog-grid">`;
 
             BRAINROTS.forEach(b => {
-                const r = getRarity(b.price);
                 const canBeTarget = source && (b.price > source.price || (source.price >= 410 && b.id === 'la_casa_boo'));
+                if (!canBeTarget) return;
+
                 const isCurTarget = source && appState.targetBrainrotId === b.id;
-                const chancePreview = canBeTarget ? `${computeUpgradeChance(source.price, b.price)}%` : '';
+                const chancePreview = `${computeUpgradeChance(source.price, b.price)}%`;
 
                 html += `
-                    <div class="cat-card ${isCurTarget ? 'is-target' : ''}" style="--r-color:${r.color};">
+                    <div class="cat-card ${isCurTarget ? 'is-target' : ''}">
                         <div class="cat-img">${renderSpriteMarkup(b)}</div>
                         <div class="br-card-name" style="height:auto; min-height:26px;" title="${b.name}">${b.name}</div>
-                        <div style="font-size:10px; font-weight:800; color:${r.color};">${r.label}</div>
                         <div class="br-card-price">${b.price}c</div>
                         <div class="cat-btns">
-                            ${canBeTarget ? `<button class="cat-btn" onclick="pickSpecificTarget('${b.id}')">Цель ${chancePreview}</button>` : ''}
-                            <button class="cat-btn buy" onclick="buyBrainrotDirectly('${b.id}')">Купить</button>
+                            <button class="cat-btn" onclick="pickSpecificTarget('${b.id}')">Выбрать (${chancePreview})</button>
                         </div>
                     </div>
                 `;
@@ -3373,42 +3197,114 @@
             container.innerHTML = html;
         }
 
-        function buyBrainrotDirectly(brainrotId) {
-            if (appState.isSpinning) return;
-            const b = findBrainrot(brainrotId);
+        /* --- Вкладка АДМИН: выдача баланса и любых брейнротов --- */
+        function renderAdminView(container) {
+            let cardsHtml = BRAINROTS.map(b => `
+                <div class="cat-card">
+                    <div class="cat-img">${renderSpriteMarkup(b)}</div>
+                    <div class="br-card-name" style="height:auto; min-height:26px;" title="${b.name}">${b.name}</div>
+                    <div class="br-card-price">${b.price}c</div>
+                    <div class="cat-btns">
+                        <button class="cat-btn" onclick="adminGrantBrainrot('${b.id}', 1)">+1 шт</button>
+                        <button class="cat-btn gold" onclick="adminGrantBrainrot('${b.id}', 5)">+5 шт</button>
+                    </div>
+                </div>
+            `).join('');
 
-            if (appState.inventory.length >= MAX_INV) {
-                showToast('Инвентарь полон (100/100)!', 'lose');
-                return;
-            }
-            if (appState.balance < b.price) {
-                sound.playLose(true);
-                showToast(`Не хватает монет (нужно ${b.price}c)`, 'lose');
-                return;
-            }
+            container.innerHTML = `
+                <div class="admin-balance-box">
+                    <div style="font-size: 13px; font-weight: 800; color: var(--aero-gold);">💰 Выдача баланса (монет)</div>
+                    <div class="admin-balance-row">
+                        <input type="number" class="admin-input" id="admin-amount-input" value="1000" min="1" max="100000000" placeholder="Введите сумму...">
+                        <button class="admin-action-btn" onclick="adminAddBalanceFromInput()">Добавить к балансу</button>
+                        <button class="admin-action-btn" onclick="adminSetBalanceFromInput()">Установить баланс</button>
+                    </div>
+                    <div class="admin-presets">
+                        <button class="mini-btn" onclick="adminQuickAdd(100)">+100c</button>
+                        <button class="mini-btn" onclick="adminQuickAdd(1000)">+1 000c</button>
+                        <button class="mini-btn" onclick="adminQuickAdd(10000)">+10 000c</button>
+                        <button class="mini-btn" onclick="adminQuickAdd(100000)">+100 000c</button>
+                        <button class="mini-btn" style="color:#ff8fa3;" onclick="adminSetExact(0)">Обнулить (0c)</button>
+                    </div>
+                </div>
 
-            appState.balance -= b.price;
+                <div style="font-size: 13px; font-weight: 800; color: var(--aero-cyan); margin-top: 4px;">
+                    🧠 Выдача любых брейнротов в инвентарь (22 шт.)
+                </div>
+                <div class="catalog-grid">${cardsHtml}</div>
+            `;
+        }
+
+        function adminQuickAdd(amount) {
+            appState.balance += amount;
             animateBalanceTo(appState.balance);
-            sound.playWin();
+            audioEngine.playWin();
+            persistData();
+            showToast(`АДМИН: выдано +${amount}c`, 'win');
+        }
 
-            const entry = makeInventoryItem(b);
-            appState.inventory.unshift(entry);
-            appState.selectedUid = entry.uid;
-            appState.targetBrainrotId = findBestTargetByPrice(entry.price, Math.round(entry.price * 1.8)).id;
+        function adminSetExact(amount) {
+            appState.balance = Math.max(0, amount);
+            animateBalanceTo(appState.balance);
+            audioEngine.playClick(760);
+            persistData();
+            showToast(`АДМИН: баланс установлен на ${appState.balance}c`);
+        }
 
+        function adminAddBalanceFromInput() {
+            const inp = document.getElementById('admin-amount-input');
+            const val = parseInt(inp.value, 10);
+            if (isNaN(val) || val <= 0) {
+                showToast('Введите корректное число больше 0', 'lose');
+                return;
+            }
+            adminQuickAdd(val);
+        }
+
+        function adminSetBalanceFromInput() {
+            const inp = document.getElementById('admin-amount-input');
+            const val = parseInt(inp.value, 10);
+            if (isNaN(val) || val < 0) {
+                showToast('Введите корректное число (0 или больше)', 'lose');
+                return;
+            }
+            adminSetExact(val);
+        }
+
+        function adminGrantBrainrot(brainrotId, count = 1) {
+            const b = findBrainrot(brainrotId);
+            const freeSlots = MAX_INV - appState.inventory.length;
+            if (freeSlots <= 0) {
+                showToast('Инвентарь полностью заполнен (100/100)!', 'lose');
+                return;
+            }
+
+            const toAdd = Math.min(count, freeSlots);
+            let lastEntry = null;
+            for (let i = 0; i < toAdd; i++) {
+                lastEntry = makeInventoryItem(b);
+                appState.inventory.unshift(lastEntry);
+            }
+
+            if (lastEntry) {
+                appState.selectedUid = lastEntry.uid;
+                appState.targetBrainrotId = findBestTargetByPrice(lastEntry.price, Math.round(lastEntry.price * 1.8)).id;
+            }
+
+            audioEngine.playWin();
             renderInventory();
             syncArenaUI();
             persistData();
-            closeHubModal();
-            showToast(`Куплен ${b.name} за ${b.price}c!`, 'win');
+            showToast(`АДМИН: выдано ${b.name} (${toAdd} шт.)`, 'win');
         }
 
+        /* --- Вкладка Кейсов --- */
         function renderCasesView(container) {
             let cardsHtml = CASE_TIERS.map(c => `
-                <div class="case-tier-card" style="--tier-color:${c.color};">
+                <div class="case-tier-card">
                     <img src="${c.cover}" alt="${c.name}" class="case-preview-img" onerror="this.style.display='none'">
                     <div style="font-size:15px; font-weight:800; color:#fff;">${c.name}</div>
-                    <div style="font-size:11px; color:var(--text-muted); line-height:1.35;">${c.desc}</div>
+                    <div style="font-size:12px; color:var(--text-muted);">${c.desc}</div>
                     <button class="open-case-btn" id="open-case-${c.id}" onclick="rollCaseRoulette('${c.id}')">
                         Открыть за ${c.price}c
                     </button>
@@ -3416,14 +3312,12 @@
             `).join('');
 
             container.innerHTML = `
-                <div class="cases-section">
-                    <div class="cases-cards">${cardsHtml}</div>
-                    <div class="roulette-viewport">
-                        <div class="roulette-center-line"></div>
-                        <div class="roulette-strip" id="roulette-strip">
-                            <div style="color:var(--text-muted); font-size:13px; font-weight:600; transform:translateX(-50%);">
-                                Выберите кейс выше, чтобы запустить ленту дропа
-                            </div>
+                <div class="cases-cards">${cardsHtml}</div>
+                <div class="roulette-viewport">
+                    <div class="roulette-center-line"></div>
+                    <div class="roulette-strip" id="roulette-strip">
+                        <div style="color:var(--text-muted); font-size:13px; font-weight:600; transform:translateX(-50%);">
+                            Выберите кейс выше, чтобы запустить рулетку
                         </div>
                     </div>
                 </div>
@@ -3440,7 +3334,7 @@
                 return;
             }
             if (appState.balance < tier.price) {
-                sound.playLose(true);
+                audioEngine.playLose();
                 showToast(`Недостаточно монет (нужно ${tier.price}c)`, 'lose');
                 return;
             }
@@ -3451,7 +3345,6 @@
 
             document.querySelectorAll('.open-case-btn').forEach(b => b.disabled = true);
 
-            // Фильтруем пул кейса и выбираем победителя с весами
             const pool = BRAINROTS.filter(b => b.price >= tier.minPrice && b.price <= tier.maxPrice);
             const weights = pool.map(b => Math.pow((tier.maxPrice + 40) / b.price, 1.25));
             const totalW = weights.reduce((a, b) => a + b, 0);
@@ -3465,7 +3358,6 @@
                 }
             }
 
-            // Генерируем ленту из 42 карточек, победитель на индексе 35
             const strip = document.getElementById('roulette-strip');
             const winIdx = 35;
             const totalCards = 42;
@@ -3475,9 +3367,8 @@
             let itemsHtml = '';
             for (let i = 0; i < totalCards; i++) {
                 const item = i === winIdx ? winner : pool[Math.floor(Math.random() * pool.length)];
-                const rar = getRarity(item.price);
                 itemsHtml += `
-                    <div class="roulette-item" style="--r-color:${rar.color};">
+                    <div class="roulette-item">
                         <img src="${item.img}" alt="${item.name}" onerror="this.style.display='none'">
                         <div style="font-size:10px; font-weight:700; color:#fff; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; width:100%;">${item.name}</div>
                         <div style="font-family:'JetBrains Mono',monospace; font-size:10px; font-weight:800; color:var(--aero-gold);">${item.price}c</div>
@@ -3486,7 +3377,6 @@
             }
             strip.innerHTML = itemsHtml;
 
-            // Ширина одной карточки 106px + gap 10px = 116px
             const cardStride = 116;
             const jitter = (Math.random() - 0.5) * 56;
             const targetOffset = winIdx * cardStride + 53 + jitter;
@@ -3498,11 +3388,10 @@
                 });
             });
 
-            // Тиканье во время прокрутки кейса
             let tickCount = 0;
             const tickTimer = setInterval(() => {
                 tickCount++;
-                sound.playTick(Math.max(0.25, 1 - tickCount * 0.035));
+                audioEngine.playTick(Math.max(0.25, 1 - tickCount * 0.035));
                 if (tickCount >= 24) clearInterval(tickTimer);
             }, 115);
 
@@ -3516,17 +3405,16 @@
                 appState.selectedUid = newEntry.uid;
                 appState.targetBrainrotId = findBestTargetByPrice(newEntry.price, Math.round(newEntry.price * 1.8)).id;
 
-                sound.playWin();
-                pushTickerEvent(winner, 'win', `Кейс • ${winner.price}c`);
+                audioEngine.playWin();
                 renderInventory();
                 syncArenaUI();
                 persistData();
-                showToast(`Из кейса выпал ${winner.name} (${winner.price}c)!`, 'win');
+                showToast(`Выпал ${winner.name} (${winner.price}c)!`, 'win');
             }, 3200);
         }
 
         /* =========================================================
-           12. ИНИЦИАЛИЗАЦИЯ ПРИ ЗАГРУЗКЕ СТРАНИЦЫ
+           12. ИНИЦИАЛИЗАЦИЯ
            ========================================================= */
         function buildReactorTicks() {
             const box = document.getElementById('reactor-ticks');
@@ -3547,9 +3435,9 @@
 
         window.addEventListener('DOMContentLoaded', () => {
             particleField = new AeroParticleField(document.getElementById('aero-canvas'));
+            initDraggableArena();
             buildReactorTicks();
             restoreData();
-            seedInitialTicker();
 
             if (appState.inventory.length > 0) {
                 appState.selectedUid = appState.inventory[0].uid;
