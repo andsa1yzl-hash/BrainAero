@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Aero Upgrader</title>
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@600;700;800&display=swap" rel="stylesheet">
@@ -355,24 +356,35 @@
         }
 
         .aero-coin {
-            width: 24px;
-            height: 24px;
+            width: 28px;
+            height: 28px;
             border-radius: 50%;
-            background: radial-gradient(circle at 32% 28%, #ffffff 0%, #9ef01a 18%, var(--aero-cyan) 55%, #0077b6 100%);
-            box-shadow: 0 0 14px rgba(0, 245, 212, 0.75), inset 0 -2px 4px rgba(0, 0, 0, 0.35);
             display: flex;
             align-items: center;
             justify-content: center;
-            font-size: 11px;
-            font-weight: 900;
-            color: #03202c;
             flex-shrink: 0;
-            animation: coinShimmer 4s ease-in-out infinite;
+            filter: drop-shadow(0 0 10px rgba(0, 245, 212, 0.7));
+            animation: coinFloatSpin 4.5s ease-in-out infinite;
         }
 
-        @keyframes coinShimmer {
-            0%, 100% { filter: brightness(1); transform: rotateY(0deg); }
-            50% { filter: brightness(1.22); transform: rotateY(180deg); }
+        .aero-coin img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+        }
+
+        .inline-coin {
+            width: 15px;
+            height: 15px;
+            object-fit: contain;
+            vertical-align: -2px;
+            margin-left: 3px;
+            filter: drop-shadow(0 0 5px rgba(255, 209, 102, 0.5));
+        }
+
+        @keyframes coinFloatSpin {
+            0%, 100% { transform: translateY(0) scale(1); filter: drop-shadow(0 0 10px rgba(0, 245, 212, 0.65)); }
+            50% { transform: translateY(-2px) scale(1.08); filter: drop-shadow(0 0 16px rgba(255, 209, 102, 0.85)); }
         }
 
         .balance-val {
@@ -667,10 +679,14 @@
             font-size: 11px;
             font-weight: 800;
             color: var(--aero-gold);
-            background: rgba(0, 0, 0, 0.42);
-            padding: 2px 8px;
-            border-radius: 7px;
-            border: 1px solid rgba(255, 209, 102, 0.22);
+            background: rgba(0, 0, 0, 0.48);
+            padding: 3px 8px;
+            border-radius: 8px;
+            border: 1px solid rgba(255, 209, 102, 0.28);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 3px;
         }
 
         .fallback-monogram {
@@ -702,6 +718,28 @@
             min-height: 720px;
             z-index: 10;
             animation-delay: 0.14s;
+            background:
+                radial-gradient(circle at 50% 36%, rgba(0, 245, 212, 0.12) 0%, transparent 56%),
+                radial-gradient(circle at 15% 80%, rgba(0, 187, 249, 0.1) 0%, transparent 50%),
+                var(--glass-surface);
+        }
+
+        .arena-panel.flash-win {
+            animation: arenaWinFlash 0.8s ease-out;
+        }
+
+        .arena-panel.flash-lose {
+            animation: arenaLoseFlash 0.8s ease-out;
+        }
+
+        @keyframes arenaWinFlash {
+            0% { box-shadow: 0 0 0 2px var(--aero-cyan), 0 0 70px rgba(0, 245, 212, 0.55); }
+            100% { box-shadow: 0 24px 60px rgba(0, 0, 0, 0.52), inset 0 1px 0 var(--glass-specular); }
+        }
+
+        @keyframes arenaLoseFlash {
+            0% { box-shadow: 0 0 0 2px var(--aero-red), 0 0 70px rgba(255, 77, 109, 0.55); }
+            100% { box-shadow: 0 24px 60px rgba(0, 0, 0, 0.52), inset 0 1px 0 var(--glass-specular); }
         }
 
         .arena-panel.shake .stage-grid {
@@ -1009,6 +1047,10 @@
             font-size: 16px;
             font-weight: 800;
             color: var(--aero-gold);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 4px;
         }
 
         .pedestal-btn {
@@ -1515,7 +1557,7 @@
         }
 
         /* =========================================================
-           9. МОДАЛЬНЫЕ ОКНА (КЕЙСЫ, ВЫБОР ЦЕЛИ, АДМИН-ПАНЕЛЬ)
+           9. МОДАЛЬНЫЕ ОКНА (ВЫБОР ЦЕЛИ, АДМИН-ПАНЕЛЬ)
            ========================================================= */
         .modal-overlay {
             position: fixed;
@@ -1608,120 +1650,6 @@
             display: flex;
             flex-direction: column;
             gap: 18px;
-        }
-
-        /* Кейсы */
-        .cases-cards {
-            display: grid;
-            grid-template-columns: repeat(4, 1fr);
-            gap: 12px;
-        }
-
-        .case-box {
-            background: rgba(14, 34, 52, 0.72);
-            border: 1px solid rgba(255, 255, 255, 0.12);
-            border-radius: 20px;
-            padding: 16px 12px;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            text-align: center;
-            gap: 8px;
-            transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1), border-color 0.25s, box-shadow 0.25s;
-        }
-
-        .case-box:hover {
-            transform: translateY(-4px);
-            border-color: var(--aero-cyan);
-            box-shadow: 0 12px 26px rgba(0, 245, 212, 0.2);
-        }
-
-        .case-box img {
-            width: 68px;
-            height: 68px;
-            object-fit: contain;
-            filter: drop-shadow(0 8px 16px rgba(0, 0, 0, 0.6));
-            transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
-        }
-
-        .case-box:hover img {
-            transform: scale(1.1) rotate(-3deg);
-        }
-
-        .case-open-btn {
-            width: 100%;
-            padding: 9px 10px;
-            border-radius: 12px;
-            border: 1px solid rgba(0, 245, 212, 0.48);
-            background: linear-gradient(135deg, rgba(0, 245, 212, 0.26), rgba(0, 187, 249, 0.18));
-            color: #ffffff;
-            font-size: 12px;
-            font-weight: 800;
-            cursor: pointer;
-            transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), background 0.2s;
-        }
-
-        .case-open-btn:hover:not(:disabled) {
-            background: rgba(0, 245, 212, 0.36);
-            transform: scale(1.03);
-        }
-
-        .case-open-btn:disabled {
-            opacity: 0.4;
-            cursor: not-allowed;
-        }
-
-        .roulette-viewport {
-            position: relative;
-            height: 128px;
-            border-radius: 18px;
-            background: rgba(3, 10, 18, 0.9);
-            border: 1px solid rgba(0, 245, 212, 0.3);
-            overflow: hidden;
-            display: flex;
-            align-items: center;
-        }
-
-        .roulette-pin {
-            position: absolute;
-            top: 0;
-            bottom: 0;
-            left: 50%;
-            width: 3px;
-            background: var(--aero-cyan);
-            box-shadow: 0 0 14px var(--aero-cyan);
-            transform: translateX(-50%);
-            z-index: 5;
-        }
-
-        .roulette-strip {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            padding-left: 50%;
-            will-change: transform;
-        }
-
-        .roulette-cell {
-            width: 104px;
-            height: 104px;
-            flex-shrink: 0;
-            border-radius: 14px;
-            background: rgba(14, 34, 52, 0.88);
-            border: 1px solid rgba(255, 255, 255, 0.14);
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            gap: 4px;
-            padding: 6px;
-            text-align: center;
-        }
-
-        .roulette-cell img {
-            width: 50px;
-            height: 50px;
-            object-fit: contain;
         }
 
         /* Каталог выбора цели */
@@ -2148,18 +2076,19 @@
             </div>
 
             <div class="header-controls">
-                <button class="hud-btn cases-highlight" onclick="openModal('cases')">
-                    <span>🎁 Кейсы</span>
-                </button>
+                <div class="hud-btn" id="tg-user-badge" style="cursor: default; opacity: 0.88;">
+                    <span id="tg-user-label">@guest</span>
+                </div>
 
-                <button class="hud-btn admin-btn" onclick="openModal('admin')">
+                <button class="hud-btn admin-btn" id="admin-open-btn" style="display: none;" onclick="openModal('admin')">
                     <span>⚡ АДМИН</span>
                 </button>
 
                 <div class="balance-capsule" id="balance-capsule">
-                    <div class="aero-coin">A</div>
+                    <div class="aero-coin">
+                        <img src="https://github.com/andsa1yzl-hash/BrainAero/blob/main/CoinBAERO.png?raw=true" alt="Coin" onerror="this.parentElement.textContent='A'">
+                    </div>
                     <span class="balance-val" id="balance-display">1000</span>
-                    <span class="balance-unit">c</span>
                 </div>
             </div>
         </header>
@@ -2214,7 +2143,7 @@
                 <div class="pedestal-card" id="source-pedestal">
                     <div class="pedestal-header"></div>
 
-                    <div class="orbit-stage" onclick="openModal('cases')" title="Открыть кейсы">
+                    <div class="orbit-stage">
                         <div class="orbit-ring"></div>
                         <div class="orbit-ring inner"></div>
                         <div class="pedestal-glow"></div>
@@ -2363,8 +2292,11 @@
 
     <script>
         /* =========================================================
-           1. БАЗА ИЗ 28 БРЕЙНРОТОВ И КЕЙСОВ (RTP 96%)
+           1. БАЗА ИЗ 28 БРЕЙНРОТОВ И КОНФИГ АДМИНИСТРАТОРА (RTP 96%)
            ========================================================= */
+        const COIN_IMG_URL = 'https://github.com/andsa1yzl-hash/BrainAero/blob/main/CoinBAERO.png?raw=true';
+        const ALLOWED_ADMIN_USERNAME = 'Saintezz7';
+
         const BRAINROTS = [
             { id: 'la_grande',    name: 'La Grande Combination', price: 4,    img: 'https://github.com/forerer-afk/brainroterX/blob/main/lagrande.webp?raw=true' },
             { id: 'nuclearo',     name: 'Nuclearo Dinasauro',    price: 8,    img: 'https://github.com/forerer-afk/brainroterX/blob/main/nuclearo.png?raw=true' },
@@ -2396,49 +2328,28 @@
             { id: 'kraken',       name: 'Kraken',                price: 1541, img: 'https://github.com/forerer-afk/brainroterX/blob/main/kraken.png.webp?raw=true' }
         ];
 
-        const CASE_TIERS = [
-            {
-                id: 'basic',
-                name: 'Базовый Кейс',
-                price: 15,
-                desc: '4c — 69c (RTP 96%)',
-                cover: BRAINROTS[3].img,
-                minPrice: 4,
-                maxPrice: 69
-            },
-            {
-                id: 'premium',
-                name: 'Премиум Кейс',
-                price: 65,
-                desc: '29c — 241c (RTP 96%)',
-                cover: BRAINROTS[13].img,
-                minPrice: 29,
-                maxPrice: 241
-            },
-            {
-                id: 'mythic',
-                name: 'Мифический Кейс',
-                price: 180,
-                desc: '81c — 610c (RTP 96%)',
-                cover: BRAINROTS[22].img,
-                minPrice: 81,
-                maxPrice: 610
-            },
-            {
-                id: 'elite',
-                name: 'Легендарный Кейс',
-                price: 450,
-                desc: '241c — 1541c (RTP 96%)',
-                cover: BRAINROTS[27].img,
-                minPrice: 241,
-                maxPrice: 1541
-            }
-        ];
-
         const MAX_INV = 100;
         const RTP_FACTOR = 0.96;
-        const SAVE_KEY = 'aero_upgrader_v6_rtp96';
+        const SAVE_KEY = 'aero_upgrader_v7_tg';
         const MAX_BRAINROT = BRAINROTS[BRAINROTS.length - 1];
+
+        function coinBadge(val) {
+            return `${val}<img src="${COIN_IMG_URL}" alt="" class="inline-coin" onerror="this.outerHTML='c'">`;
+        }
+
+        function findBrainrot(id) {
+            return BRAINROTS.find(b => b.id === id) || BRAINROTS[0];
+        }
+
+        function makeInventoryItem(brainrot) {
+            return {
+                uid: `br_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`,
+                brainrotId: brainrot.id,
+                name: brainrot.name,
+                price: brainrot.price,
+                img: brainrot.img
+            };
+        }
 
         /* =========================================================
            2. МЕДЛЕННАЯ ГИПНОТИЧНАЯ ЭЛЕКТРОННАЯ МУЗЫКА (95 BPM DOWNTEMPO)
@@ -2835,42 +2746,22 @@
             currentAngle: 0,
             sellAllArmed: false,
             adminTab: 'give',
-            consoleLogs: []
+            consoleLogs: [],
+            tgUsername: '',
+            tgInitData: '',
+            isAdmin: false
         };
 
+        let balanceAnimId = null;
         let toastTimer = null;
         let sellAllTimer = null;
-        let balanceAnimId = null;
-
-        function generateUid() {
-            return 'br_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 7);
-        }
-
-        function findBrainrot(id) {
-            return BRAINROTS.find(b => b.id === id) || BRAINROTS[0];
-        }
-
-        function makeInventoryItem(brainrot) {
-            return {
-                uid: generateUid(),
-                brainrotId: brainrot.id,
-                name: brainrot.name,
-                price: brainrot.price,
-                img: brainrot.img
-            };
-        }
-
-        function formatNowTime() {
-            const d = new Date();
-            const hh = String(d.getHours()).padStart(2, '0');
-            const mm = String(d.getMinutes()).padStart(2, '0');
-            const ss = String(d.getSeconds()).padStart(2, '0');
-            return `${hh}:${mm}:${ss}`;
-        }
 
         function appendConsoleLog(brainrotName, costText, tag = '', tagType = 'default') {
+            const now = new Date();
+            const pad = n => String(n).padStart(2, '0');
+            const timeStr = `${pad(now.getHours())}:${pad(now.getMinutes())}:${pad(now.getSeconds())}`;
             appState.consoleLogs.push({
-                time: formatNowTime(),
+                time: timeStr,
                 brainrot: brainrotName,
                 cost: costText,
                 tag,
@@ -2879,9 +2770,64 @@
             if (appState.consoleLogs.length > 200) {
                 appState.consoleLogs.shift();
             }
-            if (document.getElementById('cmd-screen-output')) {
+            if (appState.adminTab === 'console') {
                 refreshCmdScreen();
             }
+        }
+
+        function detectTelegramUser() {
+            const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
+            let username = '';
+            let initData = '';
+
+            if (tg) {
+                tg.ready();
+                tg.expand();
+                initData = tg.initData || '';
+                if (tg.initDataUnsafe && tg.initDataUnsafe.user && tg.initDataUnsafe.user.username) {
+                    username = tg.initDataUnsafe.user.username;
+                }
+            }
+
+            if (!username) {
+                const params = new URLSearchParams(window.location.search);
+                const qUser = params.get('tg_user');
+                if (qUser) username = qUser.replace(/^@/, '');
+            }
+
+            appState.tgUsername = username;
+            appState.tgInitData = initData;
+            appState.isAdmin = username.toLowerCase() === ALLOWED_ADMIN_USERNAME.toLowerCase();
+
+            const badge = document.getElementById('tg-user-label');
+            const adminBtn = document.getElementById('admin-open-btn');
+            if (badge) {
+                badge.textContent = username ? `@${username}` : 'Telegram WebApp';
+            }
+            if (adminBtn) {
+                adminBtn.style.display = appState.isAdmin ? 'flex' : 'none';
+            }
+        }
+
+        async function syncWithBackend(action, payload = {}) {
+            try {
+                await fetch('/api/sync', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-Telegram-Init-Data': appState.tgInitData || '',
+                        'X-Telegram-Username': appState.tgUsername || ''
+                    },
+                    body: JSON.stringify({
+                        action,
+                        username: appState.tgUsername,
+                        balance: appState.balance,
+                        inventory: appState.inventory,
+                        consoleLogs: appState.consoleLogs,
+                        ...payload
+                    })
+                });
+            } catch (e) {}
         }
 
         function persistData() {
@@ -2893,6 +2839,7 @@
                     consoleLogs: appState.consoleLogs
                 }));
             } catch (e) {}
+            syncWithBackend('save_state');
         }
 
         function restoreData() {
@@ -2900,11 +2847,19 @@
                 const raw = localStorage.getItem(SAVE_KEY);
                 if (raw) {
                     const parsed = JSON.parse(raw);
-                    if (typeof parsed.balance === 'number') appState.balance = parsed.balance;
-                    if (Array.isArray(parsed.inventory)) appState.inventory = parsed.inventory;
-                    if (typeof parsed.turbo === 'boolean') appState.turbo = parsed.turbo;
-                    if (Array.isArray(parsed.consoleLogs)) appState.consoleLogs = parsed.consoleLogs;
-                    appState.displayedBalance = appState.balance;
+                    if (typeof parsed.balance === 'number') {
+                        appState.balance = parsed.balance;
+                        appState.displayedBalance = parsed.balance;
+                    }
+                    if (Array.isArray(parsed.inventory)) {
+                        appState.inventory = parsed.inventory;
+                    }
+                    if (typeof parsed.turbo === 'boolean') {
+                        appState.turbo = parsed.turbo;
+                    }
+                    if (Array.isArray(parsed.consoleLogs)) {
+                        appState.consoleLogs = parsed.consoleLogs;
+                    }
                     return;
                 }
             } catch (e) {}
@@ -3077,7 +3032,6 @@
                     <div class="inv-empty">
                         <div style="font-size: 32px; opacity: 0.65;">🫧</div>
                         <div style="font-size: 13px; font-weight: 700;">${appState.inventory.length === 0 ? 'Инвентарь пуст' : 'Ничего не найдено'}</div>
-                        <button class="hud-btn cases-highlight" style="margin-top: 6px;" onclick="openModal('cases')">Открыть кейсы</button>
                     </div>
                 `;
                 return;
@@ -3108,7 +3062,7 @@
                 card.innerHTML = `
                     <div class="br-card-img">${renderSpriteMarkup(item)}</div>
                     <div class="br-card-name" title="${item.name}">${item.name}</div>
-                    <div class="br-card-price">${item.price}c</div>
+                    <div class="br-card-price">${coinBadge(item.price)}</div>
                 `;
                 grid.appendChild(card);
             });
@@ -3223,9 +3177,9 @@
             srcPedestal.className = 'pedestal-card source-active';
             document.getElementById('source-sprite').innerHTML = renderSpriteMarkup(entry);
             document.getElementById('source-name').textContent = entry.name;
-            document.getElementById('source-price').textContent = `${entry.price}c`;
+            document.getElementById('source-price').innerHTML = coinBadge(entry.price);
             sellBtn.disabled = appState.isSpinning;
-            sellBtn.textContent = `Продать за ${entry.price}c`;
+            sellBtn.innerHTML = `Продать за ${coinBadge(entry.price)}`;
 
             const validTargets = getValidTargets(entry.price);
             let targetObj = findBrainrot(appState.targetBrainrotId);
@@ -3237,7 +3191,7 @@
             tgtPedestal.className = 'pedestal-card target-active';
             document.getElementById('target-sprite').innerHTML = renderSpriteMarkup(targetObj);
             document.getElementById('target-name').textContent = targetObj.name;
-            document.getElementById('target-price').textContent = `${targetObj.price}c`;
+            document.getElementById('target-price').innerHTML = coinBadge(targetObj.price);
             chooseTgtBtn.disabled = appState.isSpinning;
             prevBtn.disabled = appState.isSpinning || validTargets.length <= 1;
             nextBtn.disabled = appState.isSpinning || validTargets.length <= 1;
@@ -3404,6 +3358,7 @@
 
             const hub = document.getElementById('reactor-hub');
             const chassis = document.getElementById('reactor-chassis');
+            const arena = document.getElementById('arena-panel');
             const kicker = document.getElementById('hub-kicker');
             const shockwave = document.getElementById('shockwave-ring');
             const shockwave2 = document.getElementById('shockwave-ring-2');
@@ -3419,6 +3374,8 @@
 
                 audioEngine.playWin();
                 hub.classList.add('win-glow');
+                arena.classList.add('flash-win');
+                setTimeout(() => arena.classList.remove('flash-win'), 850);
                 kicker.textContent = 'УСПЕХ!';
                 shockwave.classList.add('burst-win');
                 shockwave2.classList.add('burst-win');
@@ -3448,13 +3405,14 @@
 
                 audioEngine.playLose();
                 hub.classList.add('lose-glow');
+                arena.classList.add('flash-lose');
+                setTimeout(() => arena.classList.remove('flash-lose'), 850);
                 shockwave.classList.add('burst-lose');
                 shockwave2.classList.add('burst-lose');
                 kicker.textContent = 'СГОРЕЛО';
                 showToast(`${lostName} (${lostPrice}c) сгорел`, 'lose');
                 appendConsoleLog(lostName, `${lostPrice}c`, '[СГОРЕЛО]', 'lose');
 
-                const arena = document.getElementById('arena-panel');
                 arena.classList.add('shake');
                 setTimeout(() => arena.classList.remove('shake'), 500);
                 if (particleField) particleField.spawnExplosion(cx, cy, '#ff4d6d', 65);
@@ -3475,24 +3433,23 @@
         }
 
         /* =========================================================
-           9. МОДАЛЬНЫЕ ОКНА (КЕЙСЫ / ВЫБОР ЦЕЛИ / АДМИН-ПАНЕЛЬ)
+           9. МОДАЛЬНЫЕ ОКНА (ВЫБОР ЦЕЛИ / АДМИН-ПАНЕЛЬ)
            ========================================================= */
-        let isCaseSpinning = false;
-
         function openModal(tab) {
+            if (tab === 'admin' && !appState.isAdmin) {
+                showToast('Доступ разрешён только @Saintezz7', 'lose');
+                return;
+            }
             audioEngine.playClick();
             const modal = document.getElementById('hub-modal');
             const title = document.getElementById('modal-title');
             const body = document.getElementById('modal-body');
 
-            if (tab === 'cases') {
-                title.textContent = 'Aero Кейсы (RTP 96%)';
-                renderCasesModal(body);
-            } else if (tab === 'target') {
+            if (tab === 'target') {
                 title.textContent = 'Выбор целевого брейнрота';
                 renderTargetModal(body);
             } else if (tab === 'admin') {
-                title.textContent = '⚡ АДМИН-ПАНЕЛЬ';
+                title.textContent = '⚡ АДМИН-ПАНЕЛЬ (@Saintezz7)';
                 renderAdminModal(body);
             }
 
@@ -3500,113 +3457,8 @@
         }
 
         function closeModal() {
-            if (isCaseSpinning) return;
             audioEngine.playClick();
             document.getElementById('hub-modal').classList.remove('open');
-        }
-
-        function renderCasesModal(container) {
-            container.innerHTML = `
-                <div class="cases-cards">
-                    ${CASE_TIERS.map(c => `
-                        <div class="case-box">
-                            <img src="${c.cover}" alt="${c.name}">
-                            <div style="font-size: 13px; font-weight: 800; color: #fff;">${c.name}</div>
-                            <div style="font-size: 11px; color: var(--text-muted);">${c.desc}</div>
-                            <button class="case-open-btn" onclick="openAeroCase('${c.id}')" ${appState.balance < c.price || appState.inventory.length >= MAX_INV ? 'disabled' : ''}>
-                                Открыть за ${c.price}c
-                            </button>
-                        </div>
-                    `).join('')}
-                </div>
-
-                <div class="roulette-viewport" id="roulette-viewport">
-                    <div class="roulette-pin"></div>
-                    <div class="roulette-strip" id="roulette-strip">
-                        <div style="padding-left: 20px; color: var(--text-muted); font-size: 13px; font-weight: 700;">
-                            Выберите кейс выше для запуска рулетки
-                        </div>
-                    </div>
-                </div>
-            `;
-        }
-
-        function rollCaseReward(tier) {
-            const pool = BRAINROTS.filter(b => b.price >= tier.minPrice && b.price <= tier.maxPrice);
-            const weights = pool.map(b => Math.pow(tier.price / b.price, 1.38));
-            const sum = weights.reduce((a, b) => a + b, 0);
-            let r = Math.random() * sum;
-            for (let i = 0; i < pool.length; i++) {
-                r -= weights[i];
-                if (r <= 0) return pool[i];
-            }
-            return pool[0];
-        }
-
-        function openAeroCase(tierId) {
-            if (isCaseSpinning || appState.isSpinning) return;
-            const tier = CASE_TIERS.find(t => t.id === tierId);
-            if (!tier || appState.balance < tier.price || appState.inventory.length >= MAX_INV) return;
-
-            audioEngine.playClick();
-            audioEngine.setTension(true);
-            isCaseSpinning = true;
-            setBalance(appState.balance - tier.price);
-
-            document.querySelectorAll('.case-open-btn').forEach(b => b.disabled = true);
-
-            const winner = rollCaseReward(tier);
-            const pool = BRAINROTS.filter(b => b.price >= tier.minPrice && b.price <= tier.maxPrice);
-            const winIdx = 34;
-            const strip = document.getElementById('roulette-strip');
-            strip.style.transition = 'none';
-            strip.style.transform = 'translateX(0px)';
-
-            let cellsHtml = '';
-            for (let i = 0; i < 42; i++) {
-                const item = i === winIdx ? winner : pool[Math.floor(Math.random() * pool.length)];
-                cellsHtml += `
-                    <div class="roulette-cell">
-                        ${renderSpriteMarkup(item)}
-                        <div style="font-size: 9.5px; font-weight: 700; color: #fff; line-height: 1.1; overflow: hidden; max-height: 22px;">${item.name}</div>
-                        <div style="font-family: 'JetBrains Mono', monospace; font-size: 10px; font-weight: 800; color: var(--aero-gold);">${item.price}c</div>
-                    </div>
-                `;
-            }
-            strip.innerHTML = cellsHtml;
-
-            const cellStep = 114;
-            const jitter = (Math.random() - 0.5) * 44;
-            const finalShift = -(winIdx * cellStep + 52 + jitter);
-
-            requestAnimationFrame(() => {
-                requestAnimationFrame(() => {
-                    strip.style.transition = 'transform 3.0s cubic-bezier(0.12, 0.85, 0.22, 1)';
-                    strip.style.transform = `translateX(${finalShift}px)`;
-                });
-            });
-
-            setTimeout(() => {
-                isCaseSpinning = false;
-                audioEngine.setTension(false);
-                audioEngine.playWin();
-
-                const newEntry = makeInventoryItem(winner);
-                appState.inventory.unshift(newEntry);
-                appState.selectedUid = newEntry.uid;
-                appState.targetBrainrotId = findBestTargetByPrice(winner.price, Math.round(winner.price * 1.9)).id;
-
-                appendConsoleLog(winner.name, `${winner.price}c`, `[КЕЙС: ${tier.name}]`, 'default');
-                renderInventory();
-                syncArenaUI();
-                persistData();
-                showToast(`Из кейса выпал ${winner.name} (${winner.price}c)!`, 'win');
-
-                document.querySelectorAll('.case-open-btn').forEach((b, i) => {
-                    const t = CASE_TIERS[i];
-                    b.disabled = appState.balance < t.price || appState.inventory.length >= MAX_INV;
-                });
-            }, 3150);
         }
 
         function renderTargetModal(container) {
@@ -3625,7 +3477,7 @@
                             <div class="cat-card">
                                 ${renderSpriteMarkup(b)}
                                 <div style="font-size: 12px; font-weight: 800; color: #fff; line-height: 1.2;">${b.name}</div>
-                                <div style="font-family: 'JetBrains Mono', monospace; font-size: 13px; font-weight: 800; color: var(--aero-gold);">${b.price}c</div>
+                                <div style="font-family: 'JetBrains Mono', monospace; font-size: 13px; font-weight: 800; color: var(--aero-gold); display:flex; align-items:center; justify-content:center;">${coinBadge(b.price)}</div>
                                 <div style="font-family: 'JetBrains Mono', monospace; font-size: 11px; font-weight: 700; color: var(--aero-cyan);">Шанс ${chance}% (x${mult})</div>
                                 <button class="cat-action-btn" onclick="pickTargetFromModal('${b.id}')">Выбрать цель</button>
                             </div>
@@ -3775,6 +3627,7 @@
         }
 
         function adminAddBalance(amount) {
+            if (!appState.isAdmin) return;
             audioEngine.playWin();
             setBalance(appState.balance + amount);
             appendConsoleLog('Пополнение баланса', `+${amount}c`, '[АДМИН]', 'admin');
@@ -3785,6 +3638,7 @@
         }
 
         function adminApplyCustomBalance(mode) {
+            if (!appState.isAdmin) return;
             const inp = document.getElementById('admin-bal-input');
             const val = parseInt(inp ? inp.value : '0', 10);
             if (isNaN(val) || val < 0) return;
@@ -3804,6 +3658,7 @@
         }
 
         function adminSetZeroBalance() {
+            if (!appState.isAdmin) return;
             audioEngine.playClick();
             setBalance(0);
             appendConsoleLog('Обнуление баланса', '0c', '[АДМИН]', 'admin');
@@ -3814,6 +3669,7 @@
         }
 
         function adminGiveBrainrot(brainrotId, qty) {
+            if (!appState.isAdmin) return;
             const br = findBrainrot(brainrotId);
             if (!br) return;
             const freeSlots = MAX_INV - appState.inventory.length;
@@ -3842,10 +3698,26 @@
         /* =========================================================
            11. ИНИЦИАЛИЗАЦИЯ ПРИ ЗАГРУЗКЕ
            ========================================================= */
-        window.addEventListener('DOMContentLoaded', () => {
+        window.addEventListener('DOMContentLoaded', async () => {
             particleField = new AeroParticleField(document.getElementById('aero-canvas'));
             buildReactorTicks();
+            detectTelegramUser();
             restoreData();
+
+            if (appState.tgUsername) {
+                try {
+                    const res = await fetch(`/api/state?username=${encodeURIComponent(appState.tgUsername)}`);
+                    if (res.ok) {
+                        const serverData = await res.json();
+                        if (serverData && typeof serverData.balance === 'number') {
+                            appState.balance = serverData.balance;
+                            appState.displayedBalance = serverData.balance;
+                            if (Array.isArray(serverData.inventory)) appState.inventory = serverData.inventory;
+                            if (Array.isArray(serverData.consoleLogs)) appState.consoleLogs = serverData.consoleLogs;
+                        }
+                    }
+                } catch (e) {}
+            }
 
             if (appState.inventory.length > 0) {
                 appState.selectedUid = appState.inventory[0].uid;
