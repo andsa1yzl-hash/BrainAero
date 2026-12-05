@@ -234,7 +234,7 @@ app.post('/telegram/webhook', async (req, res) => {
                 body: JSON.stringify({
                     chat_id: chatId,
                     photo: BANNER_URL,
-                    caption: '🚀 Добро пожаловать в Aero Upgrader! Нажмите кнопку ниже, чтобы запустить игру:',
+                    caption: 'Добро пожаловать в BrainAero! Нажмите кнопку ниже, чтобы запустить бота',
                     reply_markup: {
                         inline_keyboard: [[
                             {
