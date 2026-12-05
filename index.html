@@ -10,130 +10,114 @@
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@600;700;800&display=swap" rel="stylesheet">
     <style>
         /* =========================================================
-           1. БАЗОВЫЙ СБРОС И ПЕРЕМЕННЫЕ
+           1. FRUTIGER AERO — ГОЛУБО-БЕЛЫЙ ГЛЯНЦЕВЫЙ ДИЗАЙН И ФОН
            ========================================================= */
+        :root {
+            --bg-sky-top: #005b96;
+            --bg-sky-mid: #0096d6;
+            --bg-sky-glow: #7ce8ff;
+            --bg-panel: rgba(235, 249, 255, 0.72);
+            --bg-panel-deep: rgba(12, 54, 88, 0.74);
+            --glass-border: rgba(255, 255, 255, 0.78);
+            --glass-specular: rgba(255, 255, 255, 0.92);
+            --text-main: #082b47;
+            --text-light: #ffffff;
+            --text-muted: #37668a;
+            --aero-cyan: #00c4ff;
+            --aero-aqua: #00f0d8;
+            --aero-lime: #7be828;
+            --aero-gold: #ffae00;
+            --aero-red: #ff3b6b;
+        }
+
         * {
+            box-sizing: border-box;
             margin: 0;
             padding: 0;
-            box-sizing: border-box;
-            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-            -webkit-tap-highlight-color: transparent;
-            user-select: none;
         }
 
-        :root {
-            --aero-cyan: #00f5d4;
-            --aero-aqua: #00bbf9;
-            --aero-mint: #38f9d7;
-            --aero-gold: #ffd166;
-            --aero-red: #ff4d6d;
-            --aero-violet: #9b5de5;
-
-            --glass-surface: rgba(7, 20, 32, 0.58);
-            --glass-card: rgba(14, 34, 52, 0.64);
-            --glass-specular: rgba(255, 255, 255, 0.34);
-
-            --text-main: #f4fbff;
-            --text-muted: #8cb4c9;
-            --text-dim: #5d8499;
-        }
-
-        @property --border-angle {
-            syntax: '<angle>';
-            initial-value: 0deg;
-            inherits: false;
-        }
-
-        body {
-            background-color: #030e17;
-            background-image: url('https://github.com/andsa1yzl-hash/BrainAero/blob/main/AeroFrutiger.jpg?raw=true');
-            background-size: cover;
-            background-position: center;
-            background-attachment: fixed;
+        html, body {
             min-height: 100vh;
+            background:
+                radial-gradient(ellipse at 50% -10%, rgba(255, 255, 255, 0.92) 0%, rgba(154, 232, 255, 0.65) 26%, rgba(0, 150, 214, 0.85) 62%, #004e89 100%),
+                linear-gradient(180deg, #b8f2ff 0%, #3ec6ff 42%, #0077b6 100%);
+            background-attachment: fixed;
             color: var(--text-main);
-            display: flex;
-            flex-direction: column;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
             overflow-x: hidden;
-            position: relative;
         }
 
-        body::before {
-            content: '';
+        /* Декоративная Frutiger Aero фоновая сцена с волнами и бликами */
+        .aero-wallpaper {
             position: fixed;
             inset: 0;
-            background:
-                radial-gradient(circle at 18% 15%, rgba(0, 245, 212, 0.16) 0%, transparent 45%),
-                radial-gradient(circle at 85% 20%, rgba(0, 187, 249, 0.18) 0%, transparent 48%),
-                radial-gradient(circle at 50% 85%, rgba(56, 249, 215, 0.1) 0%, transparent 55%),
-                linear-gradient(180deg, rgba(2, 10, 18, 0.58) 0%, rgba(2, 8, 15, 0.85) 100%);
-            z-index: -3;
             pointer-events: none;
-            animation: auroraShift 14s ease-in-out infinite alternate;
+            z-index: 0;
+            overflow: hidden;
         }
 
-        @keyframes auroraShift {
-            0% { filter: hue-rotate(0deg) brightness(1); }
-            100% { filter: hue-rotate(12deg) brightness(1.06); }
+        .aero-wallpaper::before {
+            content: '';
+            position: absolute;
+            inset: -10%;
+            background:
+                radial-gradient(circle at 18% 16%, rgba(255, 255, 255, 0.85) 0%, transparent 32%),
+                radial-gradient(circle at 82% 14%, rgba(210, 252, 255, 0.72) 0%, transparent 36%),
+                radial-gradient(ellipse at 50% 105%, rgba(123, 232, 40, 0.35) 0%, rgba(0, 212, 255, 0.25) 45%, transparent 72%);
         }
 
-        /* Парящие каустические световые орбы на фоне */
+        .aero-wave-svg {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 46vh;
+            opacity: 0.65;
+        }
+
         .ambient-orbs {
             position: fixed;
             inset: 0;
-            overflow: hidden;
-            z-index: -2;
             pointer-events: none;
+            z-index: 0;
+            overflow: hidden;
         }
 
         .orb {
             position: absolute;
             border-radius: 50%;
-            filter: blur(65px);
-            opacity: 0.36;
-            mix-blend-mode: screen;
+            background: radial-gradient(circle at 30% 30%, rgba(255, 255, 255, 0.9), rgba(140, 240, 255, 0.35) 55%, rgba(255, 255, 255, 0) 75%);
+            box-shadow: inset 0 0 24px rgba(255, 255, 255, 0.85);
+            animation: orbDrift 16s ease-in-out infinite alternate;
         }
 
         .orb-1 {
-            width: 420px;
-            height: 420px;
+            width: 340px;
+            height: 340px;
             top: -80px;
-            left: 10%;
-            background: radial-gradient(circle, var(--aero-cyan), transparent 70%);
-            animation: orbFloat1 18s ease-in-out infinite alternate;
+            left: -60px;
         }
 
         .orb-2 {
-            width: 480px;
-            height: 480px;
-            bottom: -120px;
-            right: 8%;
-            background: radial-gradient(circle, var(--aero-aqua), transparent 70%);
-            animation: orbFloat2 22s ease-in-out infinite alternate;
+            width: 420px;
+            height: 420px;
+            bottom: -110px;
+            right: -80px;
+            animation-delay: -6s;
         }
 
         .orb-3 {
-            width: 320px;
-            height: 320px;
-            top: 40%;
-            left: 48%;
-            background: radial-gradient(circle, var(--aero-mint), transparent 72%);
-            animation: orbFloat3 16s ease-in-out infinite alternate;
+            width: 240px;
+            height: 240px;
+            top: 38%;
+            left: 46%;
+            opacity: 0.45;
+            animation-delay: -10s;
         }
 
-        @keyframes orbFloat1 {
+        @keyframes orbDrift {
             0% { transform: translate(0, 0) scale(1); }
-            100% { transform: translate(80px, 60px) scale(1.18); }
-        }
-
-        @keyframes orbFloat2 {
-            0% { transform: translate(0, 0) scale(1.05); }
-            100% { transform: translate(-90px, -50px) scale(0.92); }
-        }
-
-        @keyframes orbFloat3 {
-            0% { transform: translate(-50%, -50%) scale(0.9); }
-            100% { transform: translate(-35%, -60%) scale(1.15); }
+            100% { transform: translate(28px, -24px) scale(1.08); }
         }
 
         #aero-canvas {
@@ -141,89 +125,36 @@
             inset: 0;
             width: 100%;
             height: 100%;
-            z-index: -1;
             pointer-events: none;
+            z-index: 1;
+        }
+
+        .inline-coin {
+            width: 15px;
+            height: 15px;
+            object-fit: contain;
+            vertical-align: middle;
+            margin-left: 3px;
+            filter: drop-shadow(0 2px 4px rgba(0, 60, 110, 0.35));
+        }
+
+        .fallback-monogram {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 22px;
+            font-weight: 800;
+            color: #0077b6;
+            text-shadow: 0 1px 0 #ffffff;
         }
 
         /* =========================================================
-           2. ПРИЗМАТИЧЕСКОЕ СТЕКЛО С ПЕРЕЛИВАЮЩЕЙСЯ РАМКОЙ
-           ========================================================= */
-        .prism-panel {
-            background: var(--glass-surface);
-            backdrop-filter: blur(30px) saturate(165%);
-            -webkit-backdrop-filter: blur(30px) saturate(165%);
-            border-radius: 28px;
-            position: relative;
-            box-shadow:
-                0 24px 60px rgba(0, 0, 0, 0.52),
-                inset 0 1px 0 var(--glass-specular),
-                inset 0 0 38px rgba(0, 245, 212, 0.05);
-            border: 1px solid rgba(255, 255, 255, 0.14);
-            animation: panelEntrance 0.7s cubic-bezier(0.16, 1, 0.3, 1) both;
-        }
-
-        @keyframes panelEntrance {
-            from {
-                opacity: 0;
-                transform: translateY(18px) scale(0.985);
-            }
-            to {
-                opacity: 1;
-                transform: translateY(0) scale(1);
-            }
-        }
-
-        .prism-panel::before {
-            content: '';
-            position: absolute;
-            inset: 0;
-            border-radius: inherit;
-            padding: 1.5px;
-            background: conic-gradient(
-                from var(--border-angle),
-                rgba(255, 255, 255, 0.42) 0deg,
-                rgba(0, 245, 212, 0.55) 75deg,
-                rgba(0, 187, 249, 0.16) 160deg,
-                rgba(56, 249, 215, 0.48) 250deg,
-                rgba(255, 255, 255, 0.42) 360deg
-            );
-            -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
-            -webkit-mask-composite: xor;
-            mask-composite: exclude;
-            pointer-events: none;
-            animation: spinConicBorder 9s linear infinite;
-        }
-
-        .prism-panel::after {
-            content: '';
-            position: absolute;
-            top: 0;
-            left: 12%;
-            right: 12%;
-            height: 1px;
-            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.75), transparent);
-            pointer-events: none;
-        }
-
-        @keyframes spinConicBorder {
-            to { --border-angle: 360deg; }
-        }
-
-        /* =========================================================
-           3. ШАПКА
+           2. ВЕРХНЯЯ ГЛЯНЦЕВАЯ ПАНЕЛЬ НАВИГАЦИИ И БАЛАНС
            ========================================================= */
         .top-wrapper {
-            width: 100%;
-            max-width: 1580px;
-            margin: 0 auto;
-            padding: 16px 28px 4px;
+            position: relative;
             z-index: 20;
-            animation: headerSlideDown 0.6s cubic-bezier(0.16, 1, 0.3, 1) both;
-        }
-
-        @keyframes headerSlideDown {
-            from { opacity: 0; transform: translateY(-14px); }
-            to { opacity: 1; transform: translateY(0); }
+            max-width: 1460px;
+            margin: 0 auto;
+            padding: 16px 24px 8px;
         }
 
         .top-bar {
@@ -231,6 +162,20 @@
             align-items: center;
             justify-content: space-between;
             gap: 16px;
+            padding: 11px 18px;
+            border-radius: 24px;
+            background: linear-gradient(180deg, rgba(255, 255, 255, 0.88) 0%, rgba(214, 244, 255, 0.76) 100%);
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+            border: 1.5px solid #ffffff;
+            box-shadow: 0 14px 34px rgba(0, 62, 112, 0.24), inset 0 2px 0 #ffffff;
+            flex-wrap: wrap;
+        }
+
+        .top-left-cluster {
+            display: flex;
+            align-items: center;
+            gap: 18px;
             flex-wrap: wrap;
         }
 
@@ -240,131 +185,112 @@
         }
 
         .logo {
-            height: 48px;
+            height: 36px;
             width: auto;
-            filter: drop-shadow(0 4px 18px rgba(0, 245, 212, 0.45));
-            transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), filter 0.35s;
-            animation: gentleFloat 4.8s ease-in-out infinite;
+            object-fit: contain;
+            filter: drop-shadow(0 3px 8px rgba(0, 95, 165, 0.28));
         }
 
-        .logo:hover {
-            transform: scale(1.09) rotate(-2.5deg);
-            filter: drop-shadow(0 6px 26px rgba(0, 245, 212, 0.75));
+        .section-nav {
+            display: flex;
+            align-items: center;
+            gap: 8px;
         }
 
-        @keyframes gentleFloat {
-            0%, 100% { transform: translateY(0px); }
-            50% { transform: translateY(-5px); }
+        .nav-tab-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 9px;
+            padding: 10px 18px;
+            border-radius: 15px;
+            background: linear-gradient(180deg, rgba(255, 255, 255, 0.85) 0%, rgba(220, 243, 255, 0.7) 100%);
+            border: 1px solid rgba(255, 255, 255, 0.95);
+            color: #1c537e;
+            font-size: 13.5px;
+            font-weight: 800;
+            cursor: pointer;
+            box-shadow: 0 4px 10px rgba(0, 75, 135, 0.12), inset 0 1px 0 #ffffff;
+            transition: all 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        .nav-tab-btn svg {
+            width: 17px;
+            height: 17px;
+        }
+
+        .nav-tab-btn:hover {
+            color: #004e89;
+            transform: translateY(-1px);
+            background: #ffffff;
+        }
+
+        .nav-tab-btn.active {
+            background: linear-gradient(180deg, #47d1ff 0%, #0088cc 100%);
+            border-color: #ffffff;
+            color: #ffffff;
+            text-shadow: 0 1px 2px rgba(0, 50, 95, 0.45);
+            box-shadow: 0 6px 18px rgba(0, 136, 204, 0.36), inset 0 1.5px 0 rgba(255, 255, 255, 0.85);
         }
 
         .header-controls {
             display: flex;
             align-items: center;
             gap: 10px;
-            flex-wrap: wrap;
         }
 
         .hud-btn {
-            display: flex;
+            display: inline-flex;
             align-items: center;
             gap: 7px;
-            padding: 10px 18px;
-            border-radius: 99px;
-            background: rgba(12, 30, 46, 0.72);
-            border: 1px solid rgba(255, 255, 255, 0.16);
-            color: var(--text-main);
-            font-size: 12px;
-            font-weight: 800;
-            letter-spacing: 0.04em;
+            padding: 9px 14px;
+            border-radius: 14px;
+            background: linear-gradient(180deg, rgba(255, 255, 255, 0.9) 0%, rgba(222, 245, 255, 0.8) 100%);
+            border: 1px solid #ffffff;
+            color: #164c78;
+            font-size: 12.5px;
+            font-weight: 700;
             cursor: pointer;
-            backdrop-filter: blur(18px);
-            transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1), border-color 0.22s, box-shadow 0.22s, color 0.22s;
-            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18);
-            position: relative;
-            overflow: hidden;
-        }
-
-        .hud-btn::after {
-            content: '';
-            position: absolute;
-            top: 0;
-            left: -100%;
-            width: 60%;
-            height: 100%;
-            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.25), transparent);
-            transform: skewX(-20deg);
-            transition: left 0.45s ease;
-        }
-
-        .hud-btn:hover::after {
-            left: 140%;
-        }
-
-        .hud-btn:hover {
-            border-color: var(--aero-cyan);
-            color: var(--aero-cyan);
-            transform: translateY(-2px) scale(1.03);
-            box-shadow: 0 8px 22px rgba(0, 245, 212, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.3);
-        }
-
-        .hud-btn:active {
-            transform: translateY(0) scale(0.97);
-        }
-
-        .hud-btn.cases-highlight {
-            background: linear-gradient(135deg, rgba(0, 245, 212, 0.25), rgba(0, 187, 249, 0.2));
-            border-color: rgba(0, 245, 212, 0.5);
-            color: #ffffff;
+            box-shadow: 0 4px 12px rgba(0, 72, 130, 0.12);
+            transition: transform 0.2s, box-shadow 0.2s;
         }
 
         .hud-btn.admin-btn {
-            background: linear-gradient(135deg, rgba(255, 209, 102, 0.24), rgba(0, 245, 212, 0.18));
-            border-color: rgba(255, 209, 102, 0.52);
-            color: var(--aero-gold);
-            text-transform: uppercase;
-            letter-spacing: 0.08em;
+            background: linear-gradient(180deg, #ffe07d 0%, #ff9f1c 100%);
+            border-color: #ffffff;
+            color: #3d2200;
+            font-weight: 800;
         }
 
         .hud-btn.admin-btn:hover {
-            border-color: var(--aero-gold);
-            color: #ffffff;
-            box-shadow: 0 8px 24px rgba(255, 209, 102, 0.28);
+            transform: translateY(-1px);
+            box-shadow: 0 6px 18px rgba(255, 159, 28, 0.4);
         }
 
         .balance-capsule {
-            display: flex;
+            display: inline-flex;
             align-items: center;
-            gap: 10px;
-            padding: 8px 18px 8px 12px;
-            border-radius: 99px;
-            background: linear-gradient(180deg, rgba(16, 42, 64, 0.84) 0%, rgba(7, 20, 32, 0.9) 100%);
-            border: 1px solid rgba(0, 245, 212, 0.42);
-            box-shadow:
-                0 8px 26px rgba(0, 0, 0, 0.38),
-                0 0 22px rgba(0, 245, 212, 0.16),
-                inset 0 1px 0 rgba(255, 255, 255, 0.32);
-            backdrop-filter: blur(20px);
-            transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.25s;
+            gap: 9px;
+            padding: 7px 16px 7px 9px;
+            border-radius: 16px;
+            background: linear-gradient(180deg, #ffffff 0%, #d8f3ff 100%);
+            border: 1.5px solid #ffffff;
+            box-shadow: 0 6px 18px rgba(0, 74, 134, 0.2), inset 0 1px 0 #ffffff;
+            transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
         }
 
         .balance-capsule.pop-pulse {
-            transform: scale(1.07);
-            box-shadow:
-                0 10px 30px rgba(0, 245, 212, 0.35),
-                0 0 28px rgba(255, 209, 102, 0.35),
-                inset 0 1px 0 rgba(255, 255, 255, 0.5);
+            transform: scale(1.08);
         }
 
         .aero-coin {
-            width: 28px;
-            height: 28px;
+            width: 26px;
+            height: 26px;
             border-radius: 50%;
             display: flex;
             align-items: center;
             justify-content: center;
-            flex-shrink: 0;
-            filter: drop-shadow(0 0 10px rgba(0, 245, 212, 0.7));
-            animation: coinFloatSpin 4.5s ease-in-out infinite;
+            font-weight: 900;
+            color: #ff9f1c;
         }
 
         .aero-coin img {
@@ -373,67 +299,50 @@
             object-fit: contain;
         }
 
-        .inline-coin {
-            width: 15px;
-            height: 15px;
-            object-fit: contain;
-            vertical-align: -2px;
-            margin-left: 3px;
-            filter: drop-shadow(0 0 5px rgba(255, 209, 102, 0.5));
-        }
-
-        @keyframes coinFloatSpin {
-            0%, 100% { transform: translateY(0) scale(1); filter: drop-shadow(0 0 10px rgba(0, 245, 212, 0.65)); }
-            50% { transform: translateY(-2px) scale(1.08); filter: drop-shadow(0 0 16px rgba(255, 209, 102, 0.85)); }
-        }
-
         .balance-val {
             font-family: 'JetBrains Mono', monospace;
-            font-size: 16px;
+            font-size: 15.5px;
             font-weight: 800;
-            color: #ffffff;
-            letter-spacing: -0.02em;
-        }
-
-        .balance-unit {
-            font-size: 12px;
-            font-weight: 700;
-            color: var(--aero-cyan);
-            margin-left: -4px;
+            color: #083358;
         }
 
         /* =========================================================
-           4. ОСНОВНАЯ СЕТКА
+           3. СТЕКЛЯННЫЕ ПАНЕЛИ FRUTIGER AERO И ИНВЕНТАРЬ
            ========================================================= */
+        .prism-panel {
+            position: relative;
+            background: linear-gradient(180deg, rgba(255, 255, 255, 0.82) 0%, rgba(218, 245, 255, 0.72) 100%);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1.5px solid rgba(255, 255, 255, 0.92);
+            border-radius: 28px;
+            box-shadow: 0 20px 48px rgba(0, 62, 114, 0.24), inset 0 2px 0 #ffffff;
+        }
+
         .main-grid {
-            width: 100%;
-            max-width: 1580px;
+            position: relative;
+            z-index: 10;
+            max-width: 1460px;
             margin: 0 auto;
-            padding: 14px 28px 32px;
+            padding: 12px 24px 32px;
             display: grid;
-            grid-template-columns: 400px 1fr;
-            gap: 22px;
-            flex: 1;
-            align-items: stretch;
+            grid-template-columns: 390px 1fr;
+            gap: 20px;
+            align-items: start;
         }
 
-        /* =========================================================
-           5. ЛЕВАЯ ПАНЕЛЬ: ИНВЕНТАРЬ
-           ========================================================= */
         .inventory-panel {
+            padding: 18px;
+            height: 720px;
             display: flex;
             flex-direction: column;
-            height: 720px;
-            z-index: 5;
-            animation-delay: 0.06s;
+            gap: 14px;
         }
 
         .inv-header {
-            padding: 18px 20px 14px;
-            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
             display: flex;
             flex-direction: column;
-            gap: 12px;
+            gap: 10px;
         }
 
         .inv-title-row {
@@ -444,118 +353,106 @@
         }
 
         .inv-title {
-            font-size: 16px;
-            font-weight: 800;
-            color: #fff;
             display: flex;
             align-items: center;
             gap: 8px;
+            font-size: 16px;
+            font-weight: 800;
+            color: #083358;
         }
 
         .inv-counter {
             font-family: 'JetBrains Mono', monospace;
-            font-size: 12px;
-            font-weight: 700;
-            color: var(--aero-cyan);
-            background: rgba(0, 245, 212, 0.12);
-            border: 1px solid rgba(0, 245, 212, 0.28);
-            padding: 2px 9px;
-            border-radius: 99px;
+            font-size: 11.5px;
+            font-weight: 800;
+            padding: 3px 9px;
+            border-radius: 9px;
+            background: rgba(0, 119, 182, 0.12);
+            color: #005b96;
+            border: 1px solid rgba(255, 255, 255, 0.8);
         }
 
         .inv-quick-actions {
             display: flex;
+            align-items: center;
             gap: 6px;
         }
 
         .mini-btn {
             padding: 6px 10px;
             border-radius: 10px;
-            border: 1px solid rgba(255, 255, 255, 0.12);
-            background: rgba(255, 255, 255, 0.06);
-            color: var(--text-muted);
-            font-size: 11px;
+            border: 1px solid #ffffff;
+            background: linear-gradient(180deg, #ffffff 0%, #dcf2ff 100%);
+            color: #164c78;
+            font-size: 11.5px;
             font-weight: 700;
             cursor: pointer;
-            transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), background 0.2s, color 0.2s, border-color 0.2s;
+            box-shadow: 0 3px 8px rgba(0, 72, 130, 0.12);
+            transition: all 0.18s;
         }
 
         .mini-btn:hover {
-            background: rgba(255, 255, 255, 0.14);
-            color: #fff;
+            background: #ffffff;
             transform: translateY(-1px);
         }
 
-        .mini-btn:active {
-            transform: scale(0.95);
-        }
-
-        .mini-btn.sell-all:hover {
-            background: rgba(255, 77, 109, 0.18);
-            border-color: rgba(255, 77, 109, 0.45);
-            color: #ff8fa3;
+        .mini-btn.sell-all {
+            border-color: rgba(255, 59, 107, 0.35);
+            color: #c9184a;
         }
 
         .mini-btn.sell-all.confirm-state {
-            background: rgba(255, 77, 109, 0.35);
-            border-color: var(--aero-red);
+            background: linear-gradient(180deg, #ff6b8b 0%, #e01e5a 100%);
+            border-color: #ffffff;
             color: #ffffff;
-            animation: pulseWarn 0.8s infinite alternate;
-        }
-
-        @keyframes pulseWarn {
-            from { box-shadow: 0 0 6px rgba(255, 77, 109, 0.3); }
-            to { box-shadow: 0 0 18px rgba(255, 77, 109, 0.75); }
         }
 
         .search-box {
             position: relative;
-            width: 100%;
-        }
-
-        .search-input {
-            width: 100%;
-            padding: 9px 12px 9px 34px;
-            border-radius: 12px;
-            border: 1px solid rgba(255, 255, 255, 0.12);
-            background: rgba(4, 14, 22, 0.58);
-            color: #fff;
-            font-size: 12px;
-            font-weight: 500;
-            outline: none;
-            transition: border-color 0.22s, box-shadow 0.22s, background 0.22s;
-        }
-
-        .search-input::placeholder {
-            color: var(--text-dim);
-        }
-
-        .search-input:focus {
-            border-color: var(--aero-cyan);
-            background: rgba(6, 20, 32, 0.78);
-            box-shadow: 0 0 0 3px rgba(0, 245, 212, 0.14);
+            display: flex;
+            align-items: center;
         }
 
         .search-icon {
             position: absolute;
-            left: 11px;
-            top: 50%;
-            transform: translateY(-50%);
-            width: 14px;
-            height: 14px;
-            color: var(--text-dim);
+            left: 12px;
+            width: 15px;
+            height: 15px;
+            color: #3b729c;
             pointer-events: none;
+        }
+
+        .search-input {
+            width: 100%;
+            padding: 9px 12px 9px 35px;
+            border-radius: 13px;
+            border: 1.5px solid #ffffff;
+            background: rgba(255, 255, 255, 0.82);
+            color: #083358;
+            font-size: 12.5px;
+            font-weight: 600;
+            outline: none;
+            box-shadow: inset 0 2px 5px rgba(0, 72, 130, 0.1);
+            transition: border-color 0.2s, background 0.2s;
+        }
+
+        .search-input::placeholder {
+            color: #5b89ad;
+        }
+
+        .search-input:focus {
+            background: #ffffff;
+            border-color: #00a8e8;
         }
 
         .inventory-grid {
             flex: 1;
             overflow-y: auto;
-            padding: 14px 16px 18px;
             display: grid;
-            grid-template-columns: repeat(3, 1fr);
+            grid-template-columns: repeat(2, 1fr);
             gap: 10px;
             align-content: start;
-            perspective: 900px;
+            padding-right: 4px;
         }
 
         .inventory-grid::-webkit-scrollbar {
@@ -563,183 +460,524 @@
         }
 
         .inventory-grid::-webkit-scrollbar-thumb {
-            background: rgba(255, 255, 255, 0.18);
+            background: rgba(0, 119, 182, 0.28);
             border-radius: 99px;
         }
 
-        .inventory-grid::-webkit-scrollbar-thumb:hover {
-            background: var(--aero-cyan);
-        }
-
-        .br-card {
-            background: var(--glass-card);
-            border: 1px solid rgba(255, 255, 255, 0.12);
-            border-radius: 16px;
-            padding: 10px 8px 9px;
+        .inv-empty {
+            grid-column: 1 / -1;
             display: flex;
             flex-direction: column;
             align-items: center;
-            gap: 6px;
+            justify-content: center;
+            text-align: center;
+            gap: 8px;
+            padding: 60px 18px;
+            color: #37668a;
+        }
+
+        .br-card {
+            background: linear-gradient(180deg, rgba(255, 255, 255, 0.94) 0%, rgba(216, 243, 255, 0.85) 100%);
+            border: 1.5px solid #ffffff;
+            border-radius: 18px;
+            padding: 11px 10px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            gap: 7px;
             cursor: pointer;
-            position: relative;
-            overflow: hidden;
-            transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.22s, box-shadow 0.22s, background 0.22s;
-            transform-style: preserve-3d;
-            box-shadow: 0 6px 18px rgba(0, 0, 0, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.16);
-            animation: cardCascadeIn 0.36s cubic-bezier(0.16, 1, 0.3, 1) backwards;
-            animation-delay: calc(var(--stagger, 0) * 24ms);
-        }
-
-        @keyframes cardCascadeIn {
-            from {
-                opacity: 0;
-                transform: translateY(12px) scale(0.93);
-            }
-            to {
-                opacity: 1;
-                transform: translateY(0) scale(1);
-            }
-        }
-
-        .br-card::before {
-            content: '';
-            position: absolute;
-            inset: 0;
-            background: radial-gradient(
-                circle at var(--mx, 50%) var(--my, 50%),
-                rgba(255, 255, 255, 0.28) 0%,
-                rgba(0, 245, 212, 0.12) 35%,
-                transparent 70%
-            );
-            opacity: 0;
-            transition: opacity 0.2s;
-            pointer-events: none;
-        }
-
-        .br-card:hover::before {
-            opacity: 1;
+            box-shadow: 0 6px 16px rgba(0, 72, 130, 0.14), inset 0 1px 0 #ffffff;
+            transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), border-color 0.2s, box-shadow 0.2s;
         }
 
         .br-card:hover {
-            border-color: rgba(0, 245, 212, 0.55);
-            background: rgba(20, 48, 72, 0.82);
-            box-shadow: 0 14px 28px rgba(0, 0, 0, 0.45), 0 0 18px rgba(0, 245, 212, 0.18);
+            transform: translateY(-2px);
+            border-color: #00b4d8;
+            box-shadow: 0 10px 22px rgba(0, 136, 204, 0.24);
         }
 
         .br-card.selected {
-            border-color: var(--aero-cyan);
-            background: linear-gradient(180deg, rgba(0, 245, 212, 0.22) 0%, rgba(12, 34, 52, 0.88) 100%);
-            animation: selectedCardPulse 2.4s ease-in-out infinite alternate;
-        }
-
-        @keyframes selectedCardPulse {
-            0% { box-shadow: 0 0 0 1px var(--aero-cyan), 0 8px 20px rgba(0, 245, 212, 0.2); }
-            100% { box-shadow: 0 0 0 1.5px var(--aero-cyan), 0 12px 30px rgba(0, 245, 212, 0.42); }
+            border-color: #0096c7;
+            background: linear-gradient(180deg, #ffffff 0%, #a8ecff 100%);
+            box-shadow: 0 0 0 2px #00b4d8, 0 10px 24px rgba(0, 150, 199, 0.34);
         }
 
         .br-card-img {
-            width: 56px;
-            height: 56px;
-            border-radius: 13px;
-            background: radial-gradient(circle at 30% 25%, rgba(255, 255, 255, 0.18), rgba(3, 12, 20, 0.58));
-            border: 1px solid rgba(255, 255, 255, 0.12);
+            width: 64px;
+            height: 64px;
             display: flex;
             align-items: center;
             justify-content: center;
-            padding: 4px;
         }
 
         .br-card-img img {
             width: 100%;
             height: 100%;
             object-fit: contain;
-            filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.55));
-            transition: transform 0.28s cubic-bezier(0.34, 1.56, 0.64, 1);
-        }
-
-        .br-card:hover .br-card-img img {
-            transform: scale(1.14) translateZ(12px) rotate(-3deg);
+            filter: drop-shadow(0 5px 10px rgba(0, 52, 96, 0.28));
         }
 
         .br-card-name {
-            font-size: 11px;
-            font-weight: 700;
-            color: #eef8ff;
-            text-align: center;
-            line-height: 1.2;
-            height: 26px;
-            display: -webkit-box;
-            -webkit-line-clamp: 2;
-            -webkit-box-orient: vertical;
+            font-size: 12px;
+            font-weight: 800;
+            color: #083358;
+            width: 100%;
+            white-space: nowrap;
             overflow: hidden;
+            text-overflow: ellipsis;
         }
 
         .br-card-price {
             font-family: 'JetBrains Mono', monospace;
-            font-size: 11px;
+            font-size: 12.5px;
             font-weight: 800;
-            color: var(--aero-gold);
-            background: rgba(0, 0, 0, 0.48);
-            padding: 3px 8px;
-            border-radius: 8px;
-            border: 1px solid rgba(255, 209, 102, 0.28);
+            color: #d97706;
             display: inline-flex;
             align-items: center;
             justify-content: center;
-            gap: 3px;
-        }
-
-        .fallback-monogram {
-            font-family: 'JetBrains Mono', monospace;
-            font-size: 14px;
-            font-weight: 800;
-            color: var(--aero-cyan);
-        }
-
-        .inv-empty {
-            grid-column: 1 / -1;
-            padding: 56px 20px;
-            text-align: center;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            gap: 10px;
-            color: var(--text-muted);
         }
 
         /* =========================================================
-           6. ЖЁСТКО ЗАФИКСИРОВАННАЯ ЗОНА АПГРЕЙДА (БЕЗ ПЕРЕТАСКИВАНИЯ)
+           4. РАЗДЕЛ КЕЙСОВ И СЦЕНА ОТКРЫТИЯ С ЛЕНТОЙ
+           ========================================================= */
+        .cases-empty-view {
+            display: none;
+            position: relative;
+            z-index: 10;
+            max-width: 1460px;
+            margin: 0 auto;
+            padding: 12px 24px 40px;
+        }
+
+        .cases-empty-view.active {
+            display: block;
+        }
+
+        .cases-showcase-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 18px;
+        }
+
+        .case-tile {
+            position: relative;
+            background: linear-gradient(180deg, rgba(255, 255, 255, 0.9) 0%, rgba(206, 241, 255, 0.82) 100%);
+            backdrop-filter: blur(18px);
+            border: 1.5px solid #ffffff;
+            border-radius: 24px;
+            padding: 22px 18px 18px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            gap: 11px;
+            cursor: pointer;
+            overflow: hidden;
+            box-shadow: 0 16px 36px rgba(0, 66, 120, 0.2), inset 0 2px 0 #ffffff;
+            transition: transform 0.26s cubic-bezier(0.34, 1.56, 0.64, 1), border-color 0.24s, box-shadow 0.24s;
+        }
+
+        .case-tile::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 64px;
+            height: 4.5px;
+            border-radius: 0 0 8px 8px;
+            background: #ffffff;
+            box-shadow: 0 2px 10px rgba(0, 150, 214, 0.45);
+        }
+
+        .case-tile.gold-strip::before {
+            background: #ffaa00;
+            box-shadow: 0 2px 12px rgba(255, 170, 0, 0.75);
+        }
+
+        .case-tile:hover {
+            transform: translateY(-5px);
+            border-color: #00b4d8;
+            box-shadow: 0 22px 44px rgba(0, 119, 182, 0.28);
+        }
+
+        .case-tile.locked-case {
+            opacity: 0.76;
+        }
+
+        .case-art-box {
+            width: 168px;
+            height: 152px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .case-art-box img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            filter: drop-shadow(0 12px 18px rgba(0, 56, 102, 0.32));
+            transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        .case-tile:hover .case-art-box img {
+            transform: scale(1.07);
+        }
+
+        .case-tile-title {
+            font-size: 16px;
+            font-weight: 800;
+            color: #083358;
+        }
+
+        .case-tile-max {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 12.5px;
+            font-weight: 700;
+            color: #2b618c;
+        }
+
+        .case-tile-max img {
+            width: 20px;
+            height: 20px;
+            object-fit: contain;
+        }
+
+        .case-price-pill {
+            width: 100%;
+            margin-top: 4px;
+            padding: 11px 14px;
+            border-radius: 14px;
+            background: linear-gradient(180deg, #42c9ff 0%, #0088cc 100%);
+            border: 1px solid #ffffff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 7px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 14.5px;
+            font-weight: 800;
+            color: #ffffff;
+            text-shadow: 0 1px 2px rgba(0, 50, 95, 0.45);
+            box-shadow: 0 5px 14px rgba(0, 136, 204, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.8);
+        }
+
+        .case-price-pill img {
+            width: 18px;
+            height: 18px;
+            object-fit: contain;
+        }
+
+        /* Полноэкранный вид открытия кейса в стиле Frutiger Aero */
+        .case-opener-view {
+            display: none;
+            flex-direction: column;
+            gap: 16px;
+            background: linear-gradient(180deg, rgba(255, 255, 255, 0.86) 0%, rgba(206, 241, 255, 0.82) 100%);
+            backdrop-filter: blur(20px);
+            border: 1.5px solid #ffffff;
+            border-radius: 28px;
+            padding: 20px 24px 28px;
+            box-shadow: 0 22px 52px rgba(0, 62, 114, 0.25), inset 0 2px 0 #ffffff;
+        }
+
+        .case-opener-view.active {
+            display: flex;
+        }
+
+        .opener-top-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+        }
+
+        .opener-back-btn {
+            padding: 9px 16px;
+            border-radius: 13px;
+            background: linear-gradient(180deg, #ffffff 0%, #dcf2ff 100%);
+            border: 1px solid #ffffff;
+            color: #083358;
+            font-size: 13px;
+            font-weight: 800;
+            cursor: pointer;
+            box-shadow: 0 4px 12px rgba(0, 72, 130, 0.14);
+            transition: transform 0.18s;
+        }
+
+        .opener-back-btn:hover {
+            transform: translateY(-1px);
+            background: #ffffff;
+        }
+
+        .opener-hero-stage {
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 12px 0 6px;
+            overflow: hidden;
+        }
+
+        .opener-backdrop-parade {
+            position: absolute;
+            inset: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 28px;
+            opacity: 0.34;
+            pointer-events: none;
+        }
+
+        .backdrop-br-ghost {
+            width: 84px;
+            height: 84px;
+            object-fit: contain;
+            animation: levitateSprite 3.6s ease-in-out infinite;
+            animation-delay: calc(var(--g-idx) * -0.45s);
+        }
+
+        .backdrop-br-ghost.big-center {
+            width: 140px;
+            height: 140px;
+            opacity: 0.65;
+        }
+
+        .opener-case-art {
+            position: relative;
+            z-index: 2;
+            width: 196px;
+            height: 174px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            animation: levitateSprite 3.2s ease-in-out infinite;
+        }
+
+        .opener-case-art img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            filter: drop-shadow(0 14px 24px rgba(0, 62, 114, 0.35));
+        }
+
+        .opener-case-title {
+            position: relative;
+            z-index: 2;
+            font-size: 24px;
+            font-weight: 900;
+            color: #083358;
+            margin-top: 4px;
+            text-shadow: 0 1px 0 #ffffff;
+        }
+
+        .opener-multi-lanes {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .opener-roulette-box {
+            position: relative;
+            width: 100%;
+            height: 142px;
+            border-radius: 20px;
+            background: linear-gradient(180deg, rgba(10, 52, 86, 0.85) 0%, rgba(18, 82, 128, 0.88) 100%);
+            border: 2px solid #ffffff;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            box-shadow: inset 0 4px 18px rgba(0, 34, 64, 0.55), 0 8px 20px rgba(0, 66, 120, 0.2);
+        }
+
+        .roulette-pointer {
+            position: absolute;
+            top: 0;
+            bottom: 0;
+            left: 50%;
+            width: 4px;
+            transform: translateX(-50%);
+            background: linear-gradient(180deg, #ffffff, #7be828, #ffffff);
+            box-shadow: 0 0 14px #ffffff, 0 0 22px #7be828;
+            z-index: 5;
+        }
+
+        .roulette-strip {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding-left: 12px;
+            will-change: transform;
+        }
+
+        .opener-cell-card {
+            width: 128px;
+            height: 118px;
+            flex-shrink: 0;
+            border-radius: 15px;
+            background: linear-gradient(180deg, rgba(255, 255, 255, 0.94) 0%, rgba(214, 243, 255, 0.88) 100%);
+            border: 1.5px solid #ffffff;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            padding: 8px;
+            box-shadow: 0 4px 12px rgba(0, 42, 80, 0.25);
+        }
+
+        .opener-cell-card.is-profit {
+            border-color: #ffae00;
+            background: linear-gradient(180deg, #fffdf0 0%, #ffe699 100%);
+            box-shadow: 0 0 18px rgba(255, 174, 0, 0.5);
+        }
+
+        .opener-cell-card img {
+            width: 68px;
+            height: 68px;
+            object-fit: contain;
+        }
+
+        .opener-cell-label {
+            font-size: 11px;
+            font-weight: 800;
+            color: #083358;
+            width: 100%;
+            text-align: center;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .opener-mode-bar {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+            background: rgba(255, 255, 255, 0.65);
+            padding: 5px;
+            border-radius: 15px;
+            border: 1px solid #ffffff;
+        }
+
+        .opener-mode-btn {
+            padding: 11px;
+            border-radius: 11px;
+            border: none;
+            background: transparent;
+            color: #2b618c;
+            font-size: 12.5px;
+            font-weight: 800;
+            cursor: pointer;
+            transition: all 0.18s;
+        }
+
+        .opener-mode-btn.active {
+            background: linear-gradient(180deg, #47d1ff 0%, #0088cc 100%);
+            color: #ffffff;
+            box-shadow: 0 4px 12px rgba(0, 136, 204, 0.3);
+        }
+
+        .opener-qty-bar {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 8px;
+        }
+
+        .opener-qty-btn {
+            padding: 10px;
+            border-radius: 13px;
+            border: 1.5px solid #ffffff;
+            background: rgba(255, 255, 255, 0.78);
+            color: #164c78;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 13px;
+            font-weight: 800;
+            cursor: pointer;
+            transition: all 0.18s;
+        }
+
+        .opener-qty-btn.active {
+            background: linear-gradient(180deg, #47d1ff 0%, #0088cc 100%);
+            color: #ffffff;
+            box-shadow: 0 4px 12px rgba(0, 136, 204, 0.3);
+        }
+
+        .opener-open-cta {
+            width: 100%;
+            padding: 15px 24px;
+            border-radius: 16px;
+            border: 1.5px solid #ffffff;
+            background: linear-gradient(180deg, #9ef01a 0%, #55a630 100%);
+            color: #ffffff;
+            text-shadow: 0 1px 2px rgba(24, 68, 8, 0.5);
+            font-size: 15px;
+            font-weight: 900;
+            letter-spacing: 0.04em;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            box-shadow: 0 10px 24px rgba(85, 166, 48, 0.34), inset 0 1.5px 0 rgba(255, 255, 255, 0.85);
+            transition: transform 0.2s, filter 0.2s;
+        }
+
+        .opener-open-cta:hover:not(:disabled) {
+            transform: translateY(-2px);
+            filter: brightness(1.05);
+        }
+
+        .opener-open-cta:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .opener-open-cta img {
+            width: 20px;
+            height: 20px;
+            object-fit: contain;
+        }
+
+        /* =========================================================
+           6. ПЕРЕРАБОТАННЫЙ АПГРЕЙДЕР В СТИЛЕ FRUTIGER AERO
            ========================================================= */
         .arena-panel {
             display: flex;
             flex-direction: column;
             justify-content: space-between;
-            padding: 18px 26px 22px;
+            padding: 20px 26px 24px;
             min-height: 720px;
             z-index: 10;
-            animation-delay: 0.14s;
             background:
-                radial-gradient(circle at 50% 36%, rgba(0, 245, 212, 0.12) 0%, transparent 56%),
-                radial-gradient(circle at 15% 80%, rgba(0, 187, 249, 0.1) 0%, transparent 50%),
-                var(--glass-surface);
+                radial-gradient(circle at 50% 34%, rgba(255, 255, 255, 0.88) 0%, transparent 54%),
+                radial-gradient(circle at 82% 22%, rgba(123, 232, 40, 0.16) 0%, transparent 46%),
+                radial-gradient(circle at 18% 78%, rgba(0, 196, 255, 0.2) 0%, transparent 48%),
+                linear-gradient(180deg, rgba(255, 255, 255, 0.84) 0%, rgba(212, 243, 255, 0.76) 100%);
+            border: 1.5px solid #ffffff;
         }
 
         .arena-panel.flash-win {
-            animation: arenaWinFlash 0.8s ease-out;
+            animation: arenaWinFlash 0.85s ease-out;
         }
 
         .arena-panel.flash-lose {
-            animation: arenaLoseFlash 0.8s ease-out;
+            animation: arenaLoseFlash 0.85s ease-out;
         }
 
         @keyframes arenaWinFlash {
-            0% { box-shadow: 0 0 0 2px var(--aero-cyan), 0 0 70px rgba(0, 245, 212, 0.55); }
-            100% { box-shadow: 0 24px 60px rgba(0, 0, 0, 0.52), inset 0 1px 0 var(--glass-specular); }
+            0% { box-shadow: 0 0 0 3px #7be828, 0 0 60px rgba(123, 232, 40, 0.65); }
+            100% { box-shadow: 0 20px 48px rgba(0, 62, 114, 0.24), inset 0 2px 0 #ffffff; }
         }
 
         @keyframes arenaLoseFlash {
-            0% { box-shadow: 0 0 0 2px var(--aero-red), 0 0 70px rgba(255, 77, 109, 0.55); }
-            100% { box-shadow: 0 24px 60px rgba(0, 0, 0, 0.52), inset 0 1px 0 var(--glass-specular); }
+            0% { box-shadow: 0 0 0 3px var(--aero-red), 0 0 60px rgba(255, 59, 107, 0.65); }
+            100% { box-shadow: 0 20px 48px rgba(0, 62, 114, 0.24), inset 0 2px 0 #ffffff; }
         }
 
         .arena-panel.shake .stage-grid {
@@ -756,55 +994,80 @@
         .arena-top {
             display: flex;
             align-items: center;
-            justify-content: center;
-            min-height: 36px;
+            justify-content: space-between;
+            gap: 12px;
+            min-height: 38px;
+            flex-wrap: wrap;
+        }
+
+        .arena-badge-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            padding: 6px 14px;
+            border-radius: 12px;
+            background: rgba(255, 255, 255, 0.84);
+            border: 1px solid #ffffff;
+            font-size: 11px;
+            font-weight: 800;
+            letter-spacing: 0.06em;
+            text-transform: uppercase;
+            color: #0b4f82;
+            box-shadow: 0 4px 10px rgba(0, 72, 130, 0.1);
+        }
+
+        .arena-badge-pill span.dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #7be828;
+            box-shadow: 0 0 8px #7be828;
         }
 
         .status-toast {
-            padding: 8px 20px;
-            border-radius: 99px;
-            background: rgba(6, 18, 28, 0.72);
-            border: 1px solid rgba(255, 255, 255, 0.14);
+            padding: 8px 18px;
+            border-radius: 13px;
+            background: rgba(255, 255, 255, 0.9);
+            border: 1px solid #ffffff;
             font-size: 12.5px;
             font-weight: 700;
-            color: var(--text-main);
-            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+            color: #083358;
+            box-shadow: 0 6px 18px rgba(0, 72, 130, 0.14);
             transition: all 0.28s cubic-bezier(0.22, 1, 0.36, 1);
         }
 
         .status-toast.win {
-            background: rgba(0, 245, 212, 0.18);
-            border-color: rgba(0, 245, 212, 0.6);
-            color: var(--aero-cyan);
-            box-shadow: 0 0 26px rgba(0, 245, 212, 0.28);
+            background: linear-gradient(180deg, #eaffd0 0%, #c7f99e 100%);
+            border-color: #7be828;
+            color: #1f5c00;
+            box-shadow: 0 6px 22px rgba(123, 232, 40, 0.35);
             transform: scale(1.03);
         }
 
         .status-toast.lose {
-            background: rgba(255, 77, 109, 0.18);
-            border-color: rgba(255, 77, 109, 0.6);
-            color: #ff8fa3;
-            box-shadow: 0 0 26px rgba(255, 77, 109, 0.28);
+            background: linear-gradient(180deg, #ffe3ea 0%, #ffc2d1 100%);
+            border-color: var(--aero-red);
+            color: #9e0b34;
+            box-shadow: 0 6px 22px rgba(255, 59, 107, 0.3);
             transform: scale(1.03);
         }
 
-        /* Центральная 3-колоночная сцена */
+        /* Центральная 3-колоночная сцена апгрейда */
         .stage-grid {
             display: grid;
             grid-template-columns: 1fr auto 1fr;
             align-items: center;
-            gap: 20px;
+            gap: 22px;
             position: relative;
-            margin: 8px 0;
+            margin: 10px 0;
         }
 
-        /* Плазменный поток энергии от исходного слота к реактору и к цели */
         .plasma-bridge {
             position: absolute;
             top: 50%;
-            left: 16%;
-            right: 16%;
-            height: 28px;
+            left: 15%;
+            right: 15%;
+            height: 30px;
             transform: translateY(-50%);
             z-index: 0;
             pointer-events: none;
@@ -818,10 +1081,10 @@
         }
 
         .plasma-base-line {
-            stroke: rgba(0, 245, 212, 0.24);
-            stroke-width: 2;
-            stroke-dasharray: 6 6;
-            animation: dashFlow 1.8s linear infinite;
+            stroke: rgba(0, 136, 204, 0.35);
+            stroke-width: 2.5;
+            stroke-dasharray: 5 7;
+            animation: dashFlow 1.6s linear infinite;
         }
 
         @keyframes dashFlow {
@@ -829,76 +1092,99 @@
         }
 
         .plasma-photon {
-            fill: #ffffff;
-            filter: drop-shadow(0 0 8px var(--aero-cyan)) drop-shadow(0 0 14px var(--aero-aqua));
-            animation: photonTravel 2.2s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+            fill: #00b4d8;
+            filter: drop-shadow(0 0 6px #ffffff) drop-shadow(0 0 10px #00b4d8);
+            animation: photonTravel 2s cubic-bezier(0.4, 0, 0.2, 1) infinite;
         }
 
         .plasma-photon.delay-2 {
-            animation-delay: 1.1s;
+            fill: #7be828;
+            animation-delay: 1s;
         }
 
         @keyframes photonTravel {
             0% { transform: translateX(0%); opacity: 0; }
-            12% { opacity: 1; }
-            88% { opacity: 1; }
+            15% { opacity: 1; }
+            85% { opacity: 1; }
             100% { transform: translateX(100%); opacity: 0; }
         }
 
         /* =========================================================
-           ПЬЕДЕСТАЛЫ (ЛЕВЫЙ И ПРАВЫЙ)
+           НОВЫЕ ГЛЯНЦЕВЫЕ ПЬЕДЕСТАЛЫ (ВАШ ПРЕДМЕТ И ЦЕЛЬ)
            ========================================================= */
         .pedestal-card {
             position: relative;
             z-index: 2;
-            background: linear-gradient(180deg, rgba(12, 32, 48, 0.82) 0%, rgba(5, 15, 25, 0.9) 100%);
-            border: 1px solid rgba(255, 255, 255, 0.14);
-            border-radius: 26px;
-            padding: 18px 16px;
+            background: linear-gradient(180deg, rgba(255, 255, 255, 0.94) 0%, rgba(212, 243, 255, 0.84) 100%);
+            border: 1.5px solid #ffffff;
+            border-radius: 24px;
+            padding: 16px 16px 18px;
             display: flex;
             flex-direction: column;
             align-items: center;
             text-align: center;
-            gap: 12px;
-            min-height: 306px;
+            gap: 11px;
+            min-height: 324px;
             justify-content: space-between;
-            box-shadow: 0 16px 38px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.18);
+            box-shadow: 0 14px 34px rgba(0, 68, 122, 0.18), inset 0 2px 0 #ffffff;
             transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.3s, box-shadow 0.3s;
             overflow: hidden;
         }
 
-        .pedestal-card::after {
+        .pedestal-card::before {
             content: '';
             position: absolute;
-            inset: 0;
-            background: linear-gradient(125deg, transparent 30%, rgba(255, 255, 255, 0.06) 50%, transparent 70%);
-            transform: translateX(-100%);
-            animation: pedestalSheen 6s ease-in-out infinite;
-            pointer-events: none;
-        }
-
-        @keyframes pedestalSheen {
-            0%, 60% { transform: translateX(-100%); }
-            100% { transform: translateX(100%); }
+            top: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 54px;
+            height: 4px;
+            border-radius: 0 0 6px 6px;
+            background: rgba(0, 136, 204, 0.35);
+            transition: width 0.25s, background 0.25s, box-shadow 0.25s;
         }
 
         .pedestal-card.source-active {
-            border-color: rgba(0, 245, 212, 0.42);
-            box-shadow: 0 16px 40px rgba(0, 0, 0, 0.48), 0 0 24px rgba(0, 245, 212, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.24);
+            border-color: #00b4d8;
+            box-shadow: 0 16px 38px rgba(0, 136, 204, 0.24), inset 0 2px 0 #ffffff;
+        }
+
+        .pedestal-card.source-active::before {
+            width: 78px;
+            background: #00b4d8;
+            box-shadow: 0 2px 12px rgba(0, 180, 216, 0.65);
         }
 
         .pedestal-card.target-active {
-            border-color: rgba(0, 187, 249, 0.48);
-            background: radial-gradient(circle at 50% 15%, rgba(0, 245, 212, 0.16), rgba(5, 15, 25, 0.9) 70%);
-            box-shadow: 0 16px 40px rgba(0, 0, 0, 0.48), 0 0 26px rgba(0, 187, 249, 0.15), inset 0 1px 0 rgba(255, 255, 255, 0.24);
+            border-color: #7be828;
+            background: radial-gradient(circle at 50% 18%, rgba(255, 255, 255, 0.98), rgba(208, 248, 232, 0.86) 72%);
+            box-shadow: 0 16px 38px rgba(85, 166, 48, 0.22), inset 0 2px 0 #ffffff;
+        }
+
+        .pedestal-card.target-active::before {
+            width: 78px;
+            background: #7be828;
+            box-shadow: 0 2px 12px rgba(123, 232, 40, 0.75);
         }
 
         .pedestal-header {
             width: 100%;
             display: flex;
             align-items: center;
-            justify-content: flex-end;
+            justify-content: space-between;
             min-height: 28px;
+        }
+
+        .pedestal-role-tag {
+            font-size: 10px;
+            font-weight: 800;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            color: #165585;
+            padding: 4px 9px;
+            border-radius: 8px;
+            background: rgba(0, 136, 204, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.9);
         }
 
         .target-switcher {
@@ -911,38 +1197,34 @@
             width: 28px;
             height: 28px;
             border-radius: 9px;
-            border: 1px solid rgba(255, 255, 255, 0.16);
-            background: rgba(255, 255, 255, 0.08);
-            color: #fff;
+            border: 1px solid #ffffff;
+            background: linear-gradient(180deg, #ffffff 0%, #d8f2ff 100%);
+            color: #083358;
             font-size: 14px;
             font-weight: 800;
             cursor: pointer;
             display: flex;
             align-items: center;
             justify-content: center;
-            transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), border-color 0.18s, background 0.18s, color 0.18s;
+            box-shadow: 0 3px 8px rgba(0, 72, 130, 0.14);
+            transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), background 0.18s, color 0.18s;
         }
 
         .step-arrow:hover:not(:disabled) {
-            border-color: var(--aero-cyan);
-            background: rgba(0, 245, 212, 0.24);
-            color: var(--aero-cyan);
+            background: linear-gradient(180deg, #47d1ff 0%, #0088cc 100%);
+            color: #ffffff;
             transform: scale(1.12);
         }
 
-        .step-arrow:active:not(:disabled) {
-            transform: scale(0.92);
-        }
-
         .step-arrow:disabled {
-            opacity: 0.3;
+            opacity: 0.35;
             cursor: not-allowed;
         }
 
         .orbit-stage {
             position: relative;
-            width: 132px;
-            height: 132px;
+            width: 136px;
+            height: 136px;
             display: flex;
             align-items: center;
             justify-content: center;
@@ -953,17 +1235,20 @@
             position: absolute;
             inset: 2px;
             border-radius: 50%;
-            border: 1.5px dashed rgba(0, 245, 212, 0.42);
-            animation: spinSlow 16s linear infinite;
-            opacity: 0.85;
+            border: 2px dashed rgba(0, 150, 214, 0.45);
+            animation: spinSlow 18s linear infinite;
+        }
+
+        .target-active .orbit-ring {
+            border-color: rgba(85, 166, 48, 0.52);
         }
 
         .orbit-ring.inner {
-            inset: 14px;
+            inset: 15px;
             border-style: solid;
-            border-color: rgba(0, 187, 249, 0.28);
-            border-top-color: rgba(255, 255, 255, 0.65);
-            animation: spinReverse 10s linear infinite;
+            border-color: rgba(255, 255, 255, 0.9);
+            border-top-color: #00a8e8;
+            animation: spinReverse 11s linear infinite;
         }
 
         @keyframes spinSlow {
@@ -978,26 +1263,24 @@
 
         .pedestal-glow {
             position: absolute;
-            width: 92px;
-            height: 92px;
+            width: 98px;
+            height: 98px;
             border-radius: 50%;
-            background: radial-gradient(circle, rgba(0, 245, 212, 0.36) 0%, transparent 72%);
-            filter: blur(14px);
-            opacity: 0.65;
+            background: radial-gradient(circle, rgba(255, 255, 255, 0.95) 0%, rgba(0, 196, 255, 0.28) 65%, transparent 80%);
             pointer-events: none;
             animation: glowBreathe 3.2s ease-in-out infinite alternate;
         }
 
         @keyframes glowBreathe {
-            0% { transform: scale(0.9); opacity: 0.5; }
-            100% { transform: scale(1.15); opacity: 0.85; }
+            0% { transform: scale(0.92); opacity: 0.7; }
+            100% { transform: scale(1.14); opacity: 1; }
         }
 
         .pedestal-sprite {
             position: relative;
             z-index: 2;
-            width: 92px;
-            height: 92px;
+            width: 96px;
+            height: 96px;
             display: flex;
             align-items: center;
             justify-content: center;
@@ -1008,7 +1291,7 @@
             width: 100%;
             height: 100%;
             object-fit: contain;
-            filter: drop-shadow(0 12px 18px rgba(0, 0, 0, 0.7));
+            filter: drop-shadow(0 10px 16px rgba(0, 56, 102, 0.36));
             transition: transform 0.32s cubic-bezier(0.34, 1.56, 0.64, 1);
         }
 
@@ -1016,13 +1299,9 @@
             transform: scale(1.12) rotate(3deg);
         }
 
-        .holo-projection img {
-            filter: drop-shadow(0 0 16px rgba(0, 245, 212, 0.62)) drop-shadow(0 12px 18px rgba(0, 0, 0, 0.7));
-        }
-
         @keyframes levitateSprite {
             0%, 100% { transform: translateY(0px); }
-            50% { transform: translateY(-8px); }
+            50% { transform: translateY(-7px); }
         }
 
         .pedestal-meta {
@@ -1033,9 +1312,9 @@
         }
 
         .pedestal-name {
-            font-size: 14px;
+            font-size: 14.5px;
             font-weight: 800;
-            color: #ffffff;
+            color: #083358;
             white-space: nowrap;
             overflow: hidden;
             text-overflow: ellipsis;
@@ -1044,9 +1323,9 @@
 
         .pedestal-price {
             font-family: 'JetBrains Mono', monospace;
-            font-size: 16px;
+            font-size: 15.5px;
             font-weight: 800;
-            color: var(--aero-gold);
+            color: #d97706;
             display: inline-flex;
             align-items: center;
             justify-content: center;
@@ -1055,61 +1334,55 @@
 
         .pedestal-btn {
             width: 100%;
-            padding: 9px 12px;
-            border-radius: 12px;
+            padding: 10px 12px;
+            border-radius: 13px;
             font-size: 12px;
             font-weight: 800;
+            letter-spacing: 0.02em;
             cursor: pointer;
-            transition: transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1), background 0.2s, border-color 0.2s, color 0.2s;
-            border: 1px solid rgba(255, 255, 255, 0.14);
-            background: rgba(255, 255, 255, 0.06);
-            color: var(--text-main);
+            transition: transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1), background 0.2s, color 0.2s;
+            border: 1px solid #ffffff;
+            background: linear-gradient(180deg, #ffffff 0%, #dcf2ff 100%);
+            color: #164c78;
+            box-shadow: 0 4px 10px rgba(0, 72, 130, 0.14);
         }
 
         .pedestal-btn:hover:not(:disabled) {
             transform: translateY(-2px);
         }
 
-        .pedestal-btn:active:not(:disabled) {
-            transform: scale(0.96);
-        }
-
         .pedestal-btn.sell {
-            border-color: rgba(255, 77, 109, 0.42);
-            background: rgba(255, 77, 109, 0.15);
-            color: #ff9ebb;
+            background: linear-gradient(180deg, #ffe5ec 0%, #ffc2d1 100%);
+            color: #b51746;
         }
 
         .pedestal-btn.sell:hover:not(:disabled) {
-            background: rgba(255, 77, 109, 0.3);
-            border-color: var(--aero-red);
+            background: linear-gradient(180deg, #ff758f 0%, #ff3b6b 100%);
             color: #ffffff;
         }
 
         .pedestal-btn.choose-target {
-            border-color: rgba(0, 245, 212, 0.42);
-            background: rgba(0, 245, 212, 0.14);
-            color: var(--aero-cyan);
+            background: linear-gradient(180deg, #52d1ff 0%, #0088cc 100%);
+            color: #ffffff;
+            text-shadow: 0 1px 2px rgba(0, 48, 92, 0.4);
         }
 
         .pedestal-btn.choose-target:hover:not(:disabled) {
-            background: rgba(0, 245, 212, 0.28);
-            border-color: var(--aero-cyan);
-            color: #ffffff;
+            filter: brightness(1.06);
         }
 
         .pedestal-btn:disabled {
-            opacity: 0.35;
+            opacity: 0.4;
             cursor: not-allowed;
         }
 
         /* =========================================================
-           7. ЦЕНТРАЛЬНОЕ КОЛЕСО ШАНСОВ (РЕАКТОР)
+           7. ГЛЯНЦЕВЫЙ РЕАКТОР АПГРЕЙДА FRUTIGER AERO
            ========================================================= */
         .reactor-wrap {
             position: relative;
-            width: 342px;
-            height: 342px;
+            width: 348px;
+            height: 348px;
             display: flex;
             align-items: center;
             justify-content: center;
@@ -1118,10 +1391,10 @@
 
         .reactor-halo {
             position: absolute;
-            inset: 6px;
+            inset: 4px;
             border-radius: 50%;
-            border: 1px dashed rgba(0, 245, 212, 0.28);
-            animation: spinSlow 28s linear infinite;
+            border: 2px dashed rgba(0, 150, 214, 0.4);
+            animation: spinSlow 26s linear infinite;
             pointer-events: none;
         }
 
@@ -1129,7 +1402,7 @@
             position: absolute;
             inset: 16px;
             border-radius: 50%;
-            border: 3px solid var(--aero-cyan);
+            border: 3px solid #7be828;
             opacity: 0;
             pointer-events: none;
         }
@@ -1139,14 +1412,14 @@
         }
 
         .shockwave-ring.burst-win {
-            border-color: var(--aero-cyan);
-            box-shadow: 0 0 24px var(--aero-cyan);
+            border-color: #7be828;
+            box-shadow: 0 0 28px #7be828;
             animation: shockwaveExpand 0.95s cubic-bezier(0.16, 1, 0.3, 1) forwards;
         }
 
         .shockwave-ring.burst-lose {
             border-color: var(--aero-red);
-            box-shadow: 0 0 24px var(--aero-red);
+            box-shadow: 0 0 28px var(--aero-red);
             animation: shockwaveExpand 0.95s cubic-bezier(0.16, 1, 0.3, 1) forwards;
         }
 
@@ -1157,15 +1430,15 @@
 
         .reactor-chassis {
             position: relative;
-            width: 318px;
-            height: 318px;
+            width: 322px;
+            height: 322px;
             border-radius: 50%;
-            background: radial-gradient(circle at 50% 50%, rgba(8, 22, 34, 0.95) 55%, rgba(3, 10, 18, 0.99) 100%);
-            border: 2px solid rgba(255, 255, 255, 0.18);
+            background: radial-gradient(circle at 50% 25%, #ffffff 0%, #d8f3ff 54%, #9adcf7 100%);
+            border: 3px solid #ffffff;
             box-shadow:
-                0 26px 65px rgba(0, 0, 0, 0.7),
-                0 0 46px rgba(0, 245, 212, 0.16),
-                inset 0 0 32px rgba(0, 0, 0, 0.88);
+                0 22px 50px rgba(0, 68, 122, 0.32),
+                inset 0 4px 12px #ffffff,
+                inset 0 -8px 20px rgba(0, 119, 182, 0.25);
             display: flex;
             align-items: center;
             justify-content: center;
@@ -1174,9 +1447,9 @@
 
         .reactor-chassis.is-spinning {
             box-shadow:
-                0 26px 70px rgba(0, 0, 0, 0.75),
-                0 0 65px rgba(0, 245, 212, 0.34),
-                inset 0 0 36px rgba(0, 245, 212, 0.14);
+                0 24px 60px rgba(0, 136, 204, 0.45),
+                0 0 44px rgba(123, 232, 40, 0.42),
+                inset 0 4px 12px #ffffff;
         }
 
         .reactor-svg {
@@ -1190,7 +1463,7 @@
 
         .sector-track {
             fill: none;
-            stroke: rgba(255, 255, 255, 0.06);
+            stroke: rgba(0, 119, 182, 0.14);
             stroke-width: 24;
         }
 
@@ -1199,14 +1472,8 @@
             stroke: url(#aeroSectorGrad);
             stroke-width: 24;
             stroke-linecap: butt;
-            filter: drop-shadow(0 0 12px rgba(0, 245, 212, 0.65));
+            filter: drop-shadow(0 0 10px rgba(0, 180, 216, 0.55));
             transition: stroke-dashoffset 0.35s cubic-bezier(0.22, 1, 0.36, 1);
-            animation: arcPulse 2.8s ease-in-out infinite alternate;
-        }
-
-        @keyframes arcPulse {
-            0% { filter: drop-shadow(0 0 9px rgba(0, 245, 212, 0.55)); }
-            100% { filter: drop-shadow(0 0 18px rgba(0, 245, 212, 0.9)); }
         }
 
         .reactor-ticks {
@@ -1222,15 +1489,15 @@
             left: 50%;
             width: 2px;
             height: 6px;
-            background: rgba(255, 255, 255, 0.26);
-            transform-origin: 50% 145px;
+            background: rgba(8, 51, 88, 0.28);
+            transform-origin: 50% 147px;
             margin-left: -1px;
         }
 
         .reactor-ticks span.major {
             height: 12px;
-            background: rgba(255, 255, 255, 0.85);
-            box-shadow: 0 0 8px rgba(0, 245, 212, 0.55);
+            background: #0077b6;
+            box-shadow: 0 0 6px #ffffff;
         }
 
         .rotor-arm {
@@ -1245,7 +1512,7 @@
 
         .rotor-needle {
             position: absolute;
-            top: -9px;
+            top: -11px;
             left: 50%;
             transform: translateX(-50%);
             width: 26px;
@@ -1253,7 +1520,7 @@
             display: flex;
             flex-direction: column;
             align-items: center;
-            filter: drop-shadow(0 0 12px var(--aero-cyan)) drop-shadow(0 3px 6px rgba(0, 0, 0, 0.9));
+            filter: drop-shadow(0 3px 6px rgba(0, 56, 102, 0.55));
         }
 
         .rotor-needle-cap {
@@ -1261,8 +1528,7 @@
             height: 11px;
             border-radius: 50%;
             background: #ffffff;
-            border: 2px solid var(--aero-cyan);
-            box-shadow: 0 0 10px #ffffff;
+            border: 2.5px solid #ff9f1c;
         }
 
         .rotor-needle-tip {
@@ -1270,20 +1536,19 @@
             height: 0;
             border-left: 9.5px solid transparent;
             border-right: 9.5px solid transparent;
-            border-top: 17px solid #ffffff;
+            border-top: 17px solid #ff9f1c;
             margin-top: -2px;
         }
 
         .reactor-hub {
-            width: 186px;
-            height: 186px;
+            width: 190px;
+            height: 190px;
             border-radius: 50%;
-            background: radial-gradient(circle at 35% 25%, rgba(24, 52, 74, 0.96), rgba(5, 14, 22, 0.99));
-            border: 1.5px solid rgba(255, 255, 255, 0.24);
+            background: linear-gradient(180deg, #ffffff 0%, #dff5ff 55%, #b3e5fc 100%);
+            border: 2.5px solid #ffffff;
             box-shadow:
-                0 12px 34px rgba(0, 0, 0, 0.72),
-                inset 0 2px 5px rgba(255, 255, 255, 0.28),
-                inset 0 0 26px rgba(0, 245, 212, 0.1);
+                0 12px 28px rgba(0, 68, 122, 0.28),
+                inset 0 3px 8px #ffffff;
             display: flex;
             flex-direction: column;
             align-items: center;
@@ -1295,72 +1560,73 @@
         }
 
         .reactor-hub.win-glow {
-            border-color: var(--aero-cyan);
+            border-color: #7be828;
             transform: scale(1.04);
-            box-shadow: 0 0 48px rgba(0, 245, 212, 0.55), inset 0 0 32px rgba(0, 245, 212, 0.34);
+            box-shadow: 0 0 42px rgba(123, 232, 40, 0.7), inset 0 3px 8px #ffffff;
         }
 
         .reactor-hub.lose-glow {
             border-color: var(--aero-red);
             transform: scale(0.97);
-            box-shadow: 0 0 48px rgba(255, 77, 109, 0.55), inset 0 0 32px rgba(255, 77, 109, 0.34);
+            box-shadow: 0 0 42px rgba(255, 59, 107, 0.65), inset 0 3px 8px #ffffff;
         }
 
         .hub-kicker {
             font-size: 10px;
             font-weight: 800;
-            letter-spacing: 0.13em;
+            letter-spacing: 0.12em;
             text-transform: uppercase;
-            color: var(--text-muted);
+            color: #2b618c;
             margin-bottom: 2px;
         }
 
         .hub-chance {
             font-family: 'JetBrains Mono', monospace;
-            font-size: 36px;
+            font-size: 38px;
             font-weight: 800;
             letter-spacing: -0.04em;
-            color: #ffffff;
+            color: #083358;
             line-height: 1.05;
-            text-shadow: 0 0 22px rgba(0, 245, 212, 0.42);
+            text-shadow: 0 1px 0 #ffffff;
         }
 
         .hub-mult {
             font-family: 'JetBrains Mono', monospace;
             font-size: 13px;
             font-weight: 800;
-            color: var(--aero-cyan);
-            margin-top: 4px;
-            padding: 2px 11px;
+            color: #ffffff;
+            margin-top: 6px;
+            padding: 3px 13px;
             border-radius: 99px;
-            background: rgba(0, 245, 212, 0.14);
-            border: 1px solid rgba(0, 245, 212, 0.3);
+            background: linear-gradient(180deg, #47d1ff 0%, #0088cc 100%);
+            border: 1px solid #ffffff;
+            box-shadow: 0 3px 10px rgba(0, 136, 204, 0.3);
         }
 
         /* =========================================================
-           8. ПАНЕЛЬ НАСТРОЕК И ЗАПУСКА
+           8. ПАНЕЛЬ НАСТРОЕК И ЗАПУСКА FRUTIGER AERO
            ========================================================= */
         .control-deck {
-            background: rgba(5, 15, 24, 0.72);
-            border: 1px solid rgba(255, 255, 255, 0.12);
+            background: rgba(255, 255, 255, 0.78);
+            border: 1.5px solid #ffffff;
             border-radius: 22px;
-            padding: 18px 20px;
+            padding: 16px 18px;
             display: flex;
             flex-direction: column;
-            gap: 16px;
-            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12);
+            gap: 14px;
+            box-shadow: 0 10px 26px rgba(0, 68, 122, 0.14), inset 0 1.5px 0 #ffffff;
         }
 
         .deck-grid {
             display: grid;
             grid-template-columns: 1.2fr 1fr;
-            gap: 16px;
+            gap: 14px;
         }
 
         .deck-block {
             display: flex;
             flex-direction: column;
-            gap: 8px;
+            gap: 7px;
         }
 
         .deck-label-row {
@@ -1368,18 +1634,18 @@
             justify-content: space-between;
             align-items: center;
             font-size: 11px;
-            font-weight: 700;
-            color: var(--text-muted);
+            font-weight: 800;
+            color: #2b618c;
         }
 
         .pill-selector {
             display: grid;
             grid-template-columns: repeat(6, 1fr);
-            gap: 5px;
-            background: rgba(0, 0, 0, 0.38);
+            gap: 4px;
+            background: rgba(206, 240, 255, 0.72);
             padding: 4px;
-            border-radius: 12px;
-            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 13px;
+            border: 1px solid #ffffff;
         }
 
         .pill-selector.four-cols {
@@ -1391,28 +1657,23 @@
             border-radius: 9px;
             border: none;
             background: transparent;
-            color: var(--text-muted);
+            color: #164c78;
             font-family: 'JetBrains Mono', monospace;
-            font-size: 11px;
+            font-size: 11.5px;
             font-weight: 800;
             cursor: pointer;
-            transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), background 0.18s, color 0.18s, box-shadow 0.18s;
+            transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), background 0.18s, color 0.18s;
         }
 
         .p-opt:hover {
-            color: #ffffff;
-            background: rgba(255, 255, 255, 0.08);
-            transform: translateY(-1px);
-        }
-
-        .p-opt:active {
-            transform: scale(0.94);
+            color: #083358;
+            background: rgba(255, 255, 255, 0.7);
         }
 
         .p-opt.active {
-            background: linear-gradient(180deg, rgba(0, 245, 212, 0.3) 0%, rgba(0, 187, 249, 0.2) 100%);
-            color: var(--aero-cyan);
-            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.34), 0 3px 10px rgba(0, 245, 212, 0.18);
+            background: linear-gradient(180deg, #47d1ff 0%, #0088cc 100%);
+            color: #ffffff;
+            box-shadow: 0 3px 10px rgba(0, 136, 204, 0.32);
         }
 
         .slider-row {
@@ -1426,9 +1687,10 @@
             -webkit-appearance: none;
             appearance: none;
             flex: 1;
-            height: 6px;
+            height: 7px;
             border-radius: 99px;
-            background: rgba(255, 255, 255, 0.14);
+            background: rgba(0, 119, 182, 0.2);
+            border: 1px solid #ffffff;
             outline: none;
             cursor: pointer;
         }
@@ -1436,84 +1698,75 @@
         .aero-range::-webkit-slider-thumb {
             -webkit-appearance: none;
             appearance: none;
-            width: 19px;
-            height: 19px;
+            width: 20px;
+            height: 20px;
             border-radius: 50%;
-            background: radial-gradient(circle at 35% 30%, #ffffff, var(--aero-cyan));
-            border: 2px solid #041522;
-            box-shadow: 0 0 14px var(--aero-cyan);
+            background: linear-gradient(180deg, #ffffff 0%, #47d1ff 100%);
+            border: 2px solid #0077b6;
+            box-shadow: 0 3px 10px rgba(0, 119, 182, 0.45);
             cursor: pointer;
             transition: transform 0.18s cubic-bezier(0.34, 1.56, 0.64, 1);
         }
 
         .aero-range::-webkit-slider-thumb:hover {
-            transform: scale(1.24);
+            transform: scale(1.22);
         }
 
         .launch-bar {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            flex-wrap: wrap;
+            display: grid;
+            grid-template-columns: auto 1fr;
+            gap: 10px;
         }
 
         .toggle-chip {
             display: flex;
             align-items: center;
+            justify-content: center;
             gap: 7px;
-            padding: 14px 18px;
+            padding: 14px 20px;
             border-radius: 15px;
-            background: rgba(255, 255, 255, 0.06);
-            border: 1px solid rgba(255, 255, 255, 0.12);
-            color: var(--text-muted);
+            background: linear-gradient(180deg, #ffffff 0%, #dcf2ff 100%);
+            border: 1.5px solid #ffffff;
+            color: #164c78;
             font-size: 13px;
-            font-weight: 700;
+            font-weight: 800;
+            letter-spacing: 0.03em;
             cursor: pointer;
-            transition: transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1), background 0.2s, border-color 0.2s, color 0.2s, box-shadow 0.2s;
+            box-shadow: 0 4px 12px rgba(0, 72, 130, 0.14);
+            transition: transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1), background 0.2s, color 0.2s;
         }
 
         .toggle-chip:hover {
-            background: rgba(255, 255, 255, 0.11);
-            color: #ffffff;
-            transform: translateY(-2px);
+            transform: translateY(-1px);
         }
 
         .toggle-chip.active {
-            background: rgba(0, 245, 212, 0.18);
-            border-color: rgba(0, 245, 212, 0.55);
-            color: var(--aero-cyan);
-            box-shadow: 0 0 22px rgba(0, 245, 212, 0.22);
+            background: linear-gradient(180deg, #47d1ff 0%, #0088cc 100%);
+            color: #ffffff;
+            box-shadow: 0 6px 18px rgba(0, 136, 204, 0.35);
         }
 
         .upgrade-cta {
-            flex: 1;
-            min-width: 220px;
-            padding: 15px 26px;
+            width: 100%;
+            padding: 16px 26px;
             border-radius: 16px;
-            border: 1px solid rgba(0, 245, 212, 0.72);
-            background: linear-gradient(135deg, rgba(0, 245, 212, 0.38) 0%, rgba(0, 187, 249, 0.28) 50%, rgba(56, 249, 215, 0.36) 100%);
-            box-shadow:
-                0 10px 30px rgba(0, 245, 212, 0.26),
-                inset 0 1px 0 rgba(255, 255, 255, 0.48);
+            border: 1.5px solid #ffffff;
+            background: linear-gradient(180deg, #9ef01a 0%, #55a630 100%);
+            box-shadow: 0 10px 26px rgba(85, 166, 48, 0.36), inset 0 2px 0 rgba(255, 255, 255, 0.85);
             color: #ffffff;
+            text-shadow: 0 1px 2px rgba(22, 66, 6, 0.5);
             font-size: 15px;
             font-weight: 900;
-            letter-spacing: 0.08em;
+            letter-spacing: 0.06em;
             text-transform: uppercase;
             cursor: pointer;
             position: relative;
             overflow: hidden;
-            transition: transform 0.24s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.24s;
+            transition: transform 0.24s cubic-bezier(0.34, 1.56, 0.64, 1), filter 0.2s, box-shadow 0.24s;
             display: flex;
             align-items: center;
             justify-content: center;
             gap: 10px;
-            animation: ctaAmbientGlow 3s ease-in-out infinite alternate;
-        }
-
-        @keyframes ctaAmbientGlow {
-            0% { box-shadow: 0 10px 26px rgba(0, 245, 212, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.45); }
-            100% { box-shadow: 0 14px 38px rgba(0, 245, 212, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.65); }
         }
 
         .upgrade-cta::before {
@@ -1523,7 +1776,7 @@
             left: -120%;
             width: 60%;
             height: 100%;
-            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.42), transparent);
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.65), transparent);
             transform: skewX(-22deg);
             animation: ctaSweep 3.2s infinite;
         }
@@ -1535,10 +1788,9 @@
         }
 
         .upgrade-cta:hover:not(:disabled) {
-            transform: translateY(-3px) scale(1.015);
-            box-shadow:
-                0 16px 42px rgba(0, 245, 212, 0.48),
-                inset 0 1px 0 rgba(255, 255, 255, 0.7);
+            transform: translateY(-2px);
+            filter: brightness(1.05);
+            box-shadow: 0 14px 32px rgba(85, 166, 48, 0.45), inset 0 2px 0 #ffffff;
         }
 
         .upgrade-cta:active:not(:disabled) {
@@ -1546,7 +1798,7 @@
         }
 
         .upgrade-cta:disabled {
-            opacity: 0.42;
+            opacity: 0.45;
             cursor: not-allowed;
             filter: grayscale(0.65);
             animation: none;
@@ -1562,9 +1814,9 @@
         .modal-overlay {
             position: fixed;
             inset: 0;
-            background: rgba(2, 9, 16, 0.84);
-            backdrop-filter: blur(16px);
-            -webkit-backdrop-filter: blur(16px);
+            background: rgba(0, 44, 82, 0.52);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
             display: none;
             align-items: center;
             justify-content: center;
@@ -1586,10 +1838,10 @@
             width: 100%;
             max-width: 980px;
             max-height: 88vh;
-            background: rgba(8, 22, 34, 0.96);
-            border: 1px solid rgba(0, 245, 212, 0.36);
+            background: linear-gradient(180deg, rgba(255, 255, 255, 0.96) 0%, rgba(214, 244, 255, 0.92) 100%);
+            border: 2px solid #ffffff;
             border-radius: 28px;
-            box-shadow: 0 32px 80px rgba(0, 0, 0, 0.78), inset 0 1px 0 rgba(255, 255, 255, 0.24);
+            box-shadow: 0 28px 70px rgba(0, 52, 96, 0.42), inset 0 2px 0 #ffffff;
             display: flex;
             flex-direction: column;
             overflow: hidden;
@@ -1609,7 +1861,7 @@
 
         .modal-top {
             padding: 18px 24px;
-            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+            border-bottom: 1px solid rgba(0, 119, 182, 0.16);
             display: flex;
             align-items: center;
             justify-content: space-between;
@@ -1619,27 +1871,27 @@
         .modal-title {
             font-size: 18px;
             font-weight: 800;
-            color: #ffffff;
+            color: #083358;
         }
 
         .close-modal-btn {
             width: 36px;
             height: 36px;
             border-radius: 12px;
-            border: 1px solid rgba(255, 255, 255, 0.14);
-            background: rgba(255, 255, 255, 0.06);
-            color: var(--text-muted);
+            border: 1px solid #ffffff;
+            background: linear-gradient(180deg, #ffffff 0%, #dcf2ff 100%);
+            color: #164c78;
             font-size: 20px;
             cursor: pointer;
             display: flex;
             align-items: center;
             justify-content: center;
+            box-shadow: 0 3px 10px rgba(0, 72, 130, 0.14);
             transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), background 0.2s, color 0.2s;
         }
 
         .close-modal-btn:hover {
-            background: rgba(255, 77, 109, 0.2);
-            border-color: rgba(255, 77, 109, 0.5);
+            background: var(--aero-red);
             color: #ffffff;
             transform: rotate(90deg);
         }
@@ -1660,8 +1912,8 @@
         }
 
         .cat-card {
-            background: rgba(12, 30, 46, 0.72);
-            border: 1px solid rgba(255, 255, 255, 0.12);
+            background: linear-gradient(180deg, #ffffff 0%, #dcf2ff 100%);
+            border: 1.5px solid #ffffff;
             border-radius: 18px;
             padding: 12px;
             display: flex;
@@ -1669,38 +1921,38 @@
             align-items: center;
             text-align: center;
             gap: 8px;
+            box-shadow: 0 6px 16px rgba(0, 72, 130, 0.14);
             transition: transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1), border-color 0.2s, box-shadow 0.2s;
         }
 
         .cat-card:hover {
             transform: translateY(-3px);
-            border-color: var(--aero-cyan);
-            box-shadow: 0 10px 22px rgba(0, 245, 212, 0.16);
+            border-color: #00a8e8;
+            box-shadow: 0 10px 22px rgba(0, 136, 204, 0.26);
         }
 
         .cat-card img {
             width: 64px;
             height: 64px;
             object-fit: contain;
-            filter: drop-shadow(0 6px 12px rgba(0, 0, 0, 0.55));
+            filter: drop-shadow(0 5px 10px rgba(0, 56, 102, 0.28));
         }
 
         .cat-action-btn {
             width: 100%;
             padding: 7px 8px;
             border-radius: 10px;
-            border: 1px solid rgba(0, 245, 212, 0.4);
-            background: rgba(0, 245, 212, 0.14);
-            color: var(--aero-cyan);
+            border: 1px solid #ffffff;
+            background: linear-gradient(180deg, #47d1ff 0%, #0088cc 100%);
+            color: #ffffff;
             font-size: 11px;
             font-weight: 800;
             cursor: pointer;
-            transition: background 0.18s, color 0.18s;
+            transition: filter 0.18s;
         }
 
         .cat-action-btn:hover {
-            background: rgba(0, 245, 212, 0.3);
-            color: #ffffff;
+            filter: brightness(1.08);
         }
 
         /* =========================================================
@@ -1710,40 +1962,37 @@
             display: flex;
             gap: 8px;
             flex-wrap: wrap;
-            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            border-bottom: 1px solid rgba(0, 119, 182, 0.16);
             padding-bottom: 12px;
         }
 
         .admin-tab-btn {
             padding: 10px 18px;
             border-radius: 12px;
-            border: 1px solid rgba(255, 255, 255, 0.14);
-            background: rgba(255, 255, 255, 0.05);
-            color: var(--text-muted);
+            border: 1px solid #ffffff;
+            background: linear-gradient(180deg, #ffffff 0%, #dcf2ff 100%);
+            color: #164c78;
             font-size: 12px;
             font-weight: 800;
             letter-spacing: 0.06em;
             text-transform: uppercase;
             cursor: pointer;
-            transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), background 0.2s, border-color 0.2s, color 0.2s;
+            transition: transform 0.2s, background 0.2s, color 0.2s;
         }
 
         .admin-tab-btn:hover {
-            color: #ffffff;
-            background: rgba(255, 255, 255, 0.1);
             transform: translateY(-1px);
         }
 
         .admin-tab-btn.active {
-            background: linear-gradient(135deg, rgba(255, 209, 102, 0.26), rgba(0, 245, 212, 0.18));
-            border-color: rgba(255, 209, 102, 0.6);
-            color: var(--aero-gold);
-            box-shadow: 0 0 18px rgba(255, 209, 102, 0.2);
+            background: linear-gradient(180deg, #47d1ff 0%, #0088cc 100%);
+            color: #ffffff;
+            box-shadow: 0 4px 14px rgba(0, 136, 204, 0.32);
         }
 
         .admin-section {
-            background: rgba(14, 34, 52, 0.65);
-            border: 1px solid rgba(255, 255, 255, 0.1);
+            background: rgba(255, 255, 255, 0.78);
+            border: 1.5px solid #ffffff;
             border-radius: 18px;
             padding: 18px;
             display: flex;
@@ -1754,7 +2003,7 @@
         .admin-section-title {
             font-size: 13px;
             font-weight: 800;
-            color: var(--aero-gold);
+            color: #083358;
             letter-spacing: 0.05em;
             text-transform: uppercase;
         }
@@ -1769,36 +2018,36 @@
         .admin-input {
             padding: 11px 14px;
             border-radius: 12px;
-            border: 1px solid rgba(255, 255, 255, 0.16);
-            background: rgba(4, 14, 22, 0.78);
-            color: #ffffff;
+            border: 1.5px solid #ffffff;
+            background: #ffffff;
+            color: #083358;
             font-family: 'JetBrains Mono', monospace;
             font-size: 13px;
             font-weight: 700;
             outline: none;
             min-width: 170px;
+            box-shadow: inset 0 2px 5px rgba(0, 72, 130, 0.1);
         }
 
         .admin-input:focus {
-            border-color: var(--aero-gold);
+            border-color: #00a8e8;
         }
 
         .admin-preset-btn {
             padding: 10px 14px;
             border-radius: 12px;
-            border: 1px solid rgba(255, 209, 102, 0.36);
-            background: rgba(255, 209, 102, 0.14);
-            color: var(--aero-gold);
+            border: 1px solid #ffffff;
+            background: linear-gradient(180deg, #47d1ff 0%, #0088cc 100%);
+            color: #ffffff;
             font-family: 'JetBrains Mono', monospace;
             font-size: 12px;
             font-weight: 800;
             cursor: pointer;
-            transition: transform 0.18s cubic-bezier(0.34, 1.56, 0.64, 1), background 0.18s, color 0.18s;
+            transition: transform 0.18s, filter 0.18s;
         }
 
         .admin-preset-btn:hover {
-            background: rgba(255, 209, 102, 0.3);
-            color: #ffffff;
+            filter: brightness(1.08);
             transform: translateY(-1px);
         }
 
@@ -1816,13 +2065,13 @@
         }
 
         .admin-give-grid::-webkit-scrollbar-thumb {
-            background: rgba(255, 209, 102, 0.4);
+            background: rgba(0, 119, 182, 0.35);
             border-radius: 99px;
         }
 
         .admin-item-card {
-            background: rgba(8, 22, 34, 0.86);
-            border: 1px solid rgba(255, 255, 255, 0.12);
+            background: linear-gradient(180deg, #ffffff 0%, #dcf2ff 100%);
+            border: 1.5px solid #ffffff;
             border-radius: 16px;
             padding: 10px;
             display: flex;
@@ -1834,7 +2083,7 @@
         }
 
         .admin-item-card:hover {
-            border-color: rgba(0, 245, 212, 0.45);
+            border-color: #00a8e8;
             transform: translateY(-2px);
         }
 
@@ -1854,18 +2103,17 @@
             flex: 1;
             padding: 6px 4px;
             border-radius: 8px;
-            border: 1px solid rgba(0, 245, 212, 0.4);
-            background: rgba(0, 245, 212, 0.16);
-            color: var(--aero-cyan);
+            border: 1px solid #ffffff;
+            background: linear-gradient(180deg, #9ef01a 0%, #55a630 100%);
+            color: #ffffff;
             font-size: 11px;
             font-weight: 800;
             cursor: pointer;
-            transition: background 0.18s, color 0.18s;
+            transition: filter 0.18s;
         }
 
         .admin-give-btn:hover {
-            background: rgba(0, 245, 212, 0.34);
-            color: #ffffff;
+            filter: brightness(1.08);
         }
 
         /* Окно в стиле Windows CMD */
@@ -1874,7 +2122,7 @@
             border: 1px solid #3c3c3c;
             border-radius: 8px;
             overflow: hidden;
-            box-shadow: 0 18px 42px rgba(0, 0, 0, 0.85);
+            box-shadow: 0 18px 42px rgba(0, 0, 0, 0.55);
             font-family: 'JetBrains Mono', Consolas, 'Courier New', monospace;
             user-select: text;
         }
@@ -1998,13 +2246,13 @@
             .inventory-panel {
                 height: 440px;
             }
-            .cases-cards {
+            .cases-showcase-grid {
                 grid-template-columns: repeat(2, 1fr);
             }
         }
 
         @media (max-width: 820px) {
-            .top-wrapper, .main-grid {
+            .top-wrapper, .main-grid, .cases-empty-view {
                 padding-left: 14px;
                 padding-right: 14px;
             }
@@ -2041,7 +2289,7 @@
             .deck-grid {
                 grid-template-columns: 1fr;
             }
-            .cases-cards {
+            .cases-showcase-grid {
                 grid-template-columns: 1fr;
             }
             .reactor-wrap {
@@ -2060,6 +2308,25 @@
 </head>
 <body>
 
+    <!-- Фоновый пейзаж Frutiger Aero с волнами и бликами -->
+    <div class="aero-wallpaper">
+        <svg class="aero-wave-svg" viewBox="0 0 1440 420" preserveAspectRatio="none">
+            <defs>
+                <linearGradient id="aeroAuroraWave1" x1="0%" y1="0%" x2="100%" y2="0%">
+                    <stop offset="0%" stop-color="#ffffff" stop-opacity="0.55"/>
+                    <stop offset="50%" stop-color="#90e0ef" stop-opacity="0.45"/>
+                    <stop offset="100%" stop-color="#b5e48c" stop-opacity="0.5"/>
+                </linearGradient>
+                <linearGradient id="aeroAuroraWave2" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" stop-color="#00b4d8" stop-opacity="0.4"/>
+                    <stop offset="100%" stop-color="#ffffff" stop-opacity="0.65"/>
+                </linearGradient>
+            </defs>
+            <path d="M0,190 C320,80 580,310 960,180 C1180,105 1330,170 1440,140 L1440,420 L0,420 Z" fill="url(#aeroAuroraWave1)"></path>
+            <path d="M0,260 C380,360 720,140 1120,250 C1280,295 1380,245 1440,220 L1440,420 L0,420 Z" fill="url(#aeroAuroraWave2)"></path>
+        </svg>
+    </div>
+
     <div class="ambient-orbs">
         <div class="orb orb-1"></div>
         <div class="orb orb-2"></div>
@@ -2071,12 +2338,34 @@
     <!-- Верхняя панель -->
     <div class="top-wrapper">
         <header class="top-bar">
-            <div class="logo-wrap">
-                <img src="https://github.com/andsa1yzl-hash/BrainAero/blob/main/aerobrainlogo.png?raw=true" alt="Aero" class="logo" onerror="this.style.display='none'">
+            <div class="top-left-cluster">
+                <div class="logo-wrap">
+                    <img src="https://github.com/andsa1yzl-hash/BrainAero/blob/main/aerobrainlogo.png?raw=true" alt="Aero" class="logo" onerror="this.style.display='none'">
+                </div>
+
+                <nav class="section-nav" aria-label="Разделы">
+                    <button class="nav-tab-btn" id="tab-btn-cases" onclick="switchMainSection('cases')">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <rect x="3" y="3" width="7" height="7" rx="1.5"></rect>
+                            <rect x="14" y="3" width="7" height="7" rx="1.5"></rect>
+                            <rect x="3" y="14" width="7" height="7" rx="1.5"></rect>
+                            <rect x="14" y="14" width="7" height="7" rx="1.5"></rect>
+                        </svg>
+                        <span>Кейсы</span>
+                    </button>
+
+                    <button class="nav-tab-btn active" id="tab-btn-upgrader" onclick="switchMainSection('upgrader')">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <line x1="12" y1="19" x2="12" y2="5"></line>
+                            <polyline points="5 12 12 5 19 12"></polyline>
+                        </svg>
+                        <span>Апгрейдер</span>
+                    </button>
+                </nav>
             </div>
 
             <div class="header-controls">
-                <div class="hud-btn" id="tg-user-badge" style="cursor: default; opacity: 0.88;">
+                <div class="hud-btn" id="tg-user-badge" style="cursor: default; opacity: 0.92;">
                     <span id="tg-user-label">@guest</span>
                 </div>
 
@@ -2094,8 +2383,14 @@
         </header>
     </div>
 
-    <!-- Основная сетка -->
-    <main class="main-grid">
+    <!-- Раздел: Кейсы -->
+    <section class="cases-empty-view" id="section-cases">
+        <div class="cases-showcase-grid" id="cases-showcase-grid"></div>
+        <div class="case-opener-view" id="case-opener-view"></div>
+    </section>
+
+    <!-- Основная сетка: Апгрейдер -->
+    <main class="main-grid" id="section-upgrader">
 
         <!-- Левая панель: Инвентарь -->
         <aside class="inventory-panel prism-panel">
@@ -2123,9 +2418,13 @@
             <div class="inventory-grid" id="inventory-grid"></div>
         </aside>
 
-        <!-- Правая панель: Жёстко зафиксированная Зона Апгрейда -->
+        <!-- Правая панель: Зона Апгрейда Frutiger Aero -->
         <section class="arena-panel prism-panel" id="arena-panel">
             <div class="arena-top">
+                <div class="arena-badge-pill">
+                    <span class="dot"></span>
+                    <span>AERO REACTOR • RTP 96%</span>
+                </div>
                 <div class="status-toast" id="status-toast">Выберите брейнрота слева для запуска</div>
             </div>
 
@@ -2141,7 +2440,9 @@
 
                 <!-- Левый пьедестал -->
                 <div class="pedestal-card" id="source-pedestal">
-                    <div class="pedestal-header"></div>
+                    <div class="pedestal-header">
+                        <span class="pedestal-role-tag">ВАШ ПРЕДМЕТ</span>
+                    </div>
 
                     <div class="orbit-stage">
                         <div class="orbit-ring"></div>
@@ -2172,9 +2473,9 @@
                         <svg class="reactor-svg" viewBox="0 0 316 316">
                             <defs>
                                 <linearGradient id="aeroSectorGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-                                    <stop offset="0%" stop-color="#00f5d4"/>
-                                    <stop offset="50%" stop-color="#00bbf9"/>
-                                    <stop offset="100%" stop-color="#38f9d7"/>
+                                    <stop offset="0%" stop-color="#00b4d8"/>
+                                    <stop offset="52%" stop-color="#48cae4"/>
+                                    <stop offset="100%" stop-color="#7be828"/>
                                 </linearGradient>
                             </defs>
                             <circle class="sector-track" cx="158" cy="158" r="134"></circle>
@@ -2191,7 +2492,7 @@
                         </div>
 
                         <div class="reactor-hub" id="reactor-hub">
-                            <div class="hub-kicker" id="hub-kicker">ШАНС УСПЕХА</div>
+                            <div class="hub-kicker" id="hub-kicker">ШАНС АПГРЕЙДА</div>
                             <div class="hub-chance" id="hub-chance">50.0%</div>
                             <div class="hub-mult" id="hub-mult">x1.92</div>
                         </div>
@@ -2201,6 +2502,7 @@
                 <!-- Правый пьедестал: Цель -->
                 <div class="pedestal-card" id="target-pedestal">
                     <div class="pedestal-header">
+                        <span class="pedestal-role-tag">ЖЕЛАЕМЫЙ ДРОП</span>
                         <div class="target-switcher">
                             <button class="step-arrow" id="prev-target-btn" onclick="stepTargetBrainrot(-1)" title="Предыдущий брейнрот" disabled>‹</button>
                             <button class="step-arrow" id="next-target-btn" onclick="stepTargetBrainrot(1)" title="Следующий брейнрот" disabled>›</button>
@@ -2232,8 +2534,8 @@
                 <div class="deck-grid">
                     <div class="deck-block">
                         <div class="deck-label-row">
-                            <span>Пресеты множителя</span>
-                            <span id="deck-mult-readout" style="color: var(--aero-cyan); font-family: 'JetBrains Mono', monospace;">x1.92</span>
+                            <span>Множитель</span>
+                            <span id="deck-mult-readout" style="color: #0077b6; font-family: 'JetBrains Mono', monospace;">x1.92</span>
                         </div>
                         <div class="pill-selector" id="mult-pills">
                             <button class="p-opt" data-mode="mult" data-val="1.5">x1.5</button>
@@ -2247,8 +2549,8 @@
 
                     <div class="deck-block">
                         <div class="deck-label-row">
-                            <span>Пресеты шанса</span>
-                            <span id="deck-chance-readout" style="color: var(--aero-cyan); font-family: 'JetBrains Mono', monospace;">50.0%</span>
+                            <span>Шанс успеха</span>
+                            <span id="deck-chance-readout" style="color: #388e00; font-family: 'JetBrains Mono', monospace;">50.0%</span>
                         </div>
                         <div class="pill-selector four-cols" id="chance-pills">
                             <button class="p-opt" data-mode="chance" data-val="75">75%</button>
@@ -2260,18 +2562,18 @@
                 </div>
 
                 <div class="slider-row">
-                    <span style="font-size: 11px; font-weight: 700; color: var(--text-muted); white-space: nowrap;">Точный шанс:</span>
+                    <span style="font-size: 11px; font-weight: 800; color: #2b618c; white-space: nowrap;">Точный шанс:</span>
                     <input type="range" class="aero-range" id="chance-slider" min="1" max="95" step="1" value="50" oninput="handleSliderInput(this.value)">
-                    <span id="slider-val-tag" style="font-family: 'JetBrains Mono', monospace; font-size: 12px; font-weight: 800; color: var(--aero-cyan); min-width: 44px; text-align: right;">50%</span>
+                    <span id="slider-val-tag" style="font-family: 'JetBrains Mono', monospace; font-size: 12px; font-weight: 800; color: #0077b6; min-width: 44px; text-align: right;">50%</span>
                 </div>
 
                 <div class="launch-bar">
                     <button class="toggle-chip" id="turbo-btn" onclick="toggleTurbo()" title="Мгновенная прокрутка колеса">
-                        <span>⚡ Турбо</span>
+                        <span>⚡ БЫСТРО</span>
                     </button>
 
                     <button class="upgrade-cta" id="upgrade-btn" onclick="launchUpgrade()" disabled>
-                        <span>ПРОКАЧАТЬ</span>
+                        <span>ПРОКАЧАТЬ БРЕЙНРОТА</span>
                     </button>
                 </div>
             </div>
@@ -2279,7 +2581,7 @@
 
     </main>
 
-    <!-- Универсальное модальное окно (Кейсы / Выбор цели / АДМИН) -->
+    <!-- Универсальное модальное окно (Выбор цели / АДМИН) -->
     <div class="modal-overlay" id="hub-modal" onclick="if(event.target === this) closeModal()">
         <div class="hub-modal">
             <div class="modal-top">
@@ -2292,45 +2594,124 @@
 
     <script>
         /* =========================================================
-           1. БАЗА ИЗ 28 БРЕЙНРОТОВ И КОНФИГ АДМИНИСТРАТОРА (RTP 96%)
+           1. БАЗА БРЕЙНРОТОВ И КОНФИГ АДМИНИСТРАТОРА (RTP 96%)
            ========================================================= */
         const COIN_IMG_URL = 'https://github.com/andsa1yzl-hash/BrainAero/blob/main/CoinBAERO.png?raw=true';
         const ALLOWED_ADMIN_USERNAME = 'Saintezz7';
 
         const BRAINROTS = [
-            { id: 'la_grande',    name: 'La Grande Combination', price: 4,    img: 'https://github.com/forerer-afk/brainroterX/blob/main/lagrande.webp?raw=true' },
-            { id: 'nuclearo',     name: 'Nuclearo Dinasauro',    price: 8,    img: 'https://github.com/forerer-afk/brainroterX/blob/main/nuclearo.png?raw=true' },
-            { id: 'tang_tang',    name: 'Tang Tang Keletang',    price: 12,   img: 'https://github.com/forerer-afk/brainroterX/blob/main/tangtang.png?raw=true' },
-            { id: 'tictac',       name: 'TicTac Sahur',          price: 15,   img: 'https://github.com/forerer-afk/brainroterX/blob/main/tictacsahur.png?raw=true' },
-            { id: 'ventoliero',   name: 'Ventoliero Pavonero',   price: 21,   img: 'https://github.com/forerer-afk/brainroterX/blob/main/ventolieropavlino.png?raw=true' },
-            { id: 'orcaledon',    name: 'Orcaledon',             price: 25,   img: 'https://github.com/forerer-afk/brainroterX/blob/main/orcaledon.png?raw=true' },
-            { id: 'puggy',        name: 'Money Money Puggy',     price: 29,   img: 'https://github.com/forerer-afk/brainroterX/blob/main/moneymoneypuggy.png?raw=true' },
-            { id: 'lavadarito',   name: 'Lavadarito Spinito',    price: 34,   img: 'https://github.com/forerer-afk/brainroterX/blob/main/lavadorito.png?raw=true' },
-            { id: 'la_jolly',     name: 'La Jolly Grande',       price: 41,   img: 'https://github.com/forerer-afk/brainroterX/blob/main/lajollygrande.png?raw=true' },
-            { id: 'garama',       name: 'Garama and Madundung',  price: 46,   img: 'https://github.com/forerer-afk/brainroterX/blob/main/garama.png?raw=true' },
-            { id: 'gold_gold',    name: 'Gold Gold Gold',        price: 51,   img: 'https://github.com/forerer-afk/brainroterX/blob/main/goldgoldgold.png?raw=true' },
-            { id: 'boppin_bunny', name: 'Boppin Bunny',          price: 58,   img: 'https://github.com/forerer-afk/brainroterX/blob/main/bupinbani.png?raw=true' },
-            { id: 'burguro',      name: 'Burguro and Fryuro',    price: 69,   img: 'https://github.com/forerer-afk/brainroterX/blob/main/burguru.png?raw=true' },
-            { id: 'pegasus',      name: 'Celestial Pegasus',     price: 81,   img: 'https://github.com/forerer-afk/brainroterX/blob/main/celestialpegasus.png?raw=true' },
-            { id: 'capitano',     name: 'Capitano Moby',         price: 102,  img: 'https://github.com/forerer-afk/brainroterX/blob/main/capitano.png?raw=true' },
-            { id: 'cerberus',     name: 'Cerberus',              price: 131,  img: 'https://github.com/forerer-afk/brainroterX/blob/main/cerberus.png?raw=true' },
-            { id: 'cooki_milki',  name: 'Cooki and Milki',       price: 159,  img: 'https://github.com/forerer-afk/brainroterX/blob/main/cookiandmilki.png?raw=true' },
-            { id: 'jolly_sahur',  name: 'Jolly Jolly Sahur',     price: 201,  img: 'https://github.com/forerer-afk/brainroterX/blob/main/jollyjollysahur.png?raw=true' },
-            { id: 'los_amigos',   name: 'Los Amigos',            price: 241,  img: 'https://github.com/forerer-afk/brainroterX/blob/main/losamigos.png?raw=true' },
-            { id: 'rico_dinero',  name: 'Rico Dinero',           price: 290,  img: 'https://github.com/forerer-afk/brainroterX/blob/main/ricodinero2.png?raw=true' },
-            { id: 'steakini',     name: 'Steakini Fattini',      price: 340,  img: 'https://github.com/forerer-afk/brainroterX/blob/main/stekinifatini.png?raw=true' },
-            { id: 'la_casa_boo',  name: 'La Casa Boo',           price: 410,  img: 'https://github.com/forerer-afk/brainroterX/blob/main/lacasaboo2.png?raw=true' },
-            { id: 'duggy_bros',   name: 'Duggy Bros',            price: 610,  img: 'https://github.com/forerer-afk/brainroterX/blob/main/Duggy_Bros.webp?raw=true' },
-            { id: 'grabatron',    name: 'Grabatron',             price: 721,  img: 'https://github.com/forerer-afk/brainroterX/blob/main/grebatron.png?raw=true' },
-            { id: 'dragon_can',   name: 'Dragon Cannelloni',     price: 891,  img: 'https://github.com/forerer-afk/brainroterX/blob/main/dragoncannelloni.png?raw=true' },
-            { id: 'ginger_gerat', name: 'Ginger Gerat',          price: 1001, img: 'https://github.com/forerer-afk/brainroterX/blob/main/gingergerat.png?raw=true' },
-            { id: 'jelly_moby',   name: 'Jelly Moby',            price: 1201, img: 'https://github.com/forerer-afk/brainroterX/blob/main/jellymoby.png?raw=true' },
-            { id: 'kraken',       name: 'Kraken',                price: 1541, img: 'https://github.com/forerer-afk/brainroterX/blob/main/kraken.png.webp?raw=true' }
+            { id: 'rose_base',    name: 'Rose Base',                price: 2,    img: 'https://github.com/andsa1yzl-hash/BrainAero/blob/main/Brainrots/RoseBase.webp?raw=true' },
+            { id: 'la_grande',    name: 'La Grande Combination',    price: 4,    img: 'https://github.com/forerer-afk/brainroterX/blob/main/lagrande.webp?raw=true' },
+            { id: 'summer_base',  name: 'Summer Base',              price: 4,    img: 'https://github.com/andsa1yzl-hash/BrainAero/blob/main/Brainrots/SummerBase.webp?raw=true' },
+            { id: 'taco_base',    name: 'Taco Base',                price: 6,    img: 'https://github.com/andsa1yzl-hash/BrainAero/blob/main/Brainrots/TacoBase.webp?raw=true' },
+            { id: 'nuclearo',     name: 'Nuclearo Dinasauro',       price: 8,    img: 'https://github.com/forerer-afk/brainroterX/blob/main/nuclearo.png?raw=true' },
+            { id: 'pot_of_gold',  name: 'Pot Of Gold Base',         price: 9,    img: 'https://github.com/andsa1yzl-hash/BrainAero/blob/main/Brainrots/PotOfGoldBase.webp?raw=true' },
+            { id: 'tang_tang',    name: 'Tang Tang Keletang',       price: 12,   img: 'https://github.com/forerer-afk/brainroterX/blob/main/tangtang.png?raw=true' },
+            { id: 'bunny_base',   name: 'Bunny Base',               price: 13,   img: 'https://github.com/andsa1yzl-hash/BrainAero/blob/main/Brainrots/BunnyBase.webp?raw=true' },
+            { id: 'tictac',       name: 'TicTac Sahur',             price: 15,   img: 'https://github.com/forerer-afk/brainroterX/blob/main/tictacsahur.png?raw=true' },
+            { id: 'ventoliero',   name: 'Ventoliero Pavonero',      price: 21,   img: 'https://github.com/forerer-afk/brainroterX/blob/main/ventolieropavlino.png?raw=true' },
+            { id: 'orcaledon',    name: 'Orcaledon',                price: 25,   img: 'https://github.com/forerer-afk/brainroterX/blob/main/orcaledon.png?raw=true' },
+            { id: 'yes_examen',   name: 'Yes my Examen',            price: 28,   img: 'https://github.com/andsa1yzl-hash/BrainAero/blob/main/Brainrots/YesExamine.webp?raw=true' },
+            { id: 'puggy',        name: 'Money Money Puggy',        price: 29,   img: 'https://github.com/forerer-afk/brainroterX/blob/main/moneymoneypuggy.png?raw=true' },
+            { id: 'lavadarito',   name: 'Lavadarito Spinito',       price: 34,   img: 'https://github.com/forerer-afk/brainroterX/blob/main/lavadorito.png?raw=true' },
+            { id: 'la_jolly',     name: 'La Jolly Grande',          price: 41,   img: 'https://github.com/forerer-afk/brainroterX/blob/main/lajollygrande.png?raw=true' },
+            { id: 'garama',       name: 'Garama and Madundung',     price: 46,   img: 'https://github.com/forerer-afk/brainroterX/blob/main/garama.png?raw=true' },
+            { id: 'gold_gold',    name: 'Gold Gold Gold',           price: 51,   img: 'https://github.com/forerer-afk/brainroterX/blob/main/goldgoldgold.png?raw=true' },
+            { id: 'boppin_bunny', name: 'Boppin Bunny',             price: 58,   img: 'https://github.com/forerer-afk/brainroterX/blob/main/bupinbani.png?raw=true' },
+            { id: 'burguro',      name: 'Burguro and Fryuro',       price: 69,   img: 'https://github.com/forerer-afk/brainroterX/blob/main/burguru.png?raw=true' },
+            { id: 'pegasus',      name: 'Celestial Pegasus',        price: 81,   img: 'https://github.com/forerer-afk/brainroterX/blob/main/celestialpegasus.png?raw=true' },
+            { id: 'capitano',     name: 'Capitano Moby',            price: 102,  img: 'https://github.com/forerer-afk/brainroterX/blob/main/capitano.png?raw=true' },
+            { id: 'los_amigos',   name: 'Los Amigos',               price: 121,  img: 'https://github.com/andsa1yzl-hash/BrainAero/blob/main/Brainrots/LosAmigos.webp?raw=true' },
+            { id: 'noo_examen',   name: 'Noo my Examen',            price: 123,  img: 'https://github.com/andsa1yzl-hash/BrainAero/blob/main/Brainrots/NooExamen.webp?raw=true' },
+            { id: 'cerberus',     name: 'Cerberus',                 price: 131,  img: 'https://github.com/forerer-afk/brainroterX/blob/main/cerberus.png?raw=true' },
+            { id: 'cooki_milki',  name: 'Cooki and Milki',          price: 159,  img: 'https://github.com/forerer-afk/brainroterX/blob/main/cookiandmilki.png?raw=true' },
+            { id: 'jolly_sahur',  name: 'Jolly Jolly Sahur',        price: 201,  img: 'https://github.com/forerer-afk/brainroterX/blob/main/jollyjollysahur.png?raw=true' },
+            { id: 'rico_dinero',  name: 'Rico Dinero',              price: 290,  img: 'https://github.com/forerer-afk/brainroterX/blob/main/ricodinero2.png?raw=true' },
+            { id: 'quackini',     name: 'Quackini Snakini',         price: 291,  img: 'https://github.com/andsa1yzl-hash/BrainAero/blob/main/Brainrots/QuackiniSnakini.webp?raw=true' },
+            { id: 'steakini',     name: 'Steakini Fattini',         price: 340,  img: 'https://github.com/forerer-afk/brainroterX/blob/main/stekinifatini.png?raw=true' },
+            { id: 'la_casa_boo',  name: 'La Casa Boo',              price: 410,  img: 'https://github.com/forerer-afk/brainroterX/blob/main/lacasaboo2.png?raw=true' },
+            { id: 'duggy_bros',   name: 'Duggy Bros',               price: 610,  img: 'https://github.com/forerer-afk/brainroterX/blob/main/Duggy_Bros.webp?raw=true' },
+            { id: 'grabatron',    name: 'Grabatron',                price: 721,  img: 'https://github.com/forerer-afk/brainroterX/blob/main/grebatron.png?raw=true' },
+            { id: 'dragon_can',   name: 'Dragon Cannelloni',        price: 891,  img: 'https://github.com/forerer-afk/brainroterX/blob/main/dragoncannelloni.png?raw=true' },
+            { id: 'la_breakfast', name: 'La Breakfast Combinasion', price: 921,  img: 'https://github.com/andsa1yzl-hash/BrainAero/blob/main/Brainrots/LaBreakfast.webp?raw=true' },
+            { id: 'ginger_gerat', name: 'Ginger Gerat',             price: 1001, img: 'https://github.com/forerer-afk/brainroterX/blob/main/gingergerat.png?raw=true' },
+            { id: 'jelly_moby',   name: 'Jelly Moby',               price: 1201, img: 'https://github.com/forerer-afk/brainroterX/blob/main/jellymoby.png?raw=true' },
+            { id: 'kraken',       name: 'Kraken',                   price: 1541, img: 'https://github.com/forerer-afk/brainroterX/blob/main/kraken.png.webp?raw=true' }
         ];
 
+        const AERO_CASES = [
+            {
+                id: 'base_case',
+                name: 'Базовый кейс',
+                price: 9,
+                strip: 'white',
+                img: 'https://github.com/andsa1yzl-hash/BrainAero/blob/main/cases/Base_case.png?raw=true',
+                pool: ['nuclearo', 'pot_of_gold', 'tang_tang', 'bunny_base', 'tictac', 'ventoliero']
+            },
+            {
+                id: 'autumn_case',
+                name: 'Осенний кейс',
+                price: 49,
+                strip: 'white',
+                img: 'https://github.com/andsa1yzl-hash/BrainAero/blob/main/cases/Autumn_case.png?raw=true',
+                pool: ['la_jolly', 'garama', 'gold_gold', 'boppin_bunny', 'burguro', 'pegasus', 'capitano', 'los_amigos']
+            },
+            {
+                id: 'money_case',
+                name: 'Денежный кейс',
+                price: 99,
+                strip: 'white',
+                img: 'https://github.com/andsa1yzl-hash/BrainAero/blob/main/cases/Money_case.png?raw=true',
+                pool: ['pegasus', 'capitano', 'los_amigos', 'noo_examen', 'cerberus', 'cooki_milki', 'jolly_sahur', 'rico_dinero']
+            },
+            {
+                id: 'king_case',
+                name: 'Королевский кейс',
+                price: 199,
+                strip: 'gold',
+                img: 'https://github.com/andsa1yzl-hash/BrainAero/blob/main/cases/King_case.png?raw=true',
+                pool: ['cooki_milki', 'jolly_sahur', 'rico_dinero', 'quackini', 'steakini', 'la_casa_boo', 'duggy_bros']
+            },
+            {
+                id: 'newyear_case',
+                name: 'Новогодний кейс',
+                price: 499,
+                strip: 'white',
+                img: 'https://github.com/andsa1yzl-hash/BrainAero/blob/main/cases/NewYear_case.png?raw=true',
+                pool: ['la_casa_boo', 'duggy_bros', 'grabatron', 'dragon_can', 'la_breakfast', 'ginger_gerat']
+            },
+            {
+                id: 'winter_case',
+                name: 'Зимний кейс',
+                price: 1999,
+                strip: 'white',
+                img: 'https://github.com/andsa1yzl-hash/BrainAero/blob/main/cases/Winter_case.png?raw=true',
+                pool: ['kraken']
+            },
+            {
+                id: 'telegram_case',
+                name: 'ТГК кейс',
+                price: 1,
+                strip: 'white',
+                locked: true,
+                img: 'https://github.com/andsa1yzl-hash/BrainAero/blob/main/cases/Telegram_case.png?raw=true',
+                pool: []
+            },
+            {
+                id: 'user_case',
+                name: 'Юзернейм кейс',
+                price: 2,
+                strip: 'white',
+                locked: true,
+                img: 'https://github.com/andsa1yzl-hash/BrainAero/blob/main/cases/User_case.png?raw=true',
+                pool: []
+            }
+        ];
+
+        const CASE_PROFIT_CHANCE = 0.41;
         const MAX_INV = 100;
         const RTP_FACTOR = 0.96;
-        const SAVE_KEY = 'aero_upgrader_v7_tg';
+        const SAVE_KEY = 'aero_upgrader_v8_cases';
         const MAX_BRAINROT = BRAINROTS[BRAINROTS.length - 1];
 
         function coinBadge(val) {
@@ -2383,10 +2764,7 @@
 
             startDowntempoMusic() {
                 this.musicStarted = true;
-                // 95 BPM -> 16-я нота = ~158 мс (плавный, глубокий электронный грув)
                 const stepIntervalMs = 158;
-
-                // Глубокая минорная прогрессия (F1 -> Db1 -> Ab1 -> Eb1)
                 const bassRootProgression = [43.65, 34.65, 51.91, 38.89];
                 const arpMelody = [
                     349.23, 0, 415.30, 523.25, 0, 466.16, 415.30, 0,
@@ -2401,7 +2779,6 @@
                     const rootFreq = bassRootProgression[bar];
                     const tensionBoost = this.tensionMode ? 1.24 : 1.0;
 
-                    // 1. Мягкий глубокий Kick на 0 и 8 доле
                     if (s === 0 || s === 8) {
                         const kickOsc = this.ctx.createOscillator();
                         const kickGain = this.ctx.createGain();
@@ -2418,7 +2795,6 @@
                         kickOsc.stop(now + 0.23);
                     }
 
-                    // 2. Деликатный мягкий Римшот / Клэп на 4 и 12 доле
                     if (s === 4 || s === 12) {
                         const rimOsc = this.ctx.createOscillator();
                         const rimFilter = this.ctx.createBiquadFilter();
@@ -2441,7 +2817,6 @@
                         rimOsc.stop(now + 0.15);
                     }
 
-                    // 3. Воздушный хай-хэт на слабые доли (и мягкие 16-е при саспенсе)
                     if (s % 2 === 1 || (this.tensionMode && s % 2 === 0)) {
                         const hatOsc = this.ctx.createOscillator();
                         const hatGain = this.ctx.createGain();
@@ -2458,7 +2833,6 @@
                         hatOsc.stop(now + 0.05);
                     }
 
-                    // 4. Глубокий тёплый Sub/Synth-Bass на 0, 3, 6, 10, 14
                     if (s === 0 || s === 3 || s === 6 || s === 10 || s === 14) {
                         const bassOsc = this.ctx.createOscillator();
                         const bassFilter = this.ctx.createBiquadFilter();
@@ -2481,7 +2855,6 @@
                         bassOsc.stop(now + 0.34);
                     }
 
-                    // 5. Плавное стеклянное арпеджио
                     const noteFreq = arpMelody[s];
                     if (noteFreq > 0) {
                         const pitchShift = this.tensionMode ? 1.25 : 1.0;
@@ -2506,7 +2879,6 @@
                         arpOsc.stop(now + 0.28);
                     }
 
-                    // 6. Широкий тёплый Aero-пэд в начале каждого такта
                     if (s === 0) {
                         const chord = [rootFreq * 4, rootFreq * 6, rootFreq * 7];
                         chord.forEach(freq => {
@@ -2610,7 +2982,7 @@
         }, { passive: true });
 
         /* =========================================================
-           3. ЖИВОЙ ФОН AERO НА CANVAS И ВЗРЫВЫ ЧАСТИЦ
+           3. ЖИВЫЕ МЫЛЬНЫЕ ПУЗЫРИ FRUTIGER AERO НА CANVAS
            ========================================================= */
         class AeroParticleField {
             constructor(canvas) {
@@ -2636,21 +3008,21 @@
 
             seedBubbles() {
                 this.bubbles = [];
-                const count = Math.min(46, Math.floor((this.w * this.h) / 34000));
+                const count = Math.min(48, Math.floor((this.w * this.h) / 32000));
                 for (let i = 0; i < count; i++) {
                     this.bubbles.push({
                         x: Math.random() * this.w,
                         y: Math.random() * this.h,
-                        r: 3 + Math.random() * 14,
-                        vy: 0.16 + Math.random() * 0.42,
-                        vx: (Math.random() - 0.5) * 0.22,
-                        alpha: 0.08 + Math.random() * 0.24,
+                        r: 5 + Math.random() * 18,
+                        vy: 0.18 + Math.random() * 0.45,
+                        vx: (Math.random() - 0.5) * 0.24,
+                        alpha: 0.22 + Math.random() * 0.38,
                         phase: Math.random() * Math.PI * 2
                     });
                 }
             }
 
-            spawnExplosion(x, y, color = '#00f5d4', count = 70) {
+            spawnExplosion(x, y, color = '#7be828', count = 70) {
                 for (let i = 0; i < count; i++) {
                     const angle = Math.random() * Math.PI * 2;
                     const speed = 2.2 + Math.random() * 9.5;
@@ -2659,7 +3031,7 @@
                         y,
                         vx: Math.cos(angle) * speed,
                         vy: Math.sin(angle) * speed,
-                        r: 2 + Math.random() * 4.5,
+                        r: 2.5 + Math.random() * 4.5,
                         color,
                         life: 1,
                         decay: 0.015 + Math.random() * 0.02
@@ -2689,10 +3061,11 @@
                         b.x = Math.random() * this.w;
                     }
 
-                    const grad = ctx.createRadialGradient(b.x - b.r * 0.3, b.y - b.r * 0.3, 1, b.x, b.y, b.r);
-                    grad.addColorStop(0, `rgba(255, 255, 255, ${b.alpha * 1.4})`);
-                    grad.addColorStop(0.55, `rgba(0, 245, 212, ${b.alpha * 0.65})`);
-                    grad.addColorStop(1, 'rgba(0, 187, 249, 0)');
+                    const grad = ctx.createRadialGradient(b.x - b.r * 0.35, b.y - b.r * 0.35, 1, b.x, b.y, b.r);
+                    grad.addColorStop(0, `rgba(255, 255, 255, ${Math.min(0.95, b.alpha * 1.8)})`);
+                    grad.addColorStop(0.55, `rgba(170, 240, 255, ${b.alpha * 0.65})`);
+                    grad.addColorStop(0.88, `rgba(255, 255, 255, ${b.alpha * 0.85})`);
+                    grad.addColorStop(1, 'rgba(255, 255, 255, 0)');
 
                     ctx.beginPath();
                     ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2);
@@ -2718,8 +3091,8 @@
                     ctx.beginPath();
                     ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
                     ctx.fillStyle = s.color;
-                    ctx.shadowColor = s.color;
-                    ctx.shadowBlur = 12;
+                    ctx.shadowColor = '#ffffff';
+                    ctx.shadowBlur = 10;
                     ctx.fill();
                     ctx.restore();
                 }
@@ -2749,7 +3122,11 @@
             consoleLogs: [],
             tgUsername: '',
             tgInitData: '',
-            isAdmin: false
+            isAdmin: false,
+            activeCaseId: null,
+            caseFastMode: false,
+            caseMultiplier: 1,
+            isCaseOpening: false
         };
 
         let balanceAnimId = null;
@@ -2938,134 +3315,93 @@
         }
 
         /* =========================================================
-           5. МАТЕМАТИКА ШАНСОВ И МНОЖИТЕЛЕЙ (RTP = 96%)
+           5. ИНВЕНТАРЬ И ВЫБОР ПРЕДМЕТОВ
            ========================================================= */
-        function calcUpgradeChance(sourcePrice, targetPrice) {
-            if (sourcePrice >= MAX_BRAINROT.price && targetPrice >= MAX_BRAINROT.price) {
-                return 48.0;
-            }
-            if (!targetPrice || targetPrice <= sourcePrice) return 95.0;
-            const raw = (sourcePrice / targetPrice) * 100 * RTP_FACTOR;
-            return Number(Math.min(95.0, Math.max(1.0, raw)).toFixed(1));
+        function getSelectedEntry() {
+            if (!appState.selectedUid) return null;
+            return appState.inventory.find(item => item.uid === appState.selectedUid) || null;
         }
 
         function getValidTargets(sourcePrice) {
-            if (sourcePrice >= MAX_BRAINROT.price) {
-                return [MAX_BRAINROT];
-            }
-            return BRAINROTS.filter(b => b.price > sourcePrice);
+            const higher = BRAINROTS.filter(b => b.price > sourcePrice);
+            return higher.length > 0 ? higher : [MAX_BRAINROT];
+        }
+
+        function calcUpgradeChance(sourcePrice, targetPrice) {
+            if (!sourcePrice || !targetPrice || targetPrice <= sourcePrice) return 95.0;
+            const raw = (sourcePrice / targetPrice) * RTP_FACTOR * 100;
+            return Math.max(1.0, Math.min(95.0, Number(raw.toFixed(1))));
         }
 
         function findBestTargetByPrice(sourcePrice, desiredPrice) {
-            const candidates = getValidTargets(sourcePrice);
-            if (candidates.length === 0) return MAX_BRAINROT;
-            return candidates.reduce((best, cur) =>
-                Math.abs(cur.price - desiredPrice) < Math.abs(best.price - desiredPrice) ? cur : best
-            , candidates[0]);
-        }
-
-        function getSelectedEntry() {
-            return appState.inventory.find(i => i.uid === appState.selectedUid) || null;
-        }
-
-        /* =========================================================
-           6. ОТРИСОВКА ИНВЕНТАРЯ
-           ========================================================= */
-        function toggleSortMode() {
-            audioEngine.playClick();
-            appState.sortDesc = !appState.sortDesc;
-            document.getElementById('sort-btn').textContent = appState.sortDesc ? 'Цена ↓' : 'Цена ↑';
-            renderInventory();
-        }
-
-        function handleSellAllClick() {
-            audioEngine.playClick();
-            if (appState.isSpinning) return;
-            const btn = document.getElementById('sell-all-btn');
-
-            if (!appState.sellAllArmed) {
-                if (appState.inventory.length === 0) {
-                    showToast('Инвентарь уже пуст', 'lose');
-                    return;
+            const valid = getValidTargets(sourcePrice);
+            let best = valid[0];
+            let bestDiff = Math.abs(best.price - desiredPrice);
+            for (const b of valid) {
+                const diff = Math.abs(b.price - desiredPrice);
+                if (diff < bestDiff) {
+                    best = b;
+                    bestDiff = diff;
                 }
-                const total = appState.inventory.reduce((s, item) => s + item.price, 0);
-                appState.sellAllArmed = true;
-                btn.classList.add('confirm-state');
-                btn.textContent = `Точно? (+${total}c)`;
-                clearTimeout(sellAllTimer);
-                sellAllTimer = setTimeout(() => {
-                    appState.sellAllArmed = false;
-                    btn.classList.remove('confirm-state');
-                    btn.textContent = 'Продать всё';
-                }, 3000);
-                return;
             }
+            return best;
+        }
 
-            clearTimeout(sellAllTimer);
-            appState.sellAllArmed = false;
-            btn.classList.remove('confirm-state');
-            btn.textContent = 'Продать всё';
-
-            const count = appState.inventory.length;
-            const total = appState.inventory.reduce((s, item) => s + item.price, 0);
-            appState.inventory = [];
-            appState.selectedUid = null;
-            appState.targetBrainrotId = null;
-            setBalance(appState.balance + total);
-            appendConsoleLog(`Продажа инвентаря (${count} шт.)`, `+${total}c`, '[ПРОДАЖА]', 'default');
-            showToast(`Весь инвентарь продан за +${total}c`, 'win');
-            renderInventory();
-            syncArenaUI();
+        function findBestTargetByChance(sourcePrice, desiredChance) {
+            const valid = getValidTargets(sourcePrice);
+            let best = valid[0];
+            let bestDiff = Math.abs(calcUpgradeChance(sourcePrice, best.price) - desiredChance);
+            for (const b of valid) {
+                const ch = calcUpgradeChance(sourcePrice, b.price);
+                const diff = Math.abs(ch - desiredChance);
+                if (diff < bestDiff) {
+                    best = b;
+                    bestDiff = diff;
+                }
+            }
+            return best;
         }
 
         function renderInventory() {
             const grid = document.getElementById('inventory-grid');
-            const query = document.getElementById('inv-search').value.trim().toLowerCase();
-            document.getElementById('inv-count').textContent = `${appState.inventory.length}/${MAX_INV}`;
+            const countEl = document.getElementById('inv-count');
+            const searchInp = document.getElementById('inv-search');
+            if (!grid) return;
 
-            const list = appState.inventory
-                .filter(item => item.name.toLowerCase().includes(query))
-                .sort((a, b) => appState.sortDesc ? b.price - a.price : a.price - b.price);
+            if (countEl) {
+                countEl.textContent = `${appState.inventory.length}/${MAX_INV}`;
+            }
+
+            const query = (searchInp ? searchInp.value : '').trim().toLowerCase();
+            let list = [...appState.inventory];
+            if (query) {
+                list = list.filter(item => item.name.toLowerCase().includes(query));
+            }
+            list.sort((a, b) => appState.sortDesc ? b.price - a.price : a.price - b.price);
 
             if (list.length === 0) {
                 grid.innerHTML = `
                     <div class="inv-empty">
-                        <div style="font-size: 32px; opacity: 0.65;">🫧</div>
-                        <div style="font-size: 13px; font-weight: 700;">${appState.inventory.length === 0 ? 'Инвентарь пуст' : 'Ничего не найдено'}</div>
+                        <div style="font-size: 28px; opacity: 0.75;">✦</div>
+                        <div style="font-size: 13px; font-weight: 800; color: #083358;">Инвентарь пуст</div>
+                        <div style="font-size: 11.5px;">Откройте кейс во вкладке «Кейсы», чтобы получить брейнротов</div>
                     </div>
                 `;
                 return;
             }
 
-            grid.innerHTML = '';
-            list.forEach((item, idx) => {
-                const card = document.createElement('div');
-                card.className = `br-card ${item.uid === appState.selectedUid ? 'selected' : ''}`;
-                card.style.setProperty('--stagger', Math.min(idx, 18));
-                card.onclick = () => selectInventoryItem(item.uid);
-
-                card.addEventListener('mousemove', e => {
-                    const rect = card.getBoundingClientRect();
-                    const x = e.clientX - rect.left;
-                    const y = e.clientY - rect.top;
-                    const rx = ((y / rect.height) - 0.5) * -14;
-                    const ry = ((x / rect.width) - 0.5) * 14;
-                    card.style.setProperty('--mx', `${(x / rect.width) * 100}%`);
-                    card.style.setProperty('--my', `${(y / rect.height) * 100}%`);
-                    card.style.transform = `rotateX(${rx}deg) rotateY(${ry}deg) translateY(-3px)`;
-                });
-
-                card.addEventListener('mouseleave', () => {
-                    card.style.transform = '';
-                });
-
-                card.innerHTML = `
-                    <div class="br-card-img">${renderSpriteMarkup(item)}</div>
-                    <div class="br-card-name" title="${item.name}">${item.name}</div>
-                    <div class="br-card-price">${coinBadge(item.price)}</div>
+            grid.innerHTML = list.map((item, idx) => {
+                const isSelected = item.uid === appState.selectedUid;
+                return `
+                    <div class="br-card ${isSelected ? 'selected' : ''}" style="--stagger: ${Math.min(idx, 18)};" onclick="selectInventoryItem('${item.uid}')">
+                        <div class="br-card-img">
+                            ${renderSpriteMarkup(item)}
+                        </div>
+                        <div class="br-card-name">${item.name}</div>
+                        <div class="br-card-price">${coinBadge(item.price)}</div>
+                    </div>
                 `;
-                grid.appendChild(card);
-            });
+            }).join('');
         }
 
         function selectInventoryItem(uid) {
@@ -3074,357 +3410,428 @@
             appState.selectedUid = uid;
             const entry = getSelectedEntry();
             if (entry) {
-                const defaultTarget = findBestTargetByPrice(entry.price, Math.round(entry.price * 1.9));
-                appState.targetBrainrotId = defaultTarget.id;
+                const currentTarget = appState.targetBrainrotId ? findBrainrot(appState.targetBrainrotId) : null;
+                if (!currentTarget || currentTarget.price <= entry.price) {
+                    appState.targetBrainrotId = findBestTargetByPrice(entry.price, Math.round(entry.price * 1.9)).id;
+                }
                 showToast(`Выбран: ${entry.name} (${entry.price}c)`);
             }
             renderInventory();
             syncArenaUI();
         }
 
-        function sellSelectedBrainrot(e) {
-            if (e) e.stopPropagation();
-            if (appState.isSpinning) return;
-            const entry = getSelectedEntry();
-            if (!entry) return;
-
+        function toggleSortMode() {
             audioEngine.playClick();
-            const soldName = entry.name;
-            const gain = entry.price;
-            appState.inventory = appState.inventory.filter(i => i.uid !== entry.uid);
-            appState.selectedUid = appState.inventory.length > 0 ? appState.inventory[0].uid : null;
+            appState.sortDesc = !appState.sortDesc;
+            const btn = document.getElementById('sort-btn');
+            if (btn) btn.textContent = appState.sortDesc ? 'Цена ↓' : 'Цена ↑';
+            renderInventory();
+        }
 
-            if (appState.selectedUid) {
-                const nextEntry = getSelectedEntry();
-                appState.targetBrainrotId = findBestTargetByPrice(nextEntry.price, Math.round(nextEntry.price * 1.9)).id;
+        function sellSelectedBrainrot(event) {
+            if (event) event.stopPropagation();
+            if (appState.isSpinning) return;
+            const idx = appState.inventory.findIndex(item => item.uid === appState.selectedUid);
+            if (idx === -1) return;
+
+            const [sold] = appState.inventory.splice(idx, 1);
+            audioEngine.playClick();
+            setBalance(appState.balance + sold.price);
+            appendConsoleLog(sold.name, `+${sold.price}c`, '[ПРОДАЖА]', 'default');
+            showToast(`Продано: ${sold.name} (+${sold.price}c)`, 'win');
+
+            if (appState.inventory.length > 0) {
+                appState.selectedUid = appState.inventory[0].uid;
+                const next = getSelectedEntry();
+                appState.targetBrainrotId = findBestTargetByPrice(next.price, Math.round(next.price * 1.9)).id;
             } else {
+                appState.selectedUid = null;
                 appState.targetBrainrotId = null;
             }
 
-            setBalance(appState.balance + gain);
-            appendConsoleLog(soldName, `+${gain}c`, '[ПРОДАЖА]', 'default');
-            showToast(`Продано за +${gain}c`, 'win');
             renderInventory();
             syncArenaUI();
+            persistData();
         }
 
-        /* =========================================================
-           7. СИНХРОНИЗАЦИЯ ЗОНЫ АПГРЕЙДА И РЕАКТОРА
-           ========================================================= */
-        function buildReactorTicks() {
-            const container = document.getElementById('reactor-ticks');
-            container.innerHTML = '';
-            const total = 60;
-            for (let i = 0; i < total; i++) {
-                const tick = document.createElement('span');
-                tick.style.transform = `rotate(${i * (360 / total)}deg)`;
-                if (i % 5 === 0) tick.classList.add('major');
-                container.appendChild(tick);
-            }
-        }
+        function handleSellAllClick() {
+            if (appState.isSpinning || appState.inventory.length === 0) return;
+            const btn = document.getElementById('sell-all-btn');
 
-        function updateSectorArc(chancePercent) {
-            const arc = document.getElementById('sector-arc');
-            const radius = 134;
-            const circumference = 2 * Math.PI * radius;
-            const clamped = Math.min(95, Math.max(1, chancePercent));
-            const dashLen = (clamped / 100) * circumference;
-
-            arc.style.strokeDasharray = `${dashLen} ${circumference}`;
-            arc.style.strokeDashoffset = '0';
-        }
-
-        function syncArenaUI() {
-            const entry = getSelectedEntry();
-            const srcPedestal = document.getElementById('source-pedestal');
-            const tgtPedestal = document.getElementById('target-pedestal');
-            const sellBtn = document.getElementById('sell-single-btn');
-            const chooseTgtBtn = document.getElementById('choose-target-btn');
-            const prevBtn = document.getElementById('prev-target-btn');
-            const nextBtn = document.getElementById('next-target-btn');
-            const upgradeBtn = document.getElementById('upgrade-btn');
-            const turboBtn = document.getElementById('turbo-btn');
-
-            turboBtn.classList.toggle('active', appState.turbo);
-
-            if (!entry) {
-                srcPedestal.className = 'pedestal-card';
-                document.getElementById('source-sprite').innerHTML = `<span class="fallback-monogram">?</span>`;
-                document.getElementById('source-name').textContent = 'Не выбран';
-                document.getElementById('source-price').textContent = '—';
-                sellBtn.disabled = true;
-                sellBtn.textContent = 'Продать';
-
-                tgtPedestal.className = 'pedestal-card';
-                document.getElementById('target-sprite').innerHTML = `<span class="fallback-monogram">✦</span>`;
-                document.getElementById('target-name').textContent = 'Ожидание выбора';
-                document.getElementById('target-price').textContent = '—';
-                chooseTgtBtn.disabled = true;
-                prevBtn.disabled = true;
-                nextBtn.disabled = true;
-
-                appState.chance = 50.0;
-                updateSectorArc(50.0);
-                document.getElementById('hub-chance').textContent = '50.0%';
-                document.getElementById('hub-mult').textContent = 'x1.92';
-                document.getElementById('deck-mult-readout').textContent = 'x1.92';
-                document.getElementById('deck-chance-readout').textContent = '50.0%';
-                upgradeBtn.disabled = true;
-                upgradeBtn.innerHTML = `<span>ПРОКАЧАТЬ</span>`;
+            if (!appState.sellAllArmed) {
+                appState.sellAllArmed = true;
+                if (btn) {
+                    btn.classList.add('confirm-state');
+                    btn.textContent = 'Точно?';
+                }
+                clearTimeout(sellAllTimer);
+                sellAllTimer = setTimeout(() => {
+                    appState.sellAllArmed = false;
+                    if (btn) {
+                        btn.classList.remove('confirm-state');
+                        btn.textContent = 'Продать всё';
+                    }
+                }, 2600);
                 return;
             }
 
-            srcPedestal.className = 'pedestal-card source-active';
-            document.getElementById('source-sprite').innerHTML = renderSpriteMarkup(entry);
-            document.getElementById('source-name').textContent = entry.name;
-            document.getElementById('source-price').innerHTML = coinBadge(entry.price);
-            sellBtn.disabled = appState.isSpinning;
-            sellBtn.innerHTML = `Продать за ${coinBadge(entry.price)}`;
-
-            const validTargets = getValidTargets(entry.price);
-            let targetObj = findBrainrot(appState.targetBrainrotId);
-            if (!validTargets.some(t => t.id === targetObj.id)) {
-                targetObj = validTargets[0];
-                appState.targetBrainrotId = targetObj.id;
+            clearTimeout(sellAllTimer);
+            appState.sellAllArmed = false;
+            if (btn) {
+                btn.classList.remove('confirm-state');
+                btn.textContent = 'Продать всё';
             }
 
-            tgtPedestal.className = 'pedestal-card target-active';
-            document.getElementById('target-sprite').innerHTML = renderSpriteMarkup(targetObj);
-            document.getElementById('target-name').textContent = targetObj.name;
-            document.getElementById('target-price').innerHTML = coinBadge(targetObj.price);
-            chooseTgtBtn.disabled = appState.isSpinning;
-            prevBtn.disabled = appState.isSpinning || validTargets.length <= 1;
-            nextBtn.disabled = appState.isSpinning || validTargets.length <= 1;
+            const total = appState.inventory.reduce((sum, item) => sum + item.price, 0);
+            const count = appState.inventory.length;
+            appState.inventory = [];
+            appState.selectedUid = null;
+            appState.targetBrainrotId = null;
 
-            const chance = calcUpgradeChance(entry.price, targetObj.price);
-            const mult = (targetObj.price / entry.price).toFixed(2);
-            appState.chance = chance;
-
-            updateSectorArc(chance);
-            document.getElementById('hub-chance').textContent = `${chance.toFixed(1)}%`;
-            document.getElementById('hub-mult').textContent = `x${mult}`;
-            document.getElementById('deck-mult-readout').textContent = `x${mult}`;
-            document.getElementById('deck-chance-readout').textContent = `${chance.toFixed(1)}%`;
-
-            const slider = document.getElementById('chance-slider');
-            slider.value = Math.round(chance);
-            document.getElementById('slider-val-tag').textContent = `${Math.round(chance)}%`;
-
-            upgradeBtn.disabled = appState.isSpinning;
-            upgradeBtn.innerHTML = `<span>ПРОКАЧАТЬ</span>`;
-        }
-
-        function stepTargetBrainrot(dir) {
-            const entry = getSelectedEntry();
-            if (!entry || appState.isSpinning) return;
-            const list = getValidTargets(entry.price);
-            if (list.length <= 1) return;
-            audioEngine.playClick();
-            const idx = list.findIndex(b => b.id === appState.targetBrainrotId);
-            const nextIdx = (idx + dir + list.length) % list.length;
-            appState.targetBrainrotId = list[nextIdx].id;
-            clearPillActiveStates();
-            syncArenaUI();
-        }
-
-        function clearPillActiveStates() {
-            document.querySelectorAll('.p-opt').forEach(b => b.classList.remove('active'));
-        }
-
-        document.querySelectorAll('.p-opt').forEach(btn => {
-            btn.addEventListener('click', () => {
-                if (appState.isSpinning) return;
-                audioEngine.playClick();
-                clearPillActiveStates();
-                btn.classList.add('active');
-
-                const mode = btn.dataset.mode;
-                const val = parseFloat(btn.dataset.val);
-                const entry = getSelectedEntry();
-                if (!entry) return;
-
-                if (mode === 'mult') {
-                    if (val >= 900) {
-                        appState.targetBrainrotId = MAX_BRAINROT.id;
-                    } else {
-                        const desired = Math.round(entry.price * val);
-                        appState.targetBrainrotId = findBestTargetByPrice(entry.price, desired).id;
-                    }
-                } else if (mode === 'chance') {
-                    const desired = Math.round((entry.price * 100 * RTP_FACTOR) / val);
-                    appState.targetBrainrotId = findBestTargetByPrice(entry.price, desired).id;
-                }
-                syncArenaUI();
-            });
-        });
-
-        function handleSliderInput(rawVal) {
-            const entry = getSelectedEntry();
-            const val = parseInt(rawVal, 10);
-            document.getElementById('slider-val-tag').textContent = `${val}%`;
-            if (!entry || appState.isSpinning) return;
-            clearPillActiveStates();
-            const desiredPrice = Math.round((entry.price * 100 * RTP_FACTOR) / Math.max(1, val));
-            appState.targetBrainrotId = findBestTargetByPrice(entry.price, desiredPrice).id;
-            syncArenaUI();
-        }
-
-        function toggleTurbo() {
-            if (appState.isSpinning) return;
-            audioEngine.playClick();
-            appState.turbo = !appState.turbo;
+            audioEngine.playWin();
+            setBalance(appState.balance + total);
+            appendConsoleLog(`Продажа инвентаря (${count} шт)`, `+${total}c`, '[ПРОДАЖА ВСЁ]', 'default');
+            showToast(`Продано ${count} шт на +${total}c`, 'win');
+            renderInventory();
             syncArenaUI();
             persistData();
         }
 
         /* =========================================================
-           8. ЗАПУСК АПГРЕЙДА
+           6. РЕАКТОР, ПРЕСЕТЫ МНОЖИТЕЛЯ/ШАНСА И СИНХРОНИЗАЦИЯ АРЕНЫ
+           ========================================================= */
+        function buildReactorTicks() {
+            const container = document.getElementById('reactor-ticks');
+            if (!container) return;
+            const totalTicks = 48;
+            let html = '';
+            for (let i = 0; i < totalTicks; i++) {
+                const deg = (360 / totalTicks) * i;
+                const isMajor = i % 4 === 0;
+                html += `<span class="${isMajor ? 'major' : ''}" style="transform: rotate(${deg}deg);"></span>`;
+            }
+            container.innerHTML = html;
+        }
+
+        function clearPillActiveStates() {
+            document.querySelectorAll('.p-opt').forEach(btn => btn.classList.remove('active'));
+        }
+
+        function bindDeckPills() {
+            document.querySelectorAll('.p-opt').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    if (appState.isSpinning) return;
+                    const entry = getSelectedEntry();
+                    if (!entry) {
+                        showToast('Сначала выберите брейнрота в инвентаре', 'lose');
+                        return;
+                    }
+                    audioEngine.playClick();
+                    clearPillActiveStates();
+                    btn.classList.add('active');
+
+                    const mode = btn.dataset.mode;
+                    const val = parseFloat(btn.dataset.val);
+                    if (mode === 'mult') {
+                        const target = val >= 999
+                            ? MAX_BRAINROT
+                            : findBestTargetByPrice(entry.price, Math.round(entry.price * val));
+                        appState.targetBrainrotId = target.id;
+                    } else if (mode === 'chance') {
+                        const target = findBestTargetByChance(entry.price, val);
+                        appState.targetBrainrotId = target.id;
+                    }
+                    syncArenaUI();
+                });
+            });
+        }
+
+        function stepTargetBrainrot(dir) {
+            if (appState.isSpinning) return;
+            const entry = getSelectedEntry();
+            if (!entry) return;
+            const valid = getValidTargets(entry.price);
+            if (valid.length === 0) return;
+
+            audioEngine.playClick();
+            const curIdx = valid.findIndex(b => b.id === appState.targetBrainrotId);
+            const nextIdx = curIdx === -1
+                ? 0
+                : (curIdx + dir + valid.length) % valid.length;
+            appState.targetBrainrotId = valid[nextIdx].id;
+            clearPillActiveStates();
+            syncArenaUI();
+        }
+
+        function handleSliderInput(rawVal) {
+            if (appState.isSpinning) return;
+            const desiredChance = parseFloat(rawVal);
+            const tag = document.getElementById('slider-val-tag');
+            if (tag) tag.textContent = `${desiredChance}%`;
+
+            const entry = getSelectedEntry();
+            if (!entry) return;
+            const best = findBestTargetByChance(entry.price, desiredChance);
+            appState.targetBrainrotId = best.id;
+            clearPillActiveStates();
+            syncArenaUI();
+        }
+
+        function toggleTurbo() {
+            audioEngine.playClick();
+            appState.turbo = !appState.turbo;
+            const btn = document.getElementById('turbo-btn');
+            if (btn) btn.classList.toggle('active', appState.turbo);
+            persistData();
+        }
+
+        function syncArenaUI() {
+            const entry = getSelectedEntry();
+            const sourcePedestal = document.getElementById('source-pedestal');
+            const targetPedestal = document.getElementById('target-pedestal');
+            const sourceSprite = document.getElementById('source-sprite');
+            const sourceName = document.getElementById('source-name');
+            const sourcePrice = document.getElementById('source-price');
+            const sellSingleBtn = document.getElementById('sell-single-btn');
+
+            const targetSprite = document.getElementById('target-sprite');
+            const targetName = document.getElementById('target-name');
+            const targetPrice = document.getElementById('target-price');
+            const chooseTargetBtn = document.getElementById('choose-target-btn');
+            const prevTargetBtn = document.getElementById('prev-target-btn');
+            const nextTargetBtn = document.getElementById('next-target-btn');
+            const upgradeBtn = document.getElementById('upgrade-btn');
+            const turboBtn = document.getElementById('turbo-btn');
+
+            if (turboBtn) turboBtn.classList.toggle('active', appState.turbo);
+
+            if (!entry) {
+                if (sourcePedestal) sourcePedestal.classList.remove('source-active');
+                if (targetPedestal) targetPedestal.classList.remove('target-active');
+                if (sourceSprite) sourceSprite.innerHTML = '<span class="fallback-monogram">?</span>';
+                if (sourceName) sourceName.textContent = 'Не выбран';
+                if (sourcePrice) sourcePrice.textContent = '—';
+                if (sellSingleBtn) sellSingleBtn.disabled = true;
+
+                if (targetSprite) targetSprite.innerHTML = '<span class="fallback-monogram">✦</span>';
+                if (targetName) targetName.textContent = 'Ожидание выбора';
+                if (targetPrice) targetPrice.textContent = '—';
+                if (chooseTargetBtn) chooseTargetBtn.disabled = true;
+                if (prevTargetBtn) prevTargetBtn.disabled = true;
+                if (nextTargetBtn) nextTargetBtn.disabled = true;
+                if (upgradeBtn) upgradeBtn.disabled = true;
+
+                updateReactorSector(50.0, 1.92);
+                return;
+            }
+
+            if (sourcePedestal) sourcePedestal.classList.add('source-active');
+            if (sourceSprite) sourceSprite.innerHTML = renderSpriteMarkup(entry);
+            if (sourceName) sourceName.textContent = entry.name;
+            if (sourcePrice) sourcePrice.innerHTML = coinBadge(entry.price);
+            if (sellSingleBtn) sellSingleBtn.disabled = appState.isSpinning;
+
+            let target = appState.targetBrainrotId ? findBrainrot(appState.targetBrainrotId) : null;
+            if (!target || target.price <= entry.price) {
+                target = findBestTargetByPrice(entry.price, Math.round(entry.price * 1.9));
+                appState.targetBrainrotId = target.id;
+            }
+
+            const isMaxed = entry.price >= MAX_BRAINROT.price;
+            const chance = isMaxed ? 95.0 : calcUpgradeChance(entry.price, target.price);
+            const mult = Number((target.price / entry.price).toFixed(2));
+            appState.chance = chance;
+
+            if (targetPedestal) targetPedestal.classList.add('target-active');
+            if (targetSprite) targetSprite.innerHTML = renderSpriteMarkup(target);
+            if (targetName) targetName.textContent = target.name;
+            if (targetPrice) targetPrice.innerHTML = coinBadge(target.price);
+
+            if (chooseTargetBtn) chooseTargetBtn.disabled = appState.isSpinning || isMaxed;
+            if (prevTargetBtn) prevTargetBtn.disabled = appState.isSpinning || isMaxed;
+            if (nextTargetBtn) nextTargetBtn.disabled = appState.isSpinning || isMaxed;
+            if (upgradeBtn) upgradeBtn.disabled = appState.isSpinning || isMaxed;
+
+            const slider = document.getElementById('chance-slider');
+            const sliderTag = document.getElementById('slider-val-tag');
+            if (slider) slider.value = Math.round(chance);
+            if (sliderTag) sliderTag.textContent = `${Math.round(chance)}%`;
+
+            updateReactorSector(chance, mult);
+        }
+
+        function updateReactorSector(chance, mult) {
+            const arc = document.getElementById('sector-arc');
+            const chanceEl = document.getElementById('hub-chance');
+            const multEl = document.getElementById('hub-mult');
+            const deckMult = document.getElementById('deck-mult-readout');
+            const deckChance = document.getElementById('deck-chance-readout');
+
+            const radius = 134;
+            const circumference = 2 * Math.PI * radius;
+            const clamped = Math.max(1, Math.min(95, chance));
+            const offset = circumference * (1 - clamped / 100);
+
+            if (arc) {
+                arc.style.strokeDasharray = `${circumference}`;
+                arc.style.strokeDashoffset = `${offset}`;
+            }
+            if (chanceEl) chanceEl.textContent = `${clamped.toFixed(1)}%`;
+            if (multEl) multEl.textContent = `x${mult.toFixed(2)}`;
+            if (deckMult) deckMult.textContent = `x${mult.toFixed(2)}`;
+            if (deckChance) deckChance.textContent = `${clamped.toFixed(1)}%`;
+        }
+
+        /* =========================================================
+           7. ЗАПУСК ПРОКРУТКИ КОЛЕСА АПГРЕЙДА
            ========================================================= */
         function launchUpgrade() {
-            const entry = getSelectedEntry();
-            if (!entry || appState.isSpinning) return;
+            if (appState.isSpinning || appState.isCaseOpening) return;
+            const entryIdx = appState.inventory.findIndex(item => item.uid === appState.selectedUid);
+            if (entryIdx === -1) return;
+
+            const entry = appState.inventory[entryIdx];
+            if (entry.price >= MAX_BRAINROT.price) {
+                showToast('Достигнут максимальный уровень брейнрота!', 'win');
+                return;
+            }
+
+            const target = findBrainrot(appState.targetBrainrotId);
+            const winChance = calcUpgradeChance(entry.price, target.price);
+            const isWin = (Math.random() * 100) < winChance;
 
             appState.isSpinning = true;
             audioEngine.setTension(true);
             syncArenaUI();
 
-            const hub = document.getElementById('reactor-hub');
             const chassis = document.getElementById('reactor-chassis');
+            const hub = document.getElementById('reactor-hub');
             const kicker = document.getElementById('hub-kicker');
             const rotor = document.getElementById('rotor-arm');
-            const shockwave = document.getElementById('shockwave-ring');
-            const shockwave2 = document.getElementById('shockwave-ring-2');
 
-            hub.classList.remove('win-glow', 'lose-glow');
-            chassis.classList.add('is-spinning');
-            shockwave.className = 'shockwave-ring';
-            shockwave2.className = 'shockwave-ring second';
-            kicker.textContent = 'КРУТИМ...';
-            showToast('Колесо запущено...');
+            if (chassis) chassis.classList.add('is-spinning');
+            if (hub) hub.classList.remove('win-glow', 'lose-glow');
+            if (kicker) kicker.textContent = 'ПРОКРУТКА...';
+            showToast(`Апгрейд: ${entry.name} → ${target.name} (${winChance}%)`);
 
-            const roll = Math.random() * 100;
-            const isWin = roll < appState.chance;
-
-            const sectorDeg = (appState.chance / 100) * 360;
+            const winArcDeg = (winChance / 100) * 360;
             let landingDeg;
             if (isWin) {
-                const pad = Math.min(3, sectorDeg * 0.18);
-                landingDeg = (pad + Math.random() * Math.max(0.5, sectorDeg - pad * 2)) % 360;
+                const margin = Math.min(2.5, winArcDeg * 0.14);
+                landingDeg = margin + Math.random() * Math.max(0.5, winArcDeg - margin * 2);
             } else {
-                const loseSpan = 360 - sectorDeg;
-                const pad = Math.min(4, loseSpan * 0.12);
-                const offset = pad + Math.random() * Math.max(1, loseSpan - pad * 2);
-                landingDeg = (sectorDeg + offset) % 360;
+                const loseSpan = 360 - winArcDeg;
+                const margin = Math.min(3.5, loseSpan * 0.12);
+                landingDeg = winArcDeg + margin + Math.random() * Math.max(1, loseSpan - margin * 2);
             }
 
-            const spins = appState.turbo ? 2 : 6;
-            const curNorm = ((appState.currentAngle % 360) + 360) % 360;
-            let delta = landingDeg - curNorm;
-            if (delta < 0) delta += 360;
-
-            const startAngle = appState.currentAngle;
-            const targetAngle = startAngle + spins * 360 + delta;
-            const duration = appState.turbo ? 460 : 2700;
+            const fullSpins = appState.turbo ? 2 : 6;
+            const startAngle = appState.currentAngle % 360;
+            const deltaDeg = fullSpins * 360 + ((landingDeg - startAngle + 360) % 360);
+            const endAngle = appState.currentAngle + deltaDeg;
+            const duration = appState.turbo ? 620 : 3400;
             const startTime = performance.now();
-            let lastTickBucket = Math.floor(startAngle / 15);
+            let lastTickStep = Math.floor(appState.currentAngle / 15);
 
             function animateRotor(now) {
-                const elapsed = now - startTime;
-                const t = Math.min(1, elapsed / duration);
-                const ease = 1 - Math.pow(1 - t, 5);
-                const angle = startAngle + (targetAngle - startAngle) * ease;
-                appState.currentAngle = angle;
-                rotor.style.transform = `rotate(${angle}deg)`;
+                const t = Math.min(1, (now - startTime) / duration);
+                const eased = 1 - Math.pow(1 - t, 4.1);
+                const current = appState.currentAngle + deltaDeg * eased;
 
-                const bucket = Math.floor(angle / 15);
-                if (bucket !== lastTickBucket) {
-                    lastTickBucket = bucket;
-                    audioEngine.playTick(1 - t * 0.65);
+                if (rotor) {
+                    rotor.style.transform = `rotate(${current}deg)`;
+                }
+
+                const tickStep = Math.floor(current / 15);
+                if (tickStep !== lastTickStep) {
+                    lastTickStep = tickStep;
+                    audioEngine.playTick(0.35 + (1 - t) * 0.55);
                 }
 
                 if (t < 1) {
                     requestAnimationFrame(animateRotor);
                 } else {
-                    finishUpgradeRoll(isWin, entry);
+                    appState.currentAngle = endAngle % 360;
+                    finishUpgradeSpin(entry, target, isWin);
                 }
             }
 
             requestAnimationFrame(animateRotor);
         }
 
-        function finishUpgradeRoll(isWin, entry) {
+        function finishUpgradeSpin(oldEntry, targetBrainrot, isWin) {
             appState.isSpinning = false;
             audioEngine.setTension(false);
 
-            const hub = document.getElementById('reactor-hub');
-            const chassis = document.getElementById('reactor-chassis');
             const arena = document.getElementById('arena-panel');
+            const chassis = document.getElementById('reactor-chassis');
+            const hub = document.getElementById('reactor-hub');
             const kicker = document.getElementById('hub-kicker');
-            const shockwave = document.getElementById('shockwave-ring');
-            const shockwave2 = document.getElementById('shockwave-ring-2');
-            chassis.classList.remove('is-spinning');
+            const sw1 = document.getElementById('shockwave-ring');
+            const sw2 = document.getElementById('shockwave-ring-2');
 
-            const reactorRect = document.querySelector('.reactor-wrap').getBoundingClientRect();
-            const cx = reactorRect.left + reactorRect.width / 2;
-            const cy = reactorRect.top + reactorRect.height / 2;
+            if (chassis) chassis.classList.remove('is-spinning');
+
+            const idx = appState.inventory.findIndex(item => item.uid === oldEntry.uid);
+            if (idx !== -1) {
+                appState.inventory.splice(idx, 1);
+            }
+
+            const rect = chassis ? chassis.getBoundingClientRect() : null;
+            const cx = rect ? rect.left + rect.width / 2 : window.innerWidth / 2;
+            const cy = rect ? rect.top + rect.height / 2 : window.innerHeight / 2;
 
             if (isWin) {
-                const wonBrainrot = findBrainrot(appState.targetBrainrotId);
-                const isMaxDuplicate = entry.price >= MAX_BRAINROT.price && wonBrainrot.id === MAX_BRAINROT.id;
+                const upgraded = makeInventoryItem(targetBrainrot);
+                appState.inventory.unshift(upgraded);
+                appState.selectedUid = upgraded.uid;
+                appState.targetBrainrotId = findBestTargetByPrice(upgraded.price, Math.round(upgraded.price * 1.9)).id;
 
                 audioEngine.playWin();
-                hub.classList.add('win-glow');
-                arena.classList.add('flash-win');
-                setTimeout(() => arena.classList.remove('flash-win'), 850);
-                kicker.textContent = 'УСПЕХ!';
-                shockwave.classList.add('burst-win');
-                shockwave2.classList.add('burst-win');
-
+                if (hub) hub.classList.add('win-glow');
+                if (kicker) kicker.textContent = 'УСПЕШНО!';
+                if (arena) {
+                    arena.classList.remove('flash-win', 'flash-lose');
+                    void arena.offsetWidth;
+                    arena.classList.add('flash-win');
+                }
+                if (sw1 && sw2) {
+                    sw1.className = 'shockwave-ring burst-win';
+                    sw2.className = 'shockwave-ring second burst-win';
+                }
                 if (particleField) {
-                    particleField.spawnExplosion(cx, cy, '#00f5d4', 85);
+                    particleField.spawnExplosion(cx, cy, '#7be828', 85);
                 }
-
-                if (isMaxDuplicate && appState.inventory.length < MAX_INV) {
-                    const copy = makeInventoryItem(wonBrainrot);
-                    appState.inventory.unshift(copy);
-                    appState.selectedUid = copy.uid;
-                    showToast(`ДЖЕКПОТ! Вы получили второго ${wonBrainrot.name} (${wonBrainrot.price}c)!`, 'win');
-                } else {
-                    entry.brainrotId = wonBrainrot.id;
-                    entry.name = wonBrainrot.name;
-                    entry.price = wonBrainrot.price;
-                    entry.img = wonBrainrot.img;
-                    showToast(`УСПЕХ! Получен ${wonBrainrot.name} (${wonBrainrot.price}c)!`, 'win');
-                }
-
-                appendConsoleLog(wonBrainrot.name, `${wonBrainrot.price}c`, '[АПГРЕЙД УСПЕХ]', 'default');
-                appState.targetBrainrotId = findBestTargetByPrice(entry.price, Math.round(entry.price * 1.8)).id;
+                appendConsoleLog(targetBrainrot.name, `${targetBrainrot.price}c`, '[АПГРЕЙД WIN]', 'default');
+                showToast(`Победа! Получен ${targetBrainrot.name} (${targetBrainrot.price}c)`, 'win');
             } else {
-                const lostName = entry.name;
-                const lostPrice = entry.price;
-
                 audioEngine.playLose();
-                hub.classList.add('lose-glow');
-                arena.classList.add('flash-lose');
-                setTimeout(() => arena.classList.remove('flash-lose'), 850);
-                shockwave.classList.add('burst-lose');
-                shockwave2.classList.add('burst-lose');
-                kicker.textContent = 'СГОРЕЛО';
-                showToast(`${lostName} (${lostPrice}c) сгорел`, 'lose');
-                appendConsoleLog(lostName, `${lostPrice}c`, '[СГОРЕЛО]', 'lose');
+                if (hub) hub.classList.add('lose-glow');
+                if (kicker) kicker.textContent = 'НЕУДАЧА';
+                if (arena) {
+                    arena.classList.remove('flash-win', 'flash-lose', 'shake');
+                    void arena.offsetWidth;
+                    arena.classList.add('flash-lose', 'shake');
+                }
+                if (sw1 && sw2) {
+                    sw1.className = 'shockwave-ring burst-lose';
+                    sw2.className = 'shockwave-ring second burst-lose';
+                }
+                if (particleField) {
+                    particleField.spawnExplosion(cx, cy, '#ff3b6b', 65);
+                }
 
-                arena.classList.add('shake');
-                setTimeout(() => arena.classList.remove('shake'), 500);
-                if (particleField) particleField.spawnExplosion(cx, cy, '#ff4d6d', 65);
-
-                appState.inventory = appState.inventory.filter(i => i.uid !== entry.uid);
-                appState.selectedUid = appState.inventory.length > 0 ? appState.inventory[0].uid : null;
-                if (appState.selectedUid) {
-                    const nextSrc = getSelectedEntry();
-                    appState.targetBrainrotId = findBestTargetByPrice(nextSrc.price, Math.round(nextSrc.price * 1.8)).id;
+                if (appState.inventory.length > 0) {
+                    appState.selectedUid = appState.inventory[0].uid;
+                    const next = getSelectedEntry();
+                    appState.targetBrainrotId = findBestTargetByPrice(next.price, Math.round(next.price * 1.9)).id;
                 } else {
+                    appState.selectedUid = null;
                     appState.targetBrainrotId = null;
                 }
+
+                appendConsoleLog(`${oldEntry.name} → ${targetBrainrot.name}`, `${oldEntry.price}c`, '[АПГРЕЙД LOSE]', 'lose');
+                showToast(`Сгорел ${oldEntry.name} (${oldEntry.price}c)`, 'lose');
             }
 
             renderInventory();
@@ -3433,7 +3840,361 @@
         }
 
         /* =========================================================
-           9. МОДАЛЬНЫЕ ОКНА (ВЫБОР ЦЕЛИ / АДМИН-ПАНЕЛЬ)
+           8. КЕЙСЫ: СЦЕНА ОТКРЫТИЯ С ЛЕНТОЙ, ОКУП 41%, МИН. ДРОП 75%
+           ========================================================= */
+        function renderCasesShowcase() {
+            const grid = document.getElementById('cases-showcase-grid');
+            if (!grid) return;
+
+            grid.innerHTML = AERO_CASES.map((c, idx) => {
+                if (c.locked) {
+                    return `
+                        <article class="case-tile locked-case" style="--stagger: ${idx};" onclick="showToast('Этот кейс скоро станет доступен!', 'normal')">
+                            <div class="case-art-box">
+                                <img src="${c.img}" alt="${c.name}" loading="lazy" onerror="this.outerHTML='<span class=\\'fallback-monogram\\' style=\\'font-size:26px;\\'>CASE</span>'">
+                            </div>
+                            <div class="case-tile-title">${c.name}</div>
+                            <div class="case-tile-max">
+                                <span>Скоро</span>
+                            </div>
+                            <div class="case-price-pill">
+                                <img src="${COIN_IMG_URL}" alt="" onerror="this.style.display='none'">
+                                <span>${c.price.toLocaleString('ru-RU')}</span>
+                            </div>
+                        </article>
+                    `;
+                }
+
+                const poolItems = c.pool.map(id => findBrainrot(id));
+                const maxDrop = poolItems.reduce((best, cur) => cur.price > best.price ? cur : best, poolItems[0]);
+
+                return `
+                    <article class="case-tile ${c.strip === 'gold' ? 'gold-strip' : ''}" style="--stagger: ${idx};" onclick="openCaseScene('${c.id}')">
+                        <div class="case-art-box">
+                            <img src="${c.img}" alt="${c.name}" loading="lazy" onerror="this.outerHTML='<span class=\\'fallback-monogram\\' style=\\'font-size:26px;\\'>CASE</span>'">
+                        </div>
+                        <div class="case-tile-title">${c.name}</div>
+                        <div class="case-tile-max">
+                            <img src="${maxDrop.img}" alt="" onerror="this.style.display='none'">
+                            <span>до ${maxDrop.price.toLocaleString('ru-RU')}</span>
+                        </div>
+                        <div class="case-price-pill">
+                            <img src="${COIN_IMG_URL}" alt="" onerror="this.style.display='none'">
+                            <span>${c.price.toLocaleString('ru-RU')}</span>
+                        </div>
+                    </article>
+                `;
+            }).join('');
+        }
+
+        function calcCaseWeights(caseObj) {
+            const minAllowedPrice = Math.ceil(caseObj.price * 0.75);
+            const filtered = caseObj.pool
+                .map(id => findBrainrot(id))
+                .filter(b => b.price >= minAllowedPrice);
+            const items = filtered.length > 0 ? filtered : caseObj.pool.map(id => findBrainrot(id));
+            const lossItems = items.filter(b => b.price < caseObj.price);
+            const profitItems = items.filter(b => b.price >= caseObj.price);
+
+            if (lossItems.length === 0 || profitItems.length === 0) {
+                const eq = 100 / Math.max(1, items.length);
+                return items.map(item => ({ item, chance: eq }));
+            }
+
+            const lossRaw = lossItems.map(b => 1 / Math.pow(b.price, 0.75));
+            const lossSum = lossRaw.reduce((a, b) => a + b, 0);
+
+            const profitRaw = profitItems.map(b => 1 / Math.pow(b.price, 1.35));
+            const profitSum = profitRaw.reduce((a, b) => a + b, 0);
+
+            const lossShare = (1 - CASE_PROFIT_CHANCE) * 100;
+            const profitShare = CASE_PROFIT_CHANCE * 100;
+
+            return items.map(item => {
+                if (item.price < caseObj.price) {
+                    const idx = lossItems.indexOf(item);
+                    return { item, chance: (lossRaw[idx] / lossSum) * lossShare };
+                } else {
+                    const idx = profitItems.indexOf(item);
+                    return { item, chance: (profitRaw[idx] / profitSum) * profitShare };
+                }
+            });
+        }
+
+        function pickWeightedCaseDrop(weightedList) {
+            const total = weightedList.reduce((s, entry) => s + entry.chance, 0);
+            let r = Math.random() * total;
+            for (const entry of weightedList) {
+                if (r < entry.chance) return entry.item;
+                r -= entry.chance;
+            }
+            return weightedList[0].item;
+        }
+
+        function openCaseScene(caseId) {
+            if (appState.isSpinning || appState.isCaseOpening) return;
+            const caseObj = AERO_CASES.find(c => c.id === caseId);
+            if (!caseObj || caseObj.locked) return;
+
+            audioEngine.playClick();
+            appState.activeCaseId = caseObj.id;
+
+            const grid = document.getElementById('cases-showcase-grid');
+            const view = document.getElementById('case-opener-view');
+            if (grid) grid.style.display = 'none';
+            if (view) {
+                view.classList.add('active');
+                renderCaseOpenerView();
+            }
+        }
+
+        function closeCaseScene() {
+            if (appState.isCaseOpening) return;
+            audioEngine.playClick();
+            appState.activeCaseId = null;
+
+            const grid = document.getElementById('cases-showcase-grid');
+            const view = document.getElementById('case-opener-view');
+            if (view) view.classList.remove('active');
+            if (grid) grid.style.display = 'grid';
+        }
+
+        function setCaseFastMode(isFast) {
+            if (appState.isCaseOpening) return;
+            audioEngine.playClick();
+            appState.caseFastMode = isFast;
+            renderCaseOpenerView();
+        }
+
+        function setCaseMultiplier(mult) {
+            if (appState.isCaseOpening) return;
+            audioEngine.playClick();
+            appState.caseMultiplier = mult;
+            renderCaseOpenerView();
+        }
+
+        function renderCaseOpenerView() {
+            const view = document.getElementById('case-opener-view');
+            const caseObj = AERO_CASES.find(c => c.id === appState.activeCaseId);
+            if (!view || !caseObj) return;
+
+            const weighted = calcCaseWeights(caseObj);
+            const totalCost = caseObj.price * appState.caseMultiplier;
+            const bgItems = Array.from({ length: 7 }, (_, i) => weighted[i % weighted.length].item);
+
+            const lanesHtml = Array.from({ length: appState.caseMultiplier }, (_, laneIdx) => {
+                const stripItems = Array.from({ length: 16 }, (_, i) => weighted[(i + laneIdx * 3) % weighted.length].item);
+                return `
+                    <div class="opener-roulette-box" id="opener-viewport-${laneIdx}">
+                        <div class="roulette-pointer"></div>
+                        <div class="roulette-strip" id="opener-strip-${laneIdx}">
+                            ${stripItems.map(b => `
+                                <div class="opener-cell-card ${b.price >= caseObj.price ? 'is-profit' : ''}">
+                                    ${renderSpriteMarkup(b)}
+                                    <div class="opener-cell-label">${b.name}</div>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            view.innerHTML = `
+                <div class="opener-top-bar">
+                    <button class="opener-back-btn" onclick="closeCaseScene()">
+                        <span>‹ Назад</span>
+                    </button>
+                    <div style="font-size:12px; font-weight:800; color:#2b618c;">
+                        Шанс окупа: <span style="color:#0077b6; font-family:'JetBrains Mono',monospace;">41%</span>
+                    </div>
+                </div>
+
+                <div class="opener-hero-stage">
+                    <div class="opener-backdrop-parade">
+                        ${bgItems.map((b, i) => `
+                            <img src="${b.img}" alt="" class="backdrop-br-ghost ${i === 3 ? 'big-center' : ''}" style="--g-idx:${i};" onerror="this.style.display='none'">
+                        `).join('')}
+                    </div>
+
+                    <div class="opener-case-art">
+                        <img src="${caseObj.img}" alt="${caseObj.name}">
+                    </div>
+                    <div class="opener-case-title">${caseObj.name}</div>
+                </div>
+
+                <div class="opener-multi-lanes">
+                    ${lanesHtml}
+                </div>
+
+                <div class="opener-mode-bar">
+                    <button class="opener-mode-btn ${!appState.caseFastMode ? 'active' : ''}" onclick="setCaseFastMode(false)">
+                        <span>🕒 ОБЫЧНОЕ</span>
+                    </button>
+                    <button class="opener-mode-btn ${appState.caseFastMode ? 'active' : ''}" onclick="setCaseFastMode(true)">
+                        <span>⚡ БЫСТРОЕ</span>
+                    </button>
+                </div>
+
+                <div class="opener-qty-bar">
+                    ${[1, 2, 3, 5, 10].map(q => `
+                        <button class="opener-qty-btn ${appState.caseMultiplier === q ? 'active' : ''}" onclick="setCaseMultiplier(${q})">${q}X</button>
+                    `).join('')}
+                </div>
+
+                <button class="opener-open-cta" id="opener-launch-btn" onclick="launchCaseMultiRoll()">
+                    <span>ОТКРЫТЬ ЗА ${totalCost.toLocaleString('ru-RU')}</span>
+                    <img src="${COIN_IMG_URL}" alt="" onerror="this.style.display='none'">
+                </button>
+
+                <div style="margin-top: 8px; z-index: 4;">
+                    <div style="font-size:12px; font-weight:800; color:#2b618c; text-transform:uppercase; letter-spacing:0.06em; margin-bottom:10px;">
+                        Содержимое кейса (${weighted.length})
+                    </div>
+                    <div class="catalog-grid">
+                        ${weighted.map(({ item, chance }) => `
+                            <div class="cat-card" style="${item.price >= caseObj.price ? 'border-color: #ffae00;' : ''}">
+                                ${renderSpriteMarkup(item)}
+                                <div style="font-size:12px; font-weight:800; color:#083358; line-height:1.2;">${item.name}</div>
+                                <div style="font-family:'JetBrains Mono',monospace; font-size:13px; font-weight:800; color:#d97706; display:flex; align-items:center; justify-content:center;">${coinBadge(item.price)}</div>
+                                <div style="font-family:'JetBrains Mono',monospace; font-size:11px; font-weight:800; color:#0077b6;">${chance.toFixed(1)}%</div>
+                            </div>
+                        `).join('')}
+                    </div>
+                </div>
+            `;
+        }
+
+        function launchCaseMultiRoll() {
+            if (appState.isCaseOpening || appState.isSpinning) return;
+            const caseObj = AERO_CASES.find(c => c.id === appState.activeCaseId);
+            if (!caseObj || caseObj.locked) return;
+
+            const qty = appState.caseMultiplier;
+            const totalCost = caseObj.price * qty;
+
+            if (appState.balance < totalCost) {
+                audioEngine.playLose();
+                showToast(`Недостаточно монет (нужно ${totalCost}c)`, 'lose');
+                return;
+            }
+
+            if (appState.inventory.length + qty > MAX_INV) {
+                audioEngine.playLose();
+                showToast(`Недостаточно места в инвентаре (нужно ${qty} слотов)!`, 'lose');
+                return;
+            }
+
+            appState.isCaseOpening = true;
+            audioEngine.setTension(true);
+            setBalance(appState.balance - totalCost);
+
+            const launchBtn = document.getElementById('opener-launch-btn');
+            if (launchBtn) {
+                launchBtn.disabled = true;
+                launchBtn.innerHTML = `<span>ОТКРЫВАЕМ...</span>`;
+            }
+
+            const weighted = calcCaseWeights(caseObj);
+            const wonItems = Array.from({ length: qty }, () => pickWeightedCaseDrop(weighted));
+            const totalCells = 48;
+            const winIndex = 40;
+            const cellStep = 138;
+
+            const laneTargets = wonItems.map((wonItem, laneIdx) => {
+                const strip = document.getElementById(`opener-strip-${laneIdx}`);
+                const viewport = document.getElementById(`opener-viewport-${laneIdx}`);
+                const cells = [];
+                for (let i = 0; i < totalCells; i++) {
+                    cells.push(i === winIndex ? wonItem : pickWeightedCaseDrop(weighted));
+                }
+                if (strip) {
+                    strip.style.transform = 'translateX(0px)';
+                    strip.innerHTML = cells.map(b => `
+                        <div class="opener-cell-card ${b.price >= caseObj.price ? 'is-profit' : ''}">
+                            ${renderSpriteMarkup(b)}
+                            <div class="opener-cell-label">${b.name}</div>
+                        </div>
+                    `).join('');
+                }
+                const vpCenter = viewport ? viewport.clientWidth / 2 : 400;
+                const jitter = (Math.random() - 0.5) * 64;
+                return (12 + winIndex * cellStep + 64) - vpCenter + jitter;
+            });
+
+            const duration = appState.caseFastMode ? 650 : 3500;
+            const startTime = performance.now();
+            let lastBucket = 0;
+
+            function stepMultiRoulette(now) {
+                const t = Math.min(1, (now - startTime) / duration);
+                const ease = 1 - Math.pow(1 - t, 4.2);
+
+                laneTargets.forEach((targetX, laneIdx) => {
+                    const strip = document.getElementById(`opener-strip-${laneIdx}`);
+                    if (strip) {
+                        strip.style.transform = `translateX(${-(targetX * ease)}px)`;
+                    }
+                });
+
+                const bucket = Math.floor((laneTargets[0] * ease) / cellStep);
+                if (bucket !== lastBucket) {
+                    lastBucket = bucket;
+                    audioEngine.playTick(0.4 + (1 - t) * 0.48);
+                }
+
+                if (t < 1) {
+                    requestAnimationFrame(stepMultiRoulette);
+                } else {
+                    finishCaseMultiRoll(caseObj, wonItems);
+                }
+            }
+
+            requestAnimationFrame(stepMultiRoulette);
+        }
+
+        function finishCaseMultiRoll(caseObj, wonItems) {
+            appState.isCaseOpening = false;
+            audioEngine.setTension(false);
+            audioEngine.playWin();
+
+            let lastCreated = null;
+            wonItems.forEach(item => {
+                lastCreated = makeInventoryItem(item);
+                appState.inventory.unshift(lastCreated);
+                appendConsoleLog(item.name, `${item.price}c`, `[КЕЙС: ${caseObj.name}]`, 'default');
+            });
+
+            if (lastCreated) {
+                appState.selectedUid = lastCreated.uid;
+                appState.targetBrainrotId = findBestTargetByPrice(lastCreated.price, Math.round(lastCreated.price * 1.9)).id;
+            }
+
+            const totalWonVal = wonItems.reduce((s, b) => s + b.price, 0);
+            const msg = wonItems.length === 1
+                ? `Выпал ${wonItems[0].name} (${wonItems[0].price}c)!`
+                : `Открыто x${wonItems.length}: общий дроп на ${totalWonVal}c!`;
+            showToast(msg, 'win');
+
+            const vp = document.getElementById('opener-viewport-0');
+            if (vp && particleField) {
+                const r = vp.getBoundingClientRect();
+                particleField.spawnExplosion(r.left + r.width / 2, r.top + r.height / 2, '#7be828', 80);
+            }
+
+            const launchBtn = document.getElementById('opener-launch-btn');
+            if (launchBtn) {
+                const totalCost = caseObj.price * appState.caseMultiplier;
+                launchBtn.disabled = false;
+                launchBtn.innerHTML = `<span>ОТКРЫТЬ ЗА ${totalCost.toLocaleString('ru-RU')}</span><img src="${COIN_IMG_URL}" alt="" onerror="this.style.display='none'">`;
+            }
+
+            renderInventory();
+            syncArenaUI();
+            persistData();
+        }
+
+        /* =========================================================
+           9. МОДАЛЬНЫЕ ОКНА (ВЫБОР ЦЕЛИ / АДМИН)
            ========================================================= */
         function openModal(tab) {
             if (tab === 'admin' && !appState.isAdmin) {
@@ -3464,7 +4225,7 @@
         function renderTargetModal(container) {
             const entry = getSelectedEntry();
             if (!entry) {
-                container.innerHTML = `<div style="text-align:center; padding: 30px; color: var(--text-muted);">Сначала выберите брейнрота в инвентаре</div>`;
+                container.innerHTML = `<div style="text-align:center; padding: 30px; color: #2b618c;">Сначала выберите брейнрота в инвентаре</div>`;
                 return;
             }
             const validTargets = getValidTargets(entry.price);
@@ -3476,9 +4237,9 @@
                         return `
                             <div class="cat-card">
                                 ${renderSpriteMarkup(b)}
-                                <div style="font-size: 12px; font-weight: 800; color: #fff; line-height: 1.2;">${b.name}</div>
-                                <div style="font-family: 'JetBrains Mono', monospace; font-size: 13px; font-weight: 800; color: var(--aero-gold); display:flex; align-items:center; justify-content:center;">${coinBadge(b.price)}</div>
-                                <div style="font-family: 'JetBrains Mono', monospace; font-size: 11px; font-weight: 700; color: var(--aero-cyan);">Шанс ${chance}% (x${mult})</div>
+                                <div style="font-size: 12px; font-weight: 800; color: #083358; line-height: 1.2;">${b.name}</div>
+                                <div style="font-family: 'JetBrains Mono', monospace; font-size: 13px; font-weight: 800; color: #d97706; display:flex; align-items:center; justify-content:center;">${coinBadge(b.price)}</div>
+                                <div style="font-family: 'JetBrains Mono', monospace; font-size: 11px; font-weight: 800; color: #0077b6;">Шанс ${chance}% (x${mult})</div>
                                 <button class="cat-action-btn" onclick="pickTargetFromModal('${b.id}')">Выбрать цель</button>
                             </div>
                         `;
@@ -3525,8 +4286,8 @@
                 contentHtml = `
                     <div class="admin-section">
                         <div class="admin-section-title">Управление балансом монет</div>
-                        <div style="font-size: 13px; color: var(--text-muted);">
-                            Текущий баланс: <strong style="color: var(--aero-gold); font-family: 'JetBrains Mono', monospace;">${Math.round(appState.balance)}c</strong>
+                        <div style="font-size: 13px; color: #2b618c;">
+                            Текущий баланс: <strong style="color: #d97706; font-family: 'JetBrains Mono', monospace;">${Math.round(appState.balance)}c</strong>
                         </div>
                         <div class="admin-balance-row">
                             <button class="admin-preset-btn" onclick="adminAddBalance(100)">+100c</button>
@@ -3538,7 +4299,7 @@
                             <input type="number" class="admin-input" id="admin-bal-input" placeholder="Сумма монет..." value="1000">
                             <button class="admin-preset-btn" onclick="adminApplyCustomBalance('add')">Выдать (+)</button>
                             <button class="admin-preset-btn" onclick="adminApplyCustomBalance('set')">Установить (=)</button>
-                            <button class="admin-preset-btn" style="border-color: rgba(255,77,109,0.5); color: #ff8fa3;" onclick="adminSetZeroBalance()">Обнулить</button>
+                            <button class="admin-preset-btn" style="background: linear-gradient(180deg, #ff758f 0%, #e01e5a 100%);" onclick="adminSetZeroBalance()">Обнулить</button>
                         </div>
                     </div>
                 `;
@@ -3608,8 +4369,8 @@
                 .map(b => `
                     <div class="admin-item-card">
                         ${renderSpriteMarkup(b)}
-                        <div style="font-size: 11px; font-weight: 800; color: #fff; line-height: 1.2;">${b.name}</div>
-                        <div style="font-family: 'JetBrains Mono', monospace; font-size: 11px; font-weight: 800; color: var(--aero-gold);">${b.price}c</div>
+                        <div style="font-size: 11px; font-weight: 800; color: #083358; line-height: 1.2;">${b.name}</div>
+                        <div style="font-family: 'JetBrains Mono', monospace; font-size: 11px; font-weight: 800; color: #d97706;">${b.price}c</div>
                         <div class="admin-give-btns">
                             <button class="admin-give-btn" onclick="adminGiveBrainrot('${b.id}', 1)">+1 шт</button>
                             <button class="admin-give-btn" onclick="adminGiveBrainrot('${b.id}', 5)">+5 шт</button>
@@ -3698,9 +4459,30 @@
         /* =========================================================
            11. ИНИЦИАЛИЗАЦИЯ ПРИ ЗАГРУЗКЕ
            ========================================================= */
+        function switchMainSection(section) {
+            if (appState.isSpinning || appState.isCaseOpening) return;
+            audioEngine.playClick();
+
+            const casesBtn = document.getElementById('tab-btn-cases');
+            const upgraderBtn = document.getElementById('tab-btn-upgrader');
+            const casesView = document.getElementById('section-cases');
+            const upgraderView = document.getElementById('section-upgrader');
+
+            const isCases = section === 'cases';
+            casesBtn.classList.toggle('active', isCases);
+            upgraderBtn.classList.toggle('active', !isCases);
+            casesView.classList.toggle('active', isCases);
+            upgraderView.style.display = isCases ? 'none' : 'grid';
+
+            if (isCases && appState.activeCaseId) {
+                closeCaseScene();
+            }
+        }
+
         window.addEventListener('DOMContentLoaded', async () => {
             particleField = new AeroParticleField(document.getElementById('aero-canvas'));
             buildReactorTicks();
+            bindDeckPills();
             detectTelegramUser();
             restoreData();
 
@@ -3726,6 +4508,7 @@
             }
 
             document.getElementById('balance-display').textContent = Math.round(appState.balance);
+            renderCasesShowcase();
             renderInventory();
             syncArenaUI();
         });
