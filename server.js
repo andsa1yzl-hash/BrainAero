@@ -11,6 +11,7 @@ const PORT = process.env.PORT || 3000;
 const BOT_TOKEN = process.env.BOT_TOKEN || '';
 const WEBAPP_URL = process.env.WEBAPP_URL || `http://localhost:${PORT}`;
 const ADMIN_USERNAME = 'Saintezz7';
+const ADMIN_CHAT_ID = process.env.ADMIN_CHAT_ID || ''; // chat_id админа для уведомлений
 const DB_FILE = path.join(__dirname, 'database.json');
 const BANNER_URL = 'https://raw.githubusercontent.com/andsa1yzl-hash/BrainAero/main/banner.png';
 
@@ -21,12 +22,15 @@ app.use(express.static(__dirname));
 function loadDB() {
     try {
         if (fs.existsSync(DB_FILE)) {
-            return JSON.parse(fs.readFileSync(DB_FILE, 'utf8'));
+            const db = JSON.parse(fs.readFileSync(DB_FILE, 'utf8'));
+            if (!db.users) db.users = {};
+            if (!db.botUsers) db.botUsers = {}; // уникальные пользователи бота
+            return db;
         }
     } catch (e) {
         console.error('Ошибка чтения database.json:', e);
     }
-    return { users: {} };
+    return { users: {}, botUsers: {} };
 }
 
 function saveDB(db) {
@@ -84,6 +88,36 @@ function isAdminUser(username) {
     return username.toLowerCase() === ADMIN_USERNAME.toLowerCase();
 }
 
+// --- Отправка сообщения в Telegram ---
+async function sendTelegramMessage(chatId, text, extra = {}) {
+    if (!BOT_TOKEN || !chatId) return;
+    try {
+        await fetch(`https://api.telegram.org/bot${BOT_TOKEN}/sendMessage`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                chat_id: chatId,
+                text,
+                ...extra
+            })
+        });
+    } catch (e) {
+        console.error('Ошибка sendMessage:', e);
+    }
+}
+
+// --- Найти chat_id админа по username среди известных пользователей ---
+function findAdminChatId(db) {
+    if (ADMIN_CHAT_ID) return ADMIN_CHAT_ID;
+    for (const key of Object.keys(db.botUsers)) {
+        const u = db.botUsers[key];
+        if (u && u.username && u.username.toLowerCase() === ADMIN_USERNAME.toLowerCase()) {
+            return u.chatId;
+        }
+    }
+    return null;
+}
+
 // --- API получения состояния игрока ---
 app.get('/api/state', (req, res) => {
     const username = resolveUsername(req);
@@ -138,7 +172,7 @@ app.post('/api/sync', (req, res) => {
     res.json({ ok: true, isAdmin: isAdminUser(username) });
 });
 
-// --- Webhook для Telegram-бота (открытие Mini App кнопкой + баннер) ---
+// --- Webhook для Telegram-бота ---
 app.post('/telegram/webhook', async (req, res) => {
     res.sendStatus(200);
     if (!BOT_TOKEN) return;
@@ -149,10 +183,51 @@ app.post('/telegram/webhook', async (req, res) => {
 
     const chatId = message.chat.id;
     const text = message.text || '';
+    const from = message.from || {};
+    const tgUsername = from.username || '';
+    const displayName = tgUsername ? `@${tgUsername}` : (from.first_name || 'без_username');
+
+    // Фиксируем chat_id любого, кто пишет боту (пригодится для поиска админа)
+    const dbPre = loadDB();
+    if (tgUsername) {
+        const key = tgUsername.toLowerCase();
+        if (!dbPre.botUsers[key]) dbPre.botUsers[key] = { username: tgUsername, chatId };
+        else dbPre.botUsers[key].chatId = chatId;
+        saveDB(dbPre);
+    }
 
     if (text.startsWith('/start')) {
+        // --- Учёт уникальных пользователей, запустивших бота ---
+        const db = loadDB();
+        let isNew = false;
+
+        if (tgUsername) {
+            const key = tgUsername.toLowerCase();
+            if (!db.botUsers[key] || !db.botUsers[key].startedAt) {
+                isNew = true;
+            }
+            db.botUsers[key] = {
+                username: tgUsername,
+                chatId,
+                startedAt: (db.botUsers[key] && db.botUsers[key].startedAt) || new Date().toISOString()
+            };
+            saveDB(db);
+        }
+
+        const totalUsers = Object.keys(db.botUsers).filter(k => db.botUsers[k].startedAt).length;
+
+        // --- Уведомление админу @Saintezz7 ---
+        const adminChatId = findAdminChatId(db);
+        if (adminChatId && !isAdminUser(tgUsername)) {
+            const note = isNew ? '🆕 первый раз зашёл' : '↩️ повторно зашёл';
+            await sendTelegramMessage(
+                adminChatId,
+                `зашел ${displayName}\n${note}\nчеловек всего: ${totalUsers}`
+            );
+        }
+
+        // --- Баннер + кнопка игроку ---
         try {
-            // Отправляем баннер как фото с кнопкой
             await fetch(`https://api.telegram.org/bot${BOT_TOKEN}/sendPhoto`, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
@@ -183,4 +258,7 @@ app.get('/', (req, res) => {
 app.listen(PORT, () => {
     console.log(`Aero Upgrader server запущен на порту ${PORT}`);
     console.log(`Администратор панели: @${ADMIN_USERNAME}`);
+    if (!ADMIN_CHAT_ID) {
+        console.log('ADMIN_CHAT_ID не задан — админ получит уведомления после того, как сам напишет боту /start');
+    }
 });
