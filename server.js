@@ -238,7 +238,7 @@ app.post('/telegram/webhook', async (req, res) => {
                     reply_markup: {
                         inline_keyboard: [[
                             {
-                                text: '⚡ Открыть Aero Upgrader',
+                                text: 'Открыть BrainAero',
                                 web_app: { url: WEBAPP_URL }
                             }
                         ]]
