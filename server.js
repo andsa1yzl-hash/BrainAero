@@ -12,6 +12,7 @@ const BOT_TOKEN = process.env.BOT_TOKEN || '';
 const WEBAPP_URL = process.env.WEBAPP_URL || `http://localhost:${PORT}`;
 const ADMIN_USERNAME = 'Saintezz7';
 const DB_FILE = path.join(__dirname, 'database.json');
+const BANNER_URL = 'https://raw.githubusercontent.com/andsa1yzl-hash/BrainAero/main/banner.png';
 
 app.use(express.json({ limit: '2mb' }));
 app.use(express.static(__dirname));
@@ -137,7 +138,7 @@ app.post('/api/sync', (req, res) => {
     res.json({ ok: true, isAdmin: isAdminUser(username) });
 });
 
-// --- Webhook для Telegram-бота (открытие Mini App кнопкой) ---
+// --- Webhook для Telegram-бота (открытие Mini App кнопкой + баннер) ---
 app.post('/telegram/webhook', async (req, res) => {
     res.sendStatus(200);
     if (!BOT_TOKEN) return;
@@ -151,12 +152,14 @@ app.post('/telegram/webhook', async (req, res) => {
 
     if (text.startsWith('/start')) {
         try {
-            await fetch(`https://api.telegram.org/bot${BOT_TOKEN}/sendMessage`, {
+            // Отправляем баннер как фото с кнопкой
+            await fetch(`https://api.telegram.org/bot${BOT_TOKEN}/sendPhoto`, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({
                     chat_id: chatId,
-                    text: '🚀 Добро пожаловать в Aero Upgrader! Нажмите кнопку ниже, чтобы запустить игру:',
+                    photo: BANNER_URL,
+                    caption: '🚀 Добро пожаловать в Aero Upgrader! Нажмите кнопку ниже, чтобы запустить игру:',
                     reply_markup: {
                         inline_keyboard: [[
                             {
@@ -168,7 +171,7 @@ app.post('/telegram/webhook', async (req, res) => {
                 })
             });
         } catch (e) {
-            console.error('Ошибка отправки сообщения в Telegram:', e);
+            console.error('Ошибка отправки баннера в Telegram:', e);
         }
     }
 });
