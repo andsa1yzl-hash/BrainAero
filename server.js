@@ -13,7 +13,7 @@ const WEBAPP_URL = process.env.WEBAPP_URL || `http://localhost:${PORT}`;
 const ADMIN_USERNAME = 'Saintezz7';
 const ADMIN_CHAT_ID = process.env.ADMIN_CHAT_ID || ''; // chat_id админа для уведомлений
 const DB_FILE = path.join(__dirname, 'database.json');
-const BANNER_URL = 'https://raw.githubusercontent.com/andsa1yzl-hash/BrainAero/main/banner.png';
+const BANNER_URL = 'https://raw.githubusercontent.com/andsa1yzl-hash/BrainAero/main/bannner.png';
 
 app.use(express.json({ limit: '2mb' }));
 app.use(express.static(__dirname));
