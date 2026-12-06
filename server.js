@@ -25,12 +25,13 @@ function loadDB() {
             const db = JSON.parse(fs.readFileSync(DB_FILE, 'utf8'));
             if (!db.users) db.users = {};
             if (!db.botUsers) db.botUsers = {}; // уникальные пользователи бота
+            if (!Array.isArray(db.deposits)) db.deposits = []; // заявки на пополнение
             return db;
         }
     } catch (e) {
         console.error('Ошибка чтения database.json:', e);
     }
-    return { users: {}, botUsers: {} };
+    return { users: {}, botUsers: {}, deposits: [] };
 }
 
 function saveDB(db) {
@@ -118,6 +119,16 @@ function findAdminChatId(db) {
     return null;
 }
 
+// --- Найти chat_id игрока по username ---
+function findPlayerChatId(db, username) {
+    if (!username) return null;
+    const key = username.toLowerCase();
+    if (db.botUsers[key] && db.botUsers[key].chatId) {
+        return db.botUsers[key].chatId;
+    }
+    return null;
+}
+
 // --- API получения состояния игрока ---
 app.get('/api/state', (req, res) => {
     const username = resolveUsername(req);
@@ -143,6 +154,142 @@ app.get('/api/state', (req, res) => {
         ...db.users[key],
         isAdmin: isAdminUser(username)
     });
+});
+
+// --- API создания заявки на пополнение ---
+app.post('/api/deposits', async (req, res) => {
+    const username = resolveUsername(req) || 'guest';
+    const { robloxNick, items, totalCoins } = req.body || {};
+    const cleanNick = String(robloxNick || '').trim();
+
+    if (cleanNick.length < 4) {
+        return res.status(400).json({ error: 'Ник в Roblox должен быть минимум 4 символа' });
+    }
+    if (!Array.isArray(items) || items.length === 0) {
+        return res.status(400).json({ error: 'Выберите предметы для пополнения' });
+    }
+
+    const db = loadDB();
+    const deposit = {
+        id: Math.random().toString(36).slice(2, 8).toUpperCase(),
+        username,
+        robloxNick: cleanNick,
+        items,
+        totalCoins: Math.max(1, Math.round(Number(totalCoins) || 0)),
+        status: 'pending_operator',
+        operatorTargetNick: '',
+        tradeExpiresAt: null,
+        createdAt: new Date().toISOString()
+    };
+
+    db.deposits.unshift(deposit);
+    if (db.deposits.length > 200) db.deposits = db.deposits.slice(0, 200);
+    saveDB(db);
+
+    // Уведомляем оператора @Saintezz7 в Telegram-боте
+    const adminChatId = findAdminChatId(db);
+    if (adminChatId) {
+        const lines = items.map(i => `*x${i.qty} ${i.name}`).join('\n');
+        const msg =
+            `Новая заявка на пополнение\n` +
+            `${lines}\n` +
+            `Ник: ${cleanNick}\n` +
+            `Напишите юзернейм на который игрок должен отправить трейд`;
+        await sendTelegramMessage(adminChatId, msg);
+    }
+
+    res.json({ ok: true, deposit });
+});
+
+// --- Проверка статуса заявки игроком ---
+app.get('/api/deposits/my', (req, res) => {
+    const id = String(req.query.id || '').trim();
+    if (!id) return res.json({ deposit: null });
+    const db = loadDB();
+    const deposit = db.deposits.find(d => d.id === id) || null;
+    res.json({ deposit });
+});
+
+// --- Админ API: список пополнений ---
+app.get('/api/admin/deposits', (req, res) => {
+    const username = resolveUsername(req);
+    if (!isAdminUser(username)) {
+        return res.status(403).json({ error: 'Доступ запрещён' });
+    }
+    const db = loadDB();
+    res.json({ deposits: db.deposits || [] });
+});
+
+// --- Админ API: указать ник аккаунта для трейда ---
+app.post('/api/admin/deposits/assign', async (req, res) => {
+    const username = resolveUsername(req);
+    if (!isAdminUser(username)) {
+        return res.status(403).json({ error: 'Доступ запрещён' });
+    }
+    const { depositId, targetNick } = req.body || {};
+    const cleanTarget = String(targetNick || '').trim();
+    if (!depositId || !cleanTarget) {
+        return res.status(400).json({ error: 'Укажите ник аккаунта для трейда' });
+    }
+
+    const db = loadDB();
+    const deposit = db.deposits.find(d => d.id === depositId);
+    if (!deposit) return res.status(404).json({ error: 'Заявка не найдена' });
+
+    deposit.operatorTargetNick = cleanTarget;
+    deposit.status = 'awaiting_trade';
+    deposit.tradeExpiresAt = Date.now() + 5 * 60 * 1000;
+    saveDB(db);
+
+    const playerChatId = findPlayerChatId(db, deposit.username);
+    if (playerChatId) {
+        await sendTelegramMessage(
+            playerChatId,
+            `У вас есть 5 минут чтобы отправить трейд на аккаунт ${cleanTarget}`
+        );
+    }
+
+    res.json({ ok: true, deposit });
+});
+
+// --- Админ API: подтвердить успешное пополнение и начислить монеты ---
+app.post('/api/admin/deposits/complete', async (req, res) => {
+    const username = resolveUsername(req);
+    if (!isAdminUser(username)) {
+        return res.status(403).json({ error: 'Доступ запрещён' });
+    }
+    const { depositId } = req.body || {};
+    const db = loadDB();
+    const deposit = db.deposits.find(d => d.id === depositId);
+    if (!deposit) return res.status(404).json({ error: 'Заявка не найдена' });
+    if (deposit.status === 'completed') return res.json({ ok: true, deposit });
+
+    deposit.status = 'completed';
+    deposit.completedAt = new Date().toISOString();
+
+    const playerKey = deposit.username.toLowerCase();
+    if (!db.users[playerKey]) {
+        db.users[playerKey] = {
+            username: deposit.username,
+            balance: 1000,
+            inventory: [],
+            consoleLogs: [],
+            updatedAt: new Date().toISOString()
+        };
+    }
+    db.users[playerKey].balance = (db.users[playerKey].balance || 0) + deposit.totalCoins;
+    db.users[playerKey].updatedAt = new Date().toISOString();
+    saveDB(db);
+
+    const playerChatId = findPlayerChatId(db, deposit.username);
+    if (playerChatId) {
+        await sendTelegramMessage(
+            playerChatId,
+            `✅ Пополнение успешно! На ваш баланс начислено +${deposit.totalCoins} монет.`
+        );
+    }
+
+    res.json({ ok: true, deposit });
 });
 
 // --- API синхронизации состояния и защиты админ-действий ---
