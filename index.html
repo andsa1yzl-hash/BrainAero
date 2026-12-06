@@ -2072,6 +2072,91 @@
             margin-top: 10px;
             border: 1px solid rgba(34, 181, 115, 0.25);
         }
+
+        /* Стили системы пополнений */
+        .dep-catalog-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+            margin-bottom: 14px;
+        }
+        @media (max-width: 560px) {
+            .dep-catalog-grid { grid-template-columns: 1fr; }
+        }
+        .dep-item-card {
+            border-radius: 16px;
+            padding: 12px;
+            background: rgba(12, 48, 33, 0.88);
+            border: 1.5px solid rgba(34, 181, 115, 0.3);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            transition: border-color 0.2s;
+        }
+        .dep-item-card.selected {
+            border-color: #ef2b44;
+            background: rgba(165, 20, 40, 0.28);
+        }
+        .dep-item-card img {
+            width: 64px;
+            height: 64px;
+            object-fit: contain;
+            margin-bottom: 6px;
+        }
+        .dep-qty-row {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-top: 8px;
+        }
+        .dep-qty-btn {
+            width: 30px;
+            height: 30px;
+            border-radius: 9px;
+            border: 1px solid rgba(34, 181, 115, 0.45);
+            background: rgba(6, 28, 19, 0.92);
+            color: #f4faf6;
+            font-weight: 900;
+            font-size: 16px;
+            cursor: pointer;
+        }
+        .dep-qty-btn:disabled {
+            opacity: 0.38;
+            cursor: not-allowed;
+        }
+        .dep-footer-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            padding-top: 12px;
+            border-top: 1px solid rgba(34, 181, 115, 0.25);
+            flex-wrap: wrap;
+        }
+        .dep-input {
+            width: 100%;
+            padding: 12px 14px;
+            border-radius: 13px;
+            border: 1.5px solid rgba(34, 181, 115, 0.42);
+            background: rgba(4, 20, 14, 0.9);
+            color: #f4faf6;
+            font-family: inherit;
+            font-size: 14px;
+            font-weight: 700;
+            outline: none;
+            margin: 10px 0 14px;
+        }
+        .dep-input:focus {
+            border-color: #ef2b44;
+        }
+        .dep-req-card {
+            padding: 14px;
+            border-radius: 15px;
+            background: rgba(6, 28, 19, 0.92);
+            border: 1px solid rgba(34, 181, 115, 0.35);
+            margin-bottom: 10px;
+        }
     </style>
 </head>
 <body>
@@ -2179,7 +2264,7 @@
                     <span id="music-label">НГ Музыка</span>
                 </button>
 
-                <button class="hud-btn deposit-btn" onclick="handleDepositUnavailable()">
+                <button class="hud-btn deposit-btn" onclick="openDepositModal()">
                     <span>+ Пополнить</span>
                 </button>
 
@@ -2546,6 +2631,13 @@
         const RTP_FACTOR = 0.96;
         const ADMIN_USER = 'Saintezz7';
 
+        const DEPOSIT_CATALOG = [
+            { id: 'dep_garama', name: 'Garama and Madundung', price: 51, img: 'https://github.com/forerer-afk/brainroterX/blob/main/garama.png?raw=true' },
+            { id: 'dep_cerberus', name: 'Cerberus', price: 121, img: 'https://github.com/forerer-afk/brainroterX/blob/main/cerberus.png?raw=true' },
+            { id: 'dep_capitano', name: 'Capitano Moby', price: 110, img: 'https://github.com/forerer-afk/brainroterX/blob/main/capitano.png?raw=true' },
+            { id: 'dep_dragon', name: 'Dragon Cannelloni', price: 950, img: 'https://github.com/andsa1yzl-hash/BrainAero/blob/main/Brainrots/DragonCannelloni.webp?raw=true', fallbackImg: 'https://github.com/forerer-afk/brainroterX/blob/main/ricodinero2.png?raw=true' }
+        ];
+
         const appState = {
             balance: 1000,
             displayedBalance: 1000,
@@ -2565,240 +2657,282 @@
             activeCaseId: null,
             caseSpinSpeed: 'normal',
             caseOpenMult: 1,
-            isCaseOpening: false
+            isCaseOpening: false,
+            depositCart: {},
+            depositStep: 'catalog',
+            activeDepositReq: null,
+            adminDeposits: [],
+            adminTab: 'general'
         };
 
         let particleField = null;
+// ... existing code ... -->
+        function handleDepositUnavailable() {
+            openDepositModal();
+        }
 
-        /* =========================================================
-           2. ЗВУКОВОЙ СИНТЕЗАТОР + МЕДЛЕННАЯ ЭЛЕКТРОННАЯ НОВОГОДНЯЯ МУЗЫКА
-           ========================================================= */
-        const audioEngine = {
-            ctx: null,
-            ensure() {
-                if (!this.ctx) {
-                    const AudioCtx = window.AudioContext || window.webkitAudioContext;
-                    if (AudioCtx) this.ctx = new AudioCtx();
-                }
-                if (this.ctx && this.ctx.state === 'suspended') {
-                    this.ctx.resume().catch(() => {});
-                }
-            },
-            playClick() {
-                try {
-                    this.ensure();
-                    if (!this.ctx) return;
-                    const osc = this.ctx.createOscillator();
-                    const gain = this.ctx.createGain();
-                    osc.type = 'sine';
-                    osc.frequency.setValueAtTime(640, this.ctx.currentTime);
-                    osc.frequency.exponentialRampToValueAtTime(920, this.ctx.currentTime + 0.055);
-                    gain.gain.setValueAtTime(0.06, this.ctx.currentTime);
-                    gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + 0.06);
-                    osc.connect(gain);
-                    gain.connect(this.ctx.destination);
-                    osc.start();
-                    osc.stop(this.ctx.currentTime + 0.065);
-                } catch (e) {}
-            },
-            playTick() {
-                try {
-                    this.ensure();
-                    if (!this.ctx) return;
-                    const osc = this.ctx.createOscillator();
-                    const gain = this.ctx.createGain();
-                    osc.type = 'triangle';
-                    osc.frequency.setValueAtTime(980, this.ctx.currentTime);
-                    gain.gain.setValueAtTime(0.04, this.ctx.currentTime);
-                    gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + 0.03);
-                    osc.connect(gain);
-                    gain.connect(this.ctx.destination);
-                    osc.start();
-                    osc.stop(this.ctx.currentTime + 0.032);
-                } catch (e) {}
-            },
-            playWin() {
-                try {
-                    this.ensure();
-                    if (!this.ctx) return;
-                    [523.25, 659.25, 783.99, 1046.5].forEach((freq, idx) => {
-                        const osc = this.ctx.createOscillator();
-                        const gain = this.ctx.createGain();
-                        osc.type = 'sine';
-                        const t = this.ctx.currentTime + idx * 0.075;
-                        osc.frequency.setValueAtTime(freq, t);
-                        gain.gain.setValueAtTime(0.08, t);
-                        gain.gain.exponentialRampToValueAtTime(0.001, t + 0.28);
-                        osc.connect(gain);
-                        gain.connect(this.ctx.destination);
-                        osc.start(t);
-                        osc.stop(t + 0.3);
-                    });
-                } catch (e) {}
-            },
-            playLose() {
-                try {
-                    this.ensure();
-                    if (!this.ctx) return;
-                    const osc = this.ctx.createOscillator();
-                    const gain = this.ctx.createGain();
-                    osc.type = 'sawtooth';
-                    osc.frequency.setValueAtTime(240, this.ctx.currentTime);
-                    osc.frequency.linearRampToValueAtTime(135, this.ctx.currentTime + 0.25);
-                    gain.gain.setValueAtTime(0.05, this.ctx.currentTime);
-                    gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + 0.26);
-                    osc.connect(gain);
-                    gain.connect(this.ctx.destination);
-                    osc.start();
-                    osc.stop(this.ctx.currentTime + 0.28);
-                } catch (e) {}
-            }
-        };
+        function handleWithdrawUnavailable() {
+            audioEngine.playClick();
+            showToast('Вывод временно недоступен', 'lose');
+            alertUnavailableBanner('Вывод временно недоступен');
+        }
 
-        // Медленный электронный новогодний синтезатор (Chill Synthwave / Winter Ambient)
-        const xmasSynthMusic = {
-            isPlaying: false,
-            timerId: null,
-            step: 0,
-            masterGain: null,
-            // Новогодняя мелодия в духе Jingle Bells / Carol of the Bells в медленном электронном темпе
-            melodyNotes: [
-                // Такт 1 (E4 - E4 - E4 - E4 - E4 - E4)
-                329.63, 0, 329.63, 0, 329.63, 0, 0, 0,
-                329.63, 0, 329.63, 0, 329.63, 0, 0, 0,
-                // Такт 2 (E4 - G4 - C4 - D4 - E4)
-                329.63, 0, 392.00, 0, 261.63, 0, 293.66, 0,
-                329.63, 0, 0, 0, 0, 0, 0, 0,
-                // Такт 3 (F4 - F4 - F4 - F4 - F4 - E4 - E4)
-                349.23, 0, 349.23, 0, 349.23, 0, 349.23, 0,
-                349.23, 0, 329.63, 0, 329.63, 0, 329.63, 0,
-                // Такт 4 (E4 - D4 - D4 - E4 - D4 - G4)
-                329.63, 0, 293.66, 0, 293.66, 0, 329.63, 0,
-                293.66, 0, 0, 0, 392.00, 0, 0, 0
-            ],
-            padChords: [
-                [130.81, 196.00, 246.94], // Cmaj7
-                [130.81, 196.00, 246.94],
-                [174.61, 220.00, 261.63], // Fmaj
-                [196.00, 246.94, 293.66]  // G6
-            ],
-            start() {
-                audioEngine.ensure();
-                const ctx = audioEngine.ctx;
-                if (!ctx || this.isPlaying) return;
+        function getDepositCartTotalQty() {
+            return Object.values(appState.depositCart).reduce((s, q) => s + q, 0);
+        }
 
-                this.isPlaying = true;
-                this.masterGain = ctx.createGain();
-                this.masterGain.gain.setValueAtTime(0.001, ctx.currentTime);
-                this.masterGain.gain.linearRampToValueAtTime(0.22, ctx.currentTime + 1.2);
-                this.masterGain.connect(ctx.destination);
+        function getDepositCartTotalCoins() {
+            return DEPOSIT_CATALOG.reduce((sum, item) => sum + (appState.depositCart[item.id] || 0) * item.price, 0);
+        }
 
-                this.step = 0;
-                const tickStep = () => {
-                    if (!this.isPlaying) return;
-                    const now = ctx.currentTime;
-                    const idx = this.step % this.melodyNotes.length;
-
-                    // Тёплый электронный пэд каждые 16 шагов
-                    if (idx % 16 === 0) {
-                        const chord = this.padChords[(idx / 16) % this.padChords.length];
-                        chord.forEach(freq => {
-                            const osc = ctx.createOscillator();
-                            const filter = ctx.createBiquadFilter();
-                            const gain = ctx.createGain();
-                            osc.type = 'sawtooth';
-                            osc.frequency.setValueAtTime(freq, now);
-                            filter.type = 'lowpass';
-                            filter.frequency.setValueAtTime(420, now);
-                            gain.gain.setValueAtTime(0.001, now);
-                            gain.gain.linearRampToValueAtTime(0.055, now + 0.9);
-                            gain.gain.exponentialRampToValueAtTime(0.001, now + 4.6);
-                            osc.connect(filter);
-                            filter.connect(gain);
-                            gain.connect(this.masterGain);
-                            osc.start(now);
-                            osc.stop(now + 4.7);
-                        });
-                    }
-
-                    // Хрустальный электронный колокольчик (FM/Sine плак)
-                    const note = this.melodyNotes[idx];
-                    if (note > 0) {
-                        const bellOsc = ctx.createOscillator();
-                        const bellHarm = ctx.createOscillator();
-                        const bellGain = ctx.createGain();
-                        const harmGain = ctx.createGain();
-
-                        bellOsc.type = 'sine';
-                        bellOsc.frequency.setValueAtTime(note * 2, now);
-
-                        bellHarm.type = 'triangle';
-                        bellHarm.frequency.setValueAtTime(note * 4, now);
-                        harmGain.gain.setValueAtTime(0.018, now);
-                        harmGain.gain.exponentialRampToValueAtTime(0.0005, now + 0.45);
-
-                        bellGain.gain.setValueAtTime(0.001, now);
-                        bellGain.gain.linearRampToValueAtTime(0.09, now + 0.03);
-                        bellGain.gain.exponentialRampToValueAtTime(0.0008, now + 1.35);
-
-                        bellOsc.connect(bellGain);
-                        bellHarm.connect(harmGain);
-                        harmGain.connect(bellGain);
-                        bellGain.connect(this.masterGain);
-
-                        bellOsc.start(now);
-                        bellHarm.start(now);
-                        bellOsc.stop(now + 1.4);
-                        bellHarm.stop(now + 1.4);
-                    }
-
-                    // Мягкий глубокий суб-бас на сильную долю
-                    if (idx % 8 === 0) {
-                        const bassOsc = ctx.createOscillator();
-                        const bassGain = ctx.createGain();
-                        bassOsc.type = 'sine';
-                        bassOsc.frequency.setValueAtTime(65.41, now);
-                        bassGain.gain.setValueAtTime(0.001, now);
-                        bassGain.gain.linearRampToValueAtTime(0.11, now + 0.12);
-                        bassGain.gain.exponentialRampToValueAtTime(0.001, now + 1.8);
-                        bassOsc.connect(bassGain);
-                        bassGain.connect(this.masterGain);
-                        bassOsc.start(now);
-                        bassOsc.stop(now + 1.85);
-                    }
-
-                    this.step++;
-                };
-
-                tickStep();
-                // Медленный расслабляющий темп (~82 BPM, шаг 16-й ноты = 290 мс)
-                this.timerId = setInterval(tickStep, 290);
-            },
-            stop() {
-                this.isPlaying = false;
-                if (this.timerId) {
-                    clearInterval(this.timerId);
-                    this.timerId = null;
-                }
-                if (this.masterGain && audioEngine.ctx) {
-                    try {
-                        this.masterGain.gain.setTargetAtTime(0.0001, audioEngine.ctx.currentTime, 0.25);
-                    } catch (e) {}
-                }
-            }
-        };
-
-        function toggleChristmasMusic() {
-            const btn = document.getElementById('xmas-music-btn');
-            const label = document.getElementById('music-label');
-            if (xmasSynthMusic.isPlaying) {
-                xmasSynthMusic.stop();
-                if (btn) btn.classList.remove('playing');
-                if (label) label.textContent = 'НГ Музыка';
+        function openDepositModal() {
+            audioEngine.playClick();
+            if (!appState.activeDepositReq || appState.activeDepositReq.status === 'completed' || appState.activeDepositReq.status === 'rejected') {
+                appState.depositStep = 'catalog';
             } else {
-                xmasSynthMusic.start();
-                if (btn) btn.classList.add('playing');
-                if (label) label.textContent = 'Играет ❄';
+                appState.depositStep = 'status';
+            }
+            renderDepositModal();
+        }
+
+        function changeDepositQty(itemId, delta) {
+            const cur = appState.depositCart[itemId] || 0;
+            const totalQty = getDepositCartTotalQty();
+            if (delta > 0 && totalQty >= 10) {
+                alertUnavailableBanner('Можно выбрать максимум 10 предметов!');
+                return;
+            }
+            const next = Math.max(0, cur + delta);
+            if (next === 0) delete appState.depositCart[itemId];
+            else appState.depositCart[itemId] = next;
+            audioEngine.playClick();
+            renderDepositModal();
+        }
+
+        function goToDepositNicknameStep() {
+            if (getDepositCartTotalQty() === 0) {
+                alertUnavailableBanner('Выберите хотя бы 1 предмет!');
+                return;
+            }
+            audioEngine.playClick();
+            appState.depositStep = 'nickname';
+            renderDepositModal();
+        }
+
+        async function submitDepositRequest() {
+            const input = document.getElementById('dep-roblox-nick');
+            const robloxNick = (input ? input.value : '').trim();
+            if (robloxNick.length < 4) {
+                alertUnavailableBanner('Ник в Roblox должен содержать минимум 4 символа!');
+                return;
+            }
+
+            const items = DEPOSIT_CATALOG
+                .filter(it => (appState.depositCart[it.id] || 0) > 0)
+                .map(it => ({
+                    id: it.id,
+                    name: it.name,
+                    price: it.price,
+                    qty: appState.depositCart[it.id]
+                }));
+
+            const totalCoins = getDepositCartTotalCoins();
+            const username = appState.tgUsername || 'guest';
+
+            try {
+                const res = await fetch('/api/deposits', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'x-telegram-username': username,
+                        'x-telegram-init-data': (window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.initData) || ''
+                    },
+                    body: JSON.stringify({ username, robloxNick, items, totalCoins })
+                });
+                const data = await res.json();
+                if (!res.ok || !data.deposit) {
+                    alertUnavailableBanner(data.error || 'Ошибка отправки заявки');
+                    return;
+                }
+                appState.activeDepositReq = data.deposit;
+                localStorage.setItem('aero_active_deposit_id', data.deposit.id);
+                appState.depositCart = {};
+                appState.depositStep = 'status';
+                audioEngine.playWin();
+                logConsole(`Создана заявка на пополнение #${data.deposit.id} (${totalCoins} м.)`);
+                renderDepositModal();
+            } catch (e) {
+                alertUnavailableBanner('Нет связи с сервером для создания заявки');
+            }
+        }
+
+        function renderDepositModal() {
+            const overlay = document.getElementById('hub-modal');
+            const title = document.getElementById('modal-title');
+            const body = document.getElementById('modal-body');
+            if (!overlay || !title || !body) return;
+
+            if (appState.depositStep === 'catalog') {
+                const totalQty = getDepositCartTotalQty();
+                const totalCoins = getDepositCartTotalCoins();
+                title.textContent = `Пополнение баланса (${totalQty}/10 шт.)`;
+                body.innerHTML = `
+                    <div style="font-size:12px; color:#98bfa9; font-weight:700; margin-bottom:10px;">
+                        Выберите предметы, которые передадите оператору в трейде (до 10 штук):
+                    </div>
+                    <div class="dep-catalog-grid">
+                        ${DEPOSIT_CATALOG.map(it => {
+                            const qty = appState.depositCart[it.id] || 0;
+                            return `
+                                <div class="dep-item-card ${qty > 0 ? 'selected' : ''}">
+                                    <img src="${it.img}" alt="${it.name}" onerror="if('${it.fallbackImg || ''}') this.src='${it.fallbackImg || ''}'">
+                                    <div style="font-size:13px; font-weight:900; color:#f4faf6;">${it.name}</div>
+                                    <div style="font-family:'JetBrains Mono',monospace; font-size:12px; font-weight:800; color:#4ade80; margin-top:2px;">${it.price} монет</div>
+                                    <div class="dep-qty-row">
+                                        <button class="dep-qty-btn" onclick="changeDepositQty('${it.id}', -1)" ${qty === 0 ? 'disabled' : ''}>−</button>
+                                        <span style="font-family:'JetBrains Mono',monospace; font-weight:900; min-width:22px;">${qty}</span>
+                                        <button class="dep-qty-btn" onclick="changeDepositQty('${it.id}', 1)" ${totalQty >= 10 ? 'disabled' : ''}>+</button>
+                                    </div>
+                                </div>
+                            `;
+                        }).join('')}
+                    </div>
+                    <div class="dep-footer-bar">
+                        <div style="font-size:14px; font-weight:900; color:#f4faf6;">
+                            Итого к зачислению: <span style="color:#4ade80; font-family:'JetBrains Mono',monospace;">${totalCoins} монет</span>
+                        </div>
+                        <button class="case-open-cta" style="width:auto; padding:12px 20px;" onclick="goToDepositNicknameStep()" ${totalQty === 0 ? 'disabled' : ''}>
+                            Далее →
+                        </button>
+                    </div>
+                `;
+            } else if (appState.depositStep === 'nickname') {
+                const totalCoins = getDepositCartTotalCoins();
+                const summaryLines = DEPOSIT_CATALOG
+                    .filter(it => (appState.depositCart[it.id] || 0) > 0)
+                    .map(it => `*x${appState.depositCart[it.id]} ${it.name}`)
+                    .join('<br>');
+
+                title.textContent = 'Введите ваш ник в Roblox';
+                body.innerHTML = `
+                    <div class="admin-box" style="margin-bottom:12px;">
+                        <div style="font-size:12px; color:#98bfa9; font-weight:700; margin-bottom:4px;">Выбранные предметы:</div>
+                        <div style="font-size:13px; font-weight:800; color:#f4faf6; line-height:1.45;">${summaryLines}</div>
+                        <div style="margin-top:8px; font-size:13px; font-weight:900; color:#4ade80;">Сумма: ${totalCoins} монет</div>
+                    </div>
+                    <label style="font-size:13px; font-weight:800; color:#f4faf6;">Ваш никнейм в Roblox (минимум 4 символа):</label>
+                    <input type="text" class="dep-input" id="dep-roblox-nick" placeholder="Например: whyezzk" minlength="4" maxlength="32">
+                    <div style="display:flex; gap:10px;">
+                        <button class="back-cases-btn" onclick="appState.depositStep='catalog'; renderDepositModal();">← Назад</button>
+                        <button class="case-open-cta" style="flex:1; padding:12px;" onclick="submitDepositRequest()">Отправить заявку</button>
+                    </div>
+                `;
+            } else if (appState.depositStep === 'status' && appState.activeDepositReq) {
+                const req = appState.activeDepositReq;
+                const itemsText = (req.items || []).map(i => `*x${i.qty} ${i.name}`).join('<br>');
+
+                if (req.status === 'pending_operator') {
+                    title.textContent = 'Заявка отправлена оператору';
+                    body.innerHTML = `
+                        <div class="admin-box" style="text-align:center; padding:20px;">
+                            <div style="font-size:16px; font-weight:900; color:#f4faf6; margin-bottom:6px;">Ожидаем ответ оператора...</div>
+                            <div style="font-size:13px; color:#98bfa9; margin-bottom:12px;">Оператор проверяет заявку и скоро укажет ник аккаунта для трейда.</div>
+                            <div style="font-size:13px; font-weight:800; color:#4ade80;">Ник: ${req.robloxNick} • Сумма: ${req.totalCoins} монет</div>
+                        </div>
+                    `;
+                } else if (req.status === 'awaiting_trade') {
+                    const leftSec = Math.max(0, Math.floor(((req.tradeExpiresAt || (Date.now() + 300000)) - Date.now()) / 1000));
+                    const mm = String(Math.floor(leftSec / 60)).padStart(2, '0');
+                    const ss = String(leftSec % 60).padStart(2, '0');
+                    title.textContent = 'Отправьте трейд в Roblox!';
+                    body.innerHTML = `
+                        <div class="admin-box" style="border-color:#ef2b44; text-align:center; padding:18px;">
+                            <div style="font-size:16px; font-weight:900; color:#ffffff; line-height:1.45; margin-bottom:10px;">
+                                У вас есть 5 минут чтобы отправить трейд на аккаунт <span style="color:#4ade80; text-decoration:underline;">${req.operatorTargetNick}</span>
+                            </div>
+                            <div style="font-family:'JetBrains Mono',monospace; font-size:22px; font-weight:900; color:#ff8fa0; margin-bottom:10px;">
+                                Осталось: ${mm}:${ss}
+                            </div>
+                            <div style="font-size:12px; color:#d6ede0; margin-bottom:8px;">Передайте:<br>${itemsText}</div>
+                            <div style="font-size:12px; color:#98bfa9;">После передачи предметов оператор подтвердит пополнение, и <b>${req.totalCoins} монет</b> автоматически начислятся на баланс.</div>
+                        </div>
+                    `;
+                }
+            }
+
+            overlay.classList.add('open');
+        }
+
+        async function pollDepositUpdates() {
+            const username = appState.tgUsername || 'guest';
+            const savedId = (appState.activeDepositReq && appState.activeDepositReq.id) || localStorage.getItem('aero_active_deposit_id');
+
+            if (savedId) {
+                try {
+                    const res = await fetch(`/api/deposits/my?username=${encodeURIComponent(username)}&id=${encodeURIComponent(savedId)}`);
+                    if (res.ok) {
+                        const data = await res.json();
+                        if (data.deposit) {
+                            const prevStatus = appState.activeDepositReq ? appState.activeDepositReq.status : '';
+                            appState.activeDepositReq = data.deposit;
+
+                            if (data.deposit.status === 'awaiting_trade' && prevStatus !== 'awaiting_trade') {
+                                audioEngine.playWin();
+                                alertUnavailableBanner(`У вас есть 5 минут чтобы отправить трейд на аккаунт ${data.deposit.operatorTargetNick}`);
+                                appState.depositStep = 'status';
+                                renderDepositModal();
+                            } else if (data.deposit.status === 'completed' && prevStatus !== 'completed') {
+                                localStorage.removeItem('aero_active_deposit_id');
+                                appState.activeDepositReq = null;
+                                animateBalance(appState.balance + data.deposit.totalCoins);
+                                persistData('deposit_credited');
+                                audioEngine.playWin();
+                                showToast(`Пополнение успешно! +${data.deposit.totalCoins} монет`, 'win');
+                                alertUnavailableBanner(`Пополнение успешно! Начислено +${data.deposit.totalCoins} монет`);
+                                if (document.getElementById('hub-modal')?.classList.contains('open')) {
+                                    closeModal();
+                                }
+                            } else if (
+                                data.deposit.status === 'awaiting_trade' &&
+                                document.getElementById('hub-modal')?.classList.contains('open') &&
+                                appState.depositStep === 'status'
+                            ) {
+                                renderDepositModal();
+                            }
+                        }
+                    }
+                } catch (e) {}
+            }
+
+            if (appState.isAdmin) {
+                try {
+                    const res = await fetch(`/api/admin/deposits?username=${encodeURIComponent(username)}`, {
+                        headers: {
+                            'x-telegram-username': username,
+                            'x-telegram-init-data': (window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.initData) || ''
+                        }
+                    });
+                    if (res.ok) {
+                        const data = await res.json();
+                        if (Array.isArray(data.deposits)) {
+                            appState.adminDeposits = data.deposits;
+                            const pendingCount = data.deposits.filter(d => d.status !== 'completed' && d.status !== 'rejected').length;
+                            const adminBtn = document.getElementById('admin-open-btn');
+                            if (adminBtn) {
+                                adminBtn.innerHTML = pendingCount > 0
+                                    ? `<span>⚡ АДМИН (${pendingCount})</span>`
+                                    : `<span>⚡ АДМИН</span>`;
+                            }
+                            if (
+                                document.getElementById('hub-modal')?.classList.contains('open') &&
+                                appState.adminTab === 'deposits' &&
+                                document.activeElement?.tagName !== 'INPUT'
+                            ) {
+                                renderAdminModalContent();
+                            }
+                        }
+                    }
+                } catch (e) {}
             }
         }
 
@@ -3910,7 +4044,57 @@
             } else if (mode === 'admin') {
                 if (!appState.isAdmin) return;
                 title.textContent = '⚡ Панель администратора @Saintezz7';
-                body.innerHTML = `
+                renderAdminModalContent();
+            }
+
+            overlay.classList.add('open');
+        }
+
+        function renderAdminModalContent() {
+            const body = document.getElementById('modal-body');
+            if (!body || !appState.isAdmin) return;
+
+            const activeDeps = (appState.adminDeposits || []).filter(d => d.status !== 'completed' && d.status !== 'rejected');
+
+            body.innerHTML = `
+                <div style="display:flex; gap:8px; margin-bottom:14px;">
+                    <button class="mini-btn ${appState.adminTab === 'general' ? 'sell-all' : ''}" onclick="appState.adminTab='general'; renderAdminModalContent();">Управление и Консоль</button>
+                    <button class="mini-btn ${appState.adminTab === 'deposits' ? 'sell-all' : ''}" onclick="appState.adminTab='deposits'; pollDepositUpdates(); renderAdminModalContent();">
+                        Пополнения (${activeDeps.length})
+                    </button>
+                </div>
+                ${appState.adminTab === 'deposits' ? `
+                    <div>
+                        ${activeDeps.length === 0
+                            ? `<div style="text-align:center; padding:24px; color:#98bfa9; font-weight:700;">Активных заявок на пополнение нет</div>`
+                            : activeDeps.map(d => {
+                                const itemsStr = (d.items || []).map(i => `*x${i.qty} ${i.name}`).join('<br>');
+                                return `
+                                    <div class="dep-req-card">
+                                        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+                                            <span style="font-weight:900; color:#4ade80;">Заявка #${d.id} • @${d.username}</span>
+                                            <span style="font-family:'JetBrains Mono',monospace; font-weight:900; color:#ff8fa0;">+${d.totalCoins} монет</span>
+                                        </div>
+                                        <div style="font-size:13px; color:#f4faf6; line-height:1.45; margin-bottom:6px;">
+                                            ${itemsStr}<br>
+                                            <b>Ник:</b> ${d.robloxNick}
+                                        </div>
+                                        <div style="font-size:12px; color:#98bfa9; margin-bottom:6px;">
+                                            Напишите юзернейм на который игрок должен отправить трейд:
+                                        </div>
+                                        <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:8px;">
+                                            <input type="text" id="admin-target-nick-${d.id}" class="dep-input" style="margin:0; flex:1; padding:8px 11px;" value="${d.operatorTargetNick || ''}" placeholder="Например: BrainrotAero1">
+                                            <button class="mini-btn" onclick="adminAssignDepositNick('${d.id}')">Отправить ник</button>
+                                        </div>
+                                        <button class="case-open-cta" style="padding:10px; font-size:13px;" onclick="adminCompleteDeposit('${d.id}')">
+                                            Пополнение успешно (+${d.totalCoins} монет)
+                                        </button>
+                                    </div>
+                                `;
+                            }).join('')
+                        }
+                    </div>
+                ` : `
                     <div class="admin-grid">
                         <div class="admin-box">
                             <div style="font-weight:800; margin-bottom:8px;">Управление балансом</div>
@@ -3930,10 +4114,56 @@
                     </div>
                     <div style="font-weight:800; font-size:12px;">Системная консоль:</div>
                     <div class="cmd-console" id="admin-cmd-console">${appState.consoleLogs.slice(-30).join('<br>') || 'Логи пусты'}</div>
-                `;
-            }
+                `}
+            `;
+        }
 
-            overlay.classList.add('open');
+        async function adminAssignDepositNick(depositId) {
+            const inp = document.getElementById(`admin-target-nick-${depositId}`);
+            const targetNick = (inp ? inp.value : '').trim();
+            if (!targetNick) {
+                alertUnavailableBanner('Введите юзернейм аккаунта для трейда!');
+                return;
+            }
+            const username = appState.tgUsername || ADMIN_USER;
+            try {
+                const res = await fetch('/api/admin/deposits/assign', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'x-telegram-username': username,
+                        'x-telegram-init-data': (window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.initData) || ''
+                    },
+                    body: JSON.stringify({ username, depositId, targetNick })
+                });
+                if (res.ok) {
+                    audioEngine.playWin();
+                    logConsole(`ADMIN: игроку отправлен аккаунт для трейда ${targetNick} (#${depositId})`);
+                    await pollDepositUpdates();
+                    renderAdminModalContent();
+                }
+            } catch (e) {}
+        }
+
+        async function adminCompleteDeposit(depositId) {
+            const username = appState.tgUsername || ADMIN_USER;
+            try {
+                const res = await fetch('/api/admin/deposits/complete', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'x-telegram-username': username,
+                        'x-telegram-init-data': (window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.initData) || ''
+                    },
+                    body: JSON.stringify({ username, depositId })
+                });
+                if (res.ok) {
+                    audioEngine.playWin();
+                    logConsole(`ADMIN: пополнение #${depositId} успешно подтверждено`);
+                    await pollDepositUpdates();
+                    renderAdminModalContent();
+                }
+            } catch (e) {}
         }
 
         function closeModal() {
@@ -4082,6 +4312,8 @@
             renderInventory();
             renderProfile();
             syncArenaUI();
+            pollDepositUpdates();
+            setInterval(pollDepositUpdates, 3000);
         });
     </script>
 </body>
