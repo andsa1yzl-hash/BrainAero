@@ -197,6 +197,33 @@ app.get('/api/state', (req, res) => {
     });
 });
 
+// --- API синхронизации состояния и защиты админ-действий ---
+app.post('/api/sync', (req, res) => {
+    const username = resolveUsername(req);
+    if (!username) {
+        return res.status(400).json({ error: 'Username не определён' });
+    }
+
+    const { action, balance, inventory, consoleLogs } = req.body || {};
+    const db = loadDB();
+    const key = username.toLowerCase();
+
+    if (String(action || '').startsWith('admin_') && !isAdminUser(username)) {
+        return res.status(403).json({ error: 'Доступ запрещён: админка только у @Saintezz7' });
+    }
+
+    db.users[key] = {
+        username,
+        balance: typeof balance === 'number' ? Math.max(0, Math.round(balance)) : 1000,
+        inventory: Array.isArray(inventory) ? inventory.slice(0, 100) : [],
+        consoleLogs: Array.isArray(consoleLogs) ? consoleLogs.slice(-200) : [],
+        updatedAt: new Date().toISOString()
+    };
+
+    saveDB(db);
+    res.json({ ok: true, isAdmin: isAdminUser(username) });
+});
+
 // --- API создания заявки на пополнение ---
 app.post('/api/deposits', async (req, res) => {
     const username = resolveUsername(req) || 'guest';
@@ -256,4 +283,200 @@ app.get('/api/admin/deposits', (req, res) => {
     try {
         const username = resolveUsername(req);
         if (!isAdminUser(username)) {
-            return res.status(
+            return res.status(403).json({ error: 'Доступ запрещён: админка только у @Saintezz7' });
+        }
+        const db = loadDB();
+        res.json({ ok: true, deposits: db.deposits || [] });
+    } catch (err) {
+        console.error('Ошибка /api/admin/deposits:', err);
+        res.status(500).json({ error: 'Внутренняя ошибка сервера' });
+    }
+});
+
+// --- Админ API: назначить ник аккаунта для трейда ---
+app.post('/api/admin/deposits/assign', async (req, res) => {
+    try {
+        const username = resolveUsername(req);
+        if (!isAdminUser(username)) {
+            return res.status(403).json({ error: 'Доступ запрещён: админка только у @Saintezz7' });
+        }
+
+        const { depositId, targetNick } = req.body || {};
+        const cleanTarget = String(targetNick || '').trim();
+        if (!depositId || !cleanTarget) {
+            return res.status(400).json({ error: 'Укажите ID заявки и ник аккаунта для трейда' });
+        }
+
+        const db = loadDB();
+        const dep = db.deposits.find(d => d.id === depositId);
+        if (!dep) {
+            return res.status(404).json({ error: 'Заявка не найдена' });
+        }
+
+        dep.operatorTargetNick = cleanTarget;
+        dep.status = 'waiting_trade';
+        dep.tradeExpiresAt = Date.now() + 5 * 60 * 1000;
+        saveDB(db);
+
+        const playerChatId = findPlayerChatId(db, dep.username);
+        if (playerChatId) {
+            await sendTelegramMessage(
+                playerChatId,
+                `У вас есть 5 минут чтобы отправить трейд на аккаунт ${cleanTarget}`
+            );
+        }
+
+        res.json({ ok: true, deposit: dep });
+    } catch (err) {
+        console.error('Ошибка /api/admin/deposits/assign:', err);
+        res.status(500).json({ error: 'Внутренняя ошибка сервера' });
+    }
+});
+
+// --- Админ API: подтвердить успешное пополнение и начислить монеты ---
+app.post('/api/admin/deposits/complete', async (req, res) => {
+    try {
+        const username = resolveUsername(req);
+        if (!isAdminUser(username)) {
+            return res.status(403).json({ error: 'Доступ запрещён: админка только у @Saintezz7' });
+        }
+
+        const { depositId } = req.body || {};
+        if (!depositId) {
+            return res.status(400).json({ error: 'Не передан ID заявки' });
+        }
+
+        const db = loadDB();
+        const dep = db.deposits.find(d => d.id === depositId);
+        if (!dep) {
+            return res.status(404).json({ error: 'Заявка не найдена' });
+        }
+
+        if (dep.status !== 'completed') {
+            dep.status = 'completed';
+            dep.completedAt = new Date().toISOString();
+
+            const userKey = String(dep.username || '').toLowerCase();
+            if (userKey) {
+                if (!db.users[userKey]) {
+                    db.users[userKey] = {
+                        username: dep.username,
+                        balance: 1000,
+                        inventory: [],
+                        consoleLogs: [],
+                        updatedAt: new Date().toISOString()
+                    };
+                }
+                db.users[userKey].balance = Math.max(0, Math.round(Number(db.users[userKey].balance) || 0)) + Number(dep.totalCoins || 0);
+                db.users[userKey].updatedAt = new Date().toISOString();
+            }
+
+            saveDB(db);
+
+            const playerChatId = findPlayerChatId(db, dep.username);
+            if (playerChatId) {
+                await sendTelegramMessage(
+                    playerChatId,
+                    `Пополнение успешно! На ваш баланс начислено ${dep.totalCoins} монет.`
+                );
+            }
+        }
+
+        res.json({ ok: true, deposit: dep });
+    } catch (err) {
+        console.error('Ошибка /api/admin/deposits/complete:', err);
+        res.status(500).json({ error: 'Внутренняя ошибка сервера' });
+    }
+});
+
+// --- Webhook для Telegram-бота ---
+app.post('/telegram/webhook', async (req, res) => {
+    res.sendStatus(200);
+    if (!BOT_TOKEN) return;
+
+    const update = req.body;
+    const message = update && update.message;
+    if (!message || !message.chat) return;
+
+    const chatId = message.chat.id;
+    const text = message.text || '';
+    const from = message.from || {};
+    const tgUsername = from.username || '';
+    const displayName = tgUsername ? `@${tgUsername}` : (from.first_name || 'без_username');
+
+    // Фиксируем chat_id любого, кто пишет боту (пригодится для поиска админа и игроков)
+    const dbPre = loadDB();
+    if (tgUsername) {
+        const key = tgUsername.toLowerCase();
+        if (!dbPre.botUsers[key]) dbPre.botUsers[key] = { username: tgUsername, chatId };
+        else dbPre.botUsers[key].chatId = chatId;
+        saveDB(dbPre);
+    }
+
+    if (text.startsWith('/start')) {
+        // --- Учёт уникальных пользователей, запустивших бота ---
+        const db = loadDB();
+        let isNew = false;
+
+        if (tgUsername) {
+            const key = tgUsername.toLowerCase();
+            if (!db.botUsers[key] || !db.botUsers[key].startedAt) {
+                isNew = true;
+            }
+            db.botUsers[key] = {
+                username: tgUsername,
+                chatId,
+                startedAt: (db.botUsers[key] && db.botUsers[key].startedAt) || new Date().toISOString()
+            };
+            saveDB(db);
+        }
+
+        const totalUsers = Object.keys(db.botUsers).filter(k => db.botUsers[k].startedAt).length;
+
+        // --- Уведомление админу @Saintezz7 ---
+        const adminChatId = findAdminChatId(db);
+        if (adminChatId && !isAdminUser(tgUsername)) {
+            const note = isNew ? '🆕 первый раз зашёл' : '↩️ повторно зашёл';
+            await sendTelegramMessage(
+                adminChatId,
+                `зашел ${displayName}\n${note}\nчеловек всего: ${totalUsers}`
+            );
+        }
+
+        // --- Баннер + кнопка игроку ---
+        try {
+            await fetch(`https://api.telegram.org/bot${BOT_TOKEN}/sendPhoto`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    chat_id: chatId,
+                    photo: BANNER_URL,
+                    caption: 'Добро пожаловать в BrainAero! Нажмите кнопку ниже, чтобы запустить бота',
+                    reply_markup: {
+                        inline_keyboard: [[
+                            {
+                                text: 'Открыть BrainAero',
+                                web_app: { url: WEBAPP_URL }
+                            }
+                        ]]
+                    }
+                })
+            });
+        } catch (e) {
+            console.error('Ошибка отправки баннера в Telegram:', e);
+        }
+    }
+});
+
+app.get('/', (req, res) => {
+    res.sendFile(path.join(__dirname, 'index.html'));
+});
+
+app.listen(PORT, () => {
+    console.log(`Aero Upgrader server запущен на порту ${PORT}`);
+    console.log(`Администратор панели: @${ADMIN_USERNAME}`);
+    if (!ADMIN_CHAT_ID) {
+        console.log('ADMIN_CHAT_ID не задан — админ получит уведомления после того, как сам напишет боту /start');
+    }
+    setupTelegramWebhook();
+});
