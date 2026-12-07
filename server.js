@@ -255,9 +255,9 @@ app.get('/api/deposits/my', (req, res) => {
 app.get('/api/admin/deposits', (req, res) => {
     try {
         const username = resolveUsername(req);
-    if (text.startsWith('/start')) {
-        console.log(`📩 Получен /start от ${displayName} (chatId=${chatId})`);
-        // --- Учёт уникальных пользователей, запустивших бота ---
+        if (!isAdminUser(username)) {
+            return res.status(403).json({ error: 'Доступ запрещён' });
+        }
         const db = loadDB();
         res.json({ ok: true, deposits: Array.isArray(db.deposits) ? db.deposits : [] });
     } catch (err) {
