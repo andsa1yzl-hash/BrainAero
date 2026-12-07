@@ -359,68 +359,19 @@
             width: 100%;
             display: flex;
             justify-content: space-between;
-        async function loadAdminDeposits(retryCount = 0) {
-            await renderAdminModalBody();
-            const container = document.getElementById('admin-tab-content');
-            if (!container) return;
-            if (retryCount > 0) {
-                container.innerHTML = `<div style="color: #98bfa9; font-size: 13px;">Сервер просыпается, повторная попытка (${retryCount}/3)...</div>`;
-            }
-            try {
-                const initData = (window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.initData) || '';
-                const userParam = appState.tgUsername || ADMIN_USER;
-                const res = await fetch(`${API_BASE}/api/admin/deposits?username=${encodeURIComponent(userParam)}`, {
-                    headers: {
-                        'x-telegram-username': userParam,
-                        'x-telegram-init-data': initData
-                    }
-                });
-                const text = await res.text();
-                let data;
-                try {
-                    data = JSON.parse(text);
-                } catch (parseErr) {
-                    container.innerHTML = `<div style="color: #ff8fa0; font-size: 13px;">Сервер вернул не JSON (обновите server.js на хостинге). Код: ${res.status}</div>`;
-                    return;
-                }
-                if (!res.ok) {
-                    container.innerHTML = `<div style="color: #ff8fa0; font-size: 13px;">Ошибка (${res.status}): ${data.error || 'Нет доступа'}</div>`;
-                    return;
-                }
-                const list = data.deposits || [];
-                if (list.length === 0) {
-                    container.innerHTML = `<div style="color: #98bfa9; font-size: 13px;">Заявок на пополнение пока нет.</div>`;
-                    return;
-                }
-                container.innerHTML = list.map(d => {
-                    const itemsText = (d.items || []).map(i => `x${i.qty} ${i.name}`).join(', ');
-                    return `
-                        <div class="dep-req-card">
-                            <div style="display: flex; justify-content: space-between; font-size: 13px; font-weight: 900; color: #f4faf6; margin-bottom: 4px;">
-                                <span>#${d.id} • @${d.username} (Roblox: ${d.robloxNick})</span>
-                                <span style="color: #4ade80;">+${d.totalCoins} м.</span>
-                            </div>
-                            <div style="font-size: 12px; color: #d6ede0; margin-bottom: 8px;">Предметы: ${itemsText}</div>
-                            ${d.status === 'completed'
-                                ? `<div style="font-size: 12px; font-weight: 800; color: #4ade80;">✅ Пополнение успешно завершено</div>`
-                                : `
-                                    <div style="display: flex; gap: 6px; flex-wrap: wrap;">
-                                        <input type="text" id="target-nick-${d.id}" value="${d.operatorTargetNick || ''}" placeholder="Аккаунт для трейда" style="flex: 1; padding: 7px 10px; border-radius: 9px; border: 1px solid rgba(34,181,115,0.4); background: #03150e; color: #fff; font-size: 12px;">
-                                        <button class="mini-btn" onclick="adminAssignTradeNick('${d.id}')">Отправить ник</button>
-                                        <button class="mini-btn sell-all" onclick="adminCompleteDeposit('${d.id}')">Пополнение успешно</button>
-                                    </div>
-                                `
-                            }
-                        </div>
-                    `;
-                }).join('');
-            } catch (e) {
-                if (retryCount < 3) {
-                    setTimeout(() => loadAdminDeposits(retryCount + 1), 3500);
-                    return;
-                }
-                container.innerHTML = `<div style="color: #ff8fa0; font-size: 13px;">Не удалось подключиться к серверу (проверьте CORS в server.js на Render или откройте сайт по адресу https://brainaero.onrender.com).</div>`;
-            }
+            align-items: center;
+            padding: 4px 10px 0;
+            pointer-events: none;
+        }
+
+        .mini-fairy-dot {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: var(--dot-c, #ef2b44);
+            box-shadow: 0 0 8px var(--dot-c, #ef2b44);
+            animation: bulbGlow 1.6s ease-in-out infinite alternate;
+            animation-delay: var(--dot-d, 0s);
         }
 
         /* =========================================================
@@ -4079,14 +4030,17 @@
             renderInventory();
             renderProfileView();
             addLog(`ADMIN: выдан ${b.name}`);
-            syncServerState('admin_give');
+            syncServerState('admin_brainrot');
             renderAdminModalBody();
         }
 
-        async function loadAdminDeposits() {
+        async function loadAdminDeposits(retryCount = 0) {
             await renderAdminModalBody();
             const container = document.getElementById('admin-tab-content');
             if (!container) return;
+            if (retryCount > 0) {
+                container.innerHTML = `<div style="color: #98bfa9; font-size: 13px;">Сервер просыпается, повторная попытка (${retryCount}/3)...</div>`;
+            }
             try {
                 const initData = (window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.initData) || '';
                 const userParam = appState.tgUsername || ADMIN_USER;
@@ -4136,6 +4090,10 @@
                     `;
                 }).join('');
             } catch (e) {
+                if (retryCount < 3) {
+                    setTimeout(() => loadAdminDeposits(retryCount + 1), 3500);
+                    return;
+                }
                 container.innerHTML = `<div style="color: #ff8fa0; font-size: 13px;">Ошибка сети при загрузке заявок: ${e.message}</div>`;
             }
         }
