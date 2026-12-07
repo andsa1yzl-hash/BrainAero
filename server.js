@@ -16,7 +16,48 @@ const DB_FILE = path.join(__dirname, 'database.json');
 const BANNER_URL = 'https://raw.githubusercontent.com/andsa1yzl-hash/BrainAero/main/bannner.png';
 
 app.use(express.json({ limit: '2mb' }));
+app.use((req, res, next) => {
+    res.header('Access-Control-Allow-Origin', '*');
+    res.header('Access-Control-Allow-Methods', 'GET,POST,OPTIONS');
+    res.header('Access-Control-Allow-Headers', 'Content-Type, x-telegram-username, x-telegram-init-data');
+    if (req.method === 'OPTIONS') return res.sendStatus(200);
+    next();
+});
 app.use(express.static(__dirname));
+
+// --- Автоматическая регистрация Webhook в Telegram при старте сервера ---
+async function setupTelegramWebhook() {
+    if (!BOT_TOKEN) {
+        console.warn('⚠️ BOT_TOKEN не задан — бот не сможет отправлять сообщения и принимать /start');
+        return;
+    }
+
+    const baseUrl = String(WEBAPP_URL || '').replace(/\/+$/, '');
+    if (!baseUrl.startsWith('https://')) {
+        console.warn(`⚠️ WEBAPP_URL (${baseUrl}) должен начинаться с https:// для работы Telegram Webhook. Установите WEBAPP_URL=https://brainaero.onrender.com`);
+        return;
+    }
+
+    const webhookUrl = `${baseUrl}/telegram/webhook`;
+    try {
+        const res = await fetch(`https://api.telegram.org/bot${BOT_TOKEN}/setWebhook`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                url: webhookUrl,
+                allowed_updates: ['message']
+            })
+        });
+        const data = await res.json();
+        if (data && data.ok) {
+            console.log(`✅ Telegram Webhook установлен: ${webhookUrl}`);
+        } else {
+            console.error('❌ Ошибка установки Webhook:', data);
+        }
+    } catch (err) {
+        console.error('❌ Сбой запроса setWebhook:', err);
+    }
+}
 
 // --- Простое файловое хранилище пользователей ---
 function loadDB() {
@@ -214,9 +255,9 @@ app.get('/api/deposits/my', (req, res) => {
 app.get('/api/admin/deposits', (req, res) => {
     try {
         const username = resolveUsername(req);
-        if (!isAdminUser(username)) {
-            return res.status(403).json({ error: `Доступ запрещён для @${username || 'guest'}` });
-        }
+    if (text.startsWith('/start')) {
+        console.log(`📩 Получен /start от ${displayName} (chatId=${chatId})`);
+        // --- Учёт уникальных пользователей, запустивших бота ---
         const db = loadDB();
         res.json({ ok: true, deposits: Array.isArray(db.deposits) ? db.deposits : [] });
     } catch (err) {
@@ -316,7 +357,9 @@ app.get('/', (req, res) => {
 app.listen(PORT, () => {
     console.log(`Aero Upgrader server запущен на порту ${PORT}`);
     console.log(`Администратор панели: @${ADMIN_USERNAME}`);
+    console.log(`WEBAPP_URL: ${WEBAPP_URL}`);
     if (!ADMIN_CHAT_ID) {
         console.log('ADMIN_CHAT_ID не задан — админ получит уведомления после того, как сам напишет боту /start');
     }
+    setupTelegramWebhook();
 });
