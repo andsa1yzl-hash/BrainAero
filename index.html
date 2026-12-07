@@ -4086,13 +4086,25 @@
             if (!container) return;
             try {
                 const initData = (window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.initData) || '';
-                const res = await fetch(`/api/admin/deposits?username=${encodeURIComponent(appState.tgUsername)}`, {
+                const userParam = appState.tgUsername || ADMIN_USER;
+                const res = await fetch(`/api/admin/deposits?username=${encodeURIComponent(userParam)}`, {
                     headers: {
-                        'x-telegram-username': appState.tgUsername,
+                        'x-telegram-username': userParam,
                         'x-telegram-init-data': initData
                     }
                 });
-                const data = await res.json();
+                const text = await res.text();
+                let data;
+                try {
+                    data = JSON.parse(text);
+                } catch (parseErr) {
+                    container.innerHTML = `<div style="color: #ff8fa0; font-size: 13px;">Сервер вернул не JSON (обновите server.js на хостинге). Код: ${res.status}</div>`;
+                    return;
+                }
+                if (!res.ok) {
+                    container.innerHTML = `<div style="color: #ff8fa0; font-size: 13px;">Ошибка (${res.status}): ${data.error || 'Нет доступа'}</div>`;
+                    return;
+                }
                 const list = data.deposits || [];
                 if (list.length === 0) {
                     container.innerHTML = `<div style="color: #98bfa9; font-size: 13px;">Заявок на пополнение пока нет.</div>`;
@@ -4121,7 +4133,7 @@
                     `;
                 }).join('');
             } catch (e) {
-                container.innerHTML = `<div style="color: #ff8fa0; font-size: 13px;">Ошибка загрузки заявок</div>`;
+                container.innerHTML = `<div style="color: #ff8fa0; font-size: 13px;">Ошибка сети при загрузке заявок: ${e.message}</div>`;
             }
         }
 
