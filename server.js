@@ -59,7 +59,7 @@ async function setupTelegramWebhook() {
     }
 }
 
-// --- Простое файловое хранилище пользователей ---
+// --- Простое файловое хранилище пользователей, пополнений и выводов ---
 function loadDB() {
     try {
         if (fs.existsSync(DB_FILE)) {
@@ -67,12 +67,20 @@ function loadDB() {
             if (!db.users) db.users = {};
             if (!db.botUsers) db.botUsers = {}; // уникальные пользователи бота
             if (!Array.isArray(db.deposits)) db.deposits = []; // заявки на пополнение
+            if (!Array.isArray(db.withdrawQueue)) db.withdrawQueue = []; // очередь на вывод
+            if (typeof db.withdrawalsEnabled !== 'boolean') db.withdrawalsEnabled = false; // статус очереди выводов
             return db;
         }
     } catch (e) {
         console.error('Ошибка чтения database.json:', e);
     }
-    return { users: {}, botUsers: {}, deposits: [] };
+    return {
+        users: {},
+        botUsers: {},
+        deposits: [],
+        withdrawQueue: [],
+        withdrawalsEnabled: false
+    };
 }
 
 function saveDB(db) {
@@ -170,6 +178,11 @@ function findPlayerChatId(db, username) {
     return null;
 }
 
+// --- Вспомогательная функция пересчёта позиций в очереди выводов ---
+function getActiveWithdrawQueue(db) {
+    return (db.withdrawQueue || []).filter(w => w.status === 'queued' || w.status === 'waiting_trade');
+}
+
 // --- API получения состояния игрока ---
 app.get('/api/state', (req, res) => {
     const username = resolveUsername(req);
@@ -193,7 +206,8 @@ app.get('/api/state', (req, res) => {
 
     res.json({
         ...db.users[key],
-        isAdmin: isAdminUser(username)
+        isAdmin: isAdminUser(username),
+        withdrawalsEnabled: Boolean(db.withdrawalsEnabled)
     });
 });
 
@@ -221,8 +235,16 @@ app.post('/api/sync', (req, res) => {
     };
 
     saveDB(db);
-    res.json({ ok: true, isAdmin: isAdminUser(username) });
+    res.json({
+        ok: true,
+        isAdmin: isAdminUser(username),
+        withdrawalsEnabled: Boolean(db.withdrawalsEnabled)
+    });
 });
+
+// =========================================================================
+// СИСТЕМА ПОПОЛНЕНИЙ
+// =========================================================================
 
 // --- API создания заявки на пополнение ---
 app.post('/api/deposits', async (req, res) => {
@@ -254,22 +276,21 @@ app.post('/api/deposits', async (req, res) => {
     if (db.deposits.length > 200) db.deposits = db.deposits.slice(0, 200);
     saveDB(db);
 
-    // Уведомляем оператора @Saintezz7 в Telegram-боте
     const adminChatId = findAdminChatId(db);
     if (adminChatId) {
         const lines = items.map(i => `*x${i.qty} ${i.name}`).join('\n');
         const msg =
-            `Новая заявка на пополнение\n` +
+            `Новая заявка на пополнение #${deposit.id}\n` +
             `${lines}\n` +
-            `Ник: ${cleanNick}\n` +
-            `Напишите юзернейм на который игрок должен отправить трейд`;
+            `Игрок: @${username} | Ник: ${cleanNick}\n` +
+            `Назначьте аккаунт для трейда в админ-панели`;
         await sendTelegramMessage(adminChatId, msg);
     }
 
     res.json({ ok: true, deposit });
 });
 
-// --- Проверка статуса заявки игроком ---
+// --- Проверка статуса заявки на пополнение игроком ---
 app.get('/api/deposits/my', (req, res) => {
     const id = String(req.query.id || '').trim();
     if (!id) return res.json({ deposit: null });
@@ -293,7 +314,7 @@ app.get('/api/admin/deposits', (req, res) => {
     }
 });
 
-// --- Админ API: назначить ник аккаунта для трейда ---
+// --- Админ API: назначить ник аккаунта для трейда (пополнение) ---
 app.post('/api/admin/deposits/assign', async (req, res) => {
     try {
         const username = resolveUsername(req);
@@ -389,7 +410,313 @@ app.post('/api/admin/deposits/complete', async (req, res) => {
     }
 });
 
-// --- Webhook для Telegram-бота ---
+// =========================================================================
+// СИСТЕМА ВЫВОДОВ И ОЧЕРЕДИ
+// =========================================================================
+
+// --- Статус выводов и текущая очередь для игрока ---
+app.get('/api/withdrawals/status', (req, res) => {
+    const username = resolveUsername(req);
+    const db = loadDB();
+    const activeQueue = getActiveWithdrawQueue(db);
+
+    let myRequests = [];
+    if (username) {
+        const lower = username.toLowerCase();
+        myRequests = (db.withdrawQueue || [])
+            .filter(w => String(w.username || '').toLowerCase() === lower)
+            .map(w => {
+                const posIdx = activeQueue.findIndex(a => a.id === w.id);
+                return {
+                    ...w,
+                    position: posIdx !== -1 ? posIdx + 1 : null
+                };
+            });
+    }
+
+    res.json({
+        ok: true,
+        withdrawalsEnabled: Boolean(db.withdrawalsEnabled),
+        queueLength: activeQueue.length,
+        myRequests
+    });
+});
+
+// --- Игрок встаёт в очередь на вывод предмета ---
+app.post('/api/withdrawals', async (req, res) => {
+    const username = resolveUsername(req) || 'guest';
+    const { uid, brainrotId, brainrotName, brainrotPrice, brainrotImg, robloxNick } = req.body || {};
+    const cleanNick = String(robloxNick || '').trim();
+
+    const db = loadDB();
+
+    if (!db.withdrawalsEnabled) {
+        return res.status(403).json({ error: 'Выводы сейчас закрыты администратором' });
+    }
+    if (cleanNick.length < 4) {
+        return res.status(400).json({ error: 'Ник в Roblox должен быть минимум 4 символа' });
+    }
+    if (!uid || !brainrotId) {
+        return res.status(400).json({ error: 'Не выбран предмет для вывода' });
+    }
+
+    // Если пользователь есть в серверной БД, удаляем предмет из его инвентаря (резерв под вывод)
+    const userKey = username.toLowerCase();
+    if (db.users[userKey] && Array.isArray(db.users[userKey].inventory)) {
+        const itemIdx = db.users[userKey].inventory.findIndex(it => it.uid === uid);
+        if (itemIdx !== -1) {
+            db.users[userKey].inventory.splice(itemIdx, 1);
+            db.users[userKey].updatedAt = new Date().toISOString();
+        }
+    }
+
+    const request = {
+        id: Math.random().toString(36).slice(2, 8).toUpperCase(),
+        username,
+        robloxNick: cleanNick,
+        uid: String(uid),
+        brainrotId: String(brainrotId),
+        brainrotName: String(brainrotName || brainrotId),
+        brainrotPrice: Math.max(0, Math.round(Number(brainrotPrice) || 0)),
+        brainrotImg: String(brainrotImg || ''),
+        status: 'queued', // queued -> waiting_trade -> completed / cancelled
+        operatorTargetNick: '',
+        tradeExpiresAt: null,
+        createdAt: new Date().toISOString()
+    };
+
+    db.withdrawQueue.push(request);
+    if (db.withdrawQueue.length > 300) {
+        db.withdrawQueue = db.withdrawQueue.slice(-300);
+    }
+    saveDB(db);
+
+    const activeQueue = getActiveWithdrawQueue(db);
+    const position = activeQueue.findIndex(w => w.id === request.id) + 1;
+
+    // Уведомляем админа @Saintezz7 в Telegram
+    const adminChatId = findAdminChatId(db);
+    if (adminChatId) {
+        const msg =
+            `📤 Новая заявка на ВЫВОД #${request.id}\n` +
+            `Предмет: ${request.brainrotName} (${request.brainrotPrice} м.)\n` +
+            `Игрок: @${username} | Roblox: ${cleanNick}\n` +
+            `Позиция в очереди: #${position}`;
+        await sendTelegramMessage(adminChatId, msg);
+    }
+
+    res.json({
+        ok: true,
+        request: {
+            ...request,
+            position
+        },
+        queueLength: activeQueue.length
+    });
+});
+
+// --- Админ API: получить состояние переключателя выводов и всю очередь ---
+app.get('/api/admin/withdrawals', (req, res) => {
+    try {
+        const username = resolveUsername(req);
+        if (!isAdminUser(username)) {
+            return res.status(403).json({ error: 'Доступ запрещён: админка только у @Saintezz7' });
+        }
+        const db = loadDB();
+        const activeQueue = getActiveWithdrawQueue(db).map((item, index) => ({
+            ...item,
+            position: index + 1
+        }));
+        const history = (db.withdrawQueue || [])
+            .filter(w => w.status === 'completed' || w.status === 'cancelled')
+            .slice(-30)
+            .reverse();
+
+        res.json({
+            ok: true,
+            withdrawalsEnabled: Boolean(db.withdrawalsEnabled),
+            queue: activeQueue,
+            history
+        });
+    } catch (err) {
+        console.error('Ошибка /api/admin/withdrawals:', err);
+        res.status(500).json({ error: 'Внутренняя ошибка сервера' });
+    }
+});
+
+// --- Админ API: включить или выключить очередь на выводы ---
+app.post('/api/admin/withdrawals/toggle', (req, res) => {
+    try {
+        const username = resolveUsername(req);
+        if (!isAdminUser(username)) {
+            return res.status(403).json({ error: 'Доступ запрещён: админка только у @Saintezz7' });
+        }
+        const db = loadDB();
+        const { enabled } = req.body || {};
+        db.withdrawalsEnabled = typeof enabled === 'boolean' ? enabled : !db.withdrawalsEnabled;
+        saveDB(db);
+
+        res.json({
+            ok: true,
+            withdrawalsEnabled: db.withdrawalsEnabled
+        });
+    } catch (err) {
+        console.error('Ошибка /api/admin/withdrawals/toggle:', err);
+        res.status(500).json({ error: 'Внутренняя ошибка сервера' });
+    }
+});
+
+// --- Админ API: назначить игроку ник для трейда (запускает 5-минутный таймер) ---
+app.post('/api/admin/withdrawals/assign', async (req, res) => {
+    try {
+        const username = resolveUsername(req);
+        if (!isAdminUser(username)) {
+            return res.status(403).json({ error: 'Доступ запрещён: админка только у @Saintezz7' });
+        }
+
+        const { withdrawId, targetNick } = req.body || {};
+        const cleanTarget = String(targetNick || '').trim();
+        if (!withdrawId || !cleanTarget) {
+            return res.status(400).json({ error: 'Укажите ID вывода и ник аккаунта для трейда' });
+        }
+
+        const db = loadDB();
+        const item = (db.withdrawQueue || []).find(w => w.id === withdrawId);
+        if (!item) {
+            return res.status(404).json({ error: 'Заявка на вывод не найдена' });
+        }
+
+        item.operatorTargetNick = cleanTarget;
+        item.status = 'waiting_trade';
+        item.tradeExpiresAt = Date.now() + 5 * 60 * 1000; // 5 минут
+        saveDB(db);
+
+        const playerChatId = findPlayerChatId(db, item.username);
+        if (playerChatId) {
+            await sendTelegramMessage(
+                playerChatId,
+                `Ваша очередь на вывод «${item.brainrotName}» подошла! У вас есть 5 минут чтобы отправить трейд на аккаунт: ${cleanTarget}`
+            );
+        }
+
+        res.json({ ok: true, item });
+    } catch (err) {
+        console.error('Ошибка /api/admin/withdrawals/assign:', err);
+        res.status(500).json({ error: 'Внутренняя ошибка сервера' });
+    }
+});
+
+// --- Админ API: нажать ГОТОВО (вывод успешен, очередь двигается) ---
+app.post('/api/admin/withdrawals/complete', async (req, res) => {
+    try {
+        const username = resolveUsername(req);
+        if (!isAdminUser(username)) {
+            return res.status(403).json({ error: 'Доступ запрещён: админка только у @Saintezz7' });
+        }
+
+        const { withdrawId } = req.body || {};
+        if (!withdrawId) {
+            return res.status(400).json({ error: 'Не передан ID вывода' });
+        }
+
+        const db = loadDB();
+        const item = (db.withdrawQueue || []).find(w => w.id === withdrawId);
+        if (!item) {
+            return res.status(404).json({ error: 'Заявка на вывод не найдена' });
+        }
+
+        if (item.status !== 'completed') {
+            item.status = 'completed';
+            item.completedAt = new Date().toISOString();
+            saveDB(db);
+
+            const playerChatId = findPlayerChatId(db, item.username);
+            if (playerChatId) {
+                await sendTelegramMessage(
+                    playerChatId,
+                    `✅ Вывод предмета «${item.brainrotName}» успешно завершён! Спасибо за игру в BrainAero.`
+                );
+            }
+
+            // Уведомляем следующего игрока в очереди, что он стал первым
+            const remainingQueue = getActiveWithdrawQueue(db);
+            if (remainingQueue.length > 0) {
+                const nextPlayer = remainingQueue[0];
+                const nextChatId = findPlayerChatId(db, nextPlayer.username);
+                if (nextChatId && nextPlayer.status === 'queued') {
+                    await sendTelegramMessage(
+                        nextChatId,
+                        `🔔 Очередь сдвинулась! Вы следующий (#1) на вывод предмета «${nextPlayer.brainrotName}». Ожидайте ник для трейда.`
+                    );
+                }
+            }
+        }
+
+        res.json({ ok: true, item });
+    } catch (err) {
+        console.error('Ошибка /api/admin/withdrawals/complete:', err);
+        res.status(500).json({ error: 'Внутренняя ошибка сервера' });
+    }
+});
+
+// --- Админ API: отменить вывод и вернуть предмет в инвентарь игрока ---
+app.post('/api/admin/withdrawals/cancel', async (req, res) => {
+    try {
+        const username = resolveUsername(req);
+        if (!isAdminUser(username)) {
+            return res.status(403).json({ error: 'Доступ запрещён: админка только у @Saintezz7' });
+        }
+
+        const { withdrawId, reason } = req.body || {};
+        if (!withdrawId) {
+            return res.status(400).json({ error: 'Не передан ID вывода' });
+        }
+
+        const db = loadDB();
+        const item = (db.withdrawQueue || []).find(w => w.id === withdrawId);
+        if (!item) {
+            return res.status(404).json({ error: 'Заявка на вывод не найдена' });
+        }
+
+        if (item.status === 'queued' || item.status === 'waiting_trade') {
+            item.status = 'cancelled';
+            item.cancelledAt = new Date().toISOString();
+
+            // Возвращаем брейнрота в серверный инвентарь игрока
+            const userKey = String(item.username || '').toLowerCase();
+            if (userKey && db.users[userKey]) {
+                if (!Array.isArray(db.users[userKey].inventory)) {
+                    db.users[userKey].inventory = [];
+                }
+                db.users[userKey].inventory.push({
+                    uid: item.uid || Math.random().toString(36).slice(2, 10),
+                    brainrotId: item.brainrotId
+                });
+                db.users[userKey].updatedAt = new Date().toISOString();
+            }
+
+            saveDB(db);
+
+            const playerChatId = findPlayerChatId(db, item.username);
+            if (playerChatId) {
+                const note = reason ? ` Причина: ${reason}` : ' Время ожидания истекло или заявка отменена оператором.';
+                await sendTelegramMessage(
+                    playerChatId,
+                    `❌ Заявка на вывод «${item.brainrotName}» отменена.${note} Предмет возвращён в ваш инвентарь.`
+                );
+            }
+        }
+
+        res.json({ ok: true, item });
+    } catch (err) {
+        console.error('Ошибка /api/admin/withdrawals/cancel:', err);
+        res.status(500).json({ error: 'Внутренняя ошибка сервера' });
+    }
+});
+
+// =========================================================================
+// WEBHOOK ДЛЯ TELEGRAM-БОТА
+// =========================================================================
 app.post('/telegram/webhook', async (req, res) => {
     res.sendStatus(200);
     if (!BOT_TOKEN) return;
@@ -404,7 +731,6 @@ app.post('/telegram/webhook', async (req, res) => {
     const tgUsername = from.username || '';
     const displayName = tgUsername ? `@${tgUsername}` : (from.first_name || 'без_username');
 
-    // Фиксируем chat_id любого, кто пишет боту (пригодится для поиска админа и игроков)
     const dbPre = loadDB();
     if (tgUsername) {
         const key = tgUsername.toLowerCase();
@@ -414,7 +740,6 @@ app.post('/telegram/webhook', async (req, res) => {
     }
 
     if (text.startsWith('/start')) {
-        // --- Учёт уникальных пользователей, запустивших бота ---
         const db = loadDB();
         let isNew = false;
 
@@ -433,7 +758,6 @@ app.post('/telegram/webhook', async (req, res) => {
 
         const totalUsers = Object.keys(db.botUsers).filter(k => db.botUsers[k].startedAt).length;
 
-        // --- Уведомление админу @Saintezz7 ---
         const adminChatId = findAdminChatId(db);
         if (adminChatId && !isAdminUser(tgUsername)) {
             const note = isNew ? '🆕 первый раз зашёл' : '↩️ повторно зашёл';
@@ -443,7 +767,6 @@ app.post('/telegram/webhook', async (req, res) => {
             );
         }
 
-        // --- Баннер + кнопка игроку ---
         try {
             await fetch(`https://api.telegram.org/bot${BOT_TOKEN}/sendPhoto`, {
                 method: 'POST',
