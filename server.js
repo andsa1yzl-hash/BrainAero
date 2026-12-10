@@ -1,15 +1,17 @@
-// Aero Upgrader — Full Server-Authoritative Telegram WebApp & Bot Backend
-// Запуск: BOT_TOKEN=ваш_токен_бота WEBAPP_URL=https://ваш-домен.com node server.js
+// Aero Upgrader — Full Server-Authoritative Telegram WebApp & Bot Backend (Neon PostgreSQL)
+// Запуск: BOT_TOKEN=ваш_токен_бота WEBAPP_URL=https://ваш-домен.com DATABASE_URL=postgresql://... node server.js
 
 const express = require('express');
 const crypto = require('crypto');
 const fs = require('fs');
 const path = require('path');
+const { Pool } = require('pg');
 
 const app = express();
 const PORT = process.env.PORT || 3000;
 const BOT_TOKEN = process.env.BOT_TOKEN || '';
 const WEBAPP_URL = process.env.WEBAPP_URL || `http://localhost:${PORT}`;
+const DATABASE_URL = process.env.DATABASE_URL ? String(process.env.DATABASE_URL).trim() : '';
 const ADMIN_USERNAME = 'Saintezz7';
 const ADMIN_TG_ID = process.env.ADMIN_TG_ID ? String(process.env.ADMIN_TG_ID).trim() : '';
 const ADMIN_CHAT_ID = process.env.ADMIN_CHAT_ID ? String(process.env.ADMIN_CHAT_ID).trim() : '';
@@ -33,6 +35,82 @@ const WEBHOOK_SECRET = process.env.WEBHOOK_SECRET || (
         ? crypto.createHmac('sha256', BOT_TOKEN).update('BrainAeroWebhookSecretV1').digest('hex')
         : ''
 );
+
+// =========================================================================
+// ПОДКЛЮЧЕНИЕ К NEON POSTGRESQL
+// =========================================================================
+let pgPool = null;
+if (DATABASE_URL) {
+    const cleanConnStr = DATABASE_URL.replace(/([?&])channel_binding=[^&]*(&|$)/, (_, p1, p2) => (p2 === '&' ? p1 : ''));
+    pgPool = new Pool({
+        connectionString: cleanConnStr,
+        ssl: { rejectUnauthorized: false },
+        max: 10,
+        idleTimeoutMillis: 30000,
+        connectionTimeoutMillis: 10000
+    });
+    pgPool.on('error', (err) => {
+        console.error('Неожиданная ошибка пула PostgreSQL (Neon):', err);
+    });
+}
+
+function getDefaultDB() {
+    return {
+        users: {},
+        botUsers: {},
+        deposits: [],
+        withdrawQueue: [],
+        withdrawalsEnabled: true
+    };
+}
+
+function normalizeDB(raw) {
+    const db = raw && typeof raw === 'object' ? raw : getDefaultDB();
+    if (!db.users || typeof db.users !== 'object') db.users = {};
+    if (!db.botUsers || typeof db.botUsers !== 'object') db.botUsers = {};
+    if (!Array.isArray(db.deposits)) db.deposits = [];
+    if (!Array.isArray(db.withdrawQueue)) db.withdrawQueue = [];
+    if (typeof db.withdrawalsEnabled !== 'boolean') db.withdrawalsEnabled = true;
+    return db;
+}
+
+async function initDatabase() {
+    if (!pgPool) {
+        ensureStorageDir();
+        console.warn('DATABASE_URL не задан — используется локальный файл database.json');
+        return;
+    }
+
+    const client = await pgPool.connect();
+    try {
+        await client.query(`
+            CREATE TABLE IF NOT EXISTS app_state (
+                id INTEGER PRIMARY KEY,
+                payload JSONB NOT NULL,
+                updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+            );
+        `);
+
+        let initialPayload = getDefaultDB();
+        if (fs.existsSync(DB_FILE)) {
+            try {
+                initialPayload = normalizeDB(JSON.parse(fs.readFileSync(DB_FILE, 'utf8')));
+            } catch (e) {
+                console.error('Не удалось прочитать стартовый database.json для миграции:', e);
+            }
+        }
+
+        await client.query(
+            `INSERT INTO app_state (id, payload, updated_at)
+             VALUES (1, $1::jsonb, NOW())
+             ON CONFLICT (id) DO NOTHING;`,
+            [JSON.stringify(initialPayload)]
+        );
+        console.log('Neon PostgreSQL успешно подключён и инициализирован');
+    } finally {
+        client.release();
+    }
+}
 
 // =========================================================================
 // СЕРВЕРНЫЙ КАТАЛОГ БРЕЙНРОТОВ, КЕЙСОВ И ПОПОЛНЕНИЙ
@@ -193,7 +271,12 @@ const BLOCKED_STATIC_PATHS = new Set([
 ]);
 
 app.use((req, res, next) => {
-    const cleanPath = decodeURIComponent(String(req.path || '/')).toLowerCase();
+    let cleanPath = '/';
+    try {
+        cleanPath = decodeURIComponent(String(req.path || '/')).toLowerCase();
+    } catch {
+        return res.status(400).json({ error: 'Некорректный путь запроса' });
+    }
     if (
         BLOCKED_STATIC_PATHS.has(cleanPath) ||
         cleanPath.startsWith('/data/') ||
@@ -245,14 +328,9 @@ app.use(express.static(__dirname, {
 }));
 
 // =========================================================================
-// АТОМАРНАЯ ОЧЕРЕДЬ ОПЕРАЦИЙ С БАЗОЙ ДАННЫХ (ЗАЩИТА ОТ RACE CONDITIONS)
+// ТРАНЗАКЦИОННАЯ ОБЁРТКА ДЛЯ NEON POSTGRESQL (И ЛОКАЛЬНОГО FALLBACK)
 // =========================================================================
-let dbMutex = Promise.resolve();
-function withDbLock(fn) {
-    const run = dbMutex.then(() => fn());
-    dbMutex = run.catch(() => {});
-    return run;
-}
+let localMutex = Promise.resolve();
 
 function ensureStorageDir() {
     const dir = path.dirname(DB_FILE);
@@ -261,35 +339,66 @@ function ensureStorageDir() {
     }
 }
 
-function loadDB() {
+function loadLocalDB() {
     try {
         if (fs.existsSync(DB_FILE)) {
-            const db = JSON.parse(fs.readFileSync(DB_FILE, 'utf8'));
-            if (!db.users || typeof db.users !== 'object') db.users = {};
-            if (!db.botUsers || typeof db.botUsers !== 'object') db.botUsers = {};
-            if (!Array.isArray(db.deposits)) db.deposits = [];
-            if (!Array.isArray(db.withdrawQueue)) db.withdrawQueue = [];
-            if (typeof db.withdrawalsEnabled !== 'boolean') db.withdrawalsEnabled = true;
-            return db;
+            return normalizeDB(JSON.parse(fs.readFileSync(DB_FILE, 'utf8')));
         }
     } catch (e) {
         console.error('Ошибка чтения database.json:', e);
     }
-    return {
-        users: {},
-        botUsers: {},
-        deposits: [],
-        withdrawQueue: [],
-        withdrawalsEnabled: true
-    };
+    return getDefaultDB();
 }
 
-function saveDB(db) {
+function saveLocalDB(db) {
     ensureStorageDir();
     const serialized = JSON.stringify(db, null, 2);
     const tmpFile = `${DB_FILE}.${process.pid}.${Date.now()}.tmp`;
     fs.writeFileSync(tmpFile, serialized, 'utf8');
     fs.renameSync(tmpFile, DB_FILE);
+}
+
+async function withDbTransaction(fn) {
+    if (!pgPool) {
+        const run = localMutex.then(async () => {
+            const db = loadLocalDB();
+            const before = JSON.stringify(db);
+            const result = await fn(db);
+            const after = JSON.stringify(db);
+            if (before !== after) {
+                saveLocalDB(db);
+            }
+            return result;
+        });
+        localMutex = run.catch(() => {});
+        return run;
+    }
+
+    const client = await pgPool.connect();
+    try {
+        await client.query('BEGIN');
+        const res = await client.query('SELECT payload FROM app_state WHERE id = 1 FOR UPDATE');
+        const rawPayload = res.rows[0] ? res.rows[0].payload : getDefaultDB();
+        const db = normalizeDB(rawPayload);
+        const before = JSON.stringify(db);
+
+        const result = await fn(db);
+
+        const after = JSON.stringify(db);
+        if (before !== after) {
+            await client.query(
+                'UPDATE app_state SET payload = $1::jsonb, updated_at = NOW() WHERE id = 1',
+                [after]
+            );
+        }
+        await client.query('COMMIT');
+        return result;
+    } catch (err) {
+        await client.query('ROLLBACK').catch(() => {});
+        throw err;
+    } finally {
+        client.release();
+    }
 }
 
 // =========================================================================
@@ -379,22 +488,18 @@ function sanitizeRobloxNick(nick) {
 // =========================================================================
 function pruneExpiredTrades(db) {
     const now = Date.now();
-    let changed = false;
     for (const w of (db.withdrawQueue || [])) {
         if (w && w.status === 'waiting_trade' && w.tradeExpiresAt && now > Number(w.tradeExpiresAt)) {
             w.status = 'cancelled';
             w.cancelledAt = new Date().toISOString();
             w.cancelReason = 'Истекло 5-минутное окно отправки трейда';
-            changed = true;
         }
     }
     for (const d of (db.deposits || [])) {
         if (d && d.status === 'waiting_trade' && d.tradeExpiresAt && now > Number(d.tradeExpiresAt)) {
             d.status = 'expired';
-            changed = true;
         }
     }
-    return changed;
 }
 
 function getActiveWithdrawQueue(db) {
@@ -680,11 +785,9 @@ app.get('/api/state', async (req, res) => {
     }
 
     try {
-        const payload = await withDbLock(() => {
-            const db = loadDB();
+        const payload = await withDbTransaction((db) => {
             pruneExpiredTrades(db);
             const userRec = ensureUserRecord(db, identity);
-            saveDB(db);
             return buildPublicState(db, identity, userRec);
         });
         return res.json(payload);
@@ -695,7 +798,7 @@ app.get('/api/state', async (req, res) => {
 });
 
 // =========================================================================
-// СЕРВЕРНОЕ ОТКРЫТИЕ КЕЙСОВ (ПОДДЕРЖКА MULT / COUNT 1..10)
+// СЕРВЕРНОЕ ОТКРЫТИЕ КЕЙСОВ
 // =========================================================================
 app.post('/api/cases/open', async (req, res) => {
     const identity = resolveVerifiedUser(req);
@@ -715,8 +818,7 @@ app.post('/api/cases/open', async (req, res) => {
     }
 
     try {
-        const result = await withDbLock(() => {
-            const db = loadDB();
+        const result = await withDbTransaction((db) => {
             const userRec = ensureUserRecord(db, identity);
 
             const totalCost = caseObj.price * mult;
@@ -753,7 +855,6 @@ app.post('/api/cases/open', async (req, res) => {
             }
 
             userRec.updatedAt = new Date().toISOString();
-            saveDB(db);
 
             return {
                 status: 200,
@@ -788,8 +889,7 @@ async function handleUpgradeRequest(req, res) {
     }
 
     try {
-        const result = await withDbLock(() => {
-            const db = loadDB();
+        const result = await withDbTransaction((db) => {
             pruneExpiredTrades(db);
             const userRec = ensureUserRecord(db, identity);
 
@@ -839,7 +939,6 @@ async function handleUpgradeRequest(req, res) {
             }
 
             userRec.updatedAt = new Date().toISOString();
-            saveDB(db);
 
             return {
                 status: 200,
@@ -881,8 +980,7 @@ app.post('/api/inventory/sell', async (req, res) => {
     }
 
     try {
-        const result = await withDbLock(() => {
-            const db = loadDB();
+        const result = await withDbTransaction((db) => {
             pruneExpiredTrades(db);
             const userRec = ensureUserRecord(db, identity);
 
@@ -902,7 +1000,6 @@ app.post('/api/inventory/sell', async (req, res) => {
             userRec.inventory.splice(idx, 1);
             userRec.balance += gained;
             userRec.updatedAt = new Date().toISOString();
-            saveDB(db);
 
             return {
                 status: 200,
@@ -929,8 +1026,7 @@ app.post('/api/inventory/sell-all', async (req, res) => {
     }
 
     try {
-        const result = await withDbLock(() => {
-            const db = loadDB();
+        const result = await withDbTransaction((db) => {
             pruneExpiredTrades(db);
             const userRec = ensureUserRecord(db, identity);
             const queuedUids = getActiveQueuedUidsSet(db);
@@ -956,7 +1052,6 @@ app.post('/api/inventory/sell-all', async (req, res) => {
             userRec.inventory = kept;
             userRec.balance += gained;
             userRec.updatedAt = new Date().toISOString();
-            saveDB(db);
 
             return {
                 status: 200,
@@ -994,15 +1089,13 @@ async function handleAdminGrantCoins(req, res) {
     }
 
     try {
-        const payload = await withDbLock(() => {
-            const db = loadDB();
+        const payload = await withDbTransaction((db) => {
             const userRec = ensureUserRecord(db, identity);
             userRec.balance += amount;
             if (countAsDeposit) {
                 userRec.totalDeposited = Math.max(0, Number(userRec.totalDeposited) || 0) + amount;
             }
             userRec.updatedAt = new Date().toISOString();
-            saveDB(db);
             return buildPublicState(db, identity, userRec);
         });
         return res.json(payload);
@@ -1025,8 +1118,7 @@ async function handleAdminGrantItem(req, res) {
     }
 
     try {
-        const result = await withDbLock(() => {
-            const db = loadDB();
+        const result = await withDbTransaction((db) => {
             const userRec = ensureUserRecord(db, identity);
             if (userRec.inventory.length >= MAX_INVENTORY_SIZE) {
                 return { status: 400, payload: { error: 'Инвентарь переполнен' } };
@@ -1037,7 +1129,6 @@ async function handleAdminGrantItem(req, res) {
             });
             updateUserBestDrop(userRec, b);
             userRec.updatedAt = new Date().toISOString();
-            saveDB(db);
             return { status: 200, payload: buildPublicState(db, identity, userRec) };
         });
         return res.status(result.status).json(result.payload);
@@ -1108,8 +1199,7 @@ app.post('/api/deposits', async (req, res) => {
     }
 
     try {
-        const out = await withDbLock(() => {
-            const db = loadDB();
+        const out = await withDbTransaction((db) => {
             ensureUserRecord(db, identity);
 
             const deposit = {
@@ -1128,7 +1218,6 @@ app.post('/api/deposits', async (req, res) => {
 
             db.deposits.unshift(deposit);
             if (db.deposits.length > 200) db.deposits = db.deposits.slice(0, 200);
-            saveDB(db);
 
             return { deposit, adminChatId: findAdminChatId(db) };
         });
@@ -1160,9 +1249,8 @@ app.get('/api/deposits/my', async (req, res) => {
     const id = String(req.query.id || '').trim();
     if (!id) return res.json({ deposit: null });
 
-    const deposit = await withDbLock(() => {
-        const db = loadDB();
-        if (pruneExpiredTrades(db)) saveDB(db);
+    const deposit = await withDbTransaction((db) => {
+        pruneExpiredTrades(db);
         return db.deposits.find(d => d.id === id && d.identityKey === identity.identityKey) || null;
     });
 
@@ -1175,9 +1263,8 @@ app.get('/api/admin/deposits', async (req, res) => {
         if (!isAdminIdentity(identity)) {
             return res.status(403).json({ error: 'Доступ запрещён' });
         }
-        const deposits = await withDbLock(() => {
-            const db = loadDB();
-            if (pruneExpiredTrades(db)) saveDB(db);
+        const deposits = await withDbTransaction((db) => {
+            pruneExpiredTrades(db);
             return db.deposits || [];
         });
         res.json({ ok: true, deposits });
@@ -1200,8 +1287,7 @@ app.post('/api/admin/deposits/assign', async (req, res) => {
             return res.status(400).json({ error: 'Укажите ID заявки и корректный ник аккаунта для трейда' });
         }
 
-        const out = await withDbLock(() => {
-            const db = loadDB();
+        const out = await withDbTransaction((db) => {
             const dep = db.deposits.find(d => d.id === String(depositId));
             if (!dep) return { status: 404, error: 'Заявка не найдена' };
             if (dep.status === 'completed') return { status: 400, error: 'Заявка уже завершена' };
@@ -1209,7 +1295,6 @@ app.post('/api/admin/deposits/assign', async (req, res) => {
             dep.operatorTargetNick = cleanTarget;
             dep.status = 'waiting_trade';
             dep.tradeExpiresAt = Date.now() + TRADE_WINDOW_MS;
-            saveDB(db);
             return { status: 200, dep, playerChatId: findPlayerChatId(db, dep) };
         });
 
@@ -1243,8 +1328,7 @@ app.post('/api/admin/deposits/complete', async (req, res) => {
             return res.status(400).json({ error: 'Не передан ID заявки' });
         }
 
-        const out = await withDbLock(() => {
-            const db = loadDB();
+        const out = await withDbTransaction((db) => {
             const dep = db.deposits.find(d => d.id === String(depositId));
             if (!dep) return { status: 404, error: 'Заявка не найдена' };
 
@@ -1289,7 +1373,6 @@ app.post('/api/admin/deposits/complete', async (req, res) => {
                     db.users[userKey].updatedAt = new Date().toISOString();
                 }
 
-                saveDB(db);
                 newlyCompleted = true;
             }
 
@@ -1343,9 +1426,8 @@ app.get('/api/withdrawals/status', async (req, res) => {
     }
 
     try {
-        const payload = await withDbLock(() => {
-            const db = loadDB();
-            if (pruneExpiredTrades(db)) saveDB(db);
+        const payload = await withDbTransaction((db) => {
+            pruneExpiredTrades(db);
             const activeQueue = getActiveWithdrawQueue(db);
 
             return {
@@ -1383,8 +1465,7 @@ app.post('/api/withdrawals', async (req, res) => {
     }
 
     try {
-        const result = await withDbLock(() => {
-            const db = loadDB();
+        const result = await withDbTransaction((db) => {
             pruneExpiredTrades(db);
 
             if (!db.withdrawalsEnabled) {
@@ -1461,7 +1542,6 @@ app.post('/api/withdrawals', async (req, res) => {
             if (db.withdrawQueue.length > 300) {
                 db.withdrawQueue = db.withdrawQueue.slice(-300);
             }
-            saveDB(db);
 
             const activeQueue = getActiveWithdrawQueue(db);
             const position = activeQueue.findIndex(w => w.id === request.id) + 1;
@@ -1502,9 +1582,8 @@ app.get('/api/admin/withdrawals', async (req, res) => {
             return res.status(403).json({ error: 'Доступ запрещён' });
         }
 
-        const payload = await withDbLock(() => {
-            const db = loadDB();
-            if (pruneExpiredTrades(db)) saveDB(db);
+        const payload = await withDbTransaction((db) => {
+            pruneExpiredTrades(db);
 
             const activeQueue = getActiveWithdrawQueue(db).map((item, index) => ({
                 ...item,
@@ -1545,11 +1624,9 @@ app.post('/api/admin/withdrawals/toggle', async (req, res) => {
             return res.status(403).json({ error: 'Доступ запрещён' });
         }
 
-        const withdrawalsEnabled = await withDbLock(() => {
-            const db = loadDB();
+        const withdrawalsEnabled = await withDbTransaction((db) => {
             const { enabled } = req.body || {};
             db.withdrawalsEnabled = typeof enabled === 'boolean' ? enabled : !db.withdrawalsEnabled;
-            saveDB(db);
             return db.withdrawalsEnabled;
         });
 
@@ -1576,8 +1653,7 @@ app.post('/api/admin/withdrawals/assign', async (req, res) => {
             return res.status(400).json({ error: 'Укажите ID вывода и корректный ник аккаунта для трейда' });
         }
 
-        const out = await withDbLock(() => {
-            const db = loadDB();
+        const out = await withDbTransaction((db) => {
             const item = (db.withdrawQueue || []).find(w => w.id === String(withdrawId));
             if (!item) return { status: 404, error: 'Заявка на вывод не найдена' };
             if (item.status !== 'queued' && item.status !== 'waiting_trade') {
@@ -1587,7 +1663,6 @@ app.post('/api/admin/withdrawals/assign', async (req, res) => {
             item.operatorTargetNick = cleanTarget;
             item.status = 'waiting_trade';
             item.tradeExpiresAt = Date.now() + TRADE_WINDOW_MS;
-            saveDB(db);
 
             return { status: 200, item, playerChatId: findPlayerChatId(db, item) };
         });
@@ -1622,8 +1697,7 @@ app.post('/api/admin/withdrawals/complete', async (req, res) => {
             return res.status(400).json({ error: 'Не передан ID вывода' });
         }
 
-        const out = await withDbLock(() => {
-            const db = loadDB();
+        const out = await withDbTransaction((db) => {
             const item = (db.withdrawQueue || []).find(w => w.id === String(withdrawId));
             if (!item) return { status: 404, error: 'Заявка на вывод не найдена' };
 
@@ -1649,7 +1723,6 @@ app.post('/api/admin/withdrawals/complete', async (req, res) => {
                     db.users[userKey].updatedAt = new Date().toISOString();
                 }
 
-                saveDB(db);
                 newlyCompleted = true;
             }
 
@@ -1704,8 +1777,7 @@ app.post('/api/admin/withdrawals/cancel', async (req, res) => {
             return res.status(400).json({ error: 'Не передан ID вывода' });
         }
 
-        const out = await withDbLock(() => {
-            const db = loadDB();
+        const out = await withDbTransaction((db) => {
             const item = (db.withdrawQueue || []).find(w => w.id === String(withdrawId));
             if (!item) return { status: 404, error: 'Заявка на вывод не найдена' };
 
@@ -1713,7 +1785,6 @@ app.post('/api/admin/withdrawals/cancel', async (req, res) => {
             if (item.status === 'queued' || item.status === 'waiting_trade') {
                 item.status = 'cancelled';
                 item.cancelledAt = new Date().toISOString();
-                saveDB(db);
                 newlyCancelled = true;
             }
 
@@ -1749,8 +1820,7 @@ app.post('/api/admin/withdrawals/cancel', async (req, res) => {
 // WEBHOOK ДЛЯ TELEGRAM-БОТА (ОБЯЗАТЕЛЬНАЯ ПРОВЕРКА SECRET_TOKEN)
 // =========================================================================
 function isValidTelegramWebhookSecret(req) {
-    if (!BOT_TOKEN) return false;
-    if (!WEBHOOK_SECRET) return false;
+    if (!BOT_TOKEN || !WEBHOOK_SECRET) return false;
     const headerToken = String(req.headers['x-telegram-bot-api-secret-token'] || '');
     if (!headerToken) return false;
     const a = Buffer.from(headerToken, 'utf8');
@@ -1780,8 +1850,7 @@ app.post('/telegram/webhook', async (req, res) => {
     const displayName = tgUsername ? `@${tgUsername}` : (from.first_name || `tg_${tgId}`);
     const botKey = `id:${tgId}`;
 
-    const startInfo = await withDbLock(() => {
-        const db = loadDB();
+    const startInfo = await withDbTransaction((db) => {
         let isNew = false;
 
         if (!db.botUsers[botKey]) {
@@ -1799,7 +1868,6 @@ app.post('/telegram/webhook', async (req, res) => {
             }
             db.botUsers[botKey].startedAt = db.botUsers[botKey].startedAt || new Date().toISOString();
         }
-        saveDB(db);
 
         const totalUsers = Object.keys(db.botUsers).filter(k => db.botUsers[k].startedAt).length;
         return {
@@ -1851,16 +1919,16 @@ app.get('/', (req, res) => {
     res.sendFile(path.join(__dirname, 'index.html'));
 });
 
-ensureStorageDir();
-app.listen(PORT, '0.0.0.0', () => {
-    console.log(`Aero Upgrader server запущен на порту ${PORT}`);
-    console.log(`Хранилище БД: ${DB_FILE}`);
-    console.log(`Администратор панели: @${ADMIN_USERNAME}${ADMIN_TG_ID ? ` (ID: ${ADMIN_TG_ID})` : ''}`);
-    if (!ADMIN_TG_ID) {
-        console.warn('Рекомендуется задать переменную окружения ADMIN_TG_ID с числовым Telegram ID администратора.');
-    }
-    if (!ADMIN_CHAT_ID) {
-        console.log('ADMIN_CHAT_ID не задан — админ получит уведомления после того, как сам напишет боту /start');
-    }
-    setupTelegramWebhook();
-});
+initDatabase()
+    .then(() => {
+        app.listen(PORT, '0.0.0.0', () => {
+            console.log(`Aero Upgrader server запущен на порту ${PORT}`);
+            console.log(`Хранилище БД: ${pgPool ? 'Neon PostgreSQL (DATABASE_URL)' : DB_FILE}`);
+            console.log(`Администратор панели: @${ADMIN_USERNAME}${ADMIN_TG_ID ? ` (ID: ${ADMIN_TG_ID})` : ''}`);
+            setupTelegramWebhook();
+        });
+    })
+    .catch((err) => {
+        console.error('Критическая ошибка инициализации БД Neon:', err);
+        process.exit(1);
+    });
