@@ -4233,46 +4233,56 @@
         /* =========================================================
            СИСТЕМА ВЫВОДОВ С ОЧЕРЕДЬЮ И ТАЙМЕРОМ 5 МИНУТ
            ========================================================= */
+        const WITHDRAWABLE_IDS = new Set(['garama', 'burguro', 'cerberus', 'dragon_cannelloni']);
+
+        function isBrainrotWithdrawable(id) {
+            return WITHDRAWABLE_IDS.has(id);
+        }
+
+        function formatExpiryTime(tradeExpiresAt) {
+            if (!tradeExpiresAt) return '05:00';
+            const remain = Math.max(0, Math.floor((Number(tradeExpiresAt) - Date.now()) / 1000));
+            const mins = String(Math.floor(remain / 60)).padStart(2, '0');
+            const secs = String(remain % 60).padStart(2, '0');
+            return `${mins}:${secs}`;
+        }
+
         async function fetchWithdrawalsState() {
             try {
-                const res = await fetch(`${API_BASE}/api/withdrawals`);
+                const initData = (window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.initData) || '';
+                const userParam = appState.tgUsername || (appState.isAdmin ? ADMIN_USER : 'guest');
+                const headers = {
+                    'x-telegram-username': userParam,
+                    'x-telegram-init-data': initData
+                };
+
+                const res = await fetch(`${API_BASE}/api/withdrawals/status?username=${encodeURIComponent(userParam)}`, { headers });
                 if (res.ok) {
                     const data = await res.json();
                     if (typeof data.withdrawalsEnabled === 'boolean') {
                         appState.withdrawalsEnabled = data.withdrawalsEnabled;
                     }
-                    if (Array.isArray(data.withdrawalQueue)) {
-                        appState.withdrawalQueue = data.withdrawalQueue;
+                    if (Array.isArray(data.myRequests)) {
+                        appState.myWithdrawRequests = data.myRequests;
+                    }
+                    if (typeof data.queueLength === 'number') {
+                        appState.withdrawQueueLength = data.queueLength;
                     }
                     saveLocalState();
                 }
-            } catch (e) {}
-        }
 
-        async function pushWithdrawalsState(endpoint = '/api/withdrawals', payload = {}) {
-            saveLocalState();
-            try {
-                const initData = (window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.initData) || '';
-                const userParam = appState.tgUsername || (appState.isAdmin ? ADMIN_USER : 'guest');
-                const res = await fetch(`${API_BASE}${endpoint}`, {
-                    method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json',
-                        'x-telegram-username': userParam,
-                        'x-telegram-init-data': initData
-                    },
-                    body: JSON.stringify({
-                        username: userParam,
-                        withdrawalsEnabled: appState.withdrawalsEnabled,
-                        withdrawalQueue: appState.withdrawalQueue,
-                        ...payload
-                    })
-                });
-                if (res.ok) {
-                    const data = await res.json();
-                    if (typeof data.withdrawalsEnabled === 'boolean') appState.withdrawalsEnabled = data.withdrawalsEnabled;
-                    if (Array.isArray(data.withdrawalQueue)) appState.withdrawalQueue = data.withdrawalQueue;
-                    saveLocalState();
+                // Подтягиваем актуальный инвентарь с сервера (чтобы после нажатия админом ГОТОВО предмет исчез из инвентаря)
+                if (appState.tgUsername) {
+                    const stRes = await fetch(`${API_BASE}/api/state?username=${encodeURIComponent(appState.tgUsername)}`, { headers });
+                    if (stRes.ok) {
+                        const srv = await stRes.json();
+                        if (typeof srv.balance === 'number') appState.balance = srv.balance;
+                        if (Array.isArray(srv.inventory)) {
+                            appState.inventory = srv.inventory;
+                        }
+                        renderBalance(false);
+                        renderInventory();
+                    }
                 }
             } catch (e) {}
         }
@@ -4284,15 +4294,15 @@
             const body = document.getElementById('modal-body');
             if (!overlay || !title || !body) return;
 
-            title.textContent = 'Вывод предмета';
+            title.textContent = 'Вывод предмета в Roblox';
             overlay.classList.add('open');
 
             if (!appState.withdrawalsEnabled) {
                 body.innerHTML = `
-                    <div class="dep-req-card" style="border-color: #ef2b44; text-align: center; padding: 22px 16px;">
-                        <div style="font-size: 16px; font-weight: 900; color: #ff8fa0; margin-bottom: 8px;">🔒 Выводы временно закрыты</div>
-                        <div style="font-size: 13px; color: #d6ede0; margin-bottom: 16px;">Выводы временно закрыты оператором. Попробуйте позже.</div>
-                        <button class="pedestal-btn" onclick="closeModal()">Понятно</button>
+                    <div class="dep-req-card" style="border-color: #ef2b44; text-align: center; padding: 24px 18px;">
+                        <div style="font-size: 16px; font-weight: 900; color: #ff8fa0; margin-bottom: 8px; letter-spacing: 0.02em;">Выводы временно закрыты</div>
+                        <div style="font-size: 13px; color: #d6ede0; line-height: 1.5; margin-bottom: 18px;">Оператор временно приостановил приём заявок на вывод. Попробуйте повторить попытку позже.</div>
+                        <button class="pedestal-btn" onclick="closeModal()">Закрыть окно</button>
                     </div>
                 `;
                 return;
@@ -4305,16 +4315,59 @@
                 return;
             }
 
+            if (!isBrainrotWithdrawable(b.id)) {
+                body.innerHTML = `
+                    <div class="dep-req-card" style="border-color: #ef2b44; text-align: center; padding: 22px 16px;">
+                        <div style="font-size: 15px; font-weight: 900; color: #ff8fa0; margin-bottom: 8px;">Недоступно для вывода</div>
+                        <div style="font-size: 13px; color: #d6ede0; line-height: 1.5; margin-bottom: 16px;">
+                            Вывод доступен только для: Garama and Madundung, Burguro and Fryuro, Cerberus и Dragon Cannelloni.
+                        </div>
+                        <button class="pedestal-btn" onclick="closeModal()">Понятно</button>
+                    </div>
+                `;
+                return;
+            }
+
+            const existingReq = (appState.myWithdrawRequests || []).find(
+                w => w.uid === itemUid && (w.status === 'queued' || w.status === 'waiting_trade')
+            );
+            if (existingReq) {
+                const posText = existingReq.position ? `#${existingReq.position}` : 'в обработке';
+                body.innerHTML = `
+                    <div class="dep-req-card" style="border-color: #22b573; padding: 18px;">
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+                            <span style="font-size: 12px; font-weight: 900; text-transform: uppercase; letter-spacing: 0.06em; color: #4ade80;">Статус заявки • Позиция ${posText}</span>
+                            ${existingReq.tradeExpiresAt ? `<span class="modal-w-timer" data-expires="${existingReq.tradeExpiresAt}" style="font-family: 'JetBrains Mono', monospace; font-size: 14px; font-weight: 900; color: #ff8fa0;">${formatExpiryTime(existingReq.tradeExpiresAt)}</span>` : ''}
+                        </div>
+                        ${existingReq.operatorTargetNick
+                            ? `<div style="font-size: 14px; font-weight: 900; color: #ffffff; line-height: 1.45; margin-bottom: 8px;">
+                                   Назначен ник на вывод: <span style="color: #4ade80; text-decoration: underline;">${existingReq.operatorTargetNick}</span>. Кинь заявку чтобы вывести браинрота в роблокс
+                               </div>`
+                            : `<div style="font-size: 13px; color: #d6ede0; line-height: 1.45; margin-bottom: 8px;">
+                                   Предмет <b>${b.name}</b> находится в очереди на вывод. Ожидайте назначения ника от оператора @Saintezz7.
+                               </div>`
+                        }
+                        <div style="font-size: 12px; color: #98bfa9; margin-bottom: 14px;">Ваш ник в Roblox: <b>${existingReq.robloxNick}</b></div>
+                        <button class="pedestal-btn" onclick="closeModal()">Закрыть</button>
+                    </div>
+                `;
+                return;
+            }
+
             body.innerHTML = `
-                <div class="dep-req-card" style="display: flex; align-items: center; gap: 12px;">
-                    <img src="${b.img}" alt="${b.name}" style="width: 60px; height: 60px; object-fit: contain;">
+                <div class="dep-req-card" style="display: flex; align-items: center; gap: 14px; margin-bottom: 14px;">
+                    <img src="${b.img}" alt="${b.name}" onerror="if('${b.fallbackImg || ''}') this.src='${b.fallbackImg || ''}'" style="width: 64px; height: 64px; object-fit: contain;">
                     <div>
-                        <div style="font-size: 14px; font-weight: 900; color: #f4faf6;">${b.name}</div>
-                        <div style="font-family: 'JetBrains Mono', monospace; font-size: 13px; font-weight: 800; color: #4ade80;">${b.price} монет</div>
+                        <div style="font-size: 15px; font-weight: 900; color: #f4faf6;">${b.name}</div>
+                        <div style="font-family: 'JetBrains Mono', monospace; font-size: 13px; font-weight: 800; color: #4ade80; margin-top: 2px;">${b.price} монет</div>
+                        <div style="font-size: 11px; color: #98bfa9; margin-top: 4px;">Текущая длина очереди: ${appState.withdrawQueueLength || 0}</div>
                     </div>
                 </div>
-                <div style="font-size: 12px; color: #98bfa9; margin-top: 8px;">Введите ваш никнейм в Roblox (минимум 4 символа), чтобы встать в очередь на вывод:</div>
-                <input type="text" class="dep-input" id="withdraw-roblox-nick" placeholder="Например: whyezzk" minlength="4">
+                <div style="font-size: 12.5px; font-weight: 700; color: #d6ede0;">Введите ваш никнейм в Roblox (минимум 4 символа):</div>
+                <input type="text" class="dep-input" id="withdraw-roblox-nick" placeholder="Например: PlayerRoblox" minlength="4">
+                <div style="font-size: 11.5px; color: #98bfa9; line-height: 1.45; margin-bottom: 12px;">
+                    Предмет останется в инвентаре с пометкой очереди и будет списан только после подтверждения передачи оператором.
+                </div>
                 <div id="withdraw-err-msg" style="color: #ff8fa0; font-size: 12px; font-weight: 800; margin-bottom: 10px;"></div>
                 <div style="display: flex; gap: 10px;">
                     <button class="pedestal-btn" style="flex: 1;" onclick="closeModal()">Отмена</button>
@@ -4333,118 +4386,188 @@
             const robloxNick = inp ? inp.value.trim() : '';
 
             if (robloxNick.length < 4) {
-                if (err) err.textContent = 'Ник в Roblox должен содержать минимум 4 символа!';
+                if (err) err.textContent = 'Ник в Roblox должен содержать минимум 4 символа.';
                 return;
             }
 
             const entry = appState.inventory.find(i => i.uid === itemUid);
             const b = entry ? getBrainrotById(entry.brainrotId) : null;
-            if (!entry || !b) return;
+            if (!entry || !b || !isBrainrotWithdrawable(b.id)) return;
 
-            if (appState.withdrawalQueue.some(w => w.itemUid === itemUid)) {
+            try {
+                const initData = (window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.initData) || '';
+                const userParam = appState.tgUsername || 'guest';
+                const res = await fetch(`${API_BASE}/api/withdrawals`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'x-telegram-username': userParam,
+                        'x-telegram-init-data': initData
+                    },
+                    body: JSON.stringify({
+                        username: userParam,
+                        uid: entry.uid,
+                        brainrotId: b.id,
+                        brainrotName: b.name,
+                        brainrotPrice: b.price,
+                        brainrotImg: b.img,
+                        robloxNick
+                    })
+                });
+                const data = await res.json();
+                if (!res.ok) {
+                    if (err) err.textContent = data.error || 'Не удалось оформить заявку на вывод.';
+                    return;
+                }
+
+                // Сразу синхронизируем инвентарь, чтобы предмет оставался в инвентаре до нажатия ГОТОВО
+                await syncServerState('withdrawal_enqueue');
+                await fetchWithdrawalsState();
+
+                const pos = (data.request && data.request.position) || 1;
+                audioEngine.playWin();
+                addLog(`Вывод: @${userParam} встал в очередь #${pos} (${b.name})`);
+                setStatusToast(`Заявка принята. Ваше место в очереди: #${pos}`, 'win');
+
                 closeModal();
-                return;
+                renderInventory();
+                renderProfileView();
+                syncArenaUI();
+            } catch (e) {
+                if (err) err.textContent = 'Ошибка соединения с сервером. Попробуйте позже.';
             }
+        }
 
-            const reqObj = {
-                id: 'W' + Math.floor(1000 + Math.random() * 9000),
-                username: appState.tgUsername || 'guest',
-                robloxNick,
-                itemUid: entry.uid,
-                brainrotId: b.id,
-                itemName: b.name,
-                itemPrice: b.price,
-                status: 'queued',
-                assignedNick: '',
-                timerStartedAt: null,
-                createdAt: Date.now()
-            };
+        async function loadAdminWithdrawals() {
+            const container = document.getElementById('admin-tab-content');
+            if (!container) return;
+            container.innerHTML = `<div style="color: #98bfa9; font-size: 13px;">Загрузка очереди выводов...</div>`;
 
-            appState.withdrawalQueue.push(reqObj);
-            if (appState.selectedUid === itemUid) {
-                appState.selectedUid = null;
-                appState.targetBrainrotId = null;
+            try {
+                const initData = (window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.initData) || '';
+                const userParam = appState.tgUsername || ADMIN_USER;
+                const res = await fetch(`${API_BASE}/api/admin/withdrawals?username=${encodeURIComponent(userParam)}`, {
+                    headers: {
+                        'x-telegram-username': userParam,
+                        'x-telegram-init-data': initData
+                    }
+                });
+                const data = await res.json();
+                if (!res.ok) {
+                    container.innerHTML = `<div style="color: #ff8fa0; font-size: 13px;">Ошибка (${res.status}): ${data.error || 'Нет доступа'}</div>`;
+                    return;
+                }
+
+                appState.withdrawalsEnabled = Boolean(data.withdrawalsEnabled);
+                appState.adminWithdrawQueue = Array.isArray(data.queue) ? data.queue : [];
+                renderAdminWithdrawalsTab();
+            } catch (e) {
+                container.innerHTML = `<div style="color: #ff8fa0; font-size: 13px;">Ошибка сети при загрузке очереди выводов.</div>`;
             }
-
-            const pos = appState.withdrawalQueue.length;
-            audioEngine.playWin();
-            addLog(`Вывод: @${reqObj.username} встал в очередь #${pos} (${b.name})`);
-            setStatusToast(`Вы #${pos} в очереди на вывод!`, 'win');
-
-            closeModal();
-            renderInventory();
-            renderProfileView();
-            syncArenaUI();
-            await pushWithdrawalsState('/api/withdrawals', { action: 'enqueue', request: reqObj });
         }
 
         async function adminToggleWithdrawals() {
             if (!appState.isAdmin) return;
             audioEngine.playClick();
-            appState.withdrawalsEnabled = !appState.withdrawalsEnabled;
-            addLog(`ADMIN: очередь выводов ${appState.withdrawalsEnabled ? 'ВКЛЮЧЕНА' : 'ВЫКЛЮЧЕНА'}`);
-            renderAdminWithdrawalsTab();
-            await pushWithdrawalsState('/api/admin/withdrawals', { action: 'toggle', withdrawalsEnabled: appState.withdrawalsEnabled });
+            const nextState = !appState.withdrawalsEnabled;
+            try {
+                const initData = (window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.initData) || '';
+                const userParam = appState.tgUsername || ADMIN_USER;
+                const res = await fetch(`${API_BASE}/api/admin/withdrawals/toggle`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'x-telegram-username': userParam,
+                        'x-telegram-init-data': initData
+                    },
+                    body: JSON.stringify({ username: userParam, enabled: nextState })
+                });
+                if (res.ok) {
+                    const data = await res.json();
+                    appState.withdrawalsEnabled = Boolean(data.withdrawalsEnabled);
+                    addLog(`ADMIN: очередь выводов ${appState.withdrawalsEnabled ? 'ВКЛЮЧЕНА' : 'ВЫКЛЮЧЕНА'}`);
+                    renderAdminWithdrawalsTab();
+                }
+            } catch (e) {}
         }
 
-        async function adminAssignWithdrawalNick(reqId) {
+        async function adminAssignWithdrawalNick(withdrawId) {
             if (!appState.isAdmin) return;
-            const inp = document.getElementById(`w-target-nick-${reqId}`);
-            const nick = inp ? inp.value.trim() : '';
-            if (!nick) return;
-
-            const req = appState.withdrawalQueue.find(w => w.id === reqId);
-            if (!req) return;
+            const inp = document.getElementById(`w-target-nick-${withdrawId}`);
+            const targetNick = inp ? inp.value.trim() : '';
+            if (!targetNick) return;
 
             audioEngine.playClick();
-            req.assignedNick = nick;
-            req.status = 'assigned';
-            req.timerStartedAt = Date.now();
-
-            addLog(`ADMIN: игроку @${req.username} назначен ник ${nick} (5 мин)`);
-            renderAdminWithdrawalsTab();
-            renderProfileView();
-            await pushWithdrawalsState('/api/admin/withdrawals', { action: 'assign', reqId, assignedNick: nick, timerStartedAt: req.timerStartedAt });
+            try {
+                const initData = (window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.initData) || '';
+                const userParam = appState.tgUsername || ADMIN_USER;
+                const res = await fetch(`${API_BASE}/api/admin/withdrawals/assign`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'x-telegram-username': userParam,
+                        'x-telegram-init-data': initData
+                    },
+                    body: JSON.stringify({ username: userParam, withdrawId, targetNick })
+                });
+                if (res.ok) {
+                    addLog(`ADMIN: назначен ник на вывод ${targetNick} для заявки #${withdrawId}`);
+                    await loadAdminWithdrawals();
+                    await fetchWithdrawalsState();
+                    renderProfileView();
+                }
+            } catch (e) {}
         }
 
-        async function adminCompleteWithdrawal(reqId) {
+        async function adminCompleteWithdrawal(withdrawId) {
             if (!appState.isAdmin) return;
-            const idx = appState.withdrawalQueue.findIndex(w => w.id === reqId);
-            if (idx === -1) return;
-
-            const req = appState.withdrawalQueue[idx];
-            appState.withdrawalQueue.splice(idx, 1);
-
-            const invIdx = appState.inventory.findIndex(i => i.uid === req.itemUid);
-            if (invIdx !== -1) {
-                appState.inventory.splice(invIdx, 1);
-            }
-
             audioEngine.playWin();
-            addLog(`ADMIN: вывод #${req.id} (@${req.username}, ${req.itemName}) ГОТОВО`);
-            setStatusToast(`Вывод для @${req.username} завершён! Очередь сдвинута.`, 'win');
-
-            renderAdminModalBody();
-            renderInventory();
-            renderProfileView();
-            syncServerState('withdrawal_complete');
-            await pushWithdrawalsState('/api/admin/withdrawals', { action: 'complete', reqId });
+            try {
+                const initData = (window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.initData) || '';
+                const userParam = appState.tgUsername || ADMIN_USER;
+                const res = await fetch(`${API_BASE}/api/admin/withdrawals/complete`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'x-telegram-username': userParam,
+                        'x-telegram-init-data': initData
+                    },
+                    body: JSON.stringify({ username: userParam, withdrawId })
+                });
+                if (res.ok) {
+                    addLog(`ADMIN: заявка на вывод #${withdrawId} подтверждена (ГОТОВО)`);
+                    setStatusToast(`Вывод #${withdrawId} завершён. Предмет списан из инвентаря игрока.`, 'win');
+                    await loadAdminWithdrawals();
+                    await fetchWithdrawalsState();
+                    renderInventory();
+                    renderProfileView();
+                }
+            } catch (e) {}
         }
 
-        async function adminCancelWithdrawal(reqId) {
+        async function adminCancelWithdrawal(withdrawId) {
             if (!appState.isAdmin) return;
-            const idx = appState.withdrawalQueue.findIndex(w => w.id === reqId);
-            if (idx === -1) return;
-
-            const req = appState.withdrawalQueue[idx];
-            appState.withdrawalQueue.splice(idx, 1);
-
             audioEngine.playLose();
-            addLog(`ADMIN: вывод #${req.id} (@${req.username}) отменён, предмет возвращён`);
-            renderAdminModalBody();
-            renderInventory();
-            renderProfileView();
-            await pushWithdrawalsState('/api/admin/withdrawals', { action: 'cancel', reqId });
+            try {
+                const initData = (window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.initData) || '';
+                const userParam = appState.tgUsername || ADMIN_USER;
+                const res = await fetch(`${API_BASE}/api/admin/withdrawals/cancel`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'x-telegram-username': userParam,
+                        'x-telegram-init-data': initData
+                    },
+                    body: JSON.stringify({ username: userParam, withdrawId })
+                });
+                if (res.ok) {
+                    addLog(`ADMIN: заявка на вывод #${withdrawId} отменена`);
+                    await loadAdminWithdrawals();
+                    await fetchWithdrawalsState();
+                    renderInventory();
+                    renderProfileView();
+                }
+            } catch (e) {}
         }
 
         function renderAdminWithdrawalsTab() {
@@ -4452,48 +4575,49 @@
             if (!container) return;
 
             const enabled = appState.withdrawalsEnabled;
-            const queueHtml = appState.withdrawalQueue.length === 0
-                ? `<div style="color: #98bfa9; font-size: 13px; padding: 12px 0;">Очередь на вывод сейчас пуста.</div>`
-                : appState.withdrawalQueue.map((w, idx) => {
-                    const pos = idx + 1;
-                    const timerBadge = w.assignedNick
-                        ? `<span class="admin-w-timer" data-started="${w.timerStartedAt || ''}" style="font-family: 'JetBrains Mono', monospace; color: #ff8fa0; font-weight: 900;">⏱ ${formatRemainTime(w.timerStartedAt)}</span>`
-                        : `<span style="color: #98bfa9; font-size: 11px; font-weight: 800;">Ожидает ник</span>`;
+            const queue = appState.adminWithdrawQueue || [];
+            const queueHtml = queue.length === 0
+                ? `<div style="color: #98bfa9; font-size: 13px; padding: 14px 0;">Очередь на вывод сейчас пуста.</div>`
+                : queue.map((w, idx) => {
+                    const pos = w.position || (idx + 1);
+                    const timerBadge = w.operatorTargetNick
+                        ? `<span class="admin-w-timer" data-expires="${w.tradeExpiresAt || ''}" style="font-family: 'JetBrains Mono', monospace; color: #ff8fa0; font-weight: 900; font-size: 13px;">${formatExpiryTime(w.tradeExpiresAt)}</span>`
+                        : `<span style="color: #98bfa9; font-size: 11px; font-weight: 800; text-transform: uppercase;">Ожидает ник</span>`;
 
                     return `
-                        <div class="dep-req-card">
-                            <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 13px; font-weight: 900; color: #f4faf6; margin-bottom: 4px; flex-wrap: wrap;">
-                                <span>#${pos} • @${w.username} (Roblox: ${w.robloxNick})</span>
+                        <div class="dep-req-card" style="padding: 14px; margin-bottom: 10px;">
+                            <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 13px; font-weight: 900; color: #f4faf6; margin-bottom: 6px; flex-wrap: wrap;">
+                                <span>#${pos} • @${w.username} • Roblox: ${w.robloxNick}</span>
                                 ${timerBadge}
                             </div>
-                            <div style="font-size: 12px; color: #d6ede0; margin-bottom: 8px;">
-                                Предмет: <b>${w.itemName}</b> (<span style="color: #4ade80;">${w.itemPrice} м.</span>)
-                                ${w.assignedNick ? ` • Ник для трейда: <b style="color: #4ade80;">${w.assignedNick}</b>` : ''}
+                            <div style="font-size: 12.5px; color: #d6ede0; margin-bottom: 10px;">
+                                Предмет: <b>${w.brainrotName}</b> (<span style="color: #4ade80;">${w.brainrotPrice} м.</span>)
+                                ${w.operatorTargetNick ? ` • Назначен ник: <b style="color: #4ade80;">${w.operatorTargetNick}</b>` : ''}
                             </div>
                             <div style="display: flex; gap: 6px; flex-wrap: wrap;">
-                                <input type="text" id="w-target-nick-${w.id}" value="${w.assignedNick || ''}" placeholder="Ник аккаунта для трейда" style="flex: 1; min-width: 150px; padding: 7px 10px; border-radius: 9px; border: 1px solid rgba(34,181,115,0.4); background: #03150e; color: #fff; font-size: 12px;">
-                                <button class="mini-btn" onclick="adminAssignWithdrawalNick('${w.id}')">Назначить ник</button>
-                                <button class="mini-btn" style="background: linear-gradient(135deg, #157a4c 0%, #0d5232 100%); border-color: #22b573; color: #fff;" onclick="adminCompleteWithdrawal('${w.id}')">ГОТОВО</button>
-                                <button class="mini-btn sell-all" onclick="adminCancelWithdrawal('${w.id}')">Отменить / Вернуть</button>
+                                <input type="text" id="w-target-nick-${w.id}" value="${w.operatorTargetNick || ''}" placeholder="Ник аккаунта для трейда" style="flex: 1; min-width: 150px; padding: 8px 10px; border-radius: 10px; border: 1px solid rgba(34,181,115,0.42); background: #03150e; color: #fff; font-size: 12px; font-weight: 700;">
+                                <button class="mini-btn" style="padding: 8px 11px;" onclick="adminAssignWithdrawalNick('${w.id}')">Назначить ник</button>
+                                <button class="mini-btn" style="padding: 8px 12px; background: linear-gradient(135deg, #157a4c 0%, #0d5232 100%); border-color: #22b573; color: #fff;" onclick="adminCompleteWithdrawal('${w.id}')">ГОТОВО</button>
+                                <button class="mini-btn sell-all" style="padding: 8px 11px;" onclick="adminCancelWithdrawal('${w.id}')">Отменить</button>
                             </div>
                         </div>
                     `;
                 }).join('');
 
             container.innerHTML = `
-                <div class="admin-box" style="display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px; flex-wrap: wrap;">
+                <div class="admin-box" style="display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 14px; flex-wrap: wrap;">
                     <div>
-                        <div style="font-size: 13px; font-weight: 900; color: #f4faf6;">Статус очереди выводов</div>
-                        <div style="font-size: 12px; font-weight: 800; color: ${enabled ? '#4ade80' : '#ff8fa0'};">
-                            Очередь выводов: ${enabled ? 'ВКЛЮЧЕНА' : 'ВЫКЛЮЧЕНА'}
+                        <div style="font-size: 13.5px; font-weight: 900; color: #f4faf6;">Управление очередью выводов</div>
+                        <div style="font-size: 12px; font-weight: 800; margin-top: 2px; color: ${enabled ? '#4ade80' : '#ff8fa0'};">
+                            Статус: ${enabled ? 'Очередь на выводы включена' : 'Очередь на выводы выключена'}
                         </div>
                     </div>
-                    <button class="mini-btn ${enabled ? '' : 'sell-all'}" style="padding: 9px 14px;" onclick="adminToggleWithdrawals()">
-                        ${enabled ? 'Выключить выводы' : 'Включить выводы'}
+                    <button class="mini-btn ${enabled ? 'sell-all' : ''}" style="padding: 9px 14px; font-size: 12px;" onclick="adminToggleWithdrawals()">
+                        ${enabled ? 'Выключить очередь на выводы' : 'Включить очередь на выводы'}
                     </button>
                 </div>
-                <div style="font-size: 12px; font-weight: 900; color: #4ade80; margin-bottom: 8px; text-transform: uppercase;">
-                    Активная очередь (${appState.withdrawalQueue.length})
+                <div style="font-size: 12px; font-weight: 900; color: #4ade80; margin-bottom: 10px; text-transform: uppercase; letter-spacing: 0.05em;">
+                    Активная очередь (${queue.length})
                 </div>
                 ${queueHtml}
             `;
@@ -4501,18 +4625,10 @@
 
         function startWithdrawalTicker() {
             setInterval(() => {
-                const playerTimerEl = document.getElementById('player-withdraw-timer');
-                if (playerTimerEl) {
-                    const myUser = (appState.tgUsername || 'guest').toLowerCase();
-                    const w = appState.withdrawalQueue.find(item => (item.username || 'guest').toLowerCase() === myUser && item.assignedNick);
-                    if (w) {
-                        playerTimerEl.textContent = `⏱ ${formatRemainTime(w.timerStartedAt)}`;
-                    }
-                }
-                document.querySelectorAll('.admin-w-timer').forEach(el => {
-                    const started = Number(el.dataset.started);
-                    if (started) {
-                        el.textContent = `⏱ ${formatRemainTime(started)}`;
+                document.querySelectorAll('.player-w-timer, .modal-w-timer, .admin-w-timer').forEach(el => {
+                    const expires = Number(el.dataset.expires);
+                    if (expires) {
+                        el.textContent = formatExpiryTime(expires);
                     }
                 });
             }, 1000);
@@ -4592,7 +4708,7 @@
                             </div>
                             <div style="font-size: 12px; color: #d6ede0; margin-bottom: 8px;">Предметы: ${itemsText}</div>
                             ${d.status === 'completed'
-                                ? `<div style="font-size: 12px; font-weight: 800; color: #4ade80;">✅ Пополнение успешно завершено</div>`
+                                ? `<div style="font-size: 12px; font-weight: 800; color: #4ade80;">Пополнение успешно завершено</div>`
                                 : `
                                     <div style="display: flex; gap: 6px; flex-wrap: wrap;">
                                         <input type="text" id="target-nick-${d.id}" value="${d.operatorTargetNick || ''}" placeholder="Аккаунт для трейда" style="flex: 1; padding: 7px 10px; border-radius: 9px; border: 1px solid rgba(34,181,115,0.4); background: #03150e; color: #fff; font-size: 12px;">
