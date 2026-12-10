@@ -11,11 +11,10 @@ const PORT = process.env.PORT || 3000;
 const BOT_TOKEN = process.env.BOT_TOKEN || '';
 const WEBAPP_URL = process.env.WEBAPP_URL || `http://localhost:${PORT}`;
 const ADMIN_USERNAME = 'Saintezz7';
-const ADMIN_CHAT_ID = process.env.ADMIN_CHAT_ID || ''; // chat_id админа для уведомлений
+const ADMIN_CHAT_ID = process.env.ADMIN_CHAT_ID || '';
 const DB_FILE = path.join(__dirname, 'database.json');
 const BANNER_URL = 'https://raw.githubusercontent.com/andsa1yzl-hash/BrainAero/main/bannner.png';
 
-// Разрешённые для вывода брейнроты
 const WITHDRAW_ALLOWED_NAMES = new Set([
     'Garama and Madundung',
     'Burguro and Fryuro',
@@ -33,7 +32,6 @@ app.use((req, res, next) => {
 });
 app.use(express.static(__dirname));
 
-// --- Автоматическая регистрация Webhook в Telegram при старте сервера ---
 async function setupTelegramWebhook() {
     if (!BOT_TOKEN) {
         console.warn('BOT_TOKEN не задан — бот не сможет отправлять сообщения и принимать /start');
@@ -42,7 +40,7 @@ async function setupTelegramWebhook() {
 
     const baseUrl = String(WEBAPP_URL || '').replace(/\/+$/, '');
     if (!baseUrl.startsWith('https://')) {
-        console.warn(`WEBAPP_URL (${baseUrl}) должен начинаться с https:// для работы Telegram Webhook. Установите WEBAPP_URL=https://brainaero.onrender.com`);
+        console.warn(`WEBAPP_URL (${baseUrl}) должен начинаться с https:// для работы Telegram Webhook.`);
         return;
     }
 
@@ -67,13 +65,12 @@ async function setupTelegramWebhook() {
     }
 }
 
-// --- Простое файловое хранилище пользователей, пополнений и выводов ---
 function loadDB() {
     try {
         if (fs.existsSync(DB_FILE)) {
             const db = JSON.parse(fs.readFileSync(DB_FILE, 'utf8'));
-            if (!db.users) db.users = {};
-            if (!db.botUsers) db.botUsers = {};
+            if (!db.users || typeof db.users !== 'object') db.users = {};
+            if (!db.botUsers || typeof db.botUsers !== 'object') db.botUsers = {};
             if (!Array.isArray(db.deposits)) db.deposits = [];
             if (!Array.isArray(db.withdrawQueue)) db.withdrawQueue = [];
             if (typeof db.withdrawalsEnabled !== 'boolean') db.withdrawalsEnabled = false;
@@ -99,7 +96,6 @@ function saveDB(db) {
     }
 }
 
-// --- Проверка подписи Telegram WebApp initData ---
 function verifyTelegramWebAppData(initData) {
     if (!BOT_TOKEN || !initData) return null;
     try {
@@ -136,17 +132,24 @@ function resolveUsername(req) {
     const initData = req.headers['x-telegram-init-data'] || '';
     const verifiedUser = verifyTelegramWebAppData(initData);
     if (verifiedUser && verifiedUser.username) {
-        return verifiedUser.username;
+        return String(verifiedUser.username).replace(/^@/, '').trim();
     }
-    const headerUser = req.headers['x-telegram-username'] || (req.query && req.query.username) || (req.body && req.body.username) || '';
-    return String(headerUser).replace(/^@/, '').trim();
+    const headerUser = req.headers['x-telegram-username'] || '';
+    if (headerUser) {
+        return String(headerUser).replace(/^@/, '').trim();
+    }
+    const queryUser = (req.query && req.query.username) || '';
+    if (queryUser) {
+        return String(queryUser).replace(/^@/, '').trim();
+    }
+    const bodyUser = (req.body && req.body.username) || '';
+    return String(bodyUser).replace(/^@/, '').trim();
 }
 
 function isAdminUser(username) {
-    return username.toLowerCase() === ADMIN_USERNAME.toLowerCase();
+    return String(username || '').toLowerCase() === ADMIN_USERNAME.toLowerCase();
 }
 
-// --- Отправка сообщения в Telegram ---
 async function sendTelegramMessage(chatId, text, extra = {}) {
     if (!BOT_TOKEN || !chatId) return;
     try {
@@ -177,7 +180,7 @@ function findAdminChatId(db) {
 
 function findPlayerChatId(db, username) {
     if (!username) return null;
-    const key = username.toLowerCase();
+    const key = String(username).replace(/^@/, '').toLowerCase();
     if (db.botUsers[key] && db.botUsers[key].chatId) {
         return db.botUsers[key].chatId;
     }
@@ -185,7 +188,7 @@ function findPlayerChatId(db, username) {
 }
 
 function getActiveWithdrawQueue(db) {
-    return (db.withdrawQueue || []).filter(w => w.status === 'queued' || w.status === 'waiting_trade');
+    return (db.withdrawQueue || []).filter(w => w && (w.status === 'queued' || w.status === 'waiting_trade'));
 }
 
 function normalizeWithdrawItems(body) {
@@ -433,7 +436,7 @@ app.post('/api/admin/deposits/complete', async (req, res) => {
 });
 
 // =========================================================================
-// СИСТЕМА ВЫВОДОВ И ОЧЕРЕДИ (ПОДДЕРЖКА НЕСКОЛЬКИХ ПРЕДМЕТОВ ЗА ВЫВОД)
+// СИСТЕМА ВЫВОДОВ И ОЧЕРЕДИ
 // =========================================================================
 
 app.get('/api/withdrawals/status', (req, res) => {
@@ -445,7 +448,7 @@ app.get('/api/withdrawals/status', (req, res) => {
     if (username) {
         const lower = username.toLowerCase();
         myRequests = (db.withdrawQueue || [])
-            .filter(w => String(w.username || '').toLowerCase() === lower)
+            .filter(w => String(w.username || '').replace(/^@/, '').toLowerCase() === lower)
             .map(w => {
                 const posIdx = activeQueue.findIndex(a => a.id === w.id);
                 return {
@@ -582,6 +585,7 @@ app.get('/api/admin/withdrawals', (req, res) => {
         res.json({
             ok: true,
             withdrawalsEnabled: Boolean(db.withdrawalsEnabled),
+            queueLength: activeQueue.length,
             queue: activeQueue,
             history
         });
@@ -677,7 +681,7 @@ app.post('/api/admin/withdrawals/complete', async (req, res) => {
                 ? item.items
                 : [{ uid: item.uid, brainrotId: item.brainrotId, name: item.brainrotName }];
 
-            const userKey = String(item.username || '').toLowerCase();
+            const userKey = String(item.username || '').replace(/^@/, '').toLowerCase();
             if (userKey && db.users[userKey] && Array.isArray(db.users[userKey].inventory)) {
                 for (const rem of itemsToRemove) {
                     let idx = rem.uid
