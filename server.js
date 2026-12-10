@@ -73,9 +73,9 @@ function loadDB() {
         if (fs.existsSync(DB_FILE)) {
             const db = JSON.parse(fs.readFileSync(DB_FILE, 'utf8'));
             if (!db.users) db.users = {};
-            if (!db.botUsers) db.botUsers = {}; // уникальные пользователи бота
-            if (!Array.isArray(db.deposits)) db.deposits = []; // заявки на пополнение
-            if (!Array.isArray(db.withdrawQueue)) db.withdrawQueue = []; // очередь на вывод
+            if (!db.botUsers) db.botUsers = {};
+            if (!Array.isArray(db.deposits)) db.deposits = [];
+            if (!Array.isArray(db.withdrawQueue)) db.withdrawQueue = [];
             if (typeof db.withdrawalsEnabled !== 'boolean') db.withdrawalsEnabled = false;
             return db;
         }
@@ -164,7 +164,6 @@ async function sendTelegramMessage(chatId, text, extra = {}) {
     }
 }
 
-// --- Найти chat_id админа по username среди известных пользователей ---
 function findAdminChatId(db) {
     if (ADMIN_CHAT_ID) return ADMIN_CHAT_ID;
     for (const key of Object.keys(db.botUsers)) {
@@ -176,7 +175,6 @@ function findAdminChatId(db) {
     return null;
 }
 
-// --- Найти chat_id игрока по username ---
 function findPlayerChatId(db, username) {
     if (!username) return null;
     const key = username.toLowerCase();
@@ -186,9 +184,30 @@ function findPlayerChatId(db, username) {
     return null;
 }
 
-// --- Активная очередь на вывод ---
 function getActiveWithdrawQueue(db) {
     return (db.withdrawQueue || []).filter(w => w.status === 'queued' || w.status === 'waiting_trade');
+}
+
+function normalizeWithdrawItems(body) {
+    if (Array.isArray(body.items) && body.items.length > 0) {
+        return body.items.map(it => ({
+            uid: String(it.uid || ''),
+            brainrotId: String(it.brainrotId || ''),
+            name: String(it.name || it.brainrotName || '').trim(),
+            price: Math.max(0, Math.round(Number(it.price || it.brainrotPrice) || 0)),
+            img: String(it.img || it.brainrotImg || '')
+        }));
+    }
+    if (body.brainrotName || body.brainrotId) {
+        return [{
+            uid: String(body.uid || ''),
+            brainrotId: String(body.brainrotId || ''),
+            name: String(body.brainrotName || '').trim(),
+            price: Math.max(0, Math.round(Number(body.brainrotPrice) || 0)),
+            img: String(body.brainrotImg || '')
+        }];
+    }
+    return [];
 }
 
 // --- API получения состояния игрока ---
@@ -254,7 +273,6 @@ app.post('/api/sync', (req, res) => {
 // СИСТЕМА ПОПОЛНЕНИЙ
 // =========================================================================
 
-// --- API создания заявки на пополнение ---
 app.post('/api/deposits', async (req, res) => {
     const username = resolveUsername(req) || 'guest';
     const { robloxNick, items, totalCoins } = req.body || {};
@@ -284,7 +302,6 @@ app.post('/api/deposits', async (req, res) => {
     if (db.deposits.length > 200) db.deposits = db.deposits.slice(0, 200);
     saveDB(db);
 
-    // Уведомляем оператора @Saintezz7 в Telegram-боте
     const adminChatId = findAdminChatId(db);
     if (adminChatId) {
         const lines = items.map(i => `*x${i.qty} ${i.name}`).join('\n');
@@ -299,7 +316,6 @@ app.post('/api/deposits', async (req, res) => {
     res.json({ ok: true, deposit });
 });
 
-// --- Проверка статуса заявки на пополнение игроком ---
 app.get('/api/deposits/my', (req, res) => {
     const id = String(req.query.id || '').trim();
     if (!id) return res.json({ deposit: null });
@@ -308,7 +324,6 @@ app.get('/api/deposits/my', (req, res) => {
     res.json({ deposit });
 });
 
-// --- Админ API: список пополнений ---
 app.get('/api/admin/deposits', (req, res) => {
     try {
         const username = resolveUsername(req);
@@ -323,7 +338,6 @@ app.get('/api/admin/deposits', (req, res) => {
     }
 });
 
-// --- Админ API: назначить ник аккаунта для трейда ---
 app.post('/api/admin/deposits/assign', async (req, res) => {
     try {
         const username = resolveUsername(req);
@@ -363,7 +377,6 @@ app.post('/api/admin/deposits/assign', async (req, res) => {
     }
 });
 
-// --- Админ API: подтвердить успешное пополнение и начислить монеты ---
 app.post('/api/admin/deposits/complete', async (req, res) => {
     try {
         const username = resolveUsername(req);
@@ -420,10 +433,9 @@ app.post('/api/admin/deposits/complete', async (req, res) => {
 });
 
 // =========================================================================
-// СИСТЕМА ВЫВОДОВ И ОЧЕРЕДИ
+// СИСТЕМА ВЫВОДОВ И ОЧЕРЕДИ (ПОДДЕРЖКА НЕСКОЛЬКИХ ПРЕДМЕТОВ ЗА ВЫВОД)
 // =========================================================================
 
-// --- Статус выводов и текущая очередь для игрока ---
 app.get('/api/withdrawals/status', (req, res) => {
     const username = resolveUsername(req);
     const db = loadDB();
@@ -451,47 +463,64 @@ app.get('/api/withdrawals/status', (req, res) => {
     });
 });
 
-// --- Игрок встаёт в очередь на вывод предмета ---
 app.post('/api/withdrawals', async (req, res) => {
     const username = resolveUsername(req) || 'guest';
-    const { uid, brainrotId, brainrotName, brainrotPrice, brainrotImg, robloxNick } = req.body || {};
+    const { robloxNick } = req.body || {};
     const cleanNick = String(robloxNick || '').trim();
-    const cleanName = String(brainrotName || '').trim();
+    const items = normalizeWithdrawItems(req.body || {});
 
     const db = loadDB();
 
     if (!db.withdrawalsEnabled) {
         return res.status(403).json({ error: 'Выводы сейчас закрыты администратором' });
     }
-    if (!WITHDRAW_ALLOWED_NAMES.has(cleanName)) {
-        return res.status(400).json({
-            error: 'Вывод доступен только для: Garama and Madundung, Burguro and Fryuro, Cerberus, Dragon Cannelloni'
-        });
-    }
     if (cleanNick.length < 4) {
         return res.status(400).json({ error: 'Ник в Roblox должен быть минимум 4 символа' });
     }
-    if (!uid || !brainrotId) {
-        return res.status(400).json({ error: 'Не выбран предмет для вывода' });
+    if (items.length === 0) {
+        return res.status(400).json({ error: 'Выберите хотя бы один предмет для вывода' });
     }
 
-    // Проверяем, не стоит ли этот предмет уже в активной очереди
-    const alreadyQueued = getActiveWithdrawQueue(db).some(w => w.uid === String(uid));
-    if (alreadyQueued) {
-        return res.status(400).json({ error: 'Этот предмет уже находится в очереди на вывод' });
+    for (const it of items) {
+        if (!WITHDRAW_ALLOWED_NAMES.has(it.name)) {
+            return res.status(400).json({
+                error: 'Вывод доступен только для: Garama and Madundung, Burguro and Fryuro, Cerberus, Dragon Cannelloni'
+            });
+        }
     }
 
-    // Предмет остаётся в инвентаре игрока до тех пор, пока админ не нажмёт ГОТОВО
+    const activeUids = new Set();
+    getActiveWithdrawQueue(db).forEach(w => {
+        if (w.uid) activeUids.add(String(w.uid));
+        if (Array.isArray(w.items)) {
+            w.items.forEach(sub => {
+                if (sub.uid) activeUids.add(String(sub.uid));
+            });
+        }
+    });
+
+    for (const it of items) {
+        if (it.uid && activeUids.has(String(it.uid))) {
+            return res.status(400).json({ error: `Предмет ${it.name} уже находится в очереди на вывод` });
+        }
+    }
+
+    const totalPrice = items.reduce((sum, it) => sum + (Number(it.price) || 0), 0);
+    const summaryTitle = items.length === 1
+        ? items[0].name
+        : `${items[0].name} и ещё ${items.length - 1}`;
+
     const request = {
         id: Math.random().toString(36).slice(2, 8).toUpperCase(),
         username,
         robloxNick: cleanNick,
-        uid: String(uid),
-        brainrotId: String(brainrotId),
-        brainrotName: cleanName,
-        brainrotPrice: Math.max(0, Math.round(Number(brainrotPrice) || 0)),
-        brainrotImg: String(brainrotImg || ''),
-        status: 'queued', // queued -> waiting_trade -> completed / cancelled
+        uid: items[0].uid || '',
+        brainrotId: items[0].brainrotId || '',
+        brainrotName: summaryTitle,
+        brainrotPrice: totalPrice,
+        brainrotImg: items[0].img || '',
+        items,
+        status: 'queued',
         operatorTargetNick: '',
         tradeExpiresAt: null,
         createdAt: new Date().toISOString()
@@ -506,12 +535,12 @@ app.post('/api/withdrawals', async (req, res) => {
     const activeQueue = getActiveWithdrawQueue(db);
     const position = activeQueue.findIndex(w => w.id === request.id) + 1;
 
-    // Уведомляем админа @Saintezz7 в Telegram без смайликов
     const adminChatId = findAdminChatId(db);
     if (adminChatId) {
+        const itemsLines = items.map(i => `- ${i.name} (${i.price} м.)`).join('\n');
         const msg =
             `Новая заявка на вывод #${request.id}\n` +
-            `Предмет: ${request.brainrotName} (${request.brainrotPrice} м.)\n` +
+            `Предметы (${items.length}):\n${itemsLines}\n` +
             `Игрок: @${username} | Roblox: ${cleanNick}\n` +
             `Позиция в очереди: #${position}`;
         await sendTelegramMessage(adminChatId, msg);
@@ -527,7 +556,6 @@ app.post('/api/withdrawals', async (req, res) => {
     });
 });
 
-// --- Админ API: получить состояние переключателя выводов и всю очередь ---
 app.get('/api/admin/withdrawals', (req, res) => {
     try {
         const username = resolveUsername(req);
@@ -537,6 +565,13 @@ app.get('/api/admin/withdrawals', (req, res) => {
         const db = loadDB();
         const activeQueue = getActiveWithdrawQueue(db).map((item, index) => ({
             ...item,
+            items: Array.isArray(item.items) && item.items.length > 0 ? item.items : [{
+                uid: item.uid,
+                brainrotId: item.brainrotId,
+                name: item.brainrotName,
+                price: item.brainrotPrice,
+                img: item.brainrotImg
+            }],
             position: index + 1
         }));
         const history = (db.withdrawQueue || [])
@@ -556,7 +591,6 @@ app.get('/api/admin/withdrawals', (req, res) => {
     }
 });
 
-// --- Админ API: включить или выключить очередь на выводы ---
 app.post('/api/admin/withdrawals/toggle', (req, res) => {
     try {
         const username = resolveUsername(req);
@@ -578,7 +612,6 @@ app.post('/api/admin/withdrawals/toggle', (req, res) => {
     }
 });
 
-// --- Админ API: назначить игроку ник для трейда (5 минут на трейд) ---
 app.post('/api/admin/withdrawals/assign', async (req, res) => {
     try {
         const username = resolveUsername(req);
@@ -600,7 +633,7 @@ app.post('/api/admin/withdrawals/assign', async (req, res) => {
 
         item.operatorTargetNick = cleanTarget;
         item.status = 'waiting_trade';
-        item.tradeExpiresAt = Date.now() + 5 * 60 * 1000; // 5 минут
+        item.tradeExpiresAt = Date.now() + 5 * 60 * 1000;
         saveDB(db);
 
         const playerChatId = findPlayerChatId(db, item.username);
@@ -618,7 +651,6 @@ app.post('/api/admin/withdrawals/assign', async (req, res) => {
     }
 });
 
-// --- Админ API: нажать ГОТОВО (списывает брейнрота из инвентаря и двигает очередь) ---
 app.post('/api/admin/withdrawals/complete', async (req, res) => {
     try {
         const username = resolveUsername(req);
@@ -641,17 +673,24 @@ app.post('/api/admin/withdrawals/complete', async (req, res) => {
             item.status = 'completed';
             item.completedAt = new Date().toISOString();
 
-            // Удаляем брейнрота из инвентаря игрока только после нажатия ГОТОВО
+            const itemsToRemove = Array.isArray(item.items) && item.items.length > 0
+                ? item.items
+                : [{ uid: item.uid, brainrotId: item.brainrotId, name: item.brainrotName }];
+
             const userKey = String(item.username || '').toLowerCase();
             if (userKey && db.users[userKey] && Array.isArray(db.users[userKey].inventory)) {
-                let idx = db.users[userKey].inventory.findIndex(it => it.uid === item.uid);
-                if (idx === -1) {
-                    idx = db.users[userKey].inventory.findIndex(it => it.brainrotId === item.brainrotId);
+                for (const rem of itemsToRemove) {
+                    let idx = rem.uid
+                        ? db.users[userKey].inventory.findIndex(it => it.uid === rem.uid)
+                        : -1;
+                    if (idx === -1 && rem.brainrotId) {
+                        idx = db.users[userKey].inventory.findIndex(it => it.brainrotId === rem.brainrotId);
+                    }
+                    if (idx !== -1) {
+                        db.users[userKey].inventory.splice(idx, 1);
+                    }
                 }
-                if (idx !== -1) {
-                    db.users[userKey].inventory.splice(idx, 1);
-                    db.users[userKey].updatedAt = new Date().toISOString();
-                }
+                db.users[userKey].updatedAt = new Date().toISOString();
             }
 
             saveDB(db);
@@ -660,11 +699,10 @@ app.post('/api/admin/withdrawals/complete', async (req, res) => {
             if (playerChatId) {
                 await sendTelegramMessage(
                     playerChatId,
-                    `Вывод предмета «${item.brainrotName}» успешно завершён.`
+                    `Вывод (${item.brainrotName}) успешно завершён.`
                 );
             }
 
-            // Уведомляем следующего игрока в очереди, что он стал первым
             const remainingQueue = getActiveWithdrawQueue(db);
             if (remainingQueue.length > 0) {
                 const nextPlayer = remainingQueue[0];
@@ -672,7 +710,7 @@ app.post('/api/admin/withdrawals/complete', async (req, res) => {
                 if (nextChatId && nextPlayer.status === 'queued') {
                     await sendTelegramMessage(
                         nextChatId,
-                        `Очередь сдвинулась: вы следующий (#1) на вывод «${nextPlayer.brainrotName}». Ожидайте ник для трейда.`
+                        `Очередь сдвинулась: вы следующий (#1) на вывод (${nextPlayer.brainrotName}). Ожидайте ник для трейда.`
                     );
                 }
             }
@@ -685,7 +723,6 @@ app.post('/api/admin/withdrawals/complete', async (req, res) => {
     }
 });
 
-// --- Админ API: отменить вывод (предмет остаётся в инвентаре игрока) ---
 app.post('/api/admin/withdrawals/cancel', async (req, res) => {
     try {
         const username = resolveUsername(req);
@@ -714,7 +751,7 @@ app.post('/api/admin/withdrawals/cancel', async (req, res) => {
                 const note = reason ? ` Причина: ${reason}` : ' Время ожидания истекло или заявка отменена оператором.';
                 await sendTelegramMessage(
                     playerChatId,
-                    `Заявка на вывод «${item.brainrotName}» отменена.${note} Предмет остаётся в вашем инвентаре.`
+                    `Заявка на вывод (${item.brainrotName}) отменена.${note} Предметы остаются в вашем инвентаре.`
                 );
             }
         }
@@ -743,7 +780,6 @@ app.post('/telegram/webhook', async (req, res) => {
     const tgUsername = from.username || '';
     const displayName = tgUsername ? `@${tgUsername}` : (from.first_name || 'без_username');
 
-    // Фиксируем chat_id любого, кто пишет боту (пригодится для поиска админа и игроков)
     const dbPre = loadDB();
     if (tgUsername) {
         const key = tgUsername.toLowerCase();
@@ -753,7 +789,6 @@ app.post('/telegram/webhook', async (req, res) => {
     }
 
     if (text.startsWith('/start')) {
-        // --- Учёт уникальных пользователей, запустивших бота ---
         const db = loadDB();
         let isNew = false;
 
@@ -772,7 +807,6 @@ app.post('/telegram/webhook', async (req, res) => {
 
         const totalUsers = Object.keys(db.botUsers).filter(k => db.botUsers[k].startedAt).length;
 
-        // --- Уведомление админу @Saintezz7 ---
         const adminChatId = findAdminChatId(db);
         if (adminChatId && !isAdminUser(tgUsername)) {
             const note = isNew ? 'первый раз зашёл' : 'повторно зашёл';
@@ -782,7 +816,6 @@ app.post('/telegram/webhook', async (req, res) => {
             );
         }
 
-        // --- Баннер + кнопка игроку ---
         try {
             await fetch(`https://api.telegram.org/bot${BOT_TOKEN}/sendPhoto`, {
                 method: 'POST',
