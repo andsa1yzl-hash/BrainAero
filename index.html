@@ -998,7 +998,7 @@
         }
 
         /* =========================================================
-           6. РАЗДЕЛ: ПРОФИЛЬ (BEST DROP, ВЫВОД НЕСКОЛЬКИХ И ИНВЕНТАРЬ)
+           6. РАЗДЕЛ: ПРОФИЛЬ (BEST DROP, ЛИМИТ ПОПОЛНЕНИЯ И ВЫВОД)
            ========================================================= */
         .profile-view {
             display: none;
@@ -1125,6 +1125,27 @@
 
         .profile-inv-panel {
             padding: 20px;
+        }
+
+        .deposit-rule-banner {
+            padding: 12px 15px;
+            border-radius: 16px;
+            margin-bottom: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .deposit-rule-banner.locked {
+            background: rgba(165, 20, 40, 0.26);
+            border: 1px solid rgba(239, 43, 68, 0.55);
+        }
+
+        .deposit-rule-banner.unlocked {
+            background: rgba(21, 122, 76, 0.24);
+            border: 1px solid rgba(34, 181, 115, 0.55);
         }
 
         .multi-withdraw-bar {
@@ -2232,7 +2253,6 @@
             border: 1px solid rgba(34, 181, 115, 0.25);
         }
 
-        /* Стили системы пополнений и выводов */
         .dep-catalog-grid {
             display: grid;
             grid-template-columns: repeat(2, 1fr);
@@ -2426,7 +2446,7 @@
 
                 <div class="balance-capsule" id="balance-capsule">
                     <div class="aero-coin">
-                        <img src="https://github.com/andsa1yzl-hash/BrainAero/blob/main/CoinBAERO.png?raw=true" alt="Coin" onerror="this.parentElement.textContent='A'">
+                        <img src="https://github.com/andsa1yzl-hash/BrainAero/blob/main/Moneta.png?raw=true" alt="Coin" onerror="this.parentElement.textContent='A'">
                     </div>
                     <span class="balance-val" id="balance-display">1000</span>
                 </div>
@@ -2448,6 +2468,7 @@
             <div class="best-drop-card prism-panel" id="profile-best-drop-card"></div>
 
             <div class="profile-inv-panel prism-panel">
+                <div id="profile-deposit-rule-banner"></div>
                 <div id="profile-withdrawal-banner"></div>
                 <div class="inv-title-row">
                     <div class="inv-title">
@@ -2666,8 +2687,33 @@
 
     <script>
         /* =========================================================
+           ХЕЛПЕР ЭКРАНИРОВАНИЯ HTML (ЗАЩИТА ОТ XSS)
+           ========================================================= */
+        function escapeHtml(value) {
+            return String(value ?? '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
+        function sanitizeUrl(url, fallback = '') {
+            const raw = String(url ?? '').trim();
+            if (!raw) return fallback;
+            if (/^https:\/\//i.test(raw) || /^http:\/\//i.test(raw)) {
+                return raw;
+            }
+            return fallback;
+        }
+
+        /* =========================================================
            1. БАЗА ОРИГИНАЛЬНЫХ БРЕЙНРОТОВ + НОВЫЕ БРЕЙНРОТЫ
            ========================================================= */
+        const DRAGON_CANNELLONI_IMG = 'https://github.com/forerer-afk/brainroterX/blob/main/dragoncannelloni.png?raw=true';
+        const COIN_IMG = 'https://github.com/andsa1yzl-hash/BrainAero/blob/main/Moneta.png?raw=true';
+        const MIN_DEPOSIT_FOR_WITHDRAW = 41;
+
         const BRAINROTS = [
             { id: 'la_grande', name: 'La Grande Combination', price: 4, img: 'https://github.com/forerer-afk/brainroterX/blob/main/lagrande.webp?raw=true' },
             { id: 'nuclearo', name: 'Nuclearo Dinasauro', price: 8, img: 'https://github.com/forerer-afk/brainroterX/blob/main/nuclearo.png?raw=true' },
@@ -2701,7 +2747,7 @@
             { id: 'los_amigos_new', name: 'Los Amigos', price: 121, img: 'https://github.com/andsa1yzl-hash/BrainAero/blob/main/Brainrots/LosAmigos.webp?raw=true' },
             { id: 'noo_my_examen', name: 'Noo my Examen', price: 123, img: 'https://github.com/andsa1yzl-hash/BrainAero/blob/main/Brainrots/NooExamen.webp?raw=true' },
             { id: 'quackini_snakini', name: 'Quackini Snakini', price: 291, img: 'https://github.com/andsa1yzl-hash/BrainAero/blob/main/Brainrots/QuackiniSnakini.webp?raw=true' },
-            { id: 'dragon_cannelloni', name: 'Dragon Cannelloni', price: 640, img: 'https://github.com/andsa1yzl-hash/BrainAero/blob/main/Brainrots/DragonCannelloni.webp?raw=true', fallbackImg: 'https://github.com/forerer-afk/brainroterX/blob/main/ricodinero2.png?raw=true' },
+            { id: 'dragon_cannelloni', name: 'Dragon Cannelloni', price: 640, img: DRAGON_CANNELLONI_IMG, fallbackImg: 'https://github.com/forerer-afk/brainroterX/blob/main/ricodinero2.png?raw=true' },
             { id: 'la_breakfast', name: 'La Breakfast Combinasion', price: 921, img: 'https://github.com/andsa1yzl-hash/BrainAero/blob/main/Brainrots/LaBreakfast.webp?raw=true' }
         ].sort((a, b) => a.price - b.price);
 
@@ -2791,7 +2837,7 @@
             { id: 'dep_garama', name: 'Garama and Madundung', price: 51, img: 'https://github.com/forerer-afk/brainroterX/blob/main/garama.png?raw=true' },
             { id: 'dep_cerberus', name: 'Cerberus', price: 121, img: 'https://github.com/forerer-afk/brainroterX/blob/main/cerberus.png?raw=true' },
             { id: 'dep_capitano', name: 'Capitano Moby', price: 110, img: 'https://github.com/forerer-afk/brainroterX/blob/main/capitano.png?raw=true' },
-            { id: 'dep_dragon', name: 'Dragon Cannelloni', price: 950, img: 'https://github.com/andsa1yzl-hash/BrainAero/blob/main/Brainrots/DragonCannelloni.webp?raw=true', fallbackImg: 'https://github.com/forerer-afk/brainroterX/blob/main/ricodinero2.png?raw=true' }
+            { id: 'dep_dragon', name: 'Dragon Cannelloni', price: 950, img: DRAGON_CANNELLONI_IMG, fallbackImg: 'https://github.com/forerer-afk/brainroterX/blob/main/ricodinero2.png?raw=true' }
         ];
 
         const WITHDRAWABLE_IDS = new Set(['garama', 'burguro', 'cerberus', 'dragon_cannelloni']);
@@ -2804,6 +2850,8 @@
 
         const appState = {
             balance: 1000,
+            totalDeposited: 0,
+            hasQualifyingDeposit: false,
             inventory: [],
             bestDrop: null,
             selectedUid: null,
@@ -2896,6 +2944,20 @@
             return WITHDRAWABLE_IDS.has(b.id) || WITHDRAWABLE_NAMES.has(b.name);
         }
 
+        function canUserWithdraw() {
+            return Boolean(appState.hasQualifyingDeposit || Number(appState.totalDeposited || 0) >= MIN_DEPOSIT_FOR_WITHDRAW);
+        }
+
+        function registerDepositCoins(coins) {
+            const val = Number(coins) || 0;
+            if (val <= 0) return;
+            appState.balance += val;
+            appState.totalDeposited = (Number(appState.totalDeposited) || 0) + val;
+            if (val >= MIN_DEPOSIT_FOR_WITHDRAW || appState.totalDeposited >= MIN_DEPOSIT_FOR_WITHDRAW) {
+                appState.hasQualifyingDeposit = true;
+            }
+        }
+
         function getActiveWithdrawUidsSet() {
             const set = new Set();
             (appState.myWithdrawRequests || []).forEach(w => {
@@ -2920,21 +2982,21 @@
 
         function addLog(text) {
             const stamp = new Date().toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
-            appState.consoleLogs.push(`[${stamp}] ${text}`);
+            appState.consoleLogs.push(`[${stamp}] ${String(text || '').slice(0, 200)}`);
             if (appState.consoleLogs.length > 200) appState.consoleLogs.shift();
         }
 
         function setStatusToast(msg, type = '') {
             const el = document.getElementById('status-toast');
             if (!el) return;
-            el.textContent = msg;
+            el.textContent = String(msg || '');
             el.className = 'status-toast' + (type ? ` ${type}` : '');
         }
 
         function renderBalance(animate = false) {
             const el = document.getElementById('balance-display');
             const cap = document.getElementById('balance-capsule');
-            if (el) el.textContent = Math.round(appState.balance);
+            if (el) el.textContent = String(Math.round(Number(appState.balance) || 0));
             if (animate && cap) {
                 cap.classList.remove('bump');
                 void cap.offsetWidth;
@@ -2944,8 +3006,10 @@
 
         function saveLocalState() {
             try {
-                localStorage.setItem('aero_upgrader_state_v3', JSON.stringify({
+                localStorage.setItem('aero_upgrader_state_v4', JSON.stringify({
                     balance: appState.balance,
+                    totalDeposited: appState.totalDeposited,
+                    hasQualifyingDeposit: appState.hasQualifyingDeposit,
                     inventory: appState.inventory,
                     bestDrop: appState.bestDrop,
                     consoleLogs: appState.consoleLogs
@@ -2960,12 +3024,14 @@
         function loadLocalState() {
             let loaded = false;
             try {
-                const raw = localStorage.getItem('aero_upgrader_state_v3');
+                const raw = localStorage.getItem('aero_upgrader_state_v4') || localStorage.getItem('aero_upgrader_state_v3');
                 if (raw) {
                     const data = JSON.parse(raw);
-                    if (typeof data.balance === 'number') appState.balance = data.balance;
+                    if (typeof data.balance === 'number' && Number.isFinite(data.balance)) appState.balance = data.balance;
+                    if (typeof data.totalDeposited === 'number' && Number.isFinite(data.totalDeposited)) appState.totalDeposited = data.totalDeposited;
+                    if (typeof data.hasQualifyingDeposit === 'boolean') appState.hasQualifyingDeposit = data.hasQualifyingDeposit;
                     if (Array.isArray(data.inventory)) appState.inventory = data.inventory;
-                    if (data.bestDrop) appState.bestDrop = data.bestDrop;
+                    if (data.bestDrop && typeof data.bestDrop === 'object') appState.bestDrop = data.bestDrop;
                     if (Array.isArray(data.consoleLogs)) appState.consoleLogs = data.consoleLogs;
                     loaded = true;
                 }
@@ -2986,6 +3052,7 @@
             if (!appState.tgUsername) return;
             try {
                 const initData = (window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.initData) || '';
+                if (!initData) return;
                 await fetch(`${API_BASE}/api/sync`, {
                     method: 'POST',
                     headers: {
@@ -2996,9 +3063,7 @@
                     body: JSON.stringify({
                         username: appState.tgUsername,
                         action,
-                        balance: appState.balance,
-                        inventory: appState.inventory,
-                        consoleLogs: appState.consoleLogs
+                        consoleLogs: appState.consoleLogs.slice(-50)
                     })
                 });
             } catch (e) {}
@@ -3026,23 +3091,25 @@
                     tg.expand();
                     const user = tg.initDataUnsafe && tg.initDataUnsafe.user;
                     if (user && user.username) {
-                        appState.tgUsername = user.username;
+                        appState.tgUsername = String(user.username).replace(/^@/, '');
                     }
                 }
             } catch (e) {}
 
             if (!appState.tgUsername) {
                 const params = new URLSearchParams(window.location.search);
-                if (params.get('user')) appState.tgUsername = params.get('user').replace(/^@/, '');
+                if (params.get('user')) {
+                    appState.tgUsername = params.get('user').replace(/^@/, '');
+                }
             }
 
-            if (appState.tgUsername && appState.tgUsername.toLowerCase() === ADMIN_USER.toLowerCase()) {
+            const initData = (window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.initData) || '';
+            if (initData && appState.tgUsername && appState.tgUsername.toLowerCase() === ADMIN_USER.toLowerCase()) {
                 appState.isAdmin = true;
             }
 
-            if (appState.tgUsername) {
+            if (initData && appState.tgUsername) {
                 try {
-                    const initData = (window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.initData) || '';
                     const res = await fetch(`${API_BASE}/api/state?username=${encodeURIComponent(appState.tgUsername)}`, {
                         headers: {
                             'x-telegram-username': appState.tgUsername,
@@ -3052,10 +3119,12 @@
                     if (res.ok) {
                         const srv = await res.json();
                         if (typeof srv.balance === 'number') appState.balance = srv.balance;
+                        if (typeof srv.totalDeposited === 'number') appState.totalDeposited = Math.max(appState.totalDeposited, srv.totalDeposited);
+                        if (typeof srv.canWithdrawByDeposit === 'boolean') appState.hasQualifyingDeposit = appState.hasQualifyingDeposit || srv.canWithdrawByDeposit;
                         if (Array.isArray(srv.inventory) && srv.inventory.length > 0) {
                             appState.inventory = srv.inventory;
                         }
-                        if (srv.isAdmin) appState.isAdmin = true;
+                        if (typeof srv.isAdmin === 'boolean') appState.isAdmin = srv.isAdmin;
                     }
                 } catch (e) {}
             }
@@ -3110,7 +3179,7 @@
         }
 
         /* =========================================================
-           5. ИНВЕНТАРЬ И ПРОФИЛЬ (ВЫБОР НЕСКОЛЬКИХ ДЛЯ ВЫВОДА)
+           5. ИНВЕНТАРЬ И ПРОФИЛЬ (ЛИМИТ 41 МОНЕТ И ВЫБОР НЕСКОЛЬКИХ)
            ========================================================= */
         function getSelectedEntry() {
             return appState.inventory.find(item => item.uid === appState.selectedUid) || null;
@@ -3204,6 +3273,12 @@
             const b = entry ? getBrainrotById(entry.brainrotId) : null;
             if (!entry || !b || !isBrainrotWithdrawable(b)) return;
 
+            if (!canUserWithdraw()) {
+                setStatusToast(`Для вывода нужно хотя бы одно пополнение от ${MIN_DEPOSIT_FOR_WITHDRAW} монет.`, 'lose');
+                openWithdrawRequirementModal();
+                return;
+            }
+
             const activeUids = getActiveWithdrawUidsSet();
             if (activeUids.has(uid)) return;
 
@@ -3216,6 +3291,12 @@
         }
 
         function toggleSelectAllWithdrawable() {
+            if (!canUserWithdraw()) {
+                setStatusToast(`Для вывода нужно хотя бы одно пополнение от ${MIN_DEPOSIT_FOR_WITHDRAW} монет.`, 'lose');
+                openWithdrawRequirementModal();
+                return;
+            }
+
             const activeUids = getActiveWithdrawUidsSet();
             const eligibleUids = appState.inventory
                 .filter(entry => {
@@ -3264,13 +3345,17 @@
 
             grid.innerHTML = enriched.map(({ entry, b }) => {
                 const isSel = entry.uid === appState.selectedUid;
+                const safeUid = escapeHtml(entry.uid);
+                const safeName = escapeHtml(b.name);
+                const safeImg = escapeHtml(sanitizeUrl(b.img));
+                const safeFallback = escapeHtml(sanitizeUrl(b.fallbackImg || ''));
                 return `
-                    <div class="inv-card ${isSel ? 'selected' : ''}" onclick="selectInventoryItem('${entry.uid}')">
-                        <img class="inv-card-img" src="${b.img}" alt="${b.name}" loading="lazy">
-                        <div class="inv-card-name">${b.name}</div>
+                    <div class="inv-card ${isSel ? 'selected' : ''}" onclick="selectInventoryItem('${safeUid}')">
+                        <img class="inv-card-img" src="${safeImg}" alt="${safeName}" loading="lazy" onerror="if('${safeFallback}') this.src='${safeFallback}'">
+                        <div class="inv-card-name">${safeName}</div>
                         <div class="inv-card-footer">
-                            <span class="inv-card-price">${b.price} м.</span>
-                            <button class="inv-sell-mini" onclick="sellInventoryItem('${entry.uid}', event)">Продать</button>
+                            <span class="inv-card-price">${Number(b.price) || 0} м.</span>
+                            <button class="inv-sell-mini" onclick="sellInventoryItem('${safeUid}', event)">Продать</button>
                         </div>
                     </div>
                 `;
@@ -3290,17 +3375,45 @@
             const invGrid = document.getElementById('profile-inv-grid');
             const invCount = document.getElementById('profile-inv-count');
             const banner = document.getElementById('profile-withdrawal-banner');
+            const ruleBanner = document.getElementById('profile-deposit-rule-banner');
             const multiBar = document.getElementById('profile-multi-withdraw-bar');
 
             if (invCount) invCount.textContent = `${appState.inventory.length}/100`;
 
+            const eligibleWithdraw = canUserWithdraw();
+            const depositedSum = Math.round(Number(appState.totalDeposited || 0));
+
+            if (ruleBanner) {
+                if (eligibleWithdraw) {
+                    ruleBanner.innerHTML = `
+                        <div class="deposit-rule-banner unlocked">
+                            <div style="font-size: 12.5px; font-weight: 800; color: #b7f5d4;">
+                                Лимит вывода разблокирован • Пополнено: <span style="font-family: 'JetBrains Mono', monospace; color: #4ade80;">${depositedSum} / ${MIN_DEPOSIT_FOR_WITHDRAW} м.</span>
+                            </div>
+                            <button class="mini-btn" onclick="openDepositModal()">+ Пополнить ещё</button>
+                        </div>
+                    `;
+                } else {
+                    ruleBanner.innerHTML = `
+                        <div class="deposit-rule-banner locked">
+                            <div style="font-size: 12.5px; font-weight: 800; color: #ffb3be; line-height: 1.4;">
+                                Для вывода необходимо хотя бы одно пополнение от <b>${MIN_DEPOSIT_FOR_WITHDRAW} монет</b> • Пополнено: <span style="font-family: 'JetBrains Mono', monospace;">${depositedSum} / ${MIN_DEPOSIT_FOR_WITHDRAW} м.</span>
+                            </div>
+                            <button class="mini-btn sell-all" onclick="openDepositModal()">Пополнить от ${MIN_DEPOSIT_FOR_WITHDRAW} м.</button>
+                        </div>
+                    `;
+                }
+            }
+
             const activeUids = getActiveWithdrawUidsSet();
-            const validPickedUids = Array.from(appState.selectedWithdrawUids).filter(uid => {
-                if (activeUids.has(uid)) return false;
-                const entry = appState.inventory.find(i => i.uid === uid);
-                const b = entry ? getBrainrotById(entry.brainrotId) : null;
-                return Boolean(entry && isBrainrotWithdrawable(b));
-            });
+            const validPickedUids = eligibleWithdraw
+                ? Array.from(appState.selectedWithdrawUids).filter(uid => {
+                    if (activeUids.has(uid)) return false;
+                    const entry = appState.inventory.find(i => i.uid === uid);
+                    const b = entry ? getBrainrotById(entry.brainrotId) : null;
+                    return Boolean(entry && isBrainrotWithdrawable(b));
+                })
+                : [];
             appState.selectedWithdrawUids = new Set(validPickedUids);
 
             if (multiBar) {
@@ -3332,20 +3445,26 @@
                 );
                 if (activeReqs.length > 0) {
                     banner.innerHTML = activeReqs.map(w => {
-                        const pos = w.position ? `#${w.position}` : 'в очереди';
+                        const pos = w.position ? `#${Number(w.position)}` : 'в очереди';
+                        const safeTargetNick = escapeHtml(w.operatorTargetNick);
+                        const safeBrainrotName = escapeHtml(w.brainrotName);
+                        const safeRobloxNick = escapeHtml(w.robloxNick);
+                        const safePrice = Number(w.brainrotPrice) || 0;
+                        const safeExpires = Number(w.tradeExpiresAt) || 0;
+
                         if (w.operatorTargetNick) {
-                            const timerStr = formatExpiryTime(w.tradeExpiresAt);
+                            const timerStr = escapeHtml(formatExpiryTime(safeExpires));
                             return `
                                 <div class="dep-req-card" style="border-color: #ef2b44; background: linear-gradient(135deg, rgba(165, 20, 40, 0.36) 0%, rgba(10, 44, 30, 0.94) 100%); margin-bottom: 12px;">
                                     <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap;">
                                         <span style="font-size: 13px; font-weight: 900; color: #ff9aa8;">ОЧЕРЕДЬ ВЫВОДА • ПОЗИЦИЯ ${pos}</span>
-                                        <span class="player-w-timer" data-expires="${w.tradeExpiresAt || ''}" style="font-family: 'JetBrains Mono', monospace; font-size: 15px; font-weight: 900; color: #4ade80;">${timerStr}</span>
+                                        <span class="player-w-timer" data-expires="${safeExpires}" style="font-family: 'JetBrains Mono', monospace; font-size: 15px; font-weight: 900; color: #4ade80;">${timerStr}</span>
                                     </div>
                                     <div style="font-size: 14px; font-weight: 900; color: #ffffff; margin-top: 6px;">
-                                        Назначен ник на вывод: <span style="color: #4ade80; text-decoration: underline;">${w.operatorTargetNick}</span>. Кинь заявку чтобы вывести браинрота в роблокс
+                                        Назначен ник на вывод: <span style="color: #4ade80; text-decoration: underline;">${safeTargetNick}</span>. Кинь заявку чтобы вывести браинрота в роблокс
                                     </div>
                                     <div style="font-size: 12px; color: #d6ede0; margin-top: 4px;">
-                                        Предметы: <b>${w.brainrotName}</b> (${w.brainrotPrice} м.) • Ваш Roblox: <b>${w.robloxNick}</b>
+                                        Предметы: <b>${safeBrainrotName}</b> (${safePrice} м.) • Ваш Roblox: <b>${safeRobloxNick}</b>
                                     </div>
                                 </div>
                             `;
@@ -3354,7 +3473,7 @@
                             <div class="dep-req-card" style="border-color: #22b573; margin-bottom: 12px;">
                                 <div style="font-size: 13px; font-weight: 900; color: #4ade80;">Позиция ${pos} в очереди на вывод</div>
                                 <div style="font-size: 12px; color: #d6ede0; margin-top: 4px;">
-                                    Предметы: <b>${w.brainrotName}</b> (${w.brainrotPrice} м.) • Ожидайте назначения ника от оператора @Saintezz7.
+                                    Предметы: <b>${safeBrainrotName}</b> (${safePrice} м.) • Ожидайте назначения ника от оператора @Saintezz7.
                                 </div>
                             </div>
                         `;
@@ -3366,31 +3485,38 @@
 
             if (bestCard) {
                 const bd = appState.bestDrop;
-                bestCard.innerHTML = bd ? `
-                    <div class="best-drop-badge">ЛУЧШИЙ ДРОП ЗА ВСЁ ВРЕМЯ</div>
-                    <div class="best-drop-stage">
-                        <img src="${bd.img}" alt="${bd.name}">
-                    </div>
-                    <div class="best-drop-name">${bd.name}</div>
-                    <div class="best-drop-price">${bd.price} монет</div>
-                    <div class="profile-stats-row">
-                        <div class="profile-stat-box">
-                            <div class="profile-stat-label">Предметов</div>
-                            <div class="profile-stat-val">${appState.inventory.length}</div>
+                if (bd) {
+                    const safeBdName = escapeHtml(bd.name);
+                    const safeBdImg = escapeHtml(sanitizeUrl(bd.img));
+                    const safeBdFallback = escapeHtml(sanitizeUrl(bd.fallbackImg || ''));
+                    bestCard.innerHTML = `
+                        <div class="best-drop-badge">ЛУЧШИЙ ДРОП ЗА ВСЁ ВРЕМЯ</div>
+                        <div class="best-drop-stage">
+                            <img src="${safeBdImg}" alt="${safeBdName}" onerror="if('${safeBdFallback}') this.src='${safeBdFallback}'">
                         </div>
-                        <div class="profile-stat-box">
-                            <div class="profile-stat-label">Баланс</div>
-                            <div class="profile-stat-val">${Math.round(appState.balance)}</div>
+                        <div class="best-drop-name">${safeBdName}</div>
+                        <div class="best-drop-price">${Number(bd.price) || 0} монет</div>
+                        <div class="profile-stats-row">
+                            <div class="profile-stat-box">
+                                <div class="profile-stat-label">Пополнено</div>
+                                <div class="profile-stat-val">${depositedSum}/${MIN_DEPOSIT_FOR_WITHDRAW}</div>
+                            </div>
+                            <div class="profile-stat-box">
+                                <div class="profile-stat-label">Баланс</div>
+                                <div class="profile-stat-val">${Math.round(Number(appState.balance) || 0)}</div>
+                            </div>
                         </div>
-                    </div>
-                ` : `
-                    <div class="best-drop-badge">ЛУЧШИЙ ДРОП ЗА ВСЁ ВРЕМЯ</div>
-                    <div class="best-drop-stage">
-                        <span class="fallback-monogram">?</span>
-                    </div>
-                    <div class="best-drop-name">Пока нет дропа</div>
-                    <div class="best-drop-price">Откройте свой первый кейс</div>
-                `;
+                    `;
+                } else {
+                    bestCard.innerHTML = `
+                        <div class="best-drop-badge">ЛУЧШИЙ ДРОП ЗА ВСЁ ВРЕМЯ</div>
+                        <div class="best-drop-stage">
+                            <span class="fallback-monogram">?</span>
+                        </div>
+                        <div class="best-drop-name">Пока нет дропа</div>
+                        <div class="best-drop-price">Откройте свой первый кейс</div>
+                    `;
+                }
             }
 
             if (invGrid) {
@@ -3402,28 +3528,32 @@
                     const b = getBrainrotById(entry.brainrotId);
                     if (!b) return '';
                     const inQueue = activeUids.has(entry.uid);
-                    const canWithdraw = isBrainrotWithdrawable(b);
-                    const isPicked = appState.selectedWithdrawUids.has(entry.uid);
+                    const canWithdrawItem = isBrainrotWithdrawable(b);
+                    const isPicked = eligibleWithdraw && appState.selectedWithdrawUids.has(entry.uid);
 
                     const reqForItem = (appState.myWithdrawRequests || []).find(
                         w => (w.status === 'queued' || w.status === 'waiting_trade') &&
                              (w.uid === entry.uid || (Array.isArray(w.items) && w.items.some(sub => sub.uid === entry.uid)))
                     );
-                    const posLabel = reqForItem && reqForItem.position ? `#${reqForItem.position}` : 'в очереди';
+                    const posLabel = reqForItem && reqForItem.position ? `#${Number(reqForItem.position)}` : 'в очереди';
+                    const safeUid = escapeHtml(entry.uid);
+                    const safeName = escapeHtml(b.name);
+                    const safeImg = escapeHtml(sanitizeUrl(b.img));
+                    const safeFallback = escapeHtml(sanitizeUrl(b.fallbackImg || ''));
 
                     return `
                         <div class="profile-item-card ${isPicked ? 'withdraw-picked' : ''}" style="${inQueue ? 'border-color: #ef2b44;' : ''}">
-                            <img src="${b.img}" alt="${b.name}" loading="lazy">
-                            <div class="inv-card-name">${b.name}</div>
-                            <div class="inv-card-price">${b.price} монет</div>
+                            <img src="${safeImg}" alt="${safeName}" loading="lazy" onerror="if('${safeFallback}') this.src='${safeFallback}'">
+                            <div class="inv-card-name">${safeName}</div>
+                            <div class="inv-card-price">${Number(b.price) || 0} монет</div>
                             ${inQueue
                                 ? `<div style="margin-top: 8px; width: 100%; padding: 7px 6px; border-radius: 10px; background: rgba(201, 28, 50, 0.35); border: 1px solid rgba(239, 43, 68, 0.55); font-size: 11px; font-weight: 900; color: #ff9aa8;">В очереди ${posLabel}</div>`
                                 : `
                                     <div class="profile-item-actions">
-                                        <button class="prof-act-btn sell" onclick="sellInventoryItem('${entry.uid}')">Продать</button>
-                                        ${canWithdraw
-                                            ? `<button class="prof-act-btn withdraw ${isPicked ? 'picked' : ''}" onclick="toggleWithdrawSelection('${entry.uid}', event)">${isPicked ? 'Выбрано' : 'В вывод'}</button>`
-                                            : `<button class="prof-act-btn withdraw" onclick="openWithdrawModal('${entry.uid}')">Вывести</button>`
+                                        <button class="prof-act-btn sell" onclick="sellInventoryItem('${safeUid}')">Продать</button>
+                                        ${canWithdrawItem
+                                            ? `<button class="prof-act-btn withdraw ${isPicked ? 'picked' : ''}" onclick="toggleWithdrawSelection('${safeUid}', event)">${isPicked ? 'Выбрано' : 'В вывод'}</button>`
+                                            : `<button class="prof-act-btn withdraw" onclick="openWithdrawModal('${safeUid}')">Вывести</button>`
                                         }
                                     </div>
                                 `
@@ -3452,19 +3582,24 @@
             grid.innerHTML = CASES_DATA.map(c => {
                 const pool = getCasePool(c);
                 const maxDrop = pool.reduce((m, b) => Math.max(m, b.price), 0);
+                const safeId = escapeHtml(c.id);
+                const safeName = escapeHtml(c.name);
+                const safeImg = escapeHtml(sanitizeUrl(c.img));
+                const safeBar = escapeHtml(c.barColor);
+                const safeCoin = escapeHtml(sanitizeUrl(COIN_IMG));
                 return `
-                    <div class="case-tile ${c.locked ? 'locked' : ''}" style="--case-bar-color: ${c.barColor};" onclick="openCaseScene('${c.id}')">
+                    <div class="case-tile ${c.locked ? 'locked' : ''}" style="--case-bar-color: ${safeBar};" onclick="openCaseScene('${safeId}')">
                         <div class="case-art-wrap">
                             <div class="case-art-glow"></div>
-                            <img class="case-art-img" src="${c.img}" alt="${c.name}" loading="lazy">
+                            <img class="case-art-img" src="${safeImg}" alt="${safeName}" loading="lazy">
                         </div>
-                        <div class="case-tile-title">${c.name}</div>
+                        <div class="case-tile-title">${safeName}</div>
                         <div class="case-tile-sub">${c.locked ? 'Скоро в обновлении' : `Дроп до ${maxDrop} м.`}</div>
                         <div class="case-price-pill">
                             <span class="aero-coin" style="width: 20px; height: 20px;">
-                                <img src="https://github.com/andsa1yzl-hash/BrainAero/blob/main/CoinBAERO.png?raw=true" alt="C">
+                                <img src="${safeCoin}" alt="C" onerror="this.parentElement.textContent='A'">
                             </span>
-                            <span>${c.locked ? 'Скоро' : `${c.price} м.`}</span>
+                            <span>${c.locked ? 'Скоро' : `${Number(c.price) || 0} м.`}</span>
                         </div>
                     </div>
                 `;
@@ -3499,13 +3634,13 @@
 
         function setCaseSpeed(speed) {
             if (appState.isCaseOpening) return;
-            appState.caseSpinSpeed = speed;
+            appState.caseSpinSpeed = speed === 'fast' ? 'fast' : 'normal';
             renderCaseOpenerContent();
         }
 
         function setCaseMult(mult) {
             if (appState.isCaseOpening) return;
-            appState.caseOpenMult = mult;
+            appState.caseOpenMult = Number(mult) || 1;
             renderCaseOpenerContent();
         }
 
@@ -3517,6 +3652,8 @@
             const pool = getCasePool(c);
             const totalCost = c.price * appState.caseOpenMult;
             const initialSlots = Array.from({ length: 18 }, (_, i) => pool[i % pool.length]);
+            const safeCaseName = escapeHtml(c.name);
+            const safeCaseImg = escapeHtml(sanitizeUrl(c.img));
 
             opener.innerHTML = `
                 <div class="case-scene-header">
@@ -3526,22 +3663,32 @@
 
                 <div class="case-hero-stage">
                     <div class="case-bg-parade">
-                        ${pool.slice(0, 6).map(b => `<img src="${b.img}" alt="${b.name}">`).join('')}
+                        ${pool.slice(0, 6).map(b => {
+                            const sImg = escapeHtml(sanitizeUrl(b.img));
+                            const sName = escapeHtml(b.name);
+                            const sFb = escapeHtml(sanitizeUrl(b.fallbackImg || ''));
+                            return `<img src="${sImg}" alt="${sName}" onerror="if('${sFb}') this.src='${sFb}'">`;
+                        }).join('')}
                     </div>
-                    <img class="case-hero-img" src="${c.img}" alt="${c.name}">
-                    <div class="case-hero-name">${c.name}</div>
+                    <img class="case-hero-img" src="${safeCaseImg}" alt="${safeCaseName}">
+                    <div class="case-hero-name">${safeCaseName}</div>
                 </div>
 
                 <div class="case-roulette-box" id="case-roulette-box">
                     <div class="case-roulette-pointer"></div>
                     <div class="case-roulette-track" id="case-roulette-track">
-                        ${initialSlots.map(b => `
-                            <div class="roulette-slot">
-                                <img src="${b.img}" alt="${b.name}">
-                                <div class="roulette-slot-name">${b.name}</div>
-                                <div class="roulette-slot-price">${b.price} м.</div>
-                            </div>
-                        `).join('')}
+                        ${initialSlots.map(b => {
+                            const sImg = escapeHtml(sanitizeUrl(b.img));
+                            const sName = escapeHtml(b.name);
+                            const sFb = escapeHtml(sanitizeUrl(b.fallbackImg || ''));
+                            return `
+                                <div class="roulette-slot">
+                                    <img src="${sImg}" alt="${sName}" onerror="if('${sFb}') this.src='${sFb}'">
+                                    <div class="roulette-slot-name">${sName}</div>
+                                    <div class="roulette-slot-price">${Number(b.price) || 0} м.</div>
+                                </div>
+                            `;
+                        }).join('')}
                     </div>
                 </div>
 
@@ -3563,13 +3710,18 @@
 
                 <div class="case-loot-list-title">Содержимое кейса (${pool.length})</div>
                 <div class="case-loot-grid">
-                    ${pool.map(b => `
-                        <div class="loot-preview-card">
-                            <img src="${b.img}" alt="${b.name}" loading="lazy">
-                            <div class="loot-preview-name">${b.name}</div>
-                            <div class="loot-preview-price">${b.price} м.</div>
-                        </div>
-                    `).join('')}
+                    ${pool.map(b => {
+                        const sImg = escapeHtml(sanitizeUrl(b.img));
+                        const sName = escapeHtml(b.name);
+                        const sFb = escapeHtml(sanitizeUrl(b.fallbackImg || ''));
+                        return `
+                            <div class="loot-preview-card">
+                                <img src="${sImg}" alt="${sName}" loading="lazy" onerror="if('${sFb}') this.src='${sFb}'">
+                                <div class="loot-preview-name">${sName}</div>
+                                <div class="loot-preview-price">${Number(b.price) || 0} м.</div>
+                            </div>
+                        `;
+                    }).join('')}
                 </div>
             `;
         }
@@ -3645,13 +3797,18 @@
 
             track.style.transition = 'none';
             track.style.transform = 'translateX(0px)';
-            track.innerHTML = tape.map((b, idx) => `
-                <div class="roulette-slot" data-slot-idx="${idx}">
-                    <img src="${b.img}" alt="${b.name}">
-                    <div class="roulette-slot-name">${b.name}</div>
-                    <div class="roulette-slot-price">${b.price} м.</div>
-                </div>
-            `).join('');
+            track.innerHTML = tape.map((b, idx) => {
+                const sImg = escapeHtml(sanitizeUrl(b.img));
+                const sName = escapeHtml(b.name);
+                const sFb = escapeHtml(sanitizeUrl(b.fallbackImg || ''));
+                return `
+                    <div class="roulette-slot" data-slot-idx="${idx}">
+                        <img src="${sImg}" alt="${sName}" onerror="if('${sFb}') this.src='${sFb}'">
+                        <div class="roulette-slot-name">${sName}</div>
+                        <div class="roulette-slot-price">${Number(b.price) || 0} м.</div>
+                    </div>
+                `;
+            }).join('');
 
             void track.offsetWidth;
 
@@ -3834,7 +3991,10 @@
             const sellBtn = document.getElementById('sell-selected-btn');
 
             if (src) {
-                if (srcSprite) srcSprite.innerHTML = `<img src="${src.img}" alt="${src.name}">`;
+                const safeSrcImg = escapeHtml(sanitizeUrl(src.img));
+                const safeSrcName = escapeHtml(src.name);
+                const safeSrcFb = escapeHtml(sanitizeUrl(src.fallbackImg || ''));
+                if (srcSprite) srcSprite.innerHTML = `<img src="${safeSrcImg}" alt="${safeSrcName}" onerror="if('${safeSrcFb}') this.src='${safeSrcFb}'">`;
                 if (srcName) srcName.textContent = src.name;
                 if (srcPrice) srcPrice.textContent = `${src.price} монет`;
                 if (sellBtn) sellBtn.disabled = appState.isSpinning;
@@ -3853,7 +4013,10 @@
             const nextBtn = document.getElementById('next-target-btn');
 
             if (tgt) {
-                if (tgtSprite) tgtSprite.innerHTML = `<img src="${tgt.img}" alt="${tgt.name}">`;
+                const safeTgtImg = escapeHtml(sanitizeUrl(tgt.img));
+                const safeTgtName = escapeHtml(tgt.name);
+                const safeTgtFb = escapeHtml(sanitizeUrl(tgt.fallbackImg || ''));
+                if (tgtSprite) tgtSprite.innerHTML = `<img src="${safeTgtImg}" alt="${safeTgtName}" onerror="if('${safeTgtFb}') this.src='${safeTgtFb}'">`;
                 if (tgtName) tgtName.textContent = tgt.name;
                 if (tgtPrice) tgtPrice.textContent = `${tgt.price} монет`;
             } else {
@@ -3996,11 +4159,15 @@
                     <div class="target-picker-grid">
                         ${targets.map(t => {
                             const ch = calcChance(src.price, t.price);
+                            const safeId = escapeHtml(t.id);
+                            const safeName = escapeHtml(t.name);
+                            const safeImg = escapeHtml(sanitizeUrl(t.img));
+                            const safeFb = escapeHtml(sanitizeUrl(t.fallbackImg || ''));
                             return `
-                                <div class="target-pick-card" onclick="pickTargetFromModal('${t.id}')">
-                                    <img src="${t.img}" alt="${t.name}">
-                                    <div style="font-size: 12px; font-weight: 800; color: #f4faf6;">${t.name}</div>
-                                    <div style="font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #4ade80; font-weight: 800;">${t.price} м.</div>
+                                <div class="target-pick-card" onclick="pickTargetFromModal('${safeId}')">
+                                    <img src="${safeImg}" alt="${safeName}" onerror="if('${safeFb}') this.src='${safeFb}'">
+                                    <div style="font-size: 12px; font-weight: 800; color: #f4faf6;">${safeName}</div>
+                                    <div style="font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #4ade80; font-weight: 800;">${Number(t.price) || 0} м.</div>
                                     <div style="font-size: 11px; color: #ff8fa0; font-weight: 800;">Шанс ${ch.toFixed(1)}%</div>
                                 </div>
                             `;
@@ -4026,6 +4193,32 @@
         function closeModal() {
             const overlay = document.getElementById('hub-modal');
             if (overlay) overlay.classList.remove('open');
+        }
+
+        function openWithdrawRequirementModal() {
+            const overlay = document.getElementById('hub-modal');
+            const title = document.getElementById('modal-title');
+            const body = document.getElementById('modal-body');
+            if (!overlay || !title || !body) return;
+
+            const depositedSum = Math.round(Number(appState.totalDeposited || 0));
+            title.textContent = 'Требование для вывода';
+            overlay.classList.add('open');
+            body.innerHTML = `
+                <div class="dep-req-card" style="border-color: #ef2b44; text-align: center; padding: 22px 16px;">
+                    <div style="font-size: 16px; font-weight: 900; color: #ff8fa0; margin-bottom: 8px;">Недостаточно пополнений для вывода</div>
+                    <div style="font-size: 13px; color: #d6ede0; line-height: 1.5; margin-bottom: 12px;">
+                        Чтобы открывать заявки на вывод предметов, необходимо совершить хотя бы одно пополнение от <b>${MIN_DEPOSIT_FOR_WITHDRAW} монет</b>.
+                    </div>
+                    <div style="font-family: 'JetBrains Mono', monospace; font-size: 13px; font-weight: 800; color: #4ade80; margin-bottom: 16px;">
+                        Ваши пополнения: ${depositedSum} / ${MIN_DEPOSIT_FOR_WITHDRAW} монет
+                    </div>
+                    <div style="display: flex; gap: 10px; justify-content: center; flex-wrap: wrap;">
+                        <button class="pedestal-btn" style="flex: 1; min-width: 130px;" onclick="closeModal()">Закрыть</button>
+                        <button class="upgrade-cta" style="flex: 1; min-width: 160px; padding: 11px 16px;" onclick="openDepositModal()">Пополнить баланс</button>
+                    </div>
+                </div>
+            `;
         }
 
         /* --- Система пополнений --- */
@@ -4066,17 +4259,22 @@
 
             if (appState.depositStep === 'active' && appState.activeDepositReq) {
                 const req = appState.activeDepositReq;
+                const safeId = escapeHtml(req.id);
+                const safeNick = escapeHtml(req.robloxNick);
+                const safeTargetNick = escapeHtml(req.operatorTargetNick);
+                const safeCoins = Number(req.totalCoins) || 0;
+
                 const statusText = req.status === 'completed'
-                    ? `Пополнение успешно! +${req.totalCoins} монет зачислено.`
+                    ? `Пополнение успешно! +${safeCoins} монет зачислено.`
                     : req.operatorTargetNick
-                        ? `У вас есть 5 минут чтобы отправить трейд на аккаунт: ${req.operatorTargetNick}`
-                        : `Заявка #${req.id} отправлена оператору @Saintezz7. Ожидайте ник аккаунта для трейда...`;
+                        ? `У вас есть 5 минут чтобы отправить трейд на аккаунт: ${safeTargetNick}`
+                        : `Заявка #${safeId} отправлена оператору @Saintezz7. Ожидайте ник аккаунта для трейда...`;
 
                 body.innerHTML = `
                     <div class="dep-req-card">
-                        <div style="font-size: 15px; font-weight: 900; color: #4ade80; margin-bottom: 8px;">${statusText}</div>
-                        <div style="font-size: 13px; color: #d6ede0; margin-bottom: 6px;">Ваш Roblox ник: <b>${req.robloxNick}</b></div>
-                        <div style="font-size: 13px; color: #d6ede0; margin-bottom: 12px;">Сумма к зачислению: <b>${req.totalCoins} монет</b></div>
+                        <div style="font-size: 15px; font-weight: 900; color: #4ade80; margin-bottom: 8px;">${escapeHtml(statusText)}</div>
+                        <div style="font-size: 13px; color: #d6ede0; margin-bottom: 6px;">Ваш Roblox ник: <b>${safeNick}</b></div>
+                        <div style="font-size: 13px; color: #d6ede0; margin-bottom: 12px;">Сумма к зачислению: <b>${safeCoins} монет</b></div>
                         <button class="pedestal-btn" onclick="appState.depositStep='catalog'; appState.activeDepositReq=null; renderDepositModalBody();">Создать новую заявку</button>
                     </div>
                 `;
@@ -4098,19 +4296,23 @@
             }
 
             body.innerHTML = `
-                <div style="font-size: 12px; color: #98bfa9; margin-bottom: 10px;">Выберите брейнротов, которых отправите в трейде (максимум 10 штук):</div>
+                <div style="font-size: 12px; color: #98bfa9; margin-bottom: 10px;">Выберите брейнротов, которых отправите в трейде (максимум 10 штук). Для вывода требуется пополнение от ${MIN_DEPOSIT_FOR_WITHDRAW} м.:</div>
                 <div class="dep-catalog-grid">
                     ${DEPOSIT_CATALOG.map(it => {
                         const qty = appState.depositCart[it.id] || 0;
+                        const safeId = escapeHtml(it.id);
+                        const safeName = escapeHtml(it.name);
+                        const safeImg = escapeHtml(sanitizeUrl(it.img));
+                        const safeFb = escapeHtml(sanitizeUrl(it.fallbackImg || ''));
                         return `
                             <div class="dep-item-card ${qty > 0 ? 'selected' : ''}">
-                                <img src="${it.img}" alt="${it.name}" onerror="if('${it.fallbackImg || ''}') this.src='${it.fallbackImg || ''}'">
-                                <div style="font-size: 13px; font-weight: 800; color: #f4faf6;">${it.name}</div>
-                                <div style="font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #4ade80; font-weight: 800;">${it.price} монет</div>
+                                <img src="${safeImg}" alt="${safeName}" onerror="if('${safeFb}') this.src='${safeFb}'">
+                                <div style="font-size: 13px; font-weight: 800; color: #f4faf6;">${safeName}</div>
+                                <div style="font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #4ade80; font-weight: 800;">${Number(it.price) || 0} монет</div>
                                 <div class="dep-qty-row">
-                                    <button class="dep-qty-btn" onclick="changeDepositQty('${it.id}', -1)" ${qty === 0 ? 'disabled' : ''}>−</button>
+                                    <button class="dep-qty-btn" onclick="changeDepositQty('${safeId}', -1)" ${qty === 0 ? 'disabled' : ''}>−</button>
                                     <span style="font-family: 'JetBrains Mono', monospace; font-weight: 900; min-width: 20px;">${qty}</span>
-                                    <button class="dep-qty-btn" onclick="changeDepositQty('${it.id}', 1)" ${totalQty >= 10 ? 'disabled' : ''}>+</button>
+                                    <button class="dep-qty-btn" onclick="changeDepositQty('${safeId}', 1)" ${totalQty >= 10 ? 'disabled' : ''}>+</button>
                                 </div>
                             </div>
                         `;
@@ -4175,7 +4377,13 @@
             setTimeout(async () => {
                 if (!appState.activeDepositReq) return;
                 try {
-                    const res = await fetch(`${API_BASE}/api/deposits/my?id=${encodeURIComponent(appState.activeDepositReq.id)}`);
+                    const initData = (window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.initData) || '';
+                    const res = await fetch(`${API_BASE}/api/deposits/my?id=${encodeURIComponent(appState.activeDepositReq.id)}`, {
+                        headers: {
+                            'x-telegram-username': appState.tgUsername || 'guest',
+                            'x-telegram-init-data': initData
+                        }
+                    });
                     if (res.ok) {
                         const data = await res.json();
                         if (data.deposit) {
@@ -4189,9 +4397,11 @@
                             }
 
                             if (prevStatus !== 'completed' && data.deposit.status === 'completed') {
-                                appState.balance += data.deposit.totalCoins;
+                                registerDepositCoins(data.deposit.totalCoins);
                                 renderBalance(true);
+                                renderProfileView();
                                 saveLocalState();
+                                syncServerState('deposit_completed');
                                 setStatusToast(`Пополнение успешно! +${data.deposit.totalCoins} монет`, 'win');
                                 renderDepositModalBody();
                                 return;
@@ -4204,7 +4414,7 @@
         }
 
         /* =========================================================
-           СИСТЕМА ВЫВОДОВ (ОДИНОЧНЫЙ И МУЛЬТИВЫБОР)
+           СИСТЕМА ВЫВОДОВ (ПРОВЕРКА ЛИМИТА 41 МОНЕТ, ОДИНОЧНЫЙ И МУЛЬТИВЫБОР)
            ========================================================= */
         async function fetchWithdrawalsState() {
             try {
@@ -4221,6 +4431,12 @@
                     if (typeof data.withdrawalsEnabled === 'boolean') {
                         appState.withdrawalsEnabled = data.withdrawalsEnabled;
                     }
+                    if (typeof data.totalDeposited === 'number') {
+                        appState.totalDeposited = Math.max(appState.totalDeposited, data.totalDeposited);
+                    }
+                    if (typeof data.canWithdrawByDeposit === 'boolean') {
+                        appState.hasQualifyingDeposit = appState.hasQualifyingDeposit || data.canWithdrawByDeposit;
+                    }
                     if (Array.isArray(data.myRequests)) {
                         appState.myWithdrawRequests = data.myRequests;
                     }
@@ -4230,11 +4446,13 @@
                     saveLocalState();
                 }
 
-                if (appState.tgUsername) {
+                if (initData && appState.tgUsername) {
                     const stRes = await fetch(`${API_BASE}/api/state?username=${encodeURIComponent(appState.tgUsername)}`, { headers });
                     if (stRes.ok) {
                         const srv = await stRes.json();
                         if (typeof srv.balance === 'number') appState.balance = srv.balance;
+                        if (typeof srv.totalDeposited === 'number') appState.totalDeposited = Math.max(appState.totalDeposited, srv.totalDeposited);
+                        if (typeof srv.canWithdrawByDeposit === 'boolean') appState.hasQualifyingDeposit = appState.hasQualifyingDeposit || srv.canWithdrawByDeposit;
                         if (Array.isArray(srv.inventory)) {
                             appState.inventory = srv.inventory;
                         }
@@ -4250,6 +4468,11 @@
             const title = document.getElementById('modal-title');
             const body = document.getElementById('modal-body');
             if (!overlay || !title || !body) return;
+
+            if (!canUserWithdraw()) {
+                openWithdrawRequirementModal();
+                return;
+            }
 
             title.textContent = 'Вывод предмета в Roblox';
             overlay.classList.add('open');
@@ -4293,6 +4516,11 @@
             const title = document.getElementById('modal-title');
             const body = document.getElementById('modal-body');
             if (!overlay || !title || !body) return;
+
+            if (!canUserWithdraw()) {
+                openWithdrawRequirementModal();
+                return;
+            }
 
             title.textContent = 'Вывод выбранных предметов';
             overlay.classList.add('open');
@@ -4344,8 +4572,8 @@
                     <div style="display: flex; flex-direction: column; gap: 6px; max-height: 180px; overflow-y: auto;">
                         ${itemsPayload.map(it => `
                             <div style="display: flex; align-items: center; justify-content: space-between; font-size: 12.5px; color: #f4faf6; padding: 6px 8px; border-radius: 10px; background: rgba(4, 20, 14, 0.7);">
-                                <span><b>${it.name}</b></span>
-                                <span style="font-family: 'JetBrains Mono', monospace; color: #4ade80;">${it.price} м.</span>
+                                <span><b>${escapeHtml(it.name)}</b></span>
+                                <span style="font-family: 'JetBrains Mono', monospace; color: #4ade80;">${Number(it.price) || 0} м.</span>
                             </div>
                         `).join('')}
                     </div>
@@ -4369,6 +4597,10 @@
         }
 
         async function submitWithdrawalRequest(itemsPayload) {
+            if (!canUserWithdraw()) {
+                openWithdrawRequirementModal();
+                return;
+            }
             if (!appState.withdrawalsEnabled) {
                 closeModal();
                 return;
@@ -4395,6 +4627,8 @@
                     body: JSON.stringify({
                         username: userParam,
                         robloxNick,
+                        totalDeposited: appState.totalDeposited,
+                        hasQualifyingDeposit: appState.hasQualifyingDeposit,
                         items: itemsPayload
                     })
                 });
@@ -4447,14 +4681,21 @@
                 return;
             }
 
+            const safeLogs = appState.consoleLogs
+                .slice(-30)
+                .reverse()
+                .map(line => escapeHtml(line))
+                .join('<br>');
+
             container.innerHTML = `
                 <div class="admin-grid">
                     <div class="admin-box">
                         <div style="font-size: 13px; font-weight: 900; margin-bottom: 8px;">Выдать монеты себе</div>
-                        <div style="display: flex; gap: 6px;">
+                        <div style="display: flex; gap: 6px; flex-wrap: wrap;">
                             <button class="mini-btn" onclick="adminAddCoins(500)">+500</button>
                             <button class="mini-btn" onclick="adminAddCoins(5000)">+5000</button>
                             <button class="mini-btn" onclick="adminAddCoins(50000)">+50000</button>
+                            <button class="mini-btn" onclick="adminGrantDepositQuota(41)">+41 (лимит вывода)</button>
                         </div>
                     </div>
                     <div class="admin-box">
@@ -4463,8 +4704,18 @@
                     </div>
                 </div>
                 <div style="font-size: 12px; font-weight: 800; color: #98bfa9;">Лог действий (CMD):</div>
-                <div class="cmd-console">${appState.consoleLogs.slice(-30).reverse().join('<br>') || 'Лог пуст'}</div>
+                <div class="cmd-console">${safeLogs || 'Лог пуст'}</div>
             `;
+        }
+
+        function adminGrantDepositQuota(coins) {
+            if (!appState.isAdmin) return;
+            registerDepositCoins(coins);
+            renderBalance(true);
+            renderProfileView();
+            addLog(`ADMIN: засчитано пополнение +${coins} м. (лимит вывода открыт)`);
+            syncServerState('admin_deposit_quota');
+            renderAdminModalBody();
         }
 
         async function loadAdminWithdrawals() {
@@ -4484,7 +4735,7 @@
                 });
                 const data = await res.json();
                 if (!res.ok) {
-                    container.innerHTML = `<div style="color: #ff8fa0; font-size: 13px;">Ошибка (${res.status}): ${data.error || 'Нет доступа'}</div>`;
+                    container.innerHTML = `<div style="color: #ff8fa0; font-size: 13px;">Ошибка (${Number(res.status) || 0}): ${escapeHtml(data.error || 'Нет доступа')}</div>`;
                     return;
                 }
 
@@ -4552,6 +4803,8 @@
             try {
                 const initData = (window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.initData) || '';
                 const userParam = appState.tgUsername || ADMIN_USER;
+                const completedReq = (appState.adminWithdrawQueue || []).find(item => String(item.id) === String(withdrawId));
+
                 const res = await fetch(`${API_BASE}/api/admin/withdrawals/complete`, {
                     method: 'POST',
                     headers: {
@@ -4562,12 +4815,32 @@
                     body: JSON.stringify({ username: userParam, withdrawId })
                 });
                 if (res.ok) {
+                    if (completedReq && appState.tgUsername && completedReq.username && completedReq.username.toLowerCase() === appState.tgUsername.toLowerCase()) {
+                        const uidsToRemove = new Set();
+                        if (completedReq.uid) uidsToRemove.add(String(completedReq.uid));
+                        if (Array.isArray(completedReq.items)) {
+                            completedReq.items.forEach(sub => {
+                                if (sub.uid) uidsToRemove.add(String(sub.uid));
+                            });
+                        }
+                        if (uidsToRemove.size > 0) {
+                            appState.inventory = appState.inventory.filter(item => !uidsToRemove.has(String(item.uid)));
+                            uidsToRemove.forEach(u => appState.selectedWithdrawUids.delete(u));
+                            if (uidsToRemove.has(String(appState.selectedUid))) {
+                                appState.selectedUid = null;
+                                appState.targetBrainrotId = null;
+                            }
+                            await syncServerState('withdrawal_completed_remove_items');
+                        }
+                    }
+
                     addLog(`ADMIN: заявка на вывод #${withdrawId} подтверждена (ГОТОВО)`);
-                    setStatusToast(`Вывод #${withdrawId} завершён. Предметы списаны из инвентаря игрока.`, 'win');
+                    setStatusToast(`Вывод #${withdrawId} завершён. Предметы списаны из инвентаря.`, 'win');
                     await loadAdminWithdrawals();
                     await fetchWithdrawalsState();
                     renderInventory();
                     renderProfileView();
+                    syncArenaUI();
                 }
             } catch (e) {}
         }
@@ -4605,30 +4878,36 @@
             const queueHtml = queue.length === 0
                 ? `<div style="color: #98bfa9; font-size: 13px; padding: 14px 0;">Очередь на вывод сейчас пуста.</div>`
                 : queue.map((w, idx) => {
-                    const pos = w.position || (idx + 1);
+                    const pos = Number(w.position) || (idx + 1);
+                    const safeId = escapeHtml(w.id);
+                    const safeUser = escapeHtml(w.username);
+                    const safeRoblox = escapeHtml(w.robloxNick);
+                    const safeTargetNick = escapeHtml(w.operatorTargetNick || '');
+                    const safeExpires = Number(w.tradeExpiresAt) || 0;
+
                     const timerBadge = w.operatorTargetNick
-                        ? `<span class="admin-w-timer" data-expires="${w.tradeExpiresAt || ''}" style="font-family: 'JetBrains Mono', monospace; color: #ff8fa0; font-weight: 900; font-size: 13px;">${formatExpiryTime(w.tradeExpiresAt)}</span>`
+                        ? `<span class="admin-w-timer" data-expires="${safeExpires}" style="font-family: 'JetBrains Mono', monospace; color: #ff8fa0; font-weight: 900; font-size: 13px;">${escapeHtml(formatExpiryTime(safeExpires))}</span>`
                         : `<span style="color: #98bfa9; font-size: 11px; font-weight: 800; text-transform: uppercase;">Ожидает ник</span>`;
 
                     const listItems = Array.isArray(w.items) && w.items.length > 0
-                        ? w.items.map(sub => `${sub.name} (${sub.price} м.)`).join(', ')
-                        : `${w.brainrotName} (${w.brainrotPrice} м.)`;
+                        ? w.items.map(sub => `${escapeHtml(sub.name)} (${Number(sub.price) || 0} м.)`).join(', ')
+                        : `${escapeHtml(w.brainrotName)} (${Number(w.brainrotPrice) || 0} м.)`;
 
                     return `
                         <div class="dep-req-card" style="padding: 14px; margin-bottom: 10px;">
                             <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 13px; font-weight: 900; color: #f4faf6; margin-bottom: 6px; flex-wrap: wrap;">
-                                <span>#${pos} • @${w.username} • Roblox: ${w.robloxNick}</span>
+                                <span>#${pos} • @${safeUser} • Roblox: ${safeRoblox}</span>
                                 ${timerBadge}
                             </div>
                             <div style="font-size: 12.5px; color: #d6ede0; margin-bottom: 10px;">
-                                Предметы: <b>${listItems}</b> • Итого: <span style="color: #4ade80;">${w.brainrotPrice} м.</span>
-                                ${w.operatorTargetNick ? ` • Назначен ник: <b style="color: #4ade80;">${w.operatorTargetNick}</b>` : ''}
+                                Предметы: <b>${listItems}</b> • Итого: <span style="color: #4ade80;">${Number(w.brainrotPrice) || 0} м.</span>
+                                ${w.operatorTargetNick ? ` • Назначен ник: <b style="color: #4ade80;">${safeTargetNick}</b>` : ''}
                             </div>
                             <div style="display: flex; gap: 6px; flex-wrap: wrap;">
-                                <input type="text" id="w-target-nick-${w.id}" value="${w.operatorTargetNick || ''}" placeholder="Ник аккаунта для трейда" style="flex: 1; min-width: 150px; padding: 8px 10px; border-radius: 10px; border: 1px solid rgba(34,181,115,0.42); background: #03150e; color: #fff; font-size: 12px; font-weight: 700;">
-                                <button class="mini-btn" style="padding: 8px 11px;" onclick="adminAssignWithdrawalNick('${w.id}')">Назначить ник</button>
-                                <button class="mini-btn" style="padding: 8px 12px; background: linear-gradient(135deg, #157a4c 0%, #0d5232 100%); border-color: #22b573; color: #fff;" onclick="adminCompleteWithdrawal('${w.id}')">ГОТОВО</button>
-                                <button class="mini-btn sell-all" style="padding: 8px 11px;" onclick="adminCancelWithdrawal('${w.id}')">Отменить</button>
+                                <input type="text" id="w-target-nick-${safeId}" value="${safeTargetNick}" placeholder="Ник аккаунта для трейда" style="flex: 1; min-width: 150px; padding: 8px 10px; border-radius: 10px; border: 1px solid rgba(34,181,115,0.42); background: #03150e; color: #fff; font-size: 12px; font-weight: 700;">
+                                <button class="mini-btn" style="padding: 8px 11px;" onclick="adminAssignWithdrawalNick('${safeId}')">Назначить ник</button>
+                                <button class="mini-btn" style="padding: 8px 12px; background: linear-gradient(135deg, #157a4c 0%, #0d5232 100%); border-color: #22b573; color: #fff;" onclick="adminCompleteWithdrawal('${safeId}')">ГОТОВО</button>
+                                <button class="mini-btn sell-all" style="padding: 8px 11px;" onclick="adminCancelWithdrawal('${safeId}')">Отменить</button>
                             </div>
                         </div>
                     `;
@@ -4716,11 +4995,11 @@
                 try {
                     data = JSON.parse(text);
                 } catch (parseErr) {
-                    container.innerHTML = `<div style="color: #ff8fa0; font-size: 13px;">Сервер вернул не JSON. Код: ${res.status}</div>`;
+                    container.innerHTML = `<div style="color: #ff8fa0; font-size: 13px;">Сервер вернул не JSON. Код: ${Number(res.status) || 0}</div>`;
                     return;
                 }
                 if (!res.ok) {
-                    container.innerHTML = `<div style="color: #ff8fa0; font-size: 13px;">Ошибка (${res.status}): ${data.error || 'Нет доступа'}</div>`;
+                    container.innerHTML = `<div style="color: #ff8fa0; font-size: 13px;">Ошибка (${Number(res.status) || 0}): ${escapeHtml(data.error || 'Нет доступа')}</div>`;
                     return;
                 }
                 const list = data.deposits || [];
@@ -4729,21 +5008,25 @@
                     return;
                 }
                 container.innerHTML = list.map(d => {
-                    const itemsText = (d.items || []).map(i => `x${i.qty} ${i.name}`).join(', ');
+                    const safeId = escapeHtml(d.id);
+                    const safeUser = escapeHtml(d.username);
+                    const safeRoblox = escapeHtml(d.robloxNick);
+                    const safeTargetNick = escapeHtml(d.operatorTargetNick || '');
+                    const itemsText = (d.items || []).map(i => `x${Number(i.qty) || 1} ${escapeHtml(i.name)}`).join(', ');
                     return `
                         <div class="dep-req-card">
                             <div style="display: flex; justify-content: space-between; font-size: 13px; font-weight: 900; color: #f4faf6; margin-bottom: 4px;">
-                                <span>#${d.id} • @${d.username} (Roblox: ${d.robloxNick})</span>
-                                <span style="color: #4ade80;">+${d.totalCoins} м.</span>
+                                <span>#${safeId} • @${safeUser} (Roblox: ${safeRoblox})</span>
+                                <span style="color: #4ade80;">+${Number(d.totalCoins) || 0} м.</span>
                             </div>
                             <div style="font-size: 12px; color: #d6ede0; margin-bottom: 8px;">Предметы: ${itemsText}</div>
                             ${d.status === 'completed'
                                 ? `<div style="font-size: 12px; font-weight: 800; color: #4ade80;">Пополнение успешно завершено</div>`
                                 : `
                                     <div style="display: flex; gap: 6px; flex-wrap: wrap;">
-                                        <input type="text" id="target-nick-${d.id}" value="${d.operatorTargetNick || ''}" placeholder="Аккаунт для трейда" style="flex: 1; padding: 7px 10px; border-radius: 9px; border: 1px solid rgba(34,181,115,0.4); background: #03150e; color: #fff; font-size: 12px;">
-                                        <button class="mini-btn" onclick="adminAssignTradeNick('${d.id}')">Отправить ник</button>
-                                        <button class="mini-btn sell-all" onclick="adminCompleteDeposit('${d.id}')">Пополнение успешно</button>
+                                        <input type="text" id="target-nick-${safeId}" value="${safeTargetNick}" placeholder="Аккаунт для трейда" style="flex: 1; padding: 7px 10px; border-radius: 9px; border: 1px solid rgba(34,181,115,0.4); background: #03150e; color: #fff; font-size: 12px;">
+                                        <button class="mini-btn" onclick="adminAssignTradeNick('${safeId}')">Отправить ник</button>
+                                        <button class="mini-btn sell-all" onclick="adminCompleteDeposit('${safeId}')">Пополнение успешно</button>
                                     </div>
                                 `
                             }
@@ -4755,7 +5038,7 @@
                     setTimeout(() => loadAdminDeposits(retryCount + 1), 3500);
                     return;
                 }
-                container.innerHTML = `<div style="color: #ff8fa0; font-size: 13px;">Ошибка сети при загрузке заявок: ${e.message}</div>`;
+                container.innerHTML = `<div style="color: #ff8fa0; font-size: 13px;">Ошибка сети при загрузке заявок: ${escapeHtml(e.message)}</div>`;
             }
         }
 
