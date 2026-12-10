@@ -291,13 +291,6 @@
             border-color: var(--xmas-red-bright);
         }
 
-        .hud-btn.music-btn.playing {
-            background: linear-gradient(135deg, #157a4c 0%, #0d5232 100%);
-            border-color: #22b573;
-            color: #ffffff;
-            box-shadow: 0 0 14px rgba(34, 181, 115, 0.45);
-        }
-
         .hud-btn.deposit-btn {
             background: linear-gradient(135deg, rgba(16, 78, 50, 0.92) 0%, rgba(10, 48, 31, 0.96) 100%);
             border-color: rgba(34, 181, 115, 0.5);
@@ -421,9 +414,6 @@
                 font-size: 11px;
                 border-radius: 10px;
                 gap: 4px;
-            }
-            #music-label {
-                display: none;
             }
             .balance-capsule {
                 padding: 4px 10px 4px 5px;
@@ -2415,11 +2405,6 @@
             </div>
 
             <div class="header-controls">
-                <button class="hud-btn music-btn" id="xmas-music-btn" onclick="toggleChristmasMusic()" title="Медленная электронная новогодняя музыка">
-                    <span id="music-icon">🎵</span>
-                    <span id="music-label">НГ Музыка</span>
-                </button>
-
                 <button class="hud-btn deposit-btn" onclick="openDepositModal()">
                     <span>+ Пополнить</span>
                 </button>
@@ -2452,6 +2437,7 @@
             <div class="best-drop-card prism-panel" id="profile-best-drop-card"></div>
 
             <div class="profile-inv-panel prism-panel">
+                <div id="profile-withdrawal-banner"></div>
                 <div class="inv-title-row">
                     <div class="inv-title">
                         <span>Ваш инвентарь</span>
@@ -2565,7 +2551,7 @@
                         <div class="reactor-hub" id="reactor-hub">
                             <div class="hub-kicker" id="hub-kicker">ШАНС АПГРЕЙДА</div>
                             <div class="hub-chance" id="hub-chance">50.0%</div>
-                            <div class="hub-mult" id="hub-mult">x1.92</div>
+                            <div class="hub-mult" id="hub-mult">x1.88</div>
                         </div>
                     </div>
                 </div>
@@ -2606,7 +2592,7 @@
                     <div class="deck-block">
                         <div class="deck-label-row">
                             <span>Множитель</span>
-                            <span id="deck-mult-readout" style="color: #4ade80; font-family: 'JetBrains Mono', monospace;">x1.92</span>
+                            <span id="deck-mult-readout" style="color: #4ade80; font-family: 'JetBrains Mono', monospace;">x1.88</span>
                         </div>
                         <div class="pill-selector" id="mult-pills">
                             <button class="p-opt" data-mode="mult" data-val="1.5">x1.5</button>
@@ -2634,7 +2620,7 @@
 
                 <div class="slider-row">
                     <span style="font-size: 11px; font-weight: 800; color: #98bfa9; white-space: nowrap;">Точный шанс:</span>
-                    <input type="range" class="aero-range" id="chance-slider" min="1" max="95" step="1" value="50" oninput="handleSliderInput(this.value)">
+                    <input type="range" class="aero-range" id="chance-slider" min="1" max="75" step="1" value="50" oninput="handleSliderInput(this.value)">
                     <span id="slider-val-tag" style="font-family: 'JetBrains Mono', monospace; font-size: 12px; font-weight: 800; color: #4ade80; min-width: 44px; text-align: right;">50%</span>
                 </div>
 
@@ -2780,7 +2766,8 @@
             }
         ];
 
-        const RTP_FACTOR = 0.96;
+        const RTP_FACTOR = 0.94;
+        const MAX_UPGRADE_CHANCE = 75;
         const ADMIN_USER = 'Saintezz7';
         const API_BASE = (window.location.hostname.includes('onrender.com') || window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1')
             ? ''
@@ -2817,29 +2804,19 @@
             depositStep: 'catalog',
             activeDepositReq: null,
             adminDeposits: [],
-            adminTab: 'general'
+            adminTab: 'general',
+            withdrawalsEnabled: true,
+            withdrawalQueue: []
         };
 
         let particleField = null;
 
         /* =========================================================
-           2. ЗВУКОВОЙ ДВИЖОК (WEB AUDIO API) И НОВОГОДНЯЯ МУЗЫКА
+           2. ЗВУКОВОЙ ДВИЖОК (WEB AUDIO API)
            ========================================================= */
         class AeroAudioEngine {
             constructor() {
                 this.ctx = null;
-                this.musicPlaying = false;
-                this.musicTimer = null;
-                this.noteIndex = 0;
-                // Мелодия "Jingle Bells" + мягкий эмбиент
-                this.melody = [
-                    329.63, 329.63, 329.63, 0,
-                    329.63, 329.63, 329.63, 0,
-                    329.63, 392.00, 261.63, 293.66, 329.63, 0, 0, 0,
-                    349.23, 349.23, 349.23, 349.23,
-                    349.23, 329.63, 329.63, 329.63,
-                    329.63, 293.66, 293.66, 329.63, 293.66, 0, 392.00, 0
-                ];
             }
 
             ensureContext() {
@@ -2900,46 +2877,9 @@
                 this.playTone(300, 0.18, 'sawtooth', 0.06, 210);
                 setTimeout(() => this.playTone(210, 0.28, 'sawtooth', 0.06, 130), 140);
             }
-
-            toggleMusic() {
-                this.ensureContext();
-                this.musicPlaying = !this.musicPlaying;
-                const btn = document.getElementById('xmas-music-btn');
-                const label = document.getElementById('music-label');
-                const icon = document.getElementById('music-icon');
-
-                if (this.musicPlaying) {
-                    if (btn) btn.classList.add('playing');
-                    if (label) label.textContent = 'Пауза';
-                    if (icon) icon.textContent = '🎶';
-                    this.noteIndex = 0;
-                    this.stepMusic();
-                    this.musicTimer = setInterval(() => this.stepMusic(), 420);
-                } else {
-                    if (btn) btn.classList.remove('playing');
-                    if (label) label.textContent = 'НГ Музыка';
-                    if (icon) icon.textContent = '🎵';
-                    clearInterval(this.musicTimer);
-                    this.musicTimer = null;
-                }
-            }
-
-            stepMusic() {
-                if (!this.musicPlaying) return;
-                const freq = this.melody[this.noteIndex % this.melody.length];
-                this.noteIndex++;
-                if (freq > 0) {
-                    this.playTone(freq, 0.36, 'sine', 0.045);
-                    this.playTone(freq * 0.5, 0.38, 'triangle', 0.025);
-                }
-            }
         }
 
         const audioEngine = new AeroAudioEngine();
-
-        function toggleChristmasMusic() {
-            audioEngine.toggleMusic();
-        }
 
         /* =========================================================
            3. ФОНОВЫЙ CANVAS (СНЕГОПАД + ОГОНЬКИ)
@@ -3037,22 +2977,35 @@
                     bestDrop: appState.bestDrop,
                     consoleLogs: appState.consoleLogs
                 }));
+                localStorage.setItem('aero_withdrawals_state_v1', JSON.stringify({
+                    withdrawalsEnabled: appState.withdrawalsEnabled,
+                    withdrawalQueue: appState.withdrawalQueue
+                }));
             } catch (e) {}
         }
 
         function loadLocalState() {
+            let loaded = false;
             try {
                 const raw = localStorage.getItem('aero_upgrader_state_v3');
-                if (!raw) return false;
-                const data = JSON.parse(raw);
-                if (typeof data.balance === 'number') appState.balance = data.balance;
-                if (Array.isArray(data.inventory)) appState.inventory = data.inventory;
-                if (data.bestDrop) appState.bestDrop = data.bestDrop;
-                if (Array.isArray(data.consoleLogs)) appState.consoleLogs = data.consoleLogs;
-                return true;
-            } catch (e) {
-                return false;
-            }
+                if (raw) {
+                    const data = JSON.parse(raw);
+                    if (typeof data.balance === 'number') appState.balance = data.balance;
+                    if (Array.isArray(data.inventory)) appState.inventory = data.inventory;
+                    if (data.bestDrop) appState.bestDrop = data.bestDrop;
+                    if (Array.isArray(data.consoleLogs)) appState.consoleLogs = data.consoleLogs;
+                    loaded = true;
+                }
+            } catch (e) {}
+            try {
+                const wRaw = localStorage.getItem('aero_withdrawals_state_v1');
+                if (wRaw) {
+                    const wData = JSON.parse(wRaw);
+                    if (typeof wData.withdrawalsEnabled === 'boolean') appState.withdrawalsEnabled = wData.withdrawalsEnabled;
+                    if (Array.isArray(wData.withdrawalQueue)) appState.withdrawalQueue = wData.withdrawalQueue;
+                }
+            } catch (e) {}
+            return loaded;
         }
 
         async function syncServerState(action = 'sync') {
@@ -3134,6 +3087,8 @@
                 } catch (e) {}
             }
 
+            await fetchWithdrawalsState();
+
             const adminBtn = document.getElementById('admin-open-btn');
             if (adminBtn) adminBtn.style.display = appState.isAdmin ? 'inline-flex' : 'none';
 
@@ -3144,6 +3099,7 @@
             renderInventory();
             renderProfileView();
             syncArenaUI();
+            startWithdrawalTicker();
         }
 
         /* =========================================================
@@ -3281,7 +3237,9 @@
             if (counter) counter.textContent = `${appState.inventory.length}/100`;
             if (!grid) return;
 
+            const queuedUids = new Set(appState.withdrawalQueue.map(w => w.itemUid));
             const enriched = appState.inventory
+                .filter(entry => !queuedUids.has(entry.uid))
                 .map(entry => ({ entry, b: getBrainrotById(entry.brainrotId) }))
                 .filter(x => x.b && (!query || x.b.name.toLowerCase().includes(query)))
                 .sort((a, b) => appState.sortMode === 'desc' ? b.b.price - a.b.price : a.b.price - b.b.price);
@@ -3306,12 +3264,59 @@
             }).join('');
         }
 
+        function formatRemainTime(timerStartedAt) {
+            if (!timerStartedAt) return '05:00';
+            const elapsed = Math.floor((Date.now() - timerStartedAt) / 1000);
+            const remain = Math.max(0, 300 - elapsed);
+            const mins = String(Math.floor(remain / 60)).padStart(2, '0');
+            const secs = String(remain % 60).padStart(2, '0');
+            return `${mins}:${secs}`;
+        }
+
         function renderProfileView() {
             const bestCard = document.getElementById('profile-best-drop-card');
             const invGrid = document.getElementById('profile-inv-grid');
             const invCount = document.getElementById('profile-inv-count');
+            const banner = document.getElementById('profile-withdrawal-banner');
 
             if (invCount) invCount.textContent = `${appState.inventory.length}/100`;
+
+            if (banner) {
+                const myUser = (appState.tgUsername || 'guest').toLowerCase();
+                const myIdx = appState.withdrawalQueue.findIndex(w => (w.username || 'guest').toLowerCase() === myUser);
+                if (myIdx !== -1) {
+                    const w = appState.withdrawalQueue[myIdx];
+                    const pos = myIdx + 1;
+                    if (w.assignedNick) {
+                        const timerStr = formatRemainTime(w.timerStartedAt);
+                        banner.innerHTML = `
+                            <div class="dep-req-card" style="border-color: #ef2b44; background: linear-gradient(135deg, rgba(165, 20, 40, 0.36) 0%, rgba(10, 44, 30, 0.94) 100%); margin-bottom: 14px;">
+                                <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap;">
+                                    <span style="font-size: 13px; font-weight: 900; color: #ff9aa8;">🔥 ОЧЕРЕДЬ ВЫВОДА • ПОЗИЦИЯ #${pos}</span>
+                                    <span id="player-withdraw-timer" style="font-family: 'JetBrains Mono', monospace; font-size: 15px; font-weight: 900; color: #4ade80;">⏱ ${timerStr}</span>
+                                </div>
+                                <div style="font-size: 14px; font-weight: 900; color: #ffffff; margin-top: 6px;">
+                                    У вас есть 5 минут чтобы отправить трейд на аккаунт: <span style="color: #4ade80; text-decoration: underline;">${w.assignedNick}</span>
+                                </div>
+                                <div style="font-size: 12px; color: #d6ede0; margin-top: 4px;">
+                                    Предмет: <b>${w.itemName}</b> (${w.itemPrice} м.) • Ваш Roblox: <b>${w.robloxNick}</b>
+                                </div>
+                            </div>
+                        `;
+                    } else {
+                        banner.innerHTML = `
+                            <div class="dep-req-card" style="border-color: #22b573; margin-bottom: 14px;">
+                                <div style="font-size: 13px; font-weight: 900; color: #4ade80;">🕒 Вы #${pos} в очереди на вывод</div>
+                                <div style="font-size: 12px; color: #d6ede0; margin-top: 4px;">
+                                    Предмет: <b>${w.itemName}</b> (${w.itemPrice} м.) • Ожидайте назначения ника от оператора @Saintezz7.
+                                </div>
+                            </div>
+                        `;
+                    }
+                } else {
+                    banner.innerHTML = '';
+                }
+            }
 
             if (bestCard) {
                 const bd = appState.bestDrop;
@@ -3350,15 +3355,22 @@
                 invGrid.innerHTML = appState.inventory.map(entry => {
                     const b = getBrainrotById(entry.brainrotId);
                     if (!b) return '';
+                    const qIdx = appState.withdrawalQueue.findIndex(w => w.itemUid === entry.uid);
+                    const inQueue = qIdx !== -1;
                     return `
-                        <div class="profile-item-card">
+                        <div class="profile-item-card" style="${inQueue ? 'border-color: #ef2b44;' : ''}">
                             <img src="${b.img}" alt="${b.name}" loading="lazy">
                             <div class="inv-card-name">${b.name}</div>
                             <div class="inv-card-price">${b.price} монет</div>
-                            <div class="profile-item-actions">
-                                <button class="prof-act-btn sell" onclick="sellInventoryItem('${entry.uid}')">Продать</button>
-                                <button class="prof-act-btn withdraw" onclick="setStatusToast('Вывод предметов временно недоступен')">Вывести</button>
-                            </div>
+                            ${inQueue
+                                ? `<div style="margin-top: 8px; width: 100%; padding: 7px 6px; border-radius: 10px; background: rgba(201, 28, 50, 0.35); border: 1px solid rgba(239, 43, 68, 0.55); font-size: 11px; font-weight: 900; color: #ff9aa8;">В очереди #${qIdx + 1}</div>`
+                                : `
+                                    <div class="profile-item-actions">
+                                        <button class="prof-act-btn sell" onclick="sellInventoryItem('${entry.uid}')">Продать</button>
+                                        <button class="prof-act-btn withdraw" onclick="openWithdrawModal('${entry.uid}')">Вывести</button>
+                                    </div>
+                                `
+                            }
                         </div>
                     `;
                 }).join('');
@@ -3666,7 +3678,7 @@
         function calcChance(sourcePrice, targetPrice) {
             if (!sourcePrice || !targetPrice || targetPrice <= sourcePrice) return 0;
             const raw = (sourcePrice / targetPrice) * RTP_FACTOR * 100;
-            return Math.max(1, Math.min(95, Number(raw.toFixed(2))));
+            return Math.max(1, Math.min(MAX_UPGRADE_CHANCE, Number(raw.toFixed(2))));
         }
 
         function stepTargetBrainrot(dir) {
@@ -3822,7 +3834,7 @@
             if (nextBtn) nextBtn.disabled = !hasTargets || appState.isSpinning;
 
             const chance = (src && tgt) ? calcChance(src.price, tgt.price) : 50;
-            const mult = (src && tgt) ? (tgt.price / src.price).toFixed(2) : '1.92';
+            const mult = (src && tgt) ? (tgt.price / src.price).toFixed(2) : '1.88';
 
             const hubChance = document.getElementById('hub-chance');
             const hubMult = document.getElementById('hub-mult');
@@ -4180,9 +4192,10 @@
             if (!body) return;
 
             body.innerHTML = `
-                <div style="display: flex; gap: 8px; margin-bottom: 14px;">
+                <div style="display: flex; gap: 8px; margin-bottom: 14px; flex-wrap: wrap;">
                     <button class="mini-btn ${appState.adminTab === 'general' ? 'sell-all' : ''}" onclick="appState.adminTab='general'; renderAdminModalBody();">Управление и CMD</button>
                     <button class="mini-btn ${appState.adminTab === 'deposits' ? 'sell-all' : ''}" onclick="appState.adminTab='deposits'; loadAdminDeposits();">Пополнения</button>
+                    <button class="mini-btn ${appState.adminTab === 'withdrawals' ? 'sell-all' : ''}" onclick="appState.adminTab='withdrawals'; renderAdminWithdrawalsTab();">Выводы (${appState.withdrawalQueue.length})</button>
                 </div>
                 <div id="admin-tab-content"></div>
             `;
@@ -4190,6 +4203,10 @@
             const container = document.getElementById('admin-tab-content');
             if (appState.adminTab === 'deposits') {
                 container.innerHTML = `<div style="color: #98bfa9; font-size: 13px;">Загрузка заявок...</div>`;
+                return;
+            }
+            if (appState.adminTab === 'withdrawals') {
+                renderAdminWithdrawalsTab();
                 return;
             }
 
@@ -4211,6 +4228,303 @@
                 <div style="font-size: 12px; font-weight: 800; color: #98bfa9;">Лог действий (CMD):</div>
                 <div class="cmd-console">${appState.consoleLogs.slice(-30).reverse().join('<br>') || 'Лог пуст'}</div>
             `;
+        }
+
+        /* =========================================================
+           СИСТЕМА ВЫВОДОВ С ОЧЕРЕДЬЮ И ТАЙМЕРОМ 5 МИНУТ
+           ========================================================= */
+        async function fetchWithdrawalsState() {
+            try {
+                const res = await fetch(`${API_BASE}/api/withdrawals`);
+                if (res.ok) {
+                    const data = await res.json();
+                    if (typeof data.withdrawalsEnabled === 'boolean') {
+                        appState.withdrawalsEnabled = data.withdrawalsEnabled;
+                    }
+                    if (Array.isArray(data.withdrawalQueue)) {
+                        appState.withdrawalQueue = data.withdrawalQueue;
+                    }
+                    saveLocalState();
+                }
+            } catch (e) {}
+        }
+
+        async function pushWithdrawalsState(endpoint = '/api/withdrawals', payload = {}) {
+            saveLocalState();
+            try {
+                const initData = (window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.initData) || '';
+                const userParam = appState.tgUsername || (appState.isAdmin ? ADMIN_USER : 'guest');
+                const res = await fetch(`${API_BASE}${endpoint}`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'x-telegram-username': userParam,
+                        'x-telegram-init-data': initData
+                    },
+                    body: JSON.stringify({
+                        username: userParam,
+                        withdrawalsEnabled: appState.withdrawalsEnabled,
+                        withdrawalQueue: appState.withdrawalQueue,
+                        ...payload
+                    })
+                });
+                if (res.ok) {
+                    const data = await res.json();
+                    if (typeof data.withdrawalsEnabled === 'boolean') appState.withdrawalsEnabled = data.withdrawalsEnabled;
+                    if (Array.isArray(data.withdrawalQueue)) appState.withdrawalQueue = data.withdrawalQueue;
+                    saveLocalState();
+                }
+            } catch (e) {}
+        }
+
+        function openWithdrawModal(itemUid) {
+            audioEngine.playClick();
+            const overlay = document.getElementById('hub-modal');
+            const title = document.getElementById('modal-title');
+            const body = document.getElementById('modal-body');
+            if (!overlay || !title || !body) return;
+
+            title.textContent = 'Вывод предмета';
+            overlay.classList.add('open');
+
+            if (!appState.withdrawalsEnabled) {
+                body.innerHTML = `
+                    <div class="dep-req-card" style="border-color: #ef2b44; text-align: center; padding: 22px 16px;">
+                        <div style="font-size: 16px; font-weight: 900; color: #ff8fa0; margin-bottom: 8px;">🔒 Выводы временно закрыты</div>
+                        <div style="font-size: 13px; color: #d6ede0; margin-bottom: 16px;">Выводы временно закрыты оператором. Попробуйте позже.</div>
+                        <button class="pedestal-btn" onclick="closeModal()">Понятно</button>
+                    </div>
+                `;
+                return;
+            }
+
+            const entry = appState.inventory.find(i => i.uid === itemUid);
+            const b = entry ? getBrainrotById(entry.brainrotId) : null;
+            if (!entry || !b) {
+                closeModal();
+                return;
+            }
+
+            body.innerHTML = `
+                <div class="dep-req-card" style="display: flex; align-items: center; gap: 12px;">
+                    <img src="${b.img}" alt="${b.name}" style="width: 60px; height: 60px; object-fit: contain;">
+                    <div>
+                        <div style="font-size: 14px; font-weight: 900; color: #f4faf6;">${b.name}</div>
+                        <div style="font-family: 'JetBrains Mono', monospace; font-size: 13px; font-weight: 800; color: #4ade80;">${b.price} монет</div>
+                    </div>
+                </div>
+                <div style="font-size: 12px; color: #98bfa9; margin-top: 8px;">Введите ваш никнейм в Roblox (минимум 4 символа), чтобы встать в очередь на вывод:</div>
+                <input type="text" class="dep-input" id="withdraw-roblox-nick" placeholder="Например: whyezzk" minlength="4">
+                <div id="withdraw-err-msg" style="color: #ff8fa0; font-size: 12px; font-weight: 800; margin-bottom: 10px;"></div>
+                <div style="display: flex; gap: 10px;">
+                    <button class="pedestal-btn" style="flex: 1;" onclick="closeModal()">Отмена</button>
+                    <button class="upgrade-cta" style="flex: 2; padding: 12px;" onclick="submitWithdrawalRequest('${entry.uid}')">Встать в очередь</button>
+                </div>
+            `;
+        }
+
+        async function submitWithdrawalRequest(itemUid) {
+            if (!appState.withdrawalsEnabled) {
+                openWithdrawModal(itemUid);
+                return;
+            }
+            const inp = document.getElementById('withdraw-roblox-nick');
+            const err = document.getElementById('withdraw-err-msg');
+            const robloxNick = inp ? inp.value.trim() : '';
+
+            if (robloxNick.length < 4) {
+                if (err) err.textContent = 'Ник в Roblox должен содержать минимум 4 символа!';
+                return;
+            }
+
+            const entry = appState.inventory.find(i => i.uid === itemUid);
+            const b = entry ? getBrainrotById(entry.brainrotId) : null;
+            if (!entry || !b) return;
+
+            if (appState.withdrawalQueue.some(w => w.itemUid === itemUid)) {
+                closeModal();
+                return;
+            }
+
+            const reqObj = {
+                id: 'W' + Math.floor(1000 + Math.random() * 9000),
+                username: appState.tgUsername || 'guest',
+                robloxNick,
+                itemUid: entry.uid,
+                brainrotId: b.id,
+                itemName: b.name,
+                itemPrice: b.price,
+                status: 'queued',
+                assignedNick: '',
+                timerStartedAt: null,
+                createdAt: Date.now()
+            };
+
+            appState.withdrawalQueue.push(reqObj);
+            if (appState.selectedUid === itemUid) {
+                appState.selectedUid = null;
+                appState.targetBrainrotId = null;
+            }
+
+            const pos = appState.withdrawalQueue.length;
+            audioEngine.playWin();
+            addLog(`Вывод: @${reqObj.username} встал в очередь #${pos} (${b.name})`);
+            setStatusToast(`Вы #${pos} в очереди на вывод!`, 'win');
+
+            closeModal();
+            renderInventory();
+            renderProfileView();
+            syncArenaUI();
+            await pushWithdrawalsState('/api/withdrawals', { action: 'enqueue', request: reqObj });
+        }
+
+        async function adminToggleWithdrawals() {
+            if (!appState.isAdmin) return;
+            audioEngine.playClick();
+            appState.withdrawalsEnabled = !appState.withdrawalsEnabled;
+            addLog(`ADMIN: очередь выводов ${appState.withdrawalsEnabled ? 'ВКЛЮЧЕНА' : 'ВЫКЛЮЧЕНА'}`);
+            renderAdminWithdrawalsTab();
+            await pushWithdrawalsState('/api/admin/withdrawals', { action: 'toggle', withdrawalsEnabled: appState.withdrawalsEnabled });
+        }
+
+        async function adminAssignWithdrawalNick(reqId) {
+            if (!appState.isAdmin) return;
+            const inp = document.getElementById(`w-target-nick-${reqId}`);
+            const nick = inp ? inp.value.trim() : '';
+            if (!nick) return;
+
+            const req = appState.withdrawalQueue.find(w => w.id === reqId);
+            if (!req) return;
+
+            audioEngine.playClick();
+            req.assignedNick = nick;
+            req.status = 'assigned';
+            req.timerStartedAt = Date.now();
+
+            addLog(`ADMIN: игроку @${req.username} назначен ник ${nick} (5 мин)`);
+            renderAdminWithdrawalsTab();
+            renderProfileView();
+            await pushWithdrawalsState('/api/admin/withdrawals', { action: 'assign', reqId, assignedNick: nick, timerStartedAt: req.timerStartedAt });
+        }
+
+        async function adminCompleteWithdrawal(reqId) {
+            if (!appState.isAdmin) return;
+            const idx = appState.withdrawalQueue.findIndex(w => w.id === reqId);
+            if (idx === -1) return;
+
+            const req = appState.withdrawalQueue[idx];
+            appState.withdrawalQueue.splice(idx, 1);
+
+            const invIdx = appState.inventory.findIndex(i => i.uid === req.itemUid);
+            if (invIdx !== -1) {
+                appState.inventory.splice(invIdx, 1);
+            }
+
+            audioEngine.playWin();
+            addLog(`ADMIN: вывод #${req.id} (@${req.username}, ${req.itemName}) ГОТОВО`);
+            setStatusToast(`Вывод для @${req.username} завершён! Очередь сдвинута.`, 'win');
+
+            renderAdminModalBody();
+            renderInventory();
+            renderProfileView();
+            syncServerState('withdrawal_complete');
+            await pushWithdrawalsState('/api/admin/withdrawals', { action: 'complete', reqId });
+        }
+
+        async function adminCancelWithdrawal(reqId) {
+            if (!appState.isAdmin) return;
+            const idx = appState.withdrawalQueue.findIndex(w => w.id === reqId);
+            if (idx === -1) return;
+
+            const req = appState.withdrawalQueue[idx];
+            appState.withdrawalQueue.splice(idx, 1);
+
+            audioEngine.playLose();
+            addLog(`ADMIN: вывод #${req.id} (@${req.username}) отменён, предмет возвращён`);
+            renderAdminModalBody();
+            renderInventory();
+            renderProfileView();
+            await pushWithdrawalsState('/api/admin/withdrawals', { action: 'cancel', reqId });
+        }
+
+        function renderAdminWithdrawalsTab() {
+            const container = document.getElementById('admin-tab-content');
+            if (!container) return;
+
+            const enabled = appState.withdrawalsEnabled;
+            const queueHtml = appState.withdrawalQueue.length === 0
+                ? `<div style="color: #98bfa9; font-size: 13px; padding: 12px 0;">Очередь на вывод сейчас пуста.</div>`
+                : appState.withdrawalQueue.map((w, idx) => {
+                    const pos = idx + 1;
+                    const timerBadge = w.assignedNick
+                        ? `<span class="admin-w-timer" data-started="${w.timerStartedAt || ''}" style="font-family: 'JetBrains Mono', monospace; color: #ff8fa0; font-weight: 900;">⏱ ${formatRemainTime(w.timerStartedAt)}</span>`
+                        : `<span style="color: #98bfa9; font-size: 11px; font-weight: 800;">Ожидает ник</span>`;
+
+                    return `
+                        <div class="dep-req-card">
+                            <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 13px; font-weight: 900; color: #f4faf6; margin-bottom: 4px; flex-wrap: wrap;">
+                                <span>#${pos} • @${w.username} (Roblox: ${w.robloxNick})</span>
+                                ${timerBadge}
+                            </div>
+                            <div style="font-size: 12px; color: #d6ede0; margin-bottom: 8px;">
+                                Предмет: <b>${w.itemName}</b> (<span style="color: #4ade80;">${w.itemPrice} м.</span>)
+                                ${w.assignedNick ? ` • Ник для трейда: <b style="color: #4ade80;">${w.assignedNick}</b>` : ''}
+                            </div>
+                            <div style="display: flex; gap: 6px; flex-wrap: wrap;">
+                                <input type="text" id="w-target-nick-${w.id}" value="${w.assignedNick || ''}" placeholder="Ник аккаунта для трейда" style="flex: 1; min-width: 150px; padding: 7px 10px; border-radius: 9px; border: 1px solid rgba(34,181,115,0.4); background: #03150e; color: #fff; font-size: 12px;">
+                                <button class="mini-btn" onclick="adminAssignWithdrawalNick('${w.id}')">Назначить ник</button>
+                                <button class="mini-btn" style="background: linear-gradient(135deg, #157a4c 0%, #0d5232 100%); border-color: #22b573; color: #fff;" onclick="adminCompleteWithdrawal('${w.id}')">ГОТОВО</button>
+                                <button class="mini-btn sell-all" onclick="adminCancelWithdrawal('${w.id}')">Отменить / Вернуть</button>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+
+            container.innerHTML = `
+                <div class="admin-box" style="display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px; flex-wrap: wrap;">
+                    <div>
+                        <div style="font-size: 13px; font-weight: 900; color: #f4faf6;">Статус очереди выводов</div>
+                        <div style="font-size: 12px; font-weight: 800; color: ${enabled ? '#4ade80' : '#ff8fa0'};">
+                            Очередь выводов: ${enabled ? 'ВКЛЮЧЕНА' : 'ВЫКЛЮЧЕНА'}
+                        </div>
+                    </div>
+                    <button class="mini-btn ${enabled ? '' : 'sell-all'}" style="padding: 9px 14px;" onclick="adminToggleWithdrawals()">
+                        ${enabled ? 'Выключить выводы' : 'Включить выводы'}
+                    </button>
+                </div>
+                <div style="font-size: 12px; font-weight: 900; color: #4ade80; margin-bottom: 8px; text-transform: uppercase;">
+                    Активная очередь (${appState.withdrawalQueue.length})
+                </div>
+                ${queueHtml}
+            `;
+        }
+
+        function startWithdrawalTicker() {
+            setInterval(() => {
+                const playerTimerEl = document.getElementById('player-withdraw-timer');
+                if (playerTimerEl) {
+                    const myUser = (appState.tgUsername || 'guest').toLowerCase();
+                    const w = appState.withdrawalQueue.find(item => (item.username || 'guest').toLowerCase() === myUser && item.assignedNick);
+                    if (w) {
+                        playerTimerEl.textContent = `⏱ ${formatRemainTime(w.timerStartedAt)}`;
+                    }
+                }
+                document.querySelectorAll('.admin-w-timer').forEach(el => {
+                    const started = Number(el.dataset.started);
+                    if (started) {
+                        el.textContent = `⏱ ${formatRemainTime(started)}`;
+                    }
+                });
+            }, 1000);
+
+            setInterval(() => {
+                fetchWithdrawalsState().then(() => {
+                    const profSec = document.getElementById('section-profile');
+                    if (profSec && profSec.classList.contains('active')) {
+                        renderProfileView();
+                    }
+                });
+            }, 5000);
         }
 
         function adminAddCoins(amount) {
