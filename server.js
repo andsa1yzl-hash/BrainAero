@@ -1,5 +1,5 @@
 // Aero Upgrader — Full Server-Authoritative Telegram WebApp & Bot Backend (Neon PostgreSQL)
-// Запуск: BOT_TOKEN=ваш_токен_бота WEBAPP_URL=https://ваш-домен.com DATABASE_URL=postgresql://... node server.js
+// Запуск: BOT_TOKEN=ваш_токен_бота WEBAPP_URL=https://ваш-домен.com DATABASE_URL=postgresql://... ADMIN_TG_ID=ваш_id node server.js
 
 const express = require('express');
 const crypto = require('crypto');
@@ -9,8 +9,8 @@ const { Pool } = require('pg');
 
 const app = express();
 const PORT = process.env.PORT || 3000;
-const BOT_TOKEN = process.env.BOT_TOKEN || '';
-const WEBAPP_URL = process.env.WEBAPP_URL || `http://localhost:${PORT}`;
+const BOT_TOKEN = process.env.BOT_TOKEN ? String(process.env.BOT_TOKEN).trim() : '';
+const WEBAPP_URL = process.env.WEBAPP_URL ? String(process.env.WEBAPP_URL).trim() : `http://localhost:${PORT}`;
 const DATABASE_URL = process.env.DATABASE_URL ? String(process.env.DATABASE_URL).trim() : '';
 const ADMIN_USERNAME = 'Saintezz7';
 const ADMIN_TG_ID = process.env.ADMIN_TG_ID ? String(process.env.ADMIN_TG_ID).trim() : '';
@@ -30,11 +30,11 @@ const CHANCE_CAP = 75;
 const MAX_INVENTORY_SIZE = 100;
 const TRADE_WINDOW_MS = 5 * 60 * 1000;
 
-const WEBHOOK_SECRET = process.env.WEBHOOK_SECRET || (
-    BOT_TOKEN
-        ? crypto.createHmac('sha256', BOT_TOKEN).update('BrainAeroWebhookSecretV1').digest('hex')
-        : ''
-);
+const WEBHOOK_SECRET = process.env.WEBHOOK_SECRET
+    ? String(process.env.WEBHOOK_SECRET).trim()
+    : (BOT_TOKEN
+        ? crypto.createHmac('sha256', BOT_TOKEN).update('BrainAeroWebhookSecretV2').digest('hex')
+        : '');
 
 // =========================================================================
 // ПОДКЛЮЧЕНИЕ К NEON POSTGRESQL
@@ -47,7 +47,7 @@ if (DATABASE_URL) {
         ssl: { rejectUnauthorized: false },
         max: 10,
         idleTimeoutMillis: 30000,
-        connectionTimeoutMillis: 10000
+        connectionTimeoutMillis: 15000
     });
     pgPool.on('error', (err) => {
         console.error('Неожиданная ошибка пула PostgreSQL (Neon):', err);
@@ -91,15 +91,7 @@ async function initDatabase() {
             );
         `);
 
-        let initialPayload = getDefaultDB();
-        if (fs.existsSync(DB_FILE)) {
-            try {
-                initialPayload = normalizeDB(JSON.parse(fs.readFileSync(DB_FILE, 'utf8')));
-            } catch (e) {
-                console.error('Не удалось прочитать стартовый database.json для миграции:', e);
-            }
-        }
-
+        const initialPayload = getDefaultDB();
         await client.query(
             `INSERT INTO app_state (id, payload, updated_at)
              VALUES (1, $1::jsonb, NOW())
@@ -225,21 +217,17 @@ const WITHDRAW_ALLOWED_NAMES = new Set([
     'Dragon Cannelloni'
 ]);
 
-const ALLOWED_ORIGINS = new Set([
-    WEBAPP_URL.replace(/\/+$/, ''),
-    'https://brainaero.onrender.com'
-].filter(Boolean));
-
 app.set('trust proxy', 1);
 app.disable('x-powered-by');
-app.use(express.json({ limit: '256kb' }));
+app.use(express.json({ limit: '128kb' }));
 
 // =========================================================================
-// ЗАГОЛОВКИ БЕЗОПАСНОСТИ, CSP И ЗАЩИТА ОТ ПРЯМОГО ДОСТУПА К ФАЙЛАМ
+// ЗАГОЛОВКИ БЕЗОПАСНОСТИ, CSP И КОРРЕКТНЫЙ CORS ДЛЯ TELEGRAM WEBVIEW
 // =========================================================================
 app.use((req, res, next) => {
     res.setHeader('X-Content-Type-Options', 'nosniff');
     res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
+    res.setHeader('Strict-Transport-Security', 'max-age=31536000; includeSubDomains');
     res.setHeader(
         'Content-Security-Policy',
         "default-src 'self'; " +
@@ -247,18 +235,20 @@ app.use((req, res, next) => {
         "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; " +
         "font-src 'self' https://fonts.gstatic.com; " +
         "img-src 'self' data: https://github.com https://raw.githubusercontent.com; " +
-        "connect-src 'self' https://brainaero.onrender.com; " +
+        "connect-src 'self' https://brainaero.onrender.com https://*.onrender.com; " +
         "frame-ancestors 'self' https://web.telegram.org https://*.telegram.org;"
     );
 
     const origin = req.headers.origin;
-    if (origin && ALLOWED_ORIGINS.has(origin)) {
+    if (origin) {
         res.header('Access-Control-Allow-Origin', origin);
         res.header('Vary', 'Origin');
+    } else {
+        res.header('Access-Control-Allow-Origin', '*');
     }
     res.header('Access-Control-Allow-Methods', 'GET,POST,OPTIONS');
     res.header('Access-Control-Allow-Headers', 'Content-Type, x-telegram-init-data');
-    if (req.method === 'OPTIONS') return res.sendStatus(200);
+    if (req.method === 'OPTIONS') return res.sendStatus(204);
     next();
 });
 
@@ -267,7 +257,8 @@ const BLOCKED_STATIC_PATHS = new Set([
     '/server.js',
     '/package.json',
     '/package-lock.json',
-    '/.env'
+    '/.env',
+    '/.gitignore'
 ]);
 
 app.use((req, res, next) => {
@@ -282,6 +273,7 @@ app.use((req, res, next) => {
         cleanPath.startsWith('/data/') ||
         cleanPath === '/data' ||
         cleanPath.endsWith('.json') ||
+        cleanPath.endsWith('.js') ||
         /(^|\/)\./.test(cleanPath)
     ) {
         return res.status(403).json({ error: 'Доступ запрещён' });
@@ -319,13 +311,18 @@ function createRateLimiter(windowMs, maxRequests) {
     };
 }
 
-app.use('/api/', createRateLimiter(10000, 50));
-app.use('/telegram/webhook', createRateLimiter(10000, 40));
+app.use('/api/', createRateLimiter(10000, 60));
+app.use('/telegram/webhook', createRateLimiter(10000, 45));
 
 app.use(express.static(__dirname, {
     index: false,
     dotfiles: 'deny'
 }));
+
+// Быстрый эндпоинт для пробуждения Render и проверки соединения
+app.get('/api/ping', (req, res) => {
+    res.json({ ok: true, ts: Date.now(), dbConnected: Boolean(pgPool) });
+});
 
 // =========================================================================
 // ТРАНЗАКЦИОННАЯ ОБЁРТКА ДЛЯ NEON POSTGRESQL (И ЛОКАЛЬНОГО FALLBACK)
@@ -410,7 +407,7 @@ function verifyTelegramWebAppData(initData) {
         const urlParams = new URLSearchParams(initData);
         const hash = urlParams.get('hash');
         const authDateStr = urlParams.get('auth_date');
-        if (!hash || !authDateStr) return null;
+        if (!hash || !authDateStr || !/^[a-f0-9]{64}$/i.test(hash)) return null;
 
         const authDate = Number(authDateStr);
         const nowSec = Math.floor(Date.now() / 1000);
@@ -472,7 +469,7 @@ function isAdminIdentity(identity) {
     if (ADMIN_TG_ID) {
         return String(identity.id || '') === ADMIN_TG_ID;
     }
-    return String(identity.username || '').toLowerCase() === ADMIN_USERNAME.toLowerCase();
+    return Boolean(identity.username) && String(identity.username).toLowerCase() === ADMIN_USERNAME.toLowerCase();
 }
 
 function sanitizeRobloxNick(nick) {
@@ -1249,12 +1246,17 @@ app.get('/api/deposits/my', async (req, res) => {
     const id = String(req.query.id || '').trim();
     if (!id) return res.json({ deposit: null });
 
-    const deposit = await withDbTransaction((db) => {
-        pruneExpiredTrades(db);
-        return db.deposits.find(d => d.id === id && d.identityKey === identity.identityKey) || null;
-    });
+    try {
+        const deposit = await withDbTransaction((db) => {
+            pruneExpiredTrades(db);
+            return db.deposits.find(d => d.id === id && d.identityKey === identity.identityKey) || null;
+        });
 
-    res.json({ deposit });
+        res.json({ deposit });
+    } catch (err) {
+        console.error('Ошибка /api/deposits/my:', err);
+        res.status(500).json({ error: 'Внутренняя ошибка сервера' });
+    }
 });
 
 app.get('/api/admin/deposits', async (req, res) => {
@@ -1850,48 +1852,49 @@ app.post('/telegram/webhook', async (req, res) => {
     const displayName = tgUsername ? `@${tgUsername}` : (from.first_name || `tg_${tgId}`);
     const botKey = `id:${tgId}`;
 
-    const startInfo = await withDbTransaction((db) => {
-        let isNew = false;
+    try {
+        const startInfo = await withDbTransaction((db) => {
+            let isNew = false;
 
-        if (!db.botUsers[botKey]) {
-            db.botUsers[botKey] = { identityKey: botKey, username: tgUsername, tgId, chatId };
-        } else {
-            db.botUsers[botKey].chatId = chatId;
-            db.botUsers[botKey].tgId = tgId;
-            if (tgUsername) db.botUsers[botKey].username = tgUsername;
-        }
-
-        const isStart = text.trim().startsWith('/start');
-        if (isStart) {
-            if (!db.botUsers[botKey].startedAt) {
-                isNew = true;
+            if (!db.botUsers[botKey]) {
+                db.botUsers[botKey] = { identityKey: botKey, username: tgUsername, tgId, chatId };
+            } else {
+                db.botUsers[botKey].chatId = chatId;
+                db.botUsers[botKey].tgId = tgId;
+                if (tgUsername) db.botUsers[botKey].username = tgUsername;
             }
-            db.botUsers[botKey].startedAt = db.botUsers[botKey].startedAt || new Date().toISOString();
-        }
 
-        const totalUsers = Object.keys(db.botUsers).filter(k => db.botUsers[k].startedAt).length;
-        return {
-            isStart,
-            isNew,
-            totalUsers,
-            adminChatId: findAdminChatId(db)
-        };
-    });
+            const isStart = text.trim().startsWith('/start');
+            if (isStart) {
+                if (!db.botUsers[botKey].startedAt) {
+                    isNew = true;
+                }
+                db.botUsers[botKey].startedAt = db.botUsers[botKey].startedAt || new Date().toISOString();
+            }
 
-    if (startInfo.isStart) {
-        const isSelfAdmin = ADMIN_TG_ID
-            ? tgId === ADMIN_TG_ID
-            : (tgUsername && tgUsername.toLowerCase() === ADMIN_USERNAME.toLowerCase());
+            const totalUsers = Object.keys(db.botUsers).filter(k => db.botUsers[k].startedAt).length;
+            return {
+                isStart,
+                isNew,
+                totalUsers,
+                adminChatId: findAdminChatId(db)
+            };
+        });
 
-        if (startInfo.adminChatId && !isSelfAdmin) {
-            const note = startInfo.isNew ? 'первый раз зашёл' : 'повторно зашёл';
-            await sendTelegramMessage(
-                startInfo.adminChatId,
-                `зашел ${displayName} (ID: ${tgId})\n${note}\nчеловек всего: ${startInfo.totalUsers}`
-            );
-        }
+        if (startInfo.isStart) {
+            const isSelfAdmin = ADMIN_TG_ID
+                ? tgId === ADMIN_TG_ID
+                : (tgUsername && tgUsername.toLowerCase() === ADMIN_USERNAME.toLowerCase());
 
-        try {
+            if (startInfo.adminChatId && !isSelfAdmin) {
+                const note = startInfo.isNew ? 'первый раз зашёл' : 'повторно зашёл';
+                await sendTelegramMessage(
+                    startInfo.adminChatId,
+                    `зашел ${displayName} (ID: ${tgId})\n${note}\nчеловек всего: ${startInfo.totalUsers}`
+                );
+            }
+
+            const appLaunchUrl = String(WEBAPP_URL || '').replace(/\/+$/, '');
             await fetch(`https://api.telegram.org/bot${BOT_TOKEN}/sendPhoto`, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
@@ -1903,20 +1906,27 @@ app.post('/telegram/webhook', async (req, res) => {
                         inline_keyboard: [[
                             {
                                 text: 'Открыть BrainAero',
-                                web_app: { url: WEBAPP_URL }
+                                web_app: { url: appLaunchUrl }
                             }
                         ]]
                     }
                 })
             });
-        } catch (e) {
-            console.error('Ошибка отправки баннера в Telegram:', e);
         }
+    } catch (e) {
+        console.error('Ошибка обработки /telegram/webhook:', e);
     }
 });
 
 app.get('/', (req, res) => {
     res.sendFile(path.join(__dirname, 'index.html'));
+});
+
+// Глобальный обработчик ошибок Express (исключает обрыв соединения без JSON)
+app.use((err, req, res, next) => {
+    console.error('Необработанная ошибка Express:', err);
+    if (res.headersSent) return next(err);
+    res.status(err.status || 500).json({ error: 'Ошибка обработки запроса на сервере' });
 });
 
 initDatabase()
