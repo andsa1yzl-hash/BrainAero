@@ -242,7 +242,7 @@
         }
         .back-cases-btn:hover { transform: translateX(-3px); border-color: var(--xmas-red-bright); }
         .case-hero-stage {
-            position: relative; min-height: 196px; display: flex; flex-direction: column; align-items: center; justify-content: center;
+            position: relative; min-height: 184px; display: flex; flex-direction: column; align-items: center; justify-content: center;
             overflow: hidden; border-radius: 22px;
             background: radial-gradient(ellipse at 50% 45%, rgba(201, 28, 50, 0.28) 0%, rgba(21, 122, 76, 0.22) 50%, rgba(4, 20, 14, 0.82) 100%);
             border: 1px solid rgba(34, 181, 115, 0.28); margin-bottom: 16px; padding: 14px;
@@ -251,12 +251,20 @@
         .case-bg-parade img { width: 78px; height: 78px; object-fit: contain; filter: drop-shadow(0 6px 12px rgba(0, 0, 0, 0.5)); animation: floatItem 4.2s ease-in-out infinite alternate; }
         .case-bg-parade img:nth-child(even) { animation-delay: 1.2s; }
         @keyframes floatItem { 0% { transform: translateY(-5px) scale(0.97); } 100% { transform: translateY(5px) scale(1.03); } }
-        .case-hero-img { position: relative; z-index: 3; width: 144px; height: 144px; object-fit: contain; filter: drop-shadow(0 14px 24px rgba(0, 0, 0, 0.6)); animation: floatItem 3.4s ease-in-out infinite alternate; }
+        .case-hero-img { position: relative; z-index: 3; width: 132px; height: 132px; object-fit: contain; filter: drop-shadow(0 14px 24px rgba(0, 0, 0, 0.6)); animation: floatItem 3.4s ease-in-out infinite alternate; }
         .case-hero-name { position: relative; z-index: 3; margin-top: 6px; font-size: 20px; font-weight: 900; color: #f4faf6; }
+
+        .case-roulettes-stack { display: flex; flex-direction: column; gap: 10px; margin-bottom: 14px; }
         .case-roulette-box {
             position: relative; width: 100%; height: 144px; border-radius: 20px; background: rgba(3, 18, 12, 0.92);
             border: 2px solid rgba(201, 28, 50, 0.52); box-shadow: inset 0 4px 18px rgba(0, 0, 0, 0.6), 0 10px 24px rgba(0, 0, 0, 0.4);
-            overflow: hidden; margin-bottom: 14px;
+            overflow: hidden;
+        }
+        .case-roulettes-stack.multi-mode .case-roulette-box { height: 112px; border-radius: 16px; }
+        .case-roulette-badge {
+            position: absolute; top: 7px; left: 10px; z-index: 7; padding: 2px 8px; border-radius: 999px;
+            background: rgba(8, 36, 25, 0.9); border: 1px solid rgba(34, 181, 115, 0.45);
+            font-family: 'JetBrains Mono', monospace; font-size: 10px; font-weight: 800; color: #4ade80; pointer-events: none;
         }
         .case-roulette-pointer {
             position: absolute; top: 0; bottom: 0; left: 50%; width: 3px; transform: translateX(-50%);
@@ -276,10 +284,15 @@
             border: 1.5px solid rgba(34, 181, 115, 0.32); box-shadow: 0 6px 14px rgba(0, 0, 0, 0.4);
             display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 8px; text-align: center;
         }
+        .case-roulettes-stack.multi-mode .roulette-slot { flex: 0 0 104px; width: 104px; height: 92px; padding: 5px; border-radius: 13px; }
         .roulette-slot.winner { background: linear-gradient(180deg, rgba(201, 28, 50, 0.88) 0%, rgba(105, 11, 24, 0.96) 100%); border-color: #22b573; box-shadow: 0 0 22px rgba(34, 181, 115, 0.7); transform: scale(1.03); }
         .roulette-slot img { width: 66px; height: 66px; object-fit: contain; margin-bottom: 4px; }
+        .case-roulettes-stack.multi-mode .roulette-slot img { width: 46px; height: 46px; margin-bottom: 2px; }
         .roulette-slot-name { font-size: 11px; font-weight: 800; color: #f4faf6; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; width: 100%; }
+        .case-roulettes-stack.multi-mode .roulette-slot-name { font-size: 10px; }
         .roulette-slot-price { font-family: 'JetBrains Mono', monospace; font-size: 11px; font-weight: 800; color: #4ade80; }
+        .case-roulettes-stack.multi-mode .roulette-slot-price { font-size: 10px; }
+
         .case-controls-stack { display: flex; flex-direction: column; gap: 8px; margin-bottom: 14px; }
         .case-seg-row { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; padding: 4px; border-radius: 15px; background: rgba(3, 18, 12, 0.78); border: 1px solid rgba(34, 181, 115, 0.25); }
         .case-seg-row.five-cols { grid-template-columns: repeat(5, 1fr); }
@@ -514,7 +527,8 @@
     <div class="tg-guard-screen" id="tg-guard-screen" style="display: none;">
         <div class="tg-guard-box">
             <div style="font-size: 18px; font-weight: 900; color: #ff8fa0; margin-bottom: 8px;">Доступ только через Telegram</div>
-            <div id="tg-guard-reason" style="font-size: 13px; color: #d6ede0; line-height: 1.5;">Откройте мини-приложение внутри официального бота Telegram. Запуск в обычном браузере запрещён.</div>
+            <div id="tg-guard-reason" style="font-size: 13px; color: #d6ede0; line-height: 1.5; margin-bottom: 16px;">Откройте мини-приложение внутри официального бота Telegram. Запуск в обычном браузере запрещён.</div>
+            <button class="upgrade-cta" style="width: 100%; padding: 12px;" onclick="location.reload()">Повторить подключение</button>
         </div>
     </div>
 
@@ -761,6 +775,7 @@
         const MIN_DEPOSIT_FOR_WITHDRAW = 41;
         const RTP_FACTOR = 0.94;
         const MAX_UPGRADE_CHANCE = 75;
+        const ROBLOX_NICK_RE = /^[A-Za-z0-9_]{3,20}$/;
         const API_BASE = ['onrender.com', 'localhost', '127.0.0.1'].some(h => location.hostname.includes(h)) ? '' : 'https://brainaero.onrender.com';
 
         const BRAINROTS = [
@@ -821,7 +836,7 @@
         const WITHDRAWABLE_NAMES = new Set(['Garama and Madundung', 'Burguro and Fryuro', 'Cerberus', 'Dragon Cannelloni']);
 
         const appState = {
-            authorized: false, balance: 0, totalDeposited: 0, hasQualifyingDeposit: false, inventory: [], bestDrop: null,
+            authorized: false, resolvedInitData: '', balance: 0, totalDeposited: 0, hasQualifyingDeposit: false, inventory: [], bestDrop: null,
             selectedUid: null, targetBrainrotId: null, sortMode: 'desc', isSpinning: false, isBusy: false, turboMode: false,
             currentRotation: 0, sellAllArmed: false, sellAllTimer: null, tgUserId: 0, tgUsername: '', isAdmin: false,
             consoleLogs: [], activeCaseId: null, caseSpinSpeed: 'normal', caseOpenMult: 1, isCaseOpening: false,
@@ -830,24 +845,104 @@
             adminWithdrawQueue: [], selectedWithdrawUids: new Set()
         };
 
-        const getInitData = () => window.Telegram?.WebApp?.initData || '';
+        function extractInitDataFromSources() {
+            const sdkData = window.Telegram?.WebApp?.initData;
+            if (sdkData && typeof sdkData === 'string' && sdkData.includes('hash=')) {
+                return sdkData;
+            }
+            try {
+                const hashRaw = String(location.hash || '').replace(/^#/, '');
+                if (hashRaw) {
+                    const hashParams = new URLSearchParams(hashRaw);
+                    const fromHash = hashParams.get('tgWebAppData');
+                    if (fromHash && fromHash.includes('hash=')) return fromHash;
+                }
+                const searchParams = new URLSearchParams(location.search || '');
+                const fromSearch = searchParams.get('tgWebAppData');
+                if (fromSearch && fromSearch.includes('hash=')) return fromSearch;
+            } catch {}
+            return appState.resolvedInitData || '';
+        }
+
+        const getInitData = () => {
+            const found = extractInitDataFromSources();
+            if (found) appState.resolvedInitData = found;
+            return appState.resolvedInitData;
+        };
+
         const authHeaders = (json = false) => ({
             ...(json ? { 'Content-Type': 'application/json' } : {}),
             'x-telegram-init-data': getInitData()
         });
 
-        async function apiRequest(path, { method = 'GET', body = null } = {}) {
-            if (!getInitData()) throw new Error('Требуется сессия Telegram WebApp');
-            const res = await fetch(`${API_BASE}${path}`, {
-                method,
-                headers: authHeaders(Boolean(body)),
-                body: body ? JSON.stringify(body) : null
-            });
-            const text = await res.text();
-            let data = {};
-            try { data = text ? JSON.parse(text) : {}; } catch { throw new Error(`Ошибка ответа сервера (${res.status})`); }
-            if (!res.ok) throw new Error(data.error || `Ошибка сервера (${res.status})`);
-            return data;
+        const sleep = ms => new Promise(r => setTimeout(r, ms));
+
+        async function wakeServerIfNeeded() {
+            try {
+                const ctrl = new AbortController();
+                const t = setTimeout(() => ctrl.abort(), 8000);
+                await fetch(`${API_BASE}/api/ping`, { method: 'GET', signal: ctrl.signal, cache: 'no-store' });
+                clearTimeout(t);
+            } catch {}
+        }
+
+        async function apiRequest(path, { method = 'GET', body = null, retries = 3 } = {}) {
+            const initData = getInitData();
+            if (!initData) throw new Error('Требуется сессия Telegram WebApp');
+
+            let lastErr = null;
+            for (let attempt = 0; attempt <= retries; attempt++) {
+                const ctrl = new AbortController();
+                const timer = setTimeout(() => ctrl.abort(), 16000);
+                try {
+                    const res = await fetch(`${API_BASE}${path}`, {
+                        method,
+                        headers: {
+                            ...(body ? { 'Content-Type': 'application/json' } : {}),
+                            'x-telegram-init-data': initData
+                        },
+                        body: body ? JSON.stringify(body) : null,
+                        signal: ctrl.signal,
+                        cache: 'no-store'
+                    });
+                    clearTimeout(timer);
+
+                    const text = await res.text();
+                    let data = {};
+                    try {
+                        data = text ? JSON.parse(text) : {};
+                    } catch {
+                        if (res.status >= 502 && res.status <= 504 && attempt < retries) {
+                            await sleep(2500);
+                            continue;
+                        }
+                        throw new Error(`Ошибка ответа сервера (${res.status})`);
+                    }
+
+                    if (!res.ok) {
+                        if (res.status >= 502 && res.status <= 504 && attempt < retries) {
+                            await sleep(2500);
+                            continue;
+                        }
+                        throw new Error(data.error || `Ошибка сервера (${res.status})`);
+                    }
+                    return data;
+                } catch (err) {
+                    clearTimeout(timer);
+                    lastErr = err;
+                    const isNetworkOrTimeout = err?.name === 'AbortError' || err instanceof TypeError || /failed to fetch|networkerror|load failed/i.test(String(err?.message || ''));
+                    if (isNetworkOrTimeout && attempt < retries) {
+                        setStatusToast(`Пробуждение сервера (${attempt + 1}/${retries})...`);
+                        await wakeServerIfNeeded();
+                        await sleep(2200);
+                        continue;
+                    }
+                    throw isNetworkOrTimeout
+                        ? new Error('Сервер временно недоступен (Failed to fetch). Проверьте соединение и повторите.')
+                        : err;
+                }
+            }
+            throw lastErr || new Error('Ошибка соединения с сервером');
         }
 
         function imgTag(b, cls = '', lazy = false) {
@@ -953,25 +1048,54 @@
             renderBalance(false); renderInventory(); renderProfileView(); syncArenaUI();
         }
 
+        async function waitForTelegramInitData(maxWaitMs = 2000) {
+            const deadline = Date.now() + maxWaitMs;
+            while (Date.now() < deadline) {
+                const initData = getInitData();
+                if (initData) return initData;
+                await sleep(100);
+            }
+            return getInitData();
+        }
+
+        function parseUserFromInitData(initData) {
+            try {
+                const tgUser = window.Telegram?.WebApp?.initDataUnsafe?.user;
+                if (tgUser && tgUser.id) return tgUser;
+                const params = new URLSearchParams(initData);
+                const rawUser = params.get('user');
+                return rawUser ? JSON.parse(rawUser) : null;
+            } catch {
+                return null;
+            }
+        }
+
         async function initTelegramAndState() {
             try { localStorage.removeItem('aero_upgrader_state_v4'); localStorage.removeItem('aero_upgrader_state_v3'); localStorage.removeItem('aero_withdrawals_state_v1'); } catch {}
 
             const tg = window.Telegram?.WebApp;
-            const tgUser = tg?.initDataUnsafe?.user;
-            if (!tg || !getInitData() || !tgUser || !tgUser.id) {
-                lockNonTelegramAccess('Откройте приложение через кнопку меню в Telegram-боте. Запуск в браузере запрещён.');
+            if (tg) {
+                try { tg.ready(); tg.expand(); } catch {}
+            }
+
+            const initData = await waitForTelegramInitData(2000);
+            const tgUser = parseUserFromInitData(initData);
+
+            if (!initData || !tgUser || !tgUser.id) {
+                lockNonTelegramAccess('Откройте приложение через кнопку запуска в Telegram-боте (/start). Запуск по прямой ссылке в браузере запрещён.');
                 return;
             }
 
-            tg.ready();
-            tg.expand();
             appState.tgUserId = Number(tgUser.id) || 0;
             appState.tgUsername = String(tgUser.username || `id${appState.tgUserId}`).replace(/^@/, '');
 
             try {
+                setStatusToast('Подключение к серверу...');
+                await wakeServerIfNeeded();
                 await refreshServerState();
                 await fetchWithdrawalsState();
                 appState.authorized = true;
+                setStatusToast('Выберите брейнрота для запуска');
             } catch (e) {
                 lockNonTelegramAccess(e.message || 'Не удалось подтвердить сессию Telegram на сервере.');
                 return;
@@ -1232,11 +1356,25 @@
         const setCaseSpeed = s => { if (!appState.isCaseOpening) { appState.caseSpinSpeed = s === 'fast' ? 'fast' : 'normal'; renderCaseOpenerContent(); } };
         const setCaseMult = m => { if (!appState.isCaseOpening) { appState.caseOpenMult = [1, 2, 3, 5, 10].includes(Number(m)) ? Number(m) : 1; renderCaseOpenerContent(); } };
 
+        function buildRouletteBoxesHtml(pool, mult) {
+            const isMulti = mult > 1;
+            return Array.from({ length: mult }, (_, rowIdx) => {
+                const slots = Array.from({ length: 18 }, (_, i) => pool[(i + rowIdx * 3) % pool.length]);
+                return `
+                    <div class="case-roulette-box" id="case-roulette-box-${rowIdx}">
+                        ${isMulti ? `<div class="case-roulette-badge">КЕЙС #${rowIdx + 1}</div>` : ''}
+                        <div class="case-roulette-pointer"></div>
+                        <div class="case-roulette-track" id="case-roulette-track-${rowIdx}">
+                            ${slots.map(b => `<div class="roulette-slot">${imgTag(b)}<div class="roulette-slot-name">${esc(b.name)}</div><div class="roulette-slot-price">${Number(b.price) || 0} м.</div></div>`).join('')}
+                        </div>
+                    </div>`;
+            }).join('');
+        }
+
         function renderCaseOpenerContent() {
             const opener = $('case-opener-view'), c = CASES_DATA.find(x => x.id === appState.activeCaseId);
             if (!opener || !c) return;
-            const pool = getCasePool(c), totalCost = c.price * appState.caseOpenMult;
-            const slots = Array.from({ length: 18 }, (_, i) => pool[i % pool.length]);
+            const pool = getCasePool(c), mult = appState.caseOpenMult, totalCost = c.price * mult;
 
             opener.innerHTML = `
                 <div class="case-scene-header">
@@ -1248,11 +1386,8 @@
                     <img class="case-hero-img" src="${esc(safeUrl(c.img))}" alt="${esc(c.name)}">
                     <div class="case-hero-name">${esc(c.name)}</div>
                 </div>
-                <div class="case-roulette-box" id="case-roulette-box">
-                    <div class="case-roulette-pointer"></div>
-                    <div class="case-roulette-track" id="case-roulette-track">
-                        ${slots.map(b => `<div class="roulette-slot">${imgTag(b)}<div class="roulette-slot-name">${esc(b.name)}</div><div class="roulette-slot-price">${Number(b.price) || 0} м.</div></div>`).join('')}
-                    </div>
+                <div class="case-roulettes-stack ${mult > 1 ? 'multi-mode' : ''}" id="case-roulettes-stack">
+                    ${buildRouletteBoxesHtml(pool, mult)}
                 </div>
                 <div class="case-controls-stack">
                     <div class="case-seg-row">
@@ -1294,42 +1429,60 @@
                 renderBalance(true);
             }
 
-            const wonDrops = (srvRes.drops || []).map(d => getBrainrotById(d.brainrotId || d.id)).filter(Boolean);
-            const mainWinner = wonDrops.reduce((best, cur) => cur.price > best.price ? cur : best, wonDrops[0] || getCasePool(c)[0]);
-            const pool = getCasePool(c), winnerIndex = 36;
-            const tape = Array.from({ length: 46 }, (_, i) => i === winnerIndex ? mainWinner : pool[Math.floor(Math.random() * pool.length)]);
+            const pool = getCasePool(c);
+            const rawDrops = Array.isArray(srvRes.drops) ? srvRes.drops : [];
+            const wonDrops = Array.from({ length: mult }, (_, i) => {
+                const d = rawDrops[i];
+                return (d && getBrainrotById(d.brainrotId || d.id)) || pool[0];
+            });
+            const mainWinner = wonDrops.reduce((best, cur) => cur.price > best.price ? cur : best, wonDrops[0]);
 
-            const box = $('case-roulette-box'), track = $('case-roulette-track');
-            if (!box || !track) {
-                applyServerState(srvRes);
-                appState.isCaseOpening = false;
-                if ($('case-open-btn')) $('case-open-btn').disabled = false;
-                renderBalance(false); renderInventory(); renderProfileView();
-                return;
+            const stack = $('case-roulettes-stack');
+            if (stack && stack.querySelectorAll('.case-roulette-box').length !== mult) {
+                stack.classList.toggle('multi-mode', mult > 1);
+                stack.innerHTML = buildRouletteBoxesHtml(pool, mult);
             }
 
-            track.style.transition = 'none'; track.style.transform = 'translateX(0px)';
-            track.innerHTML = tape.map((b, idx) => `<div class="roulette-slot" data-slot-idx="${idx}">${imgTag(b)}<div class="roulette-slot-name">${esc(b.name)}</div><div class="roulette-slot-price">${Number(b.price) || 0} м.</div></div>`).join('');
-            void track.offsetWidth;
+            const winnerIndex = 36;
+            const durationMs = appState.caseSpinSpeed === 'fast' ? 1150 : 3800;
+            const winSlots = [];
 
-            const boxRect = box.getBoundingClientRect(), winSlot = track.querySelector(`[data-slot-idx="${winnerIndex}"]`), slotRect = winSlot.getBoundingClientRect();
-            const finalShift = (slotRect.left - boxRect.left) + (slotRect.width / 2) - (boxRect.width / 2) + (Math.random() - 0.5) * 36;
-            const durationMs = appState.caseSpinSpeed === 'fast' ? 1100 : 3800;
+            for (let rowIdx = 0; rowIdx < mult; rowIdx++) {
+                const box = $(`case-roulette-box-${rowIdx}`);
+                const track = $(`case-roulette-track-${rowIdx}`);
+                const rowWinner = wonDrops[rowIdx];
+                if (!box || !track || !rowWinner) continue;
 
-            track.style.transition = `transform ${durationMs}ms cubic-bezier(0.12, 0.85, 0.2, 1)`;
-            track.style.transform = `translateX(${-finalShift}px)`;
+                const tape = Array.from({ length: 46 }, (_, i) => i === winnerIndex ? rowWinner : pool[Math.floor(Math.random() * pool.length)]);
+                track.style.transition = 'none';
+                track.style.transform = 'translateX(0px)';
+                track.innerHTML = tape.map((b, idx) => `<div class="roulette-slot" data-slot-idx="${idx}">${imgTag(b)}<div class="roulette-slot-name">${esc(b.name)}</div><div class="roulette-slot-price">${Number(b.price) || 0} м.</div></div>`).join('');
+                void track.offsetWidth;
+
+                const boxRect = box.getBoundingClientRect();
+                const winSlot = track.querySelector(`[data-slot-idx="${winnerIndex}"]`);
+                const slotRect = winSlot.getBoundingClientRect();
+                const jitter = (Math.random() - 0.5) * (mult > 1 ? 22 : 36);
+                const finalShift = (slotRect.left - boxRect.left) + (slotRect.width / 2) - (boxRect.width / 2) + jitter;
+
+                track.style.transition = `transform ${durationMs}ms cubic-bezier(0.12, 0.85, 0.2, 1)`;
+                track.style.transform = `translateX(${-finalShift}px)`;
+                winSlots.push(winSlot);
+            }
 
             setTimeout(() => {
-                winSlot?.classList.add('winner');
+                winSlots.forEach(s => s?.classList.add('winner'));
                 applyServerState(srvRes);
                 const totalWon = wonDrops.reduce((s, d) => s + d.price, 0);
-                const summary = mult === 1 ? `Выпал: ${mainWinner.name} (${mainWinner.price} м.)` : `Открыто x${mult}: лучший дроп ${mainWinner.name} (всего на ${totalWon} м.)`;
+                const summary = mult === 1
+                    ? `Выпал: ${mainWinner.name} (${mainWinner.price} м.)`
+                    : `Открыто x${mult}: лучший дроп ${mainWinner.name} (всего на ${totalWon} м.)`;
                 addLog(`Кейс «${c.name}» x${mult}: ${summary}`);
                 setStatusToast(summary, totalWon >= totalCost ? 'win' : '');
                 appState.isCaseOpening = false;
                 if ($('case-open-btn')) $('case-open-btn').disabled = false;
                 renderBalance(false); renderInventory(); renderProfileView();
-            }, durationMs + 80);
+            }, durationMs + 90);
         }
 
         function buildReactorTicks() {
@@ -1530,7 +1683,7 @@
                 return;
             }
             if (appState.depositStep === 'nick') {
-                body.innerHTML = `<div style="font-size:14px;font-weight:800;color:#f4faf6;">Выбрано предметов: ${totalQty} шт. на сумму <span style="color:#4ade80;">${totalCoins} монет</span></div><div style="font-size:12px;color:#98bfa9;margin-top:6px;">Введите ваш никнейм в Roblox (минимум 4 символа):</div><input type="text" class="dep-input" id="dep-roblox-nick" placeholder="Например: whyezzk" minlength="4" maxlength="32"><div id="dep-err-msg" style="color:#ff8fa0;font-size:12px;font-weight:800;margin-bottom:10px;"></div><div style="display:flex;gap:10px;"><button class="pedestal-btn" style="flex:1;" onclick="goDepositStep('catalog')">‹ Назад</button><button class="upgrade-cta" id="submit-dep-btn" style="flex:2;padding:12px;" onclick="submitDepositRequest()">Отправить заявку</button></div>`;
+                body.innerHTML = `<div style="font-size:14px;font-weight:800;color:#f4faf6;">Выбрано предметов: ${totalQty} шт. на сумму <span style="color:#4ade80;">${totalCoins} монет</span></div><div style="font-size:12px;color:#98bfa9;margin-top:6px;">Введите ваш никнейм в Roblox (3–20 символов: латиница, цифры, _):</div><input type="text" class="dep-input" id="dep-roblox-nick" placeholder="Например: whyezzk" minlength="3" maxlength="20"><div id="dep-err-msg" style="color:#ff8fa0;font-size:12px;font-weight:800;margin-bottom:10px;"></div><div style="display:flex;gap:10px;"><button class="pedestal-btn" style="flex:1;" onclick="goDepositStep('catalog')">‹ Назад</button><button class="upgrade-cta" id="submit-dep-btn" style="flex:2;padding:12px;" onclick="submitDepositRequest()">Отправить заявку</button></div>`;
                 return;
             }
             body.innerHTML = `
@@ -1545,7 +1698,10 @@
         async function submitDepositRequest() {
             if (appState.isBusy) return;
             const nick = $('dep-roblox-nick')?.value.trim() || '', err = $('dep-err-msg');
-            if (nick.length < 4 || nick.length > 32) { if (err) err.textContent = 'Ник в Roblox должен содержать от 4 до 32 символов!'; return; }
+            if (!ROBLOX_NICK_RE.test(nick)) {
+                if (err) err.textContent = 'Ник в Roblox: 3–20 символов (латиница, цифры, нижнее подчёркивание _).';
+                return;
+            }
             const items = DEPOSIT_CATALOG.filter(it => (appState.depositCart[it.id] || 0) > 0).map(it => ({ id: it.id, qty: appState.depositCart[it.id] }));
             if (!items.length) return;
 
@@ -1568,7 +1724,7 @@
             setTimeout(async () => {
                 if (!appState.activeDepositReq) return;
                 try {
-                    const { deposit } = await apiRequest(`/api/deposits/my?id=${encodeURIComponent(appState.activeDepositReq.id)}`);
+                    const { deposit } = await apiRequest(`/api/deposits/my?id=${encodeURIComponent(appState.activeDepositReq.id)}`, { retries: 1 });
                     if (deposit) {
                         const prevSt = appState.activeDepositReq.status, prevNick = appState.activeDepositReq.operatorTargetNick;
                         appState.activeDepositReq = deposit;
@@ -1587,7 +1743,7 @@
 
         async function fetchWithdrawalsState() {
             try {
-                const d = await apiRequest('/api/withdrawals/status');
+                const d = await apiRequest('/api/withdrawals/status', { retries: 1 });
                 applyServerState(d);
             } catch {}
         }
@@ -1627,8 +1783,8 @@
                         ${payload.map(it => `<div style="display:flex;align-items:center;justify-content:space-between;font-size:12.5px;color:#f4faf6;padding:6px 8px;border-radius:10px;background:rgba(4,20,14,0.7);"><span><b>${esc(it.name)}</b></span><span style="font-family:'JetBrains Mono',monospace;color:#4ade80;">${Number(it.price) || 0} м.</span></div>`).join('')}
                     </div>
                 </div>
-                <div style="font-size:12.5px;font-weight:700;color:#d6ede0;">Введите ваш никнейм в Roblox (минимум 4 символа):</div>
-                <input type="text" class="dep-input" id="withdraw-roblox-nick" placeholder="Например: PlayerRoblox" minlength="4" maxlength="32">
+                <div style="font-size:12.5px;font-weight:700;color:#d6ede0;">Введите ваш никнейм в Roblox (3–20 символов: латиница, цифры, _):</div>
+                <input type="text" class="dep-input" id="withdraw-roblox-nick" placeholder="Например: PlayerRoblox" minlength="3" maxlength="20">
                 <div style="font-size:11.5px;color:#98bfa9;line-height:1.45;margin-bottom:12px;">Предметы останутся в инвентаре с пометкой очереди и будут списаны после подтверждения передачи оператором.</div>
                 <div id="withdraw-err-msg" style="color:#ff8fa0;font-size:12px;font-weight:800;margin-bottom:10px;"></div>
                 <div style="display:flex;gap:10px;">
@@ -1643,7 +1799,10 @@
             if (!canUserWithdraw()) return openWithdrawRequirementModal();
             if (!appState.withdrawalsEnabled) return closeModal();
             const nick = $('withdraw-roblox-nick')?.value.trim() || '', err = $('withdraw-err-msg');
-            if (nick.length < 4 || nick.length > 32) { if (err) err.textContent = 'Ник в Roblox должен содержать от 4 до 32 символов.'; return; }
+            if (!ROBLOX_NICK_RE.test(nick)) {
+                if (err) err.textContent = 'Ник в Roblox: 3–20 символов (латиница, цифры, нижнее подчёркивание _).';
+                return;
+            }
 
             appState.isBusy = true;
             if ($('submit-withdraw-btn')) $('submit-withdraw-btn').disabled = true;
@@ -1667,7 +1826,7 @@
         async function renderAdminModalBody() {
             if (!appState.isAdmin) return closeModal();
             const body = $('modal-body'); if (!body) return;
-            const qCount = appState.adminWithdrawQueue?.length || 0;
+            const qCount = Math.max(appState.adminWithdrawQueue?.length || 0, appState.withdrawQueueLength || 0);
             body.innerHTML = `
                 <div style="display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap;">
                     <button class="mini-btn ${appState.adminTab === 'general' ? 'sell-all' : ''}" onclick="appState.adminTab='general';renderAdminModalBody();">Управление и CMD</button>
@@ -1726,6 +1885,7 @@
                 const data = await apiRequest('/api/admin/withdrawals');
                 appState.withdrawalsEnabled = Boolean(data.withdrawalsEnabled);
                 appState.adminWithdrawQueue = Array.isArray(data.queue) ? data.queue : [];
+                appState.withdrawQueueLength = appState.adminWithdrawQueue.length;
                 renderAdminWithdrawalsTab();
             } catch (e) { c.innerHTML = `<div style="color:#ff8fa0;font-size:13px;">Ошибка: ${esc(e.message)}</div>`; }
         }
@@ -1742,6 +1902,7 @@
         async function adminAssignWithdrawalNick(withdrawId) {
             const targetNick = $(`w-target-nick-${withdrawId}`)?.value.trim();
             if (!appState.isAdmin || !targetNick) return;
+            if (!ROBLOX_NICK_RE.test(targetNick)) return setStatusToast('Ник Roblox должен быть 3–20 символов (A-Za-z0-9_)', 'lose');
             try {
                 await apiRequest('/api/admin/withdrawals/assign', { method: 'POST', body: { withdrawId, targetNick } });
                 addLog(`ADMIN: назначен ник на вывод ${targetNick} для заявки #${withdrawId}`);
@@ -1832,10 +1993,19 @@
         }
         async function adminAssignTradeNick(depositId) {
             const targetNick = $(`target-nick-${depositId}`)?.value.trim();
-            if (appState.isAdmin && targetNick) { await apiRequest('/api/admin/deposits/assign', { method: 'POST', body: { depositId, targetNick } }); loadAdminDeposits(); }
+            if (!appState.isAdmin || !targetNick) return;
+            if (!ROBLOX_NICK_RE.test(targetNick)) return setStatusToast('Ник Roblox должен быть 3–20 символов (A-Za-z0-9_)', 'lose');
+            try {
+                await apiRequest('/api/admin/deposits/assign', { method: 'POST', body: { depositId, targetNick } });
+                loadAdminDeposits();
+            } catch (e) { setStatusToast(e.message, 'lose'); }
         }
         async function adminCompleteDeposit(depositId) {
-            if (appState.isAdmin) { await apiRequest('/api/admin/deposits/complete', { method: 'POST', body: { depositId } }); await refreshServerState(); loadAdminDeposits(); }
+            if (!appState.isAdmin) return;
+            try {
+                await apiRequest('/api/admin/deposits/complete', { method: 'POST', body: { depositId } });
+                await refreshServerState(); loadAdminDeposits();
+            } catch (e) { setStatusToast(e.message, 'lose'); }
         }
 
         function initGarlands() {
