@@ -120,12 +120,21 @@
         .nav-tab-btn.active { background: linear-gradient(135deg, #c91c32 0%, #861020 100%); color: #ffffff; border-color: rgba(239, 43, 68, 0.7); box-shadow: 0 5px 14px rgba(201, 28, 50, 0.45); }
         .header-controls { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
         .hud-btn {
-            display: inline-flex; align-items: center; justify-content: center; gap: 5px; padding: 8px 12px;
+            position: relative; display: inline-flex; align-items: center; justify-content: center; gap: 5px; padding: 8px 12px;
             border-radius: 12px; border: 1px solid rgba(34, 181, 115, 0.35); background: rgba(9, 42, 29, 0.88);
             color: #e4f5ec; font-family: inherit; font-size: 12.5px; font-weight: 800; cursor: pointer;
             transition: all 0.25s var(--ease-spring); white-space: nowrap;
         }
         .hud-btn:hover { transform: translateY(-1px); border-color: var(--xmas-red-bright); }
+        .hud-btn.advent-btn {
+            background: linear-gradient(135deg, rgba(165, 20, 40, 0.9) 0%, rgba(12, 54, 36, 0.95) 100%);
+            border-color: rgba(239, 43, 68, 0.65); color: #ffffff;
+        }
+        .hud-btn.advent-btn img { width: 18px; height: 18px; object-fit: contain; }
+        .advent-ping-dot {
+            position: absolute; top: -3px; right: -3px; width: 9px; height: 9px; border-radius: 50%;
+            background: #22b573; border: 1.5px solid #03150e; box-shadow: 0 0 8px #22b573;
+        }
         .hud-btn.deposit-btn { background: linear-gradient(135deg, rgba(16, 78, 50, 0.92) 0%, rgba(10, 48, 31, 0.96) 100%); border-color: rgba(34, 181, 115, 0.5); color: #b5e6cc; }
         .hud-btn.admin-btn { background: linear-gradient(135deg, #c91c32 0%, #7d0f1d 100%); color: #ffffff; border-color: rgba(239, 43, 68, 0.75); box-shadow: 0 5px 14px rgba(201, 28, 50, 0.42); }
         .balance-capsule {
@@ -155,13 +164,14 @@
             .top-bar { padding: 9px 10px 7px; border-radius: 18px; gap: 8px; }
             .top-bar::before { left: 16px; right: 16px; height: 2.5px; }
             .top-left-cluster { display: contents; }
-            .logo-wrap { order: 1; padding: 3px 8px; border-radius: 10px; }
-            .logo { height: 24px; }
-            .header-controls { order: 2; margin-left: auto; gap: 5px; flex-wrap: nowrap; }
-            .hud-btn { padding: 6px 9px; font-size: 11px; border-radius: 10px; gap: 4px; }
-            .balance-capsule { padding: 4px 10px 4px 5px; gap: 5px; }
-            .aero-coin { width: 20px; height: 20px; }
-            .balance-val { font-size: 13px; }
+            .logo-wrap { order: 1; padding: 3px 7px; border-radius: 10px; }
+            .logo { height: 22px; }
+            .header-controls { order: 2; margin-left: auto; gap: 4px; flex-wrap: nowrap; }
+            .hud-btn { padding: 6px 8px; font-size: 10.5px; border-radius: 10px; gap: 4px; }
+            .hud-btn.advent-btn img { width: 15px; height: 15px; }
+            .balance-capsule { padding: 4px 9px 4px 5px; gap: 5px; }
+            .aero-coin { width: 19px; height: 19px; }
+            .balance-val { font-size: 12.5px; }
             .section-nav { order: 3; width: 100%; display: grid; grid-template-columns: repeat(3, 1fr); padding: 3px; border-radius: 13px; gap: 4px; }
             .nav-tab-btn { padding: 7px 6px; font-size: 12px; border-radius: 10px; gap: 5px; }
             .nav-tab-btn svg { width: 14px; height: 14px; }
@@ -496,7 +506,7 @@
 
         .modal-overlay { position: fixed; inset: 0; z-index: 100; background: rgba(2, 12, 8, 0.78); backdrop-filter: blur(10px); display: none; align-items: center; justify-content: center; padding: 16px; }
         .modal-overlay.open { display: flex; }
-        .hub-modal { width: 100%; max-width: 760px; max-height: 86vh; border-radius: 26px; background: linear-gradient(160deg, rgba(10, 44, 30, 0.98) 0%, rgba(36, 9, 16, 0.98) 100%); border: 1.5px solid rgba(201, 28, 50, 0.55); box-shadow: 0 26px 60px rgba(0, 0, 0, 0.7); display: flex; flex-direction: column; overflow: hidden; }
+        .hub-modal { width: 100%; max-width: 780px; max-height: 88vh; border-radius: 26px; background: linear-gradient(160deg, rgba(10, 44, 30, 0.98) 0%, rgba(36, 9, 16, 0.98) 100%); border: 1.5px solid rgba(201, 28, 50, 0.55); box-shadow: 0 26px 60px rgba(0, 0, 0, 0.7); display: flex; flex-direction: column; overflow: hidden; }
         .modal-top { display: flex; align-items: center; justify-content: space-between; padding: 15px 20px; border-bottom: 1px solid rgba(34, 181, 115, 0.25); }
         .modal-title { font-size: 17px; font-weight: 900; color: #f4faf6; }
         .close-modal-btn { width: 34px; height: 34px; border-radius: 11px; border: 1px solid rgba(239, 43, 68, 0.45); background: rgba(201, 28, 50, 0.35); color: #ffffff; font-size: 20px; font-weight: 900; cursor: pointer; }
@@ -521,6 +531,49 @@
         .dep-input { width: 100%; padding: 12px 14px; border-radius: 13px; border: 1.5px solid rgba(34, 181, 115, 0.42); background: rgba(4, 20, 14, 0.9); color: #f4faf6; font-family: inherit; font-size: 14px; font-weight: 700; outline: none; margin: 10px 0 14px; }
         .dep-input:focus { border-color: #ef2b44; }
         .dep-req-card { padding: 14px; border-radius: 15px; background: rgba(6, 28, 19, 0.92); border: 1px solid rgba(34, 181, 115, 0.35); margin-bottom: 10px; }
+
+        /* Стили Адвент-календаря (18 дней) */
+        .advent-banner {
+            display: flex; align-items: center; gap: 14px; padding: 14px; border-radius: 18px;
+            background: linear-gradient(135deg, rgba(175, 22, 42, 0.34) 0%, rgba(12, 50, 34, 0.94) 100%);
+            border: 1px solid rgba(239, 43, 68, 0.45); margin-bottom: 14px;
+        }
+        .advent-banner img { width: 64px; height: 64px; object-fit: contain; flex-shrink: 0; filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.55)); }
+        .advent-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; }
+        @media (max-width: 680px) { .advent-grid { grid-template-columns: repeat(3, 1fr); gap: 8px; } }
+        .advent-day-card {
+            position: relative; border-radius: 15px; padding: 10px 6px;
+            background: rgba(6, 28, 19, 0.9); border: 1.5px solid rgba(34, 181, 115, 0.26);
+            display: flex; flex-direction: column; align-items: center; text-align: center; gap: 4px;
+            transition: transform 0.22s var(--ease-spring), border-color 0.22s;
+        }
+        .advent-day-card.ready {
+            border-color: #ef2b44;
+            background: linear-gradient(175deg, rgba(185, 22, 44, 0.44) 0%, rgba(10, 44, 30, 0.95) 100%);
+            box-shadow: 0 6px 16px rgba(201, 28, 50, 0.38);
+            cursor: pointer;
+        }
+        .advent-day-card.ready:hover { transform: translateY(-2px); border-color: #22b573; }
+        .advent-day-card.claimed {
+            border-color: #22b573;
+            background: linear-gradient(175deg, rgba(21, 122, 76, 0.34) 0%, rgba(6, 28, 19, 0.94) 100%);
+        }
+        .advent-day-card.locked { opacity: 0.58; }
+        .advent-day-num { font-family: 'JetBrains Mono', monospace; font-size: 13px; font-weight: 900; color: #f4faf6; }
+        .advent-day-date { font-size: 10px; font-weight: 700; color: #98bfa9; }
+        .advent-day-reward { font-family: 'JetBrains Mono', monospace; font-size: 11px; font-weight: 800; color: #4ade80; }
+        .advent-day-status {
+            margin-top: 2px; width: 100%; padding: 4px 4px; border-radius: 8px; font-size: 10px; font-weight: 900;
+        }
+        .advent-day-card.ready .advent-day-status { background: #c91c32; color: #ffffff; }
+        .advent-day-card.claimed .advent-day-status { background: rgba(34, 181, 115, 0.25); color: #4ade80; }
+        .advent-day-card.locked .advent-day-status { background: rgba(255, 255, 255, 0.06); color: #98bfa9; }
+        .stat-kpi-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 14px; }
+        @media (max-width: 560px) { .stat-kpi-grid { grid-template-columns: 1fr; } }
+        .stat-kpi-card {
+            padding: 14px; border-radius: 15px; background: rgba(6, 28, 19, 0.92);
+            border: 1px solid rgba(34, 181, 115, 0.35); text-align: center;
+        }
     </style>
 </head>
 <body>
@@ -600,6 +653,11 @@
                 </nav>
             </div>
             <div class="header-controls">
+                <button class="hud-btn advent-btn" id="open-advent-btn">
+                    <img id="header-advent-img" alt="Адвент" style="display: none;">
+                    <span>Адвент</span>
+                    <span class="advent-ping-dot" id="advent-ping-dot" style="display: none;"></span>
+                </button>
                 <button class="hud-btn deposit-btn" id="open-deposit-btn"><span>+ Пополнить</span></button>
                 <button class="hud-btn admin-btn" id="admin-open-btn" style="display: none;"><span>АДМИН</span></button>
                 <div class="balance-capsule" id="balance-capsule">
@@ -785,6 +843,11 @@
             maxUpgradeChance: 75,
             coinImg: '',
             logoImg: '',
+            adventImg: '',
+            adventTotalDays: 18,
+            adventDaysMeta: [],
+            adventUnlockedDay: 0,
+            adventClaims: {},
             brainrots: [],
             cases: [],
             depositCatalog: [],
@@ -817,6 +880,8 @@
             activeDepositReq: null,
             adminTab: 'general',
             withdrawalsEnabled: true,
+            depositsEnabled: true,
+            adminOverview: { onlineNow: 0, active24h: 0, totalWebappUsers: 0, totalBotUsers: 0 },
             myWithdrawRequests: [],
             withdrawQueueLength: 0,
             adminWithdrawQueue: [],
@@ -950,6 +1015,19 @@
         const isBrainrotWithdrawable = b => Boolean(b && state.withdrawableIds.has(b.id));
         const canUserWithdraw = () => Boolean(state.hasQualifyingDeposit || Number(state.totalDeposited || 0) >= state.minDepositForWithdraw);
 
+        function updateAdventIndicator() {
+            const dot = $('advent-ping-dot');
+            if (!dot) return;
+            let hasUnclaimed = false;
+            for (let d = 1; d <= state.adventUnlockedDay; d++) {
+                if (state.adventClaims[String(d)] === undefined) {
+                    hasUnclaimed = true;
+                    break;
+                }
+            }
+            dot.style.display = hasUnclaimed ? 'block' : 'none';
+        }
+
         function applyServerState(srv) {
             if (!srv || typeof srv !== 'object') return;
             if (typeof srv.balance === 'number' && Number.isFinite(srv.balance)) state.balance = srv.balance;
@@ -965,8 +1043,12 @@
             if (srv.bestDrop && typeof srv.bestDrop === 'object') state.bestDrop = srv.bestDrop;
             if (typeof srv.isAdmin === 'boolean') state.isAdmin = srv.isAdmin;
             if (typeof srv.withdrawalsEnabled === 'boolean') state.withdrawalsEnabled = srv.withdrawalsEnabled;
+            if (typeof srv.depositsEnabled === 'boolean') state.depositsEnabled = srv.depositsEnabled;
             if (Array.isArray(srv.myRequests)) state.myWithdrawRequests = srv.myRequests;
             if (typeof srv.queueLength === 'number') state.withdrawQueueLength = srv.queueLength;
+            if (typeof srv.adventUnlockedDay === 'number') state.adventUnlockedDay = srv.adventUnlockedDay;
+            if (srv.adventClaims && typeof srv.adventClaims === 'object') state.adventClaims = srv.adventClaims;
+            updateAdventIndicator();
         }
 
         function getActiveWithdrawUidsSet() {
@@ -1055,6 +1137,9 @@
                 state.maxUpgradeChance = Number(cfg.maxUpgradeChance) || 75;
                 state.coinImg = safeUrl(cfg.coinImg);
                 state.logoImg = safeUrl(cfg.logoImg);
+                state.adventImg = safeUrl(cfg.adventImg);
+                state.adventTotalDays = Number(cfg.adventTotalDays) || 18;
+                state.adventDaysMeta = Array.isArray(cfg.adventDaysMeta) ? cfg.adventDaysMeta : [];
                 state.brainrots = Array.isArray(cfg.brainrots) ? cfg.brainrots.sort((a, b) => a.price - b.price) : [];
                 state.cases = Array.isArray(cfg.cases) ? cfg.cases : [];
                 state.depositCatalog = Array.isArray(cfg.depositCatalog) ? cfg.depositCatalog : [];
@@ -1066,6 +1151,10 @@
                 }
                 if (state.coinImg && $('header-coin-box')) {
                     $('header-coin-box').innerHTML = `<img src="${esc(state.coinImg)}" alt="Coin">`;
+                }
+                if (state.adventImg && $('header-advent-img')) {
+                    $('header-advent-img').src = state.adventImg;
+                    $('header-advent-img').style.display = 'block';
                 }
 
                 await refreshServerState();
@@ -1086,6 +1175,86 @@
             startWithdrawalTicker();
         }
 
+        // =========================================================================
+        // АДВЕНТ-КАЛЕНДАРЬ (18 ДНЕЙ ДО 31 ДЕКАБРЯ)
+        // =========================================================================
+        function openAdventModal() {
+            if (!state.authorized || !$('hub-modal')) return;
+            $('modal-title').textContent = 'Новогодний Адвент-календарь (18 дней)';
+            $('hub-modal').classList.add('open');
+            renderAdventModalBody();
+        }
+
+        function renderAdventModalBody() {
+            const body = $('modal-body');
+            if (!body) return;
+
+            const daysList = state.adventDaysMeta.length
+                ? state.adventDaysMeta
+                : Array.from({ length: 18 }, (_, i) => {
+                    const day = i + 1;
+                    return {
+                        day,
+                        calDate: `${13 + day} дек.`,
+                        rewardLabel: day <= 5 ? '2 монеты' : (day <= 10 ? '3 монеты' : '2–5 монет')
+                    };
+                });
+
+            const claimedCount = Object.keys(state.adventClaims || {}).length;
+            const advImgHtml = state.adventImg ? `<img src="${esc(state.adventImg)}" alt="Advent">` : '';
+
+            body.innerHTML = `
+                <div class="advent-banner">
+                    ${advImgHtml}
+                    <div>
+                        <div style="font-size:15px;font-weight:900;color:#f4faf6;margin-bottom:4px;">Зимний календарь подарков до 31 декабря</div>
+                        <div style="font-size:12px;color:#d6ede0;line-height:1.45;">
+                            Дни 1–5: <b>2 монеты</b> • Дни 6–10: <b>3 монеты</b> • Дни 11–18: <b>случайно от 2 до 5 монет</b>.<br>
+                            Получено наград: <span style="color:#4ade80;font-weight:900;">${claimedCount} / ${daysList.length}</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="advent-grid">
+                    ${daysList.map(d => {
+                        const dayNum = Number(d.day);
+                        const claimedVal = state.adventClaims[String(dayNum)];
+                        const isClaimed = claimedVal !== undefined;
+                        const isReady = !isClaimed && dayNum <= state.adventUnlockedDay;
+                        const cardCls = isClaimed ? 'claimed' : (isReady ? 'ready' : 'locked');
+                        const statusText = isClaimed ? `+${claimedVal} м.` : (isReady ? 'Забрать' : 'Закрыто');
+                        return `
+                            <div class="advent-day-card ${cardCls}" ${isReady ? `data-action="claim-advent" data-day="${dayNum}"` : ''}>
+                                <div class="advent-day-num">ДЕНЬ ${dayNum}</div>
+                                <div class="advent-day-date">${esc(d.calDate)}</div>
+                                <div class="advent-day-reward">${esc(d.rewardLabel)}</div>
+                                <div class="advent-day-status">${esc(statusText)}</div>
+                            </div>`;
+                    }).join('')}
+                </div>`;
+        }
+
+        async function claimAdventDay(day) {
+            if (!state.authorized || state.isBusy) return;
+            state.isBusy = true;
+            try {
+                const data = await apiRequest('/api/advent/claim', { method: 'POST', body: { day } });
+                applyServerState(data);
+                const reward = Number(data.reward) || 0;
+                addLog(`Адвент-календарь: день #${day} -> +${reward} м.`);
+                setStatusToast(`Адвент День #${day}: получено +${reward} монет!`, 'win');
+                renderBalance(true);
+                renderProfileView();
+                renderAdventModalBody();
+            } catch (e) {
+                setStatusToast(e.message || 'Не удалось получить награду', 'lose');
+            } finally {
+                state.isBusy = false;
+            }
+        }
+
+        // =========================================================================
+        // НАВИГАЦИЯ И ИНВЕНТАРЬ
+        // =========================================================================
         function switchMainSection(sec) {
             if (!state.authorized) return;
             ['cases', 'upgrader', 'profile'].forEach(k => {
@@ -1319,6 +1488,9 @@
             }
         }
 
+        // =========================================================================
+        // КЕЙСЫ
+        // =========================================================================
         function getCasePool(c) {
             const items = (c.poolIds || []).map(getBrainrotById).filter(b => b && b.price >= Math.floor(c.price * 0.35));
             return items.length ? items : state.brainrots.slice(0, 5);
@@ -1490,6 +1662,9 @@
             }, durationMs + 90);
         }
 
+        // =========================================================================
+        // АПГРЕЙДЕР
+        // =========================================================================
         function buildReactorTicks() {
             if ($('reactor-ticks')) $('reactor-ticks').innerHTML = Array.from({ length: 60 }, (_, i) => `<div class="reactor-tick ${i % 5 === 0 ? 'major' : ''}" style="transform:rotate(${i * 6}deg);"></div>`).join('');
         }
@@ -1617,6 +1792,9 @@
             }, duration + 60);
         }
 
+        // =========================================================================
+        // МОДАЛЬНЫЕ ОКНА: ПОПОЛНЕНИЯ, ВЫВОДЫ, АДМИН-ПАНЕЛЬ
+        // =========================================================================
         const closeModal = () => $('hub-modal')?.classList.remove('open');
 
         function openModal(mode) {
@@ -1631,460 +1809,520 @@
                     <div class="target-pick-card" data-action="pick-target" data-tid="${esc(t.id)}">
                         ${imgTag(t)}
                         <div style="font-size:12px;font-weight:800;color:#f4faf6;">${esc(t.name)}</div>
-                        <div style="font-family:'JetBrains Mono',monospace;font-size:12px;color:#4ade80;font-weight:800;">${Number(t.price) || 0} м.</div>
-                        <div style="font-size:11px;color:#ff8fa0;font-weight:800;">Шанс ${calcChance(src.price, t.price).toFixed(1)}%</div>
-                    </div>`).join('')}</div>` : `<div style="text-align:center;padding:20px;color:#98bfa9;">Нет доступных целей для улучшения</div>`;
-            } else if (mode === 'admin') {
-                if (!state.isAdmin) return closeModal();
-                title.textContent = 'Панель оператора';
+                        <div style="font-family:'JetBrains Mono',monospace;font-size:12px;font-weight:800;color:#4ade80;margin-top:2px;">${Number(t.price) || 0} м.</div>
+                        <div style="font-size:11px;font-weight:800;color:#ff9aa8;margin-top:2px;">Шанс: ${calcChance(src.price, t.price).toFixed(1)}%</div>
+                    </div>`).join('')}</div>`
+                    : `<div style="text-align:center;padding:24px;color:#98bfa9;font-weight:700;">Сначала выберите исходного брейнрота в инвентаре</div>`;
+            } else if (mode === 'admin' && state.isAdmin) {
+                title.textContent = 'Панель администратора';
                 renderAdminModalBody();
             }
         }
 
-        function openWithdrawRequirementModal() {
-            if (!$('hub-modal')) return;
-            $('modal-title').textContent = 'Требование для вывода';
-            $('hub-modal').classList.add('open');
-            $('modal-body').innerHTML = `
-                <div class="dep-req-card" style="border-color:#ef2b44;text-align:center;padding:22px 16px;">
-                    <div style="font-size:16px;font-weight:900;color:#ff8fa0;margin-bottom:8px;">Недостаточно пополнений для вывода</div>
-                    <div style="font-size:13px;color:#d6ede0;line-height:1.5;margin-bottom:12px;">Чтобы открывать заявки на вывод предметов, необходимо совершить пополнение от <b>${state.minDepositForWithdraw} монет</b>.</div>
-                    <div style="font-family:'JetBrains Mono',monospace;font-size:13px;font-weight:800;color:#4ade80;margin-bottom:16px;">Ваши пополнения: ${Math.round(Number(state.totalDeposited || 0))} / ${state.minDepositForWithdraw} монет</div>
-                    <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;">
-                        <button class="pedestal-btn" style="flex:1;min-width:130px;" data-action="close-modal">Закрыть</button>
-                        <button class="upgrade-cta" style="flex:1;min-width:160px;padding:11px 16px;" data-action="open-deposit">Пополнить баланс</button>
-                    </div>
-                </div>`;
-        }
-
         function openDepositModal() {
-            if (!state.authorized || !$('hub-modal')) return;
-            $('modal-title').textContent = 'Пополнение баланса через трейд';
-            $('hub-modal').classList.add('open');
+            if (!state.authorized) return;
+            state.depositStep = 'catalog';
+            if ($('hub-modal')) $('hub-modal').classList.add('open');
             renderDepositModalBody();
         }
 
-        function changeDepositQty(id, delta) {
-            const total = Object.values(state.depositCart).reduce((a, b) => a + b, 0), cur = state.depositCart[id] || 0;
+        function updateDepositQty(id, delta) {
+            const total = Object.values(state.depositCart).reduce((s, q) => s + q, 0);
+            const cur = state.depositCart[id] || 0;
+            const next = Math.max(0, Math.min(10, cur + delta));
             if (delta > 0 && total >= 10) return;
-            const next = Math.max(0, cur + delta);
             next === 0 ? delete state.depositCart[id] : (state.depositCart[id] = next);
             renderDepositModalBody();
         }
 
         function renderDepositModalBody() {
-            const body = $('modal-body'); if (!body) return;
-            const sel = state.depositCatalog.filter(it => (state.depositCart[it.id] || 0) > 0).map(it => ({ ...it, qty: state.depositCart[it.id] }));
-            const totalQty = sel.reduce((s, i) => s + i.qty, 0), totalCoins = sel.reduce((s, i) => s + i.price * i.qty, 0);
+            const title = $('modal-title'), body = $('modal-body');
+            if (!title || !body) return;
 
-            if (state.depositStep === 'active' && state.activeDepositReq) {
-                const r = state.activeDepositReq, sc = Number(r.totalCoins) || 0;
-                const txt = r.status === 'completed' ? `Пополнение успешно! +${sc} монет зачислено.` : r.operatorTargetNick ? `У вас есть 5 минут чтобы отправить трейд на аккаунт: ${r.operatorTargetNick}` : `Заявка #${r.id} отправлена оператору. Ожидайте ник аккаунта для трейда...`;
-                body.innerHTML = `<div class="dep-req-card"><div style="font-size:15px;font-weight:900;color:#4ade80;margin-bottom:8px;">${esc(txt)}</div><div style="font-size:13px;color:#d6ede0;margin-bottom:6px;">Ваш Roblox ник: <b>${esc(r.robloxNick)}</b></div><div style="font-size:13px;color:#d6ede0;margin-bottom:12px;">Сумма к зачислению: <b>${sc} монет</b></div><button class="pedestal-btn" data-action="dep-reset">Создать новую заявку</button></div>`;
+            if (!state.depositsEnabled && !state.isAdmin && state.depositStep === 'catalog') {
+                title.textContent = 'Пополнение баланса';
+                body.innerHTML = `
+                    <div class="dep-req-card" style="border-color:#ef2b44;text-align:center;padding:24px 16px;">
+                        <div style="font-size:16px;font-weight:900;color:#ff8fa0;margin-bottom:8px;">Приём пополнений временно отключён</div>
+                        <div style="font-size:13px;color:#d6ede0;line-height:1.5;">Оператор временно приостановил приём трейдов на пополнение. Попробуйте позже.</div>
+                    </div>`;
                 return;
             }
-            if (state.depositStep === 'nick') {
-                body.innerHTML = `<div style="font-size:14px;font-weight:800;color:#f4faf6;">Выбрано предметов: ${totalQty} шт. на сумму <span style="color:#4ade80;">${totalCoins} монет</span></div><div style="font-size:12px;color:#98bfa9;margin-top:6px;">Введите ваш никнейм в Roblox (3–20 символов: латиница, цифры, _):</div><input type="text" class="dep-input" id="dep-roblox-nick" placeholder="Например: PlayerRoblox" minlength="3" maxlength="20"><div id="dep-err-msg" style="color:#ff8fa0;font-size:12px;font-weight:800;margin-bottom:10px;"></div><div style="display:flex;gap:10px;"><button class="pedestal-btn" style="flex:1;" data-action="dep-step" data-step="catalog">‹ Назад</button><button class="upgrade-cta" id="submit-dep-btn" style="flex:2;padding:12px;" data-action="submit-deposit">Отправить заявку</button></div>`;
-                return;
+
+            if (state.depositStep === 'catalog') {
+                title.textContent = 'Пополнение баланса брейнротами';
+                let totalQty = 0, totalCoins = 0;
+                state.depositCatalog.forEach(item => {
+                    const q = state.depositCart[item.id] || 0;
+                    totalQty += q;
+                    totalCoins += q * item.price;
+                });
+                body.innerHTML = `
+                    <div style="font-size:12px;color:#98bfa9;font-weight:700;margin-bottom:12px;">Выберите до 10 брейнротов для передачи в Roblox. Для открытия вывода необходимо пополнение от <b style="color:#4ade80;">${state.minDepositForWithdraw} монет</b>.</div>
+                    <div class="dep-catalog-grid">${state.depositCatalog.map(item => {
+                        const q = state.depositCart[item.id] || 0;
+                        return `<div class="dep-item-card ${q > 0 ? 'selected' : ''}">
+                            ${imgTag(item)}
+                            <div style="font-size:13px;font-weight:900;color:#f4faf6;">${esc(item.name)}</div>
+                            <div style="font-family:'JetBrains Mono',monospace;font-size:12px;font-weight:800;color:#4ade80;margin-top:3px;">+${Number(item.price) || 0} монет</div>
+                            <div class="dep-qty-row">
+                                <button class="dep-qty-btn" data-action="dep-qty" data-id="${esc(item.id)}" data-delta="-1" ${q <= 0 ? 'disabled' : ''}>−</button>
+                                <span style="font-family:'JetBrains Mono',monospace;font-size:15px;font-weight:900;min-width:22px;text-align:center;">${q}</span>
+                                <button class="dep-qty-btn" data-action="dep-qty" data-id="${esc(item.id)}" data-delta="1" ${totalQty >= 10 ? 'disabled' : ''}>+</button>
+                            </div>
+                        </div>`;
+                    }).join('')}</div>
+                    <div class="dep-footer-bar">
+                        <div>
+                            <div style="font-size:12px;color:#98bfa9;font-weight:700;">Выбрано: <b>${totalQty}/10</b> шт.</div>
+                            <div style="font-size:16px;font-weight:900;color:#4ade80;">К зачислению: ${totalCoins} монет</div>
+                        </div>
+                        <button class="upgrade-cta" style="flex:0 0 auto;padding:12px 24px;" data-action="dep-to-nick" ${totalQty === 0 ? 'disabled' : ''}>Продолжить</button>
+                    </div>`;
+            } else if (state.depositStep === 'nick') {
+                title.textContent = 'Ваш никнейм в Roblox';
+                body.innerHTML = `
+                    <div style="font-size:13px;color:#e4f5ec;font-weight:700;line-height:1.5;">Введите точный никнейм вашего аккаунта в <b>Roblox</b> (3–20 латинских букв, цифр или _), с которого вы передадите выбранных брейнротов.</div>
+                    <input type="text" class="dep-input" id="roblox-nick-input" placeholder="Например: Player_Roblox123" maxlength="20">
+                    <div style="display:flex;gap:10px;">
+                        <button class="toggle-chip" data-action="dep-back-cat">‹ Назад</button>
+                        <button class="upgrade-cta" id="submit-deposit-btn" data-action="dep-submit">Отправить заявку</button>
+                    </div>`;
+            } else if (state.depositStep === 'waiting') {
+                title.textContent = 'Заявка на пополнение #' + esc(state.activeDepositReq?.id || '');
+                const req = state.activeDepositReq;
+                const bannerHtml = req?.operatorTargetNick
+                    ? `<div class="dep-req-card" style="border-color:#ef2b44;background:rgba(175,22,42,0.28);"><div style="font-size:15px;font-weight:900;color:#fff;margin-bottom:6px;">У вас есть 5 минут чтобы отправить трейд на аккаунт <span style="color:#4ade80;text-decoration:underline;">${esc(req.operatorTargetNick)}</span></div><div style="font-size:12px;color:#ffd6de;">После передачи брейнротов монеты зачислятся на баланс автоматически.</div></div>`
+                    : `<div class="dep-req-card"><div style="font-size:14px;font-weight:900;color:#4ade80;margin-bottom:6px;">Заявка передана оператору</div><div style="font-size:12.5px;color:#d6ede0;line-height:1.5;">Оператор получил список ваших предметов. Ожидайте сообщение с ником аккаунта в Roblox, на который нужно отправить трейд.</div></div>`;
+                body.innerHTML = `${bannerHtml}<div style="font-size:12px;color:#98bfa9;margin-bottom:12px;">Ваш Roblox: <b>${esc(req?.robloxNick || '')}</b> • Ожидаемая сумма: <b style="color:#4ade80;">${Number(req?.totalCoins) || 0} монет</b></div><button class="toggle-chip" style="width:100%;" data-action="dep-poll">Обновить статус заявки</button>`;
             }
-            body.innerHTML = `
-                <div style="font-size:12px;color:#98bfa9;margin-bottom:10px;">Выберите брейнротов, которых отправите в трейде (максимум 10 штук). Для вывода требуется пополнение от ${state.minDepositForWithdraw} м.:</div>
-                <div class="dep-catalog-grid">${state.depositCatalog.map(it => {
-                    const q = state.depositCart[it.id] || 0, si = esc(it.id);
-                    return `<div class="dep-item-card ${q > 0 ? 'selected' : ''}">${imgTag(it)}<div style="font-size:13px;font-weight:800;color:#f4faf6;">${esc(it.name)}</div><div style="font-family:'JetBrains Mono',monospace;font-size:12px;color:#4ade80;font-weight:800;">${Number(it.price) || 0} монет</div><div class="dep-qty-row"><button class="dep-qty-btn" data-action="dep-qty" data-did="${si}" data-delta="-1" ${q === 0 ? 'disabled' : ''}>−</button><span style="font-family:'JetBrains Mono',monospace;font-weight:900;min-width:20px;">${q}</span><button class="dep-qty-btn" data-action="dep-qty" data-did="${si}" data-delta="1" ${totalQty >= 10 ? 'disabled' : ''}>+</button></div></div>`;
-                }).join('')}</div>
-                <div class="dep-footer-bar"><div style="font-size:13px;font-weight:800;">Выбрано: <b>${totalQty}/10</b> • Итого: <span style="color:#4ade80;">${totalCoins} монет</span></div><button class="upgrade-cta" style="flex:0 0 auto;padding:11px 20px;" data-action="dep-step" data-step="nick" ${totalQty === 0 ? 'disabled' : ''}>Далее ›</button></div>`;
         }
 
         async function submitDepositRequest() {
-            if (state.isBusy) return;
-            const nick = $('dep-roblox-nick')?.value.trim() || '', err = $('dep-err-msg');
-            if (!ROBLOX_NICK_RE.test(nick)) {
-                if (err) err.textContent = 'Ник в Roblox: 3–20 символов (латиница, цифры, нижнее подчёркивание _).';
-                return;
-            }
-            const items = state.depositCatalog.filter(it => (state.depositCart[it.id] || 0) > 0).map(it => ({ id: it.id, qty: state.depositCart[it.id] }));
+            const nick = ($('roblox-nick-input')?.value || '').trim();
+            if (!ROBLOX_NICK_RE.test(nick)) return setStatusToast('Некорректный ник Roblox (3–20 символов: A-Za-z0-9_)', 'lose');
+            const items = state.depositCatalog.map(c => ({ id: c.id, qty: state.depositCart[c.id] || 0 })).filter(x => x.qty > 0);
             if (!items.length) return;
 
-            state.isBusy = true;
-            if ($('submit-dep-btn')) $('submit-dep-btn').disabled = true;
+            const btn = $('submit-deposit-btn');
+            if (btn) btn.disabled = true;
+
             try {
-                const data = await apiRequest('/api/deposits', { method: 'POST', body: { robloxNick: nick, items } });
-                state.depositCart = {};
+                const data = await apiRequest('/api/deposits', {
+                    method: 'POST',
+                    body: { robloxNick: nick, items }
+                });
                 state.activeDepositReq = data.deposit;
-                state.depositStep = 'active';
+                state.depositCart = {};
+                state.depositStep = 'waiting';
                 renderDepositModalBody();
                 pollActiveDeposit();
             } catch (e) {
-                if (err) err.textContent = e.message || 'Ошибка отправки заявки';
-            } finally {
-                state.isBusy = false;
-                if ($('submit-dep-btn')) $('submit-dep-btn').disabled = false;
+                if (btn) btn.disabled = false;
+                setStatusToast(e.message || 'Ошибка отправки заявки', 'lose');
             }
         }
 
-        function pollActiveDeposit() {
-            if (!state.activeDepositReq || state.activeDepositReq.status === 'completed') return;
-            setTimeout(async () => {
-                if (!state.activeDepositReq) return;
-                try {
-                    const { deposit } = await apiRequest(`/api/deposits/my?id=${encodeURIComponent(state.activeDepositReq.id)}`, { retries: 1 });
-                    if (deposit) {
-                        const prevSt = state.activeDepositReq.status, prevNick = state.activeDepositReq.operatorTargetNick;
-                        state.activeDepositReq = deposit;
-                        if (!prevNick && deposit.operatorTargetNick) { setStatusToast(`У вас есть 5 минут чтобы отправить трейд на аккаунт ${deposit.operatorTargetNick}`, 'win'); renderDepositModalBody(); }
-                        if (prevSt !== 'completed' && deposit.status === 'completed') {
-                            await refreshServerState();
-                            setStatusToast(`Пополнение успешно! +${Number(deposit.totalCoins) || 0} монет`, 'win');
-                            renderDepositModalBody();
-                            return;
-                        }
+        async function pollActiveDeposit() {
+            if (!state.activeDepositReq || !state.authorized) return;
+            try {
+                const d = await apiRequest(`/api/deposits/my?id=${encodeURIComponent(state.activeDepositReq.id)}`);
+                if (d.deposit) {
+                    state.activeDepositReq = d.deposit;
+                    if (d.deposit.status === 'completed') {
+                        await refreshServerState();
+                        closeModal();
+                        setStatusToast(`Пополнение на ${d.deposit.totalCoins} монет успешно завершено!`, 'win');
+                        return;
                     }
-                } catch {}
-                pollActiveDeposit();
-            }, 4000);
+                    if ($('hub-modal')?.classList.contains('open') && state.depositStep === 'waiting') renderDepositModalBody();
+                }
+            } catch {}
+            if (state.activeDepositReq && state.activeDepositReq.status !== 'completed') setTimeout(pollActiveDeposit, 5000);
         }
 
-        const closedWithdrawHtml = `<div class="dep-req-card" style="border-color:#ef2b44;text-align:center;padding:24px 18px;"><div style="font-size:16px;font-weight:900;color:#ff8fa0;margin-bottom:8px;">Выводы временно закрыты</div><div style="font-size:13px;color:#d6ede0;line-height:1.5;margin-bottom:18px;">Оператор временно приостановил приём заявок на вывод. Попробуйте повторить попытку позже.</div><button class="pedestal-btn" data-action="close-modal">Закрыть окно</button></div>`;
-
-        function openWithdrawModal(uid) {
-            if (!state.authorized) return;
-            if (!canUserWithdraw()) return openWithdrawRequirementModal();
-            $('modal-title').textContent = 'Вывод предмета в Roblox';
+        function openWithdrawRequirementModal() {
+            if (!state.authorized || !$('hub-modal')) return;
+            $('modal-title').textContent = 'Условие для вывода предметов';
             $('hub-modal').classList.add('open');
-            if (!state.withdrawalsEnabled) { $('modal-body').innerHTML = closedWithdrawHtml; return; }
-            const entry = state.inventory.find(i => i.uid === uid), b = entry ? getBrainrotById(entry.brainrotId) : null;
-            if (!entry || !b) return closeModal();
-            if (!isBrainrotWithdrawable(b) || (!entry.withdrawableEligible && !state.isAdmin)) {
-                $('modal-body').innerHTML = `<div class="dep-req-card" style="border-color:#ef2b44;text-align:center;padding:22px 16px;"><div style="font-size:15px;font-weight:900;color:#ff8fa0;margin-bottom:8px;">Недоступно для вывода</div><div style="font-size:13px;color:#d6ede0;line-height:1.5;margin-bottom:16px;">Вывод доступен только для Garama and Madundung, Burguro and Fryuro, Cerberus и Dragon Cannelloni, полученных после первого пополнения.</div><button class="pedestal-btn" data-action="close-modal">Понятно</button></div>`;
-                return;
-            }
-            renderWithdrawFormModal([entry]);
-        }
-
-        function openMultiWithdrawModal() {
-            if (!state.authorized) return;
-            if (!canUserWithdraw()) return openWithdrawRequirementModal();
-            $('modal-title').textContent = 'Вывод выбранных предметов';
-            $('hub-modal').classList.add('open');
-            if (!state.withdrawalsEnabled) { $('modal-body').innerHTML = closedWithdrawHtml; return; }
-            const entries = Array.from(state.selectedWithdrawUids).map(u => state.inventory.find(i => i.uid === u)).filter(e => e && (e.withdrawableEligible || state.isAdmin) && isBrainrotWithdrawable(getBrainrotById(e.brainrotId)));
-            entries.length ? renderWithdrawFormModal(entries) : closeModal();
-        }
-
-        function renderWithdrawFormModal(entries) {
-            const payload = entries.map(e => { const b = getBrainrotById(e.brainrotId); return { uid: e.uid, brainrotId: b.id, name: b.name, price: b.price }; });
-            const sum = payload.reduce((s, it) => s + it.price, 0);
+            const depSum = Math.round(Number(state.totalDeposited || 0));
             $('modal-body').innerHTML = `
-                <div class="dep-req-card" style="margin-bottom:14px;">
-                    <div style="font-size:13px;font-weight:900;color:#4ade80;margin-bottom:8px;">Предметов к выводу: ${payload.length} шт. • Сумма: ${sum} монет</div>
-                    <div style="display:flex;flex-direction:column;gap:6px;max-height:180px;overflow-y:auto;">
-                        ${payload.map(it => `<div style="display:flex;align-items:center;justify-content:space-between;font-size:12.5px;color:#f4faf6;padding:6px 8px;border-radius:10px;background:rgba(4,20,14,0.7);"><span><b>${esc(it.name)}</b></span><span style="font-family:'JetBrains Mono',monospace;color:#4ade80;">${Number(it.price) || 0} м.</span></div>`).join('')}
-                    </div>
+                <div class="dep-req-card" style="border-color:#ef2b44;background:rgba(165,20,40,0.24);">
+                    <div style="font-size:15px;font-weight:900;color:#fff;margin-bottom:8px;">Вывод заблокирован до пополнения</div>
+                    <div style="font-size:13px;color:#e4f5ec;line-height:1.5;margin-bottom:10px;">Чтобы открыть вывод брейнротов в Roblox, необходимо совершить пополнение минимум на <b>${state.minDepositForWithdraw} монет</b> (вывести можно предметы, полученные после этого пополнения).</div>
+                    <div style="font-size:12px;color:#ff9aa8;font-weight:800;">Текущий прогресс пополнений: ${depSum} / ${state.minDepositForWithdraw} монет</div>
                 </div>
-                <div style="font-size:12.5px;font-weight:700;color:#d6ede0;">Введите ваш никнейм в Roblox (3–20 символов: латиница, цифры, _):</div>
-                <input type="text" class="dep-input" id="withdraw-roblox-nick" placeholder="Например: PlayerRoblox" minlength="3" maxlength="20">
-                <div style="font-size:11.5px;color:#98bfa9;line-height:1.45;margin-bottom:12px;">Предметы останутся в инвентаре с пометкой очереди и будут списаны после подтверждения передачи оператором.</div>
-                <div id="withdraw-err-msg" style="color:#ff8fa0;font-size:12px;font-weight:800;margin-bottom:10px;"></div>
-                <div style="display:flex;gap:10px;">
-                    <button class="pedestal-btn" style="flex:1;" data-action="close-modal">Отмена</button>
-                    <button class="upgrade-cta" style="flex:2;padding:12px;" id="submit-withdraw-btn">Встать в очередь</button>
-                </div>`;
-            $('submit-withdraw-btn').onclick = () => submitWithdrawalRequest(payload.map(p => p.uid));
+                <button class="upgrade-cta" style="width:100%;" data-action="open-deposit">Перейти к пополнению</button>`;
         }
 
-        async function submitWithdrawalRequest(itemUids) {
-            if (state.isBusy) return;
+        function openWithdrawModal(uids) {
+            if (!state.authorized) return;
+            const list = (Array.isArray(uids) ? uids : [uids]).filter(Boolean);
+            if (!list.length) return;
             if (!canUserWithdraw()) return openWithdrawRequirementModal();
-            if (!state.withdrawalsEnabled) return closeModal();
-            const nick = $('withdraw-roblox-nick')?.value.trim() || '', err = $('withdraw-err-msg');
-            if (!ROBLOX_NICK_RE.test(nick)) {
-                if (err) err.textContent = 'Ник в Roblox: 3–20 символов (латиница, цифры, нижнее подчёркивание _).';
-                return;
+            if (!state.withdrawalsEnabled) return setStatusToast('Вывод предметов временно закрыт администратором.', 'lose');
+
+            const items = [];
+            for (const u of list) {
+                const e = state.inventory.find(i => i.uid === u), b = e ? getBrainrotById(e.brainrotId) : null;
+                if (!e || !b || !isBrainrotWithdrawable(b) || (!e.withdrawableEligible && !state.isAdmin)) {
+                    setStatusToast('Один из выбранных предметов недоступен для вывода.', 'lose');
+                    return;
+                }
+                items.push({ uid: e.uid, brainrot: b });
             }
 
-            state.isBusy = true;
-            if ($('submit-withdraw-btn')) $('submit-withdraw-btn').disabled = true;
-            try {
-                const data = await apiRequest('/api/withdrawals', { method: 'POST', body: { robloxNick: nick, itemUids } });
-                itemUids.forEach(uid => state.selectedWithdrawUids.delete(uid));
-                await refreshServerState();
-                const pos = data.request?.position || 1;
-                addLog(`Вывод: @${state.tgUsername} встал в очередь #${pos} (${data.request?.brainrotName || ''})`);
-                setStatusToast(`Заявка принята. Ваше место в очереди: #${pos}`, 'win');
-                closeModal();
-                renderInventory();
-                renderProfileView();
-                syncArenaUI();
-            } catch (e) {
-                if (err) err.textContent = e.message || 'Не удалось оформить заявку на вывод.';
-            } finally {
-                state.isBusy = false;
-                if ($('submit-withdraw-btn')) $('submit-withdraw-btn').disabled = false;
-            }
-        }
-
-        async function renderAdminModalBody() {
-            if (!state.isAdmin) return closeModal();
-            const body = $('modal-body'); if (!body) return;
-            const qCount = Math.max(state.adminWithdrawQueue?.length || 0, state.withdrawQueueLength || 0);
-            body.innerHTML = `
-                <div style="display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap;">
-                    <button class="mini-btn ${state.adminTab === 'general' ? 'sell-all' : ''}" data-action="admin-tab" data-tab="general">Управление и CMD</button>
-                    <button class="mini-btn ${state.adminTab === 'deposits' ? 'sell-all' : ''}" data-action="admin-tab" data-tab="deposits">Пополнения</button>
-                    <button class="mini-btn ${state.adminTab === 'withdrawals' ? 'sell-all' : ''}" data-action="admin-tab" data-tab="withdrawals">Выводы (${qCount})</button>
-                </div><div id="admin-tab-content"></div>`;
-            const c = $('admin-tab-content');
-            if (state.adminTab === 'deposits') { c.innerHTML = `<div style="color:#98bfa9;font-size:13px;">Загрузка заявок...</div>`; return; }
-            if (state.adminTab === 'withdrawals') return renderAdminWithdrawalsTab();
-            c.innerHTML = `
-                <div class="admin-grid">
-                    <div class="admin-box"><div style="font-size:13px;font-weight:900;margin-bottom:8px;">Выдать монеты себе</div><div style="display:flex;gap:6px;flex-wrap:wrap;">
-                        ${[500, 5000, 50000].map(v => `<button class="mini-btn" data-action="admin-coins" data-coins="${v}">+${v}</button>`).join('')}
-                        <button class="mini-btn" data-action="admin-dep-quota" data-coins="41">+41 (лимит вывода)</button>
-                    </div></div>
-                    <div class="admin-box"><div style="font-size:13px;font-weight:900;margin-bottom:8px;">Выдать топ-брейнрота</div><button class="mini-btn" data-action="admin-top-item">+ La Breakfast Combinasion</button></div>
+            const total = items.reduce((s, it) => s + it.brainrot.price, 0);
+            $('modal-title').textContent = items.length === 1 ? 'Вывод предмета в Roblox' : `Массовый вывод (${items.length} шт.)`;
+            $('hub-modal')?.classList.add('open');
+            $('modal-body').innerHTML = `
+                <div class="dep-req-card" style="margin-bottom:12px;">
+                    <div style="font-size:12px;font-weight:800;color:#98bfa9;margin-bottom:8px;">Выбранные предметы (общая ценность: <span style="color:#4ade80;">${total} монет</span>):</div>
+                    <div style="display:flex;flex-direction:column;gap:6px;max-height:180px;overflow-y:auto;">
+                        ${items.map(it => `<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 8px;border-radius:10px;background:rgba(4,20,14,0.75);"><div style="display:flex;align-items:center;gap:8px;"><img src="${esc(safeUrl(it.brainrot.img))}" style="width:32px;height:32px;object-fit:contain;"><span style="font-size:12.5px;font-weight:800;color:#f4faf6;">${esc(it.brainrot.name)}</span></div><span style="font-family:'JetBrains Mono',monospace;font-size:12px;font-weight:800;color:#4ade80;">${it.brainrot.price} м.</span></div>`).join('')}
+                    </div>
                 </div>
-                <div style="font-size:12px;font-weight:800;color:#98bfa9;">Лог действий (CMD):</div>
-                <div class="cmd-console">${state.consoleLogs.slice().reverse().map(l => `<div>${esc(l)}</div>`).join('')}</div>`;
+                <div style="font-size:12.5px;color:#e4f5ec;font-weight:700;">Введите ваш точный никнейм в <b>Roblox</b> (3–20 символов):</div>
+                <input type="text" class="dep-input" id="withdraw-roblox-nick" placeholder="Ваш никнейм в Roblox" maxlength="20">
+                <button class="upgrade-cta" style="width:100%;" id="submit-withdraw-btn" data-action="submit-withdraw" data-uids="${esc(items.map(i => i.uid).join(','))}">Встать в очередь на вывод (${items.length} шт.)</button>`;
         }
 
-        async function loadAdminDeposits() {
-            const c = $('admin-tab-content'); if (!c || !state.isAdmin) return;
-            try {
-                const { deposits } = await apiRequest('/api/admin/deposits');
-                if (!deposits?.length) { c.innerHTML = `<div style="color:#98bfa9;padding:12px;">Активных заявок на пополнение пока нет.</div>`; return; }
-                c.innerHTML = deposits.map(d => {
-                    const si = esc(d.id), sc = Number(d.totalCoins) || 0, items = Array.isArray(d.items) ? d.items : [];
-                    return `<div class="dep-req-card">
-                        <div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:6px;"><span style="font-weight:900;color:#4ade80;">Заявка #${si} (${esc(d.status)})</span><span style="font-family:'JetBrains Mono',monospace;font-weight:900;color:#ff8fa0;">${sc} м.</span></div>
-                        <div style="font-size:12px;color:#d6ede0;margin-bottom:4px;">Игрок: <b>@${esc(d.username)}</b> • Roblox: <b>${esc(d.robloxNick)}</b></div>
-                        <div style="font-size:12px;color:#98bfa9;margin-bottom:8px;">${items.map(i => `x${Number(i.qty) || 1} ${esc(i.name)}`).join(', ')}</div>
-                        ${d.status !== 'completed' ? `<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;"><input type="text" id="assign-nick-${si}" class="dep-input" style="margin:0;flex:1;min-width:160px;padding:8px 10px;" placeholder="Ник аккаунта для трейда" value="${esc(d.operatorTargetNick || '')}"><button class="mini-btn" data-action="admin-dep-assign" data-did="${si}">Назначить</button><button class="mini-btn sell-all" data-action="admin-dep-complete" data-did="${si}">Пополнение успешно</button></div>` : `<div style="font-size:12px;color:#4ade80;font-weight:800;">Завершено и зачислено</div>`}
-                    </div>`;
-                }).join('');
-            } catch (e) { c.innerHTML = `<div style="color:#ff8fa0;padding:12px;">${esc(e.message || 'Ошибка загрузки заявок')}</div>`; }
-        }
+        async function submitWithdrawRequest(uids) {
+            const nick = ($('withdraw-roblox-nick')?.value || '').trim();
+            if (!ROBLOX_NICK_RE.test(nick)) return setStatusToast('Некорректный ник Roblox (3–20 символов: A-Za-z0-9_)', 'lose');
+            const list = Array.isArray(uids) ? uids : String(uids || '').split(',').filter(Boolean);
+            if (!list.length) return;
 
-        async function adminAssignDeposit(depositId) {
-            const targetNick = $(`assign-nick-${depositId}`)?.value.trim();
-            if (!targetNick || !ROBLOX_NICK_RE.test(targetNick)) return setStatusToast('Укажите корректный ник (3–20 символов)', 'lose');
-            try {
-                await apiRequest('/api/admin/deposits/assign', { method: 'POST', body: { depositId, targetNick } });
-                loadAdminDeposits();
-            } catch (e) { setStatusToast(e.message || 'Ошибка назначения ника', 'lose'); }
-        }
+            const btn = $('submit-withdraw-btn');
+            if (btn) btn.disabled = true;
 
-        async function adminCompleteDeposit(depositId) {
             try {
-                await apiRequest('/api/admin/deposits/complete', { method: 'POST', body: { depositId } });
+                const data = await apiRequest('/api/withdrawals', {
+                    method: 'POST',
+                    body: { robloxNick: nick, itemUids: list }
+                });
+                state.selectedWithdrawUids.clear();
+                closeModal();
+                setStatusToast(`Заявка принята! Позиция в очереди: #${data.request.position}`, 'win');
                 await refreshServerState();
-                loadAdminDeposits();
-            } catch (e) { setStatusToast(e.message || 'Ошибка подтверждения', 'lose'); }
-        }
-
-        async function renderAdminWithdrawalsTab() {
-            const c = $('admin-tab-content'); if (!c || !state.isAdmin) return;
-            try {
-                const d = await apiRequest('/api/admin/withdrawals');
-                if (typeof d.withdrawalsEnabled === 'boolean') state.withdrawalsEnabled = d.withdrawalsEnabled;
-                state.adminWithdrawQueue = Array.isArray(d.queue) ? d.queue : [];
-                state.withdrawQueueLength = state.adminWithdrawQueue.length;
-                c.innerHTML = renderAdminWithdrawalsContent(state.adminWithdrawQueue);
             } catch (e) {
-                c.innerHTML = `<div style="color:#ff8fa0;padding:12px;">${esc(e.message || 'Ошибка загрузки очереди')}</div>`;
+                if (btn) btn.disabled = false;
+                setStatusToast(e.message || 'Ошибка создания заявки на вывод', 'lose');
             }
-        }
-
-        function renderAdminWithdrawalsContent(queue) {
-            const on = state.withdrawalsEnabled;
-            const header = `
-                <div class="dep-req-card" style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;border-color:${on ? '#22b573' : '#ef2b44'};">
-                    <div><div style="font-size:14px;font-weight:900;color:${on ? '#4ade80' : '#ff8fa0'};">Статус выводов: ${on ? 'ОТКРЫТЫ' : 'ЗАКРЫТЫ'}</div><div style="font-size:12px;color:#98bfa9;">В очереди: ${queue.length} шт.</div></div>
-                    <button class="upgrade-cta" style="flex:0 0 auto;padding:10px 18px;font-size:13px;background:${on ? 'linear-gradient(135deg,#c91c32 0%,#861020 100%)' : 'linear-gradient(135deg,#157a4c 0%,#0c4d30 100%)'};" data-action="admin-w-toggle" data-enabled="${on ? 'false' : 'true'}">${on ? 'Закрыть выводы' : 'Открыть выводы'}</button>
-                </div>`;
-            if (!queue.length) return header + `<div style="color:#98bfa9;padding:12px;text-align:center;">Очередь на вывод пуста.</div>`;
-            return header + queue.map((w, idx) => {
-                const pos = Number(w.position || idx + 1), si = esc(w.id), price = Number(w.brainrotPrice) || 0, exp = Number(w.tradeExpiresAt) || 0;
-                const items = Array.isArray(w.items) && w.items.length ? w.items : [{ name: w.brainrotName, price }];
-                const itemsHtml = items.map(it => `<span style="display:inline-block;padding:2px 8px;border-radius:8px;background:rgba(34,181,115,0.16);border:1px solid rgba(34,181,115,0.35);margin:2px 4px 2px 0;font-size:11.5px;">${esc(it.name)} (${Number(it.price) || 0} м.)</span>`).join('');
-                return `<div class="dep-req-card" style="border-color:${pos === 1 ? '#ef2b44' : 'rgba(34,181,115,0.35)'};">
-                    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px;">
-                        <span style="font-weight:900;color:${pos === 1 ? '#ff8fa0' : '#4ade80'};">ОЧЕРЕДЬ #${pos} • Заявка #${si} (${items.length} шт.)</span>
-                        <span style="font-family:'JetBrains Mono',monospace;font-weight:900;color:#4ade80;">${price} м.</span>
-                    </div>
-                    <div style="font-size:12.5px;color:#f4faf6;margin-bottom:4px;">Игрок: <b>@${esc(w.username)}</b> • Roblox ник: <b style="color:#4ade80;">${esc(w.robloxNick)}</b></div>
-                    <div style="margin-bottom:8px;">${itemsHtml}</div>
-                    ${w.operatorTargetNick ? `<div style="display:flex;justify-content:space-between;align-items:center;padding:8px 10px;border-radius:10px;background:rgba(201,28,50,0.22);border:1px solid rgba(239,43,68,0.45);margin-bottom:8px;font-size:12px;"><span>Назначен ник: <b style="color:#fff;">${esc(w.operatorTargetNick)}</b></span><span class="admin-w-timer" data-expires="${exp}" style="font-family:'JetBrains Mono',monospace;font-weight:900;color:#ff8fa0;">${esc(formatExpiryTime(exp))}</span></div>` : ''}
-                    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:6px;">
-                        <input type="text" id="w-assign-nick-${si}" class="dep-input" style="margin:0;flex:1;min-width:150px;padding:8px 10px;" placeholder="Ник аккаунта для трейда" value="${esc(w.operatorTargetNick || '')}">
-                        <button class="mini-btn" data-action="admin-w-assign" data-wid="${si}">Назначить ник</button>
-                        <button class="mini-btn" style="background:linear-gradient(135deg,#157a4c 0%,#0c4d30 100%);border-color:#22b573;" data-action="admin-w-complete" data-wid="${si}">ГОТОВО</button>
-                        <button class="mini-btn sell-all" data-action="admin-w-cancel" data-wid="${si}">Отменить</button>
-                    </div>
-                </div>`;
-            }).join('');
-        }
-
-        async function adminToggleWithdrawals(enabled) {
-            try {
-                const data = await apiRequest('/api/admin/withdrawals/toggle', { method: 'POST', body: { enabled } });
-                state.withdrawalsEnabled = Boolean(data.withdrawalsEnabled);
-                addLog(`Админ ${state.withdrawalsEnabled ? 'ОТКРЫЛ' : 'ЗАКРЫЛ'} выводы`);
-                renderAdminWithdrawalsTab();
-            } catch (e) { setStatusToast(e.message || 'Ошибка смены статуса выводов', 'lose'); }
-        }
-
-        async function adminAssignWithdrawalNick(withdrawId) {
-            const targetNick = $(`w-assign-nick-${withdrawId}`)?.value.trim();
-            if (!targetNick || !ROBLOX_NICK_RE.test(targetNick)) return setStatusToast('Укажите корректный ник (3–20 символов)', 'lose');
-            try {
-                await apiRequest('/api/admin/withdrawals/assign', { method: 'POST', body: { withdrawId, targetNick } });
-                addLog(`Назначен ник ${targetNick} на вывод #${withdrawId}`);
-                setStatusToast(`Ник ${targetNick} отправлен игроку`, 'win');
-                renderAdminWithdrawalsTab();
-            } catch (e) { setStatusToast(e.message || 'Ошибка назначения ника', 'lose'); }
-        }
-
-        async function adminCompleteWithdrawal(withdrawId) {
-            try {
-                await apiRequest('/api/admin/withdrawals/complete', { method: 'POST', body: { withdrawId } });
-                addLog(`Вывод #${withdrawId} завершён (ГОТОВО)`);
-                setStatusToast(`Вывод #${withdrawId} завершён`, 'win');
-                await refreshServerState();
-                renderAdminWithdrawalsTab();
-            } catch (e) { setStatusToast(e.message || 'Ошибка завершения вывода', 'lose'); }
-        }
-
-        async function adminCancelWithdrawal(withdrawId) {
-            try {
-                await apiRequest('/api/admin/withdrawals/cancel', { method: 'POST', body: { withdrawId } });
-                addLog(`Вывод #${withdrawId} отменён`);
-                setStatusToast(`Вывод #${withdrawId} отменён`, 'lose');
-                await refreshServerState();
-                renderAdminWithdrawalsTab();
-            } catch (e) { setStatusToast(e.message || 'Ошибка отмены вывода', 'lose'); }
-        }
-
-        async function adminGrantCoins(coins, countAsDeposit) {
-            try {
-                const srv = await apiRequest('/api/admin/grant-coins', { method: 'POST', body: { coins, countAsDeposit } });
-                applyServerState(srv);
-                renderBalance(true);
-                renderProfileView();
-                addLog(`Админ начислил +${coins} м.`);
-            } catch (e) { setStatusToast(e.message || 'Ошибка начисления', 'lose'); }
-        }
-
-        async function adminGrantTopItem() {
-            try {
-                const srv = await apiRequest('/api/admin/grant-item', { method: 'POST', body: { brainrotId: 'la_breakfast' } });
-                applyServerState(srv);
-                renderInventory();
-                renderProfileView();
-                addLog('Админ выдал La Breakfast Combinasion');
-            } catch (e) { setStatusToast(e.message || 'Ошибка выдачи предмета', 'lose'); }
         }
 
         function startWithdrawalTicker() {
             setInterval(() => {
-                document.querySelectorAll('.admin-w-timer,.player-w-timer').forEach(el => {
+                document.querySelectorAll('.player-w-timer, .admin-w-timer').forEach(el => {
                     const exp = Number(el.dataset.expires || 0);
                     if (exp) el.textContent = formatExpiryTime(exp);
                 });
             }, 1000);
             setInterval(async () => {
-                if (!state.authorized || state.isSpinning || state.isCaseOpening || state.isBusy) return;
+                if (!state.authorized) return;
                 try {
-                    const d = await apiRequest('/api/withdrawals/status', { retries: 0 });
-                    const prevOpen = state.withdrawalsEnabled;
-                    applyServerState(d);
-                    if (prevOpen && !state.withdrawalsEnabled) setStatusToast('Выводы закрыты администратором', 'lose');
-                    if ($('section-profile')?.classList.contains('active')) renderProfileView();
+                    const data = await apiRequest('/api/withdrawals/status');
+                    applyServerState(data);
                     renderInventory();
+                    renderProfileView();
                 } catch {}
             }, 7000);
         }
 
-        // Единое безопасное делегирование кликов без глобальных функций и inline-обработчиков
-        document.addEventListener('click', (e) => {
-            const navBtn = e.target.closest('[data-nav]');
-            if (navBtn) {
-                switchMainSection(navBtn.dataset.nav);
-                return;
-            }
+        // =========================================================================
+        // АДМИН-ПАНЕЛЬ (ВКЛЮЧЕНИЕ ПОПОЛНЕНИЙ + ОНЛАЙН + ВЫДАЧА + ЗАЯВКИ)
+        // =========================================================================
+        function renderAdminModalBody() {
+            const body = $('modal-body'); if (!body || !state.isAdmin) return;
+            const opts = state.brainrots.map(b => `<option value="${esc(b.id)}">${esc(b.name)} (${b.price} м.)</option>`).join('');
+            const tabs = `
+                <div style="display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap;">
+                    <button class="case-seg-btn ${state.adminTab === 'general' ? 'active' : ''}" data-action="admin-tab" data-tab="general">Выдача и консоль</button>
+                    <button class="case-seg-btn ${state.adminTab === 'controls' ? 'active' : ''}" data-action="admin-tab" data-tab="controls">Пополнения и онлайн</button>
+                    <button class="case-seg-btn ${state.adminTab === 'deposits' ? 'active' : ''}" data-action="admin-tab" data-tab="deposits">Заявки поп.</button>
+                    <button class="case-seg-btn ${state.adminTab === 'withdrawals' ? 'active' : ''}" data-action="admin-tab" data-tab="withdrawals">Выводы (${state.withdrawQueueLength})</button>
+                </div>`;
 
-            const pillBtn = e.target.closest('.p-opt');
-            if (pillBtn) {
-                if (state.isSpinning) return;
-                document.querySelectorAll('.p-opt').forEach(x => x.classList.remove('active'));
-                pillBtn.classList.add('active');
-                if (pillBtn.dataset.mode === 'mult') selectTargetByMultiplier(Number(pillBtn.dataset.val));
-                else handleSliderInput(Number(pillBtn.dataset.val));
-                return;
-            }
-
-            const el = e.target.closest('[data-action]');
-            if (!el) return;
-            const act = el.dataset.action;
-
-            if (act === 'sell-inv') { e.stopPropagation(); sellInventoryItem(el.dataset.uid); }
-            else if (act === 'select-inv') { selectInventoryItem(el.dataset.uid); }
-            else if (act === 'open-deposit') { openDepositModal(); }
-            else if (act === 'clear-withdraw') { state.selectedWithdrawUids.clear(); renderProfileView(); }
-            else if (act === 'open-multi-withdraw') { openMultiWithdrawModal(); }
-            else if (act === 'toggle-withdraw') { toggleWithdrawSelection(el.dataset.uid); }
-            else if (act === 'open-single-withdraw') { openWithdrawModal(el.dataset.uid); }
-            else if (act === 'open-case') { openCaseScene(el.dataset.cid); }
-            else if (act === 'close-case') { closeCaseScene(); }
-            else if (act === 'case-speed') {
-                if (!state.isCaseOpening) { state.caseSpinSpeed = el.dataset.speed; renderCaseOpenerContent(); }
-            }
-            else if (act === 'case-mult') {
-                if (!state.isCaseOpening) { state.caseOpenMult = Number(el.dataset.mult) || 1; renderCaseOpenerContent(); }
-            }
-            else if (act === 'spin-case') { spinActiveCase(); }
-            else if (act === 'close-modal') { closeModal(); }
-            else if (act === 'pick-target') {
-                if (!state.isSpinning) { state.targetBrainrotId = el.dataset.tid; syncArenaUI(); closeModal(); }
-            }
-            else if (act === 'dep-reset') { state.activeDepositReq = null; state.depositStep = 'catalog'; renderDepositModalBody(); }
-            else if (act === 'dep-step') { state.depositStep = el.dataset.step; renderDepositModalBody(); }
-            else if (act === 'dep-qty') { changeDepositQty(el.dataset.did, Number(el.dataset.delta)); }
-            else if (act === 'submit-deposit') { submitDepositRequest(); }
-            else if (act === 'admin-tab') {
-                state.adminTab = el.dataset.tab;
-                renderAdminModalBody();
-                if (state.adminTab === 'deposits') loadAdminDeposits();
-            }
-            else if (act === 'admin-coins') { adminGrantCoins(Number(el.dataset.coins), false); }
-            else if (act === 'admin-dep-quota') { adminGrantCoins(Number(el.dataset.coins), true); }
-            else if (act === 'admin-top-item') { adminGrantTopItem(); }
-            else if (act === 'admin-dep-assign') { adminAssignDeposit(el.dataset.did); }
-            else if (act === 'admin-dep-complete') { adminCompleteDeposit(el.dataset.did); }
-            else if (act === 'admin-w-toggle') { adminToggleWithdrawals(el.dataset.enabled === 'true'); }
-            else if (act === 'admin-w-assign') { adminAssignWithdrawalNick(el.dataset.wid); }
-            else if (act === 'admin-w-complete') { adminCompleteWithdrawal(el.dataset.wid); }
-            else if (act === 'admin-w-cancel') { adminCancelWithdrawal(el.dataset.wid); }
-        });
-
-        function buildFestiveLights() {
-            const gBar = $('xmas-garland-bar'), fBar = $('topbar-fairy-lights'), colors = ['#ef2b44', '#22b573'];
-            if (gBar) {
-                const cnt = Math.max(14, Math.floor(innerWidth / 64));
-                gBar.insertAdjacentHTML('beforeend', Array.from({ length: cnt }, (_, i) => `<span class="garland-bulb" style="--bulb-color:${colors[i % 2]};--twinkle-dur:${(1.5 + (i % 4) * 0.35).toFixed(2)}s;--twinkle-delay:${((i % 5) * 0.25).toFixed(2)}s;"></span>`).join(''));
-            }
-            if (fBar) {
-                fBar.innerHTML = Array.from({ length: 24 }, (_, i) => `<span class="mini-fairy-dot" style="--dot-c:${colors[(i + 1) % 2]};--dot-d:${((i % 6) * 0.22).toFixed(2)}s;"></span>`).join('');
+            if (state.adminTab === 'controls') {
+                const ov = state.adminOverview || {};
+                const depOn = Boolean(state.depositsEnabled);
+                body.innerHTML = `${tabs}
+                    <div class="stat-kpi-grid">
+                        <div class="stat-kpi-card">
+                            <div style="font-size:11px;font-weight:800;color:#98bfa9;margin-bottom:4px;">ОНЛАЙН СЕЙЧАС (2 мин)</div>
+                            <div style="font-family:'JetBrains Mono',monospace;font-size:24px;font-weight:900;color:#4ade80;">${Number(ov.onlineNow) || 0}</div>
+                        </div>
+                        <div class="stat-kpi-card">
+                            <div style="font-size:11px;font-weight:800;color:#98bfa9;margin-bottom:4px;">АКТИВНЫ ЗА 24 ЧАСА</div>
+                            <div style="font-family:'JetBrains Mono',monospace;font-size:24px;font-weight:900;color:#f4faf6;">${Number(ov.active24h) || 0}</div>
+                        </div>
+                        <div class="stat-kpi-card">
+                            <div style="font-size:11px;font-weight:800;color:#98bfa9;margin-bottom:4px;">ВСЕГО ИГРОКОВ В БОТЕ</div>
+                            <div style="font-family:'JetBrains Mono',monospace;font-size:24px;font-weight:900;color:#ff9aa8;">${Math.max(Number(ov.totalBotUsers) || 0, Number(ov.totalWebappUsers) || 0)}</div>
+                        </div>
+                    </div>
+                    <div class="admin-box" style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:12px;">
+                        <div>
+                            <div style="font-size:14px;font-weight:900;color:#f4faf6;">Приём заявок на пополнение</div>
+                            <div style="font-size:12px;color:#98bfa9;">Текущий статус: <b style="color:${depOn ? '#4ade80' : '#ef2b44'};">${depOn ? 'ВКЛЮЧЕНО' : 'ВЫКЛЮЧЕНО'}</b></div>
+                        </div>
+                        <button class="upgrade-cta" style="flex:0 0 auto;padding:11px 18px;font-size:12px;" data-action="admin-toggle-deposits">
+                            ${depOn ? 'Выключить пополнения' : 'Включить пополнения'}
+                        </button>
+                    </div>
+                    <button class="toggle-chip" style="width:100%;" data-action="admin-refresh-overview">Обновить статистику онлайна</button>`;
+                loadAdminOverview();
+            } else if (state.adminTab === 'general') {
+                body.innerHTML = `${tabs}
+                    <div class="admin-grid">
+                        <div class="admin-box">
+                            <div style="font-size:13px;font-weight:900;margin-bottom:8px;color:#4ade80;">Выдача монет</div>
+                            <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                                <button class="mini-btn" data-action="admin-coins" data-amt="100">+100</button>
+                                <button class="mini-btn" data-action="admin-coins" data-amt="500">+500</button>
+                                <button class="mini-btn" data-action="admin-coins" data-amt="2500">+2500</button>
+                            </div>
+                        </div>
+                        <div class="admin-box">
+                            <div style="font-size:13px;font-weight:900;margin-bottom:8px;color:#ff8fa0;">Выдача брейнрота</div>
+                            <div style="display:flex;gap:6px;">
+                                <select id="admin-b-select" style="flex:1;padding:6px;border-radius:8px;background:#04140e;color:#f4faf6;border:1px solid #22b573;">${opts}</select>
+                                <button class="mini-btn" data-action="admin-give-item">Выдать</button>
+                            </div>
+                        </div>
+                    </div>
+                    <div style="font-size:12px;font-weight:900;color:#98bfa9;">Системный журнал</div>
+                    <div class="cmd-console" id="cmd-console">${state.consoleLogs.slice(-30).map(l => `<div>${esc(l)}</div>`).join('')}</div>`;
+            } else if (state.adminTab === 'deposits') {
+                body.innerHTML = `${tabs}<div id="admin-deposits-list" style="color:#98bfa9;font-size:13px;">Загрузка заявок...</div>`;
+                loadAdminDepositsList();
+            } else {
+                body.innerHTML = `${tabs}<div id="admin-withdrawals-list" style="color:#98bfa9;font-size:13px;">Загрузка очереди выводов...</div>`;
+                loadAdminWithdrawalsList();
             }
         }
 
-        function initApp() {
-            buildFestiveLights();
-            buildReactorTicks();
-            if ($('aero-canvas')) new AeroParticleField($('aero-canvas'));
+        async function loadAdminOverview() {
+            try {
+                const data = await apiRequest('/api/admin/overview');
+                state.depositsEnabled = Boolean(data.depositsEnabled);
+                state.withdrawalsEnabled = Boolean(data.withdrawalsEnabled);
+                state.adminOverview = {
+                    onlineNow: Number(data.onlineNow) || 0,
+                    active24h: Number(data.active24h) || 0,
+                    totalWebappUsers: Number(data.totalWebappUsers) || 0,
+                    totalBotUsers: Number(data.totalBotUsers) || 0
+                };
+            } catch (e) {
+                setStatusToast(e.message || 'Ошибка загрузки статистики', 'lose');
+            }
+        }
 
+        async function toggleDepositsAdmin() {
+            try {
+                const data = await apiRequest('/api/admin/deposits/toggle', {
+                    method: 'POST',
+                    body: { enabled: !state.depositsEnabled }
+                });
+                state.depositsEnabled = Boolean(data.depositsEnabled);
+                setStatusToast(state.depositsEnabled ? 'Пополнения включены' : 'Пополнения выключены', state.depositsEnabled ? 'win' : 'lose');
+                renderAdminModalBody();
+            } catch (e) {
+                setStatusToast(e.message || 'Ошибка переключения пополнений', 'lose');
+            }
+        }
+
+        async function adminAddCoins(amt) {
+            if (!state.isAdmin) return;
+            try {
+                const data = await apiRequest('/api/admin/grant-coins', { method: 'POST', body: { coins: amt, countAsDeposit: false } });
+                applyServerState(data);
+                addLog(`Админ начислил себе +${amt} монет`);
+                renderBalance(true);
+                renderAdminModalBody();
+            } catch (e) {
+                setStatusToast(e.message || 'Ошибка начисления монет', 'lose');
+            }
+        }
+
+        async function adminGrantSelected() {
+            if (!state.isAdmin) return;
+            const id = $('admin-b-select')?.value;
+            if (!id) return;
+            try {
+                const data = await apiRequest('/api/admin/grant-item', { method: 'POST', body: { brainrotId: id } });
+                applyServerState(data);
+                const b = getBrainrotById(id);
+                addLog(`Админ выдал себе: ${b ? b.name : id}`);
+                renderInventory();
+                renderProfileView();
+                renderAdminModalBody();
+            } catch (e) {
+                setStatusToast(e.message || 'Ошибка выдачи предмета', 'lose');
+            }
+        }
+
+        async function loadAdminDepositsList() {
+            const container = $('admin-deposits-list');
+            if (!container) return;
+            try {
+                const data = await apiRequest('/api/admin/deposits');
+                const list = data.deposits || [];
+                container.innerHTML = list.length ? list.map(d => {
+                    const sid = esc(d.id);
+                    const itemsText = (d.items || []).map(i => `x${Number(i.qty) || 0} ${esc(i.name)}`).join(', ');
+                    return `<div class="dep-req-card">
+                        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;gap:8px;flex-wrap:wrap;">
+                            <span style="font-weight:900;color:#4ade80;">#${sid} • @${esc(d.username)} (Roblox: ${esc(d.robloxNick)})</span>
+                            <span style="font-family:'JetBrains Mono',monospace;font-size:12px;font-weight:800;color:#ff9aa8;">${Number(d.totalCoins) || 0} м. • ${esc(d.status)}</span>
+                        </div>
+                        <div style="font-size:12px;color:#e4f5ec;margin-bottom:8px;">Предметы: ${itemsText}</div>
+                        ${d.status !== 'completed' ? `
+                            <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                                <input type="text" id="target-nick-${sid}" placeholder="Ник аккаунта для трейда" value="${esc(d.operatorTargetNick)}" maxlength="20" style="flex:1;min-width:160px;padding:8px 10px;border-radius:10px;border:1px solid #22b573;background:#04140e;color:#fff;font-size:12px;">
+                                <button class="mini-btn" data-action="admin-dep-assign" data-id="${sid}">Назначить ник (5 мин)</button>
+                                <button class="mini-btn sell-all" data-action="admin-dep-complete" data-id="${sid}">Зачислить ${Number(d.totalCoins) || 0} м.</button>
+                            </div>`
+                        : `<div style="font-size:12px;font-weight:800;color:#4ade80;">Выполнено</div>`}
+                    </div>`;
+                }).join('') : '<div style="text-align:center;padding:20px;">Заявок на пополнение пока нет</div>';
+            } catch (e) {
+                container.textContent = e.message || 'Ошибка загрузки заявок';
+            }
+        }
+
+        async function assignDepositNick(id) {
+            const nick = ($(`target-nick-${id}`)?.value || '').trim();
+            if (!ROBLOX_NICK_RE.test(nick)) return setStatusToast('Укажите корректный ник Roblox (3–20 символов)', 'lose');
+            try {
+                await apiRequest('/api/admin/deposits/assign', { method: 'POST', body: { depositId: id, targetNick: nick } });
+                setStatusToast(`Ник ${nick} отправлен игроку в Telegram`, 'win');
+                loadAdminDepositsList();
+            } catch (e) {
+                setStatusToast(e.message || 'Ошибка назначения ника', 'lose');
+            }
+        }
+
+        async function completeDepositAdmin(id) {
+            try {
+                await apiRequest('/api/admin/deposits/complete', { method: 'POST', body: { depositId: id } });
+                setStatusToast('Монеты успешно зачислены игроку', 'win');
+                loadAdminDepositsList();
+                await refreshServerState();
+            } catch (e) {
+                setStatusToast(e.message || 'Ошибка зачисления монет', 'lose');
+            }
+        }
+
+        async function loadAdminWithdrawalsList() {
+            const container = $('admin-withdrawals-list');
+            if (!container) return;
+            try {
+                const data = await apiRequest('/api/admin/withdrawals');
+                state.withdrawalsEnabled = Boolean(data.withdrawalsEnabled);
+                const queue = data.queue || [];
+                const toggleBar = `
+                    <div class="admin-box" style="display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px;flex-wrap:wrap;">
+                        <div>
+                            <div style="font-size:14px;font-weight:900;color:#f4faf6;">Приём заявок на вывод</div>
+                            <div style="font-size:12px;color:#98bfa9;">Статус: <b style="color:${state.withdrawalsEnabled ? '#4ade80' : '#ef2b44'};">${state.withdrawalsEnabled ? 'ОТКРЫТ' : 'ЗАКРЫТ'}</b> • В очереди: <b>${queue.length}</b></div>
+                        </div>
+                        <button class="upgrade-cta" style="flex:0 0 auto;padding:10px 18px;font-size:12px;" data-action="admin-w-toggle">${state.withdrawalsEnabled ? 'Закрыть выводы' : 'Открыть выводы'}</button>
+                    </div>`;
+                const listHtml = queue.length ? queue.map(w => {
+                    const swid = esc(w.id);
+                    const itemsListHtml = Array.isArray(w.items) && w.items.length
+                        ? w.items.map(s => `${esc(s.name)} (${Number(s.price) || 0} м.)`).join(', ')
+                        : `${esc(w.brainrotName)} (${Number(w.brainrotPrice) || 0} м.)`;
+                    return `<div class="dep-req-card" style="border-color:${w.position === 1 ? '#ef2b44' : 'rgba(34,181,115,0.35)'};">
+                        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px;flex-wrap:wrap;">
+                            <span style="font-weight:900;color:#4ade80;">#${Number(w.position) || 0} в очереди • @${esc(w.username)} (Roblox: ${esc(w.robloxNick)})</span>
+                            ${w.tradeExpiresAt ? `<span class="admin-w-timer" data-expires="${Number(w.tradeExpiresAt)}" style="font-family:'JetBrains Mono',monospace;font-size:12px;font-weight:900;color:#ff9aa8;">${esc(formatExpiryTime(w.tradeExpiresAt))}</span>` : ''}
+                        </div>
+                        <div style="font-size:12.5px;color:#f4faf6;margin-bottom:8px;">Предметы (${w.items ? w.items.length : 1} шт.): <b>${itemsListHtml}</b> • Итого: <b style="color:#4ade80;">${Number(w.brainrotPrice) || 0} м.</b></div>
+                        <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                            <input type="text" id="w-target-nick-${swid}" placeholder="Ник на вывод в Roblox" value="${esc(w.operatorTargetNick)}" maxlength="20" style="flex:1;min-width:150px;padding:8px 10px;border-radius:10px;border:1px solid #22b573;background:#04140e;color:#fff;font-size:12px;">
+                            <button class="mini-btn" data-action="admin-w-assign" data-id="${swid}">Назначить ник (5 мин)</button>
+                            <button class="mini-btn sell-all" data-action="admin-w-complete" data-id="${swid}">Готово (списать)</button>
+                            <button class="mini-btn" data-action="admin-w-cancel" data-id="${swid}">Отменить</button>
+                        </div>
+                    </div>`;
+                }).join('') : '<div style="text-align:center;padding:20px;color:#98bfa9;">Очередь на вывод пуста</div>';
+                container.innerHTML = toggleBar + listHtml;
+            } catch (e) {
+                container.textContent = e.message || 'Ошибка загрузки очереди';
+            }
+        }
+
+        async function toggleWithdrawalsAdmin() {
+            try {
+                const data = await apiRequest('/api/admin/withdrawals/toggle', {
+                    method: 'POST',
+                    body: { enabled: !state.withdrawalsEnabled }
+                });
+                state.withdrawalsEnabled = Boolean(data.withdrawalsEnabled);
+                setStatusToast(state.withdrawalsEnabled ? 'Вывод предметов открыт' : 'Вывод предметов закрыт', state.withdrawalsEnabled ? 'win' : 'lose');
+                loadAdminWithdrawalsList();
+            } catch (e) {
+                setStatusToast(e.message || 'Ошибка переключения', 'lose');
+            }
+        }
+
+        async function assignWithdrawNick(id) {
+            const nick = ($(`w-target-nick-${id}`)?.value || '').trim();
+            if (!ROBLOX_NICK_RE.test(nick)) return setStatusToast('Укажите корректный ник Roblox (3–20 символов)', 'lose');
+            try {
+                await apiRequest('/api/admin/withdrawals/assign', { method: 'POST', body: { withdrawId: id, targetNick: nick } });
+                setStatusToast(`Ник на вывод ${nick} отправлен игроку`, 'win');
+                loadAdminWithdrawalsList();
+            } catch (e) {
+                setStatusToast(e.message || 'Ошибка назначения ника', 'lose');
+            }
+        }
+
+        async function completeWithdrawAdmin(id) {
+            try {
+                await apiRequest('/api/admin/withdrawals/complete', { method: 'POST', body: { withdrawId: id } });
+                setStatusToast('Вывод подтверждён, предметы списаны', 'win');
+                loadAdminWithdrawalsList();
+                await refreshServerState();
+            } catch (e) {
+                setStatusToast(e.message || 'Ошибка завершения вывода', 'lose');
+            }
+        }
+
+        async function cancelWithdrawAdmin(id) {
+            try {
+                await apiRequest('/api/admin/withdrawals/cancel', { method: 'POST', body: { withdrawId: id } });
+                setStatusToast('Заявка на вывод отменена', 'lose');
+                loadAdminWithdrawalsList();
+                await refreshServerState();
+            } catch (e) {
+                setStatusToast(e.message || 'Ошибка отмены', 'lose');
+            }
+        }
+
+        function initGarlands() {
+            const topBar = $('xmas-garland-bar'), navFairy = $('topbar-fairy-lights');
+            const palette = ['#ef2b44', '#16a34a', '#c91c32', '#22c55e'];
+            if (topBar) {
+                const count = Math.max(12, Math.floor(innerWidth / 44));
+                topBar.innerHTML = '<div class="xmas-garland-wire"></div>' + Array.from({ length: count }, (_, i) =>
+                    `<span class="garland-bulb" style="--bulb-color:${palette[i % palette.length]};--twinkle-dur:${(1.5 + (i % 4) * 0.3).toFixed(2)}s;--twinkle-delay:${(i * 0.14).toFixed(2)}s;"></span>`
+                ).join('');
+            }
+            if (navFairy) {
+                const count = Math.max(16, Math.floor(Math.min(innerWidth, 1400) / 36));
+                navFairy.innerHTML = Array.from({ length: count }, (_, i) =>
+                    `<span class="mini-fairy-dot" style="--dot-c:${palette[(i + 1) % palette.length]};--dot-d:${(i * 0.12).toFixed(2)}s;"></span>`
+                ).join('');
+            }
+        }
+
+        function bindStaticEvents() {
             $('guard-reload-btn')?.addEventListener('click', () => location.reload());
+            document.querySelectorAll('[data-nav]').forEach(btn => btn.addEventListener('click', () => switchMainSection(btn.dataset.nav)));
+            $('open-advent-btn')?.addEventListener('click', openAdventModal);
             $('open-deposit-btn')?.addEventListener('click', openDepositModal);
             $('admin-open-btn')?.addEventListener('click', () => openModal('admin'));
             $('select-all-withdraw-btn')?.addEventListener('click', toggleSelectAllWithdrawable);
@@ -2094,18 +2332,67 @@
             $('sell-selected-btn')?.addEventListener('click', () => { if (state.selectedUid) sellInventoryItem(state.selectedUid); });
             $('prev-target-btn')?.addEventListener('click', () => stepTargetBrainrot(-1));
             $('next-target-btn')?.addEventListener('click', () => stepTargetBrainrot(1));
-            $('target-orbit-stage')?.addEventListener('click', () => { if (!state.isSpinning && state.selectedUid) openModal('target'); });
+            $('target-orbit-stage')?.addEventListener('click', () => { if (!$('choose-target-btn')?.disabled) openModal('target'); });
             $('choose-target-btn')?.addEventListener('click', () => openModal('target'));
             $('chance-slider')?.addEventListener('input', e => handleSliderInput(e.target.value));
-            $('turbo-btn')?.addEventListener('click', function () { state.turboMode = !state.turboMode; this.classList.toggle('active', state.turboMode); });
+            $('turbo-btn')?.addEventListener('click', () => { state.turboMode = !state.turboMode; $('turbo-btn')?.classList.toggle('active', state.turboMode); });
             $('upgrade-btn')?.addEventListener('click', launchUpgrade);
             $('close-modal-btn')?.addEventListener('click', closeModal);
             $('hub-modal')?.addEventListener('click', e => { if (e.target === $('hub-modal')) closeModal(); });
 
-            initTelegramAndState();
+            document.querySelectorAll('.p-opt').forEach(btn => btn.addEventListener('click', () => {
+                if (state.isSpinning) return;
+                document.querySelectorAll('.p-opt').forEach(p => p.classList.remove('active'));
+                btn.classList.add('active');
+                btn.dataset.mode === 'mult' ? selectTargetByMultiplier(Number(btn.dataset.val)) : handleSliderInput(Number(btn.dataset.val));
+            }));
+
+            document.addEventListener('click', e => {
+                const target = e.target.closest('[data-action]');
+                if (!target) return;
+                const act = target.dataset.action;
+
+                if (act === 'claim-advent') return claimAdventDay(Number(target.dataset.day));
+                if (act === 'sell-inv') { e.stopPropagation(); return sellInventoryItem(target.dataset.uid); }
+                if (act === 'select-inv') return selectInventoryItem(target.dataset.uid);
+                if (act === 'open-deposit') return openDepositModal();
+                if (act === 'clear-withdraw') { state.selectedWithdrawUids.clear(); return renderProfileView(); }
+                if (act === 'open-multi-withdraw') return openWithdrawModal(Array.from(state.selectedWithdrawUids));
+                if (act === 'toggle-withdraw') return toggleWithdrawSelection(target.dataset.uid);
+                if (act === 'open-single-withdraw') return openWithdrawModal([target.dataset.uid]);
+                if (act === 'open-case') return openCaseScene(target.dataset.cid);
+                if (act === 'close-case') return closeCaseScene();
+                if (act === 'case-speed') { if (!state.isCaseOpening) { state.caseSpinSpeed = target.dataset.speed; renderCaseOpenerContent(); } return; }
+                if (act === 'case-mult') { if (!state.isCaseOpening) { state.caseOpenMult = Number(target.dataset.mult); renderCaseOpenerContent(); } return; }
+                if (act === 'spin-case') return spinActiveCase();
+                if (act === 'pick-target') { state.targetBrainrotId = target.dataset.tid; closeModal(); syncArenaUI(); return; }
+                if (act === 'dep-qty') return updateDepositQty(target.dataset.id, Number(target.dataset.delta));
+                if (act === 'dep-to-nick') { state.depositStep = 'nick'; return renderDepositModalBody(); }
+                if (act === 'dep-back-cat') { state.depositStep = 'catalog'; return renderDepositModalBody(); }
+                if (act === 'dep-submit') return submitDepositRequest();
+                if (act === 'dep-poll') return pollActiveDeposit();
+                if (act === 'submit-withdraw') return submitWithdrawRequest(target.dataset.uids);
+                if (act === 'admin-tab') { state.adminTab = target.dataset.tab; return renderAdminModalBody(); }
+                if (act === 'admin-toggle-deposits') return toggleDepositsAdmin();
+                if (act === 'admin-refresh-overview') { loadAdminOverview().then(renderAdminModalBody); return; }
+                if (act === 'admin-coins') return adminAddCoins(Number(target.dataset.amt));
+                if (act === 'admin-give-item') return adminGrantSelected();
+                if (act === 'admin-dep-assign') return assignDepositNick(target.dataset.id);
+                if (act === 'admin-dep-complete') return completeDepositAdmin(target.dataset.id);
+                if (act === 'admin-w-toggle') return toggleWithdrawalsAdmin();
+                if (act === 'admin-w-assign') return assignWithdrawNick(target.dataset.id);
+                if (act === 'admin-w-complete') return completeWithdrawAdmin(target.dataset.id);
+                if (act === 'admin-w-cancel') return cancelWithdrawAdmin(target.dataset.id);
+            });
         }
 
-        document.readyState === 'loading' ? document.addEventListener('DOMContentLoaded', initApp) : initApp();
+        window.addEventListener('DOMContentLoaded', () => {
+            initGarlands();
+            new AeroParticleField($('aero-canvas'));
+            buildReactorTicks();
+            bindStaticEvents();
+            initTelegramAndState();
+        });
     })();
     </script>
 </body>
