@@ -136,6 +136,8 @@ const brainrotMap = new Map(BRAINROTS.map(b => [b.id, b]));
 const caseMap = new Map(CASES.map(c => [c.id, c]));
 const depositCatalogMap = new Map(DEPOSIT_CATALOG.map(d => [d.id, d]));
 
+const asyncHandler = fn => (req, res, next) => Promise.resolve(fn(req, res, next)).catch(next);
+
 const userLocks = new Map();
 function withUserLock(tgId, task) {
     const key = Number(tgId);
@@ -174,30 +176,46 @@ async function initDb() {
             next_nick_case_at BIGINT NOT NULL DEFAULT 0,
             updated_at BIGINT NOT NULL DEFAULT 0
         );
+        ALTER TABLE users ADD COLUMN IF NOT EXISTS username TEXT NOT NULL DEFAULT '';
+        ALTER TABLE users ADD COLUMN IF NOT EXISTS first_name TEXT NOT NULL DEFAULT '';
+        ALTER TABLE users ADD COLUMN IF NOT EXISTS balance INTEGER NOT NULL DEFAULT 0;
+        ALTER TABLE users ADD COLUMN IF NOT EXISTS total_deposited INTEGER NOT NULL DEFAULT 0;
+        ALTER TABLE users ADD COLUMN IF NOT EXISTS inventory JSONB NOT NULL DEFAULT '[]'::jsonb;
+        ALTER TABLE users ADD COLUMN IF NOT EXISTS best_drop JSONB;
+        ALTER TABLE users ADD COLUMN IF NOT EXISTS next_tg_case_at BIGINT NOT NULL DEFAULT 0;
+        ALTER TABLE users ADD COLUMN IF NOT EXISTS next_nick_case_at BIGINT NOT NULL DEFAULT 0;
+        ALTER TABLE users ADD COLUMN IF NOT EXISTS updated_at BIGINT NOT NULL DEFAULT 0;
+
         CREATE TABLE IF NOT EXISTS deposits (
             id TEXT PRIMARY KEY,
             tg_id BIGINT NOT NULL,
-            username TEXT NOT NULL,
-            roblox_nick TEXT NOT NULL,
-            items JSONB NOT NULL,
-            total_coins INTEGER NOT NULL,
+            username TEXT NOT NULL DEFAULT '',
+            roblox_nick TEXT NOT NULL DEFAULT '',
+            items JSONB NOT NULL DEFAULT '[]'::jsonb,
+            total_coins INTEGER NOT NULL DEFAULT 0,
             status TEXT NOT NULL DEFAULT 'pending',
             operator_target_nick TEXT NOT NULL DEFAULT '',
-            created_at BIGINT NOT NULL
+            created_at BIGINT NOT NULL DEFAULT 0
         );
+        ALTER TABLE deposits ADD COLUMN IF NOT EXISTS operator_target_nick TEXT NOT NULL DEFAULT '';
+
         CREATE TABLE IF NOT EXISTS withdrawals (
             id TEXT PRIMARY KEY,
             tg_id BIGINT NOT NULL,
-            username TEXT NOT NULL,
-            roblox_nick TEXT NOT NULL,
-            items JSONB NOT NULL,
-            brainrot_name TEXT NOT NULL,
-            brainrot_price INTEGER NOT NULL,
+            username TEXT NOT NULL DEFAULT '',
+            roblox_nick TEXT NOT NULL DEFAULT '',
+            items JSONB NOT NULL DEFAULT '[]'::jsonb,
+            brainrot_name TEXT NOT NULL DEFAULT '',
+            brainrot_price INTEGER NOT NULL DEFAULT 0,
             status TEXT NOT NULL DEFAULT 'queued',
             operator_target_nick TEXT NOT NULL DEFAULT '',
             trade_expires_at BIGINT NOT NULL DEFAULT 0,
-            created_at BIGINT NOT NULL
+            created_at BIGINT NOT NULL DEFAULT 0
         );
+        ALTER TABLE withdrawals ADD COLUMN IF NOT EXISTS items JSONB NOT NULL DEFAULT '[]'::jsonb;
+        ALTER TABLE withdrawals ADD COLUMN IF NOT EXISTS operator_target_nick TEXT NOT NULL DEFAULT '';
+        ALTER TABLE withdrawals ADD COLUMN IF NOT EXISTS trade_expires_at BIGINT NOT NULL DEFAULT 0;
+
         CREATE TABLE IF NOT EXISTS settings (
             key TEXT PRIMARY KEY,
             value TEXT NOT NULL
@@ -337,7 +355,7 @@ async function getActiveWithdrawals() {
 
 function isUserAdmin(tgUser) {
     if (!tgUser) return false;
-    if (ADMIN_TG_ID && Number(tgUser.id) === ADMIN_TG_ID) return true;
+    if (ADMIN_TG_ID) return Number(tgUser.id) === ADMIN_TG_ID;
     const uname = String(tgUser.username || '').replace(/^@/, '').toLowerCase();
     return uname === ADMIN_USERNAME;
 }
@@ -388,7 +406,7 @@ function verifyTelegramInitData(rawInitData) {
     }
 }
 
-async function authMiddleware(req, res, next) {
+function authMiddleware(req, res, next) {
     const rawInitData = req.headers['x-telegram-init-data'] || '';
     const check = verifyTelegramInitData(rawInitData);
     if (!check.ok) {
@@ -498,12 +516,12 @@ app.get('/api/public-config', (req, res) => {
     });
 });
 
-app.get('/api/state', authMiddleware, async (req, res) => {
+app.get('/api/state', authMiddleware, asyncHandler(async (req, res) => {
     const u = await getUser(req.tgUser.id, req.tgUser.username, req.tgUser.first_name);
     res.json(await buildStatePayload(u, req.isAdmin));
-});
+}));
 
-app.post('/api/cases/open', authMiddleware, (req, res) => withUserLock(req.tgUser.id, async () => {
+app.post('/api/cases/open', authMiddleware, asyncHandler((req, res) => withUserLock(req.tgUser.id, async () => {
     const { caseId, mult = 1 } = req.body || {};
     const c = caseMap.get(String(caseId || ''));
     if (!c) return res.status(400).json({ error: 'Кейс не найден' });
@@ -585,9 +603,9 @@ app.post('/api/cases/open', authMiddleware, (req, res) => withUserLock(req.tgUse
         balanceAfterDebit,
         drops
     });
-}));
+})));
 
-app.post('/api/inventory/sell', authMiddleware, (req, res) => withUserLock(req.tgUser.id, async () => {
+app.post('/api/inventory/sell', authMiddleware, asyncHandler((req, res) => withUserLock(req.tgUser.id, async () => {
     const uid = String(req.body?.uid || '');
     const u = await getUser(req.tgUser.id, req.tgUser.username, req.tgUser.first_name);
     const activeW = await getActiveWithdrawals();
@@ -614,9 +632,9 @@ app.post('/api/inventory/sell', authMiddleware, (req, res) => withUserLock(req.t
         ...(await buildStatePayload(u, req.isAdmin)),
         gained
     });
-}));
+})));
 
-app.post('/api/inventory/sell-all', authMiddleware, (req, res) => withUserLock(req.tgUser.id, async () => {
+app.post('/api/inventory/sell-all', authMiddleware, asyncHandler((req, res) => withUserLock(req.tgUser.id, async () => {
     const u = await getUser(req.tgUser.id, req.tgUser.username, req.tgUser.first_name);
     const activeW = await getActiveWithdrawals();
     const lockedUids = new Set();
@@ -644,9 +662,9 @@ app.post('/api/inventory/sell-all', authMiddleware, (req, res) => withUserLock(r
         ...(await buildStatePayload(u, req.isAdmin)),
         gained
     });
-}));
+})));
 
-app.post('/api/upgrade', authMiddleware, (req, res) => withUserLock(req.tgUser.id, async () => {
+app.post('/api/upgrade', authMiddleware, asyncHandler((req, res) => withUserLock(req.tgUser.id, async () => {
     const sourceUid = String(req.body?.sourceUid || '');
     const targetBrainrotId = String(req.body?.targetBrainrotId || '');
 
@@ -697,11 +715,11 @@ app.post('/api/upgrade', authMiddleware, (req, res) => withUserLock(req.tgUser.i
         chance,
         stopDeg: rollDeg
     });
-}));
+})));
 
 // ==================== DEPOSITS ====================
 
-app.post('/api/deposits', authMiddleware, async (req, res) => {
+app.post('/api/deposits', authMiddleware, asyncHandler(async (req, res) => {
     const robloxNick = String(req.body?.robloxNick || '').trim();
     const rawItems = Array.isArray(req.body?.items) ? req.body.items : [];
     if (!ROBLOX_NICK_RE.test(robloxNick)) {
@@ -756,9 +774,9 @@ app.post('/api/deposits', authMiddleware, async (req, res) => {
     }
 
     res.json({ deposit: dep });
-});
+}));
 
-app.get('/api/deposits/my', authMiddleware, async (req, res) => {
+app.get('/api/deposits/my', authMiddleware, asyncHandler(async (req, res) => {
     const id = String(req.query?.id || '').trim().toUpperCase();
     if (!id) return res.json({ deposit: null });
 
@@ -782,16 +800,16 @@ app.get('/api/deposits/my', authMiddleware, async (req, res) => {
             createdAt: Number(row.created_at) || 0
         }
     });
-});
+}));
 
 // ==================== WITHDRAWALS ====================
 
-app.get('/api/withdrawals/status', authMiddleware, async (req, res) => {
+app.get('/api/withdrawals/status', authMiddleware, asyncHandler(async (req, res) => {
     const u = await getUser(req.tgUser.id, req.tgUser.username, req.tgUser.first_name);
     res.json(await buildStatePayload(u, req.isAdmin));
-});
+}));
 
-app.post('/api/withdrawals', authMiddleware, (req, res) => withUserLock(req.tgUser.id, async () => {
+app.post('/api/withdrawals', authMiddleware, asyncHandler((req, res) => withUserLock(req.tgUser.id, async () => {
     const enabled = await getWithdrawalsEnabled();
     if (!enabled) return res.status(400).json({ error: 'Выводы временно закрыты администратором' });
 
@@ -867,7 +885,7 @@ app.post('/api/withdrawals', authMiddleware, (req, res) => withUserLock(req.tgUs
     }
 
     res.json({ request: myRow });
-}));
+})));
 
 // ==================== ADMIN ROUTES ====================
 
@@ -876,7 +894,7 @@ function requireAdmin(req, res, next) {
     next();
 }
 
-app.post('/api/admin/grant-coins', authMiddleware, requireAdmin, async (req, res) => {
+app.post('/api/admin/grant-coins', authMiddleware, requireAdmin, asyncHandler(async (req, res) => {
     const coins = Math.max(1, Math.min(100000, Math.floor(Number(req.body?.coins) || 100)));
     const countAsDeposit = Boolean(req.body?.countAsDeposit);
     const u = await getUser(req.tgUser.id, req.tgUser.username, req.tgUser.first_name);
@@ -884,9 +902,9 @@ app.post('/api/admin/grant-coins', authMiddleware, requireAdmin, async (req, res
     if (countAsDeposit) u.totalDeposited += coins;
     await saveUser(u);
     res.json(await buildStatePayload(u, true));
-});
+}));
 
-app.post('/api/admin/grant-item', authMiddleware, requireAdmin, async (req, res) => {
+app.post('/api/admin/grant-item', authMiddleware, requireAdmin, asyncHandler(async (req, res) => {
     const b = brainrotMap.get(String(req.body?.brainrotId || ''));
     if (!b) return res.status(400).json({ error: 'Брейнрот не найден' });
     const u = await getUser(req.tgUser.id, req.tgUser.username, req.tgUser.first_name);
@@ -899,9 +917,9 @@ app.post('/api/admin/grant-item', authMiddleware, requireAdmin, async (req, res)
     });
     await saveUser(u);
     res.json(await buildStatePayload(u, true));
-});
+}));
 
-app.get('/api/admin/deposits', authMiddleware, requireAdmin, async (req, res) => {
+app.get('/api/admin/deposits', authMiddleware, requireAdmin, asyncHandler(async (req, res) => {
     if (!pool) {
         return res.json({ deposits: Array.from(memDeposits.values()).sort((a, b) => b.createdAt - a.createdAt) });
     }
@@ -919,9 +937,9 @@ app.get('/api/admin/deposits', authMiddleware, requireAdmin, async (req, res) =>
             createdAt: Number(row.created_at) || 0
         }))
     });
-});
+}));
 
-app.post('/api/admin/deposits/assign', authMiddleware, requireAdmin, async (req, res) => {
+app.post('/api/admin/deposits/assign', authMiddleware, requireAdmin, asyncHandler(async (req, res) => {
     const id = String(req.body?.depositId || '').trim().toUpperCase();
     const targetNick = String(req.body?.targetNick || '').trim();
     if (!targetNick) return res.status(400).json({ error: 'Укажите ник для трейда' });
@@ -948,9 +966,9 @@ app.post('/api/admin/deposits/assign', authMiddleware, requireAdmin, async (req,
         text: `Пополнение #${id}: у вас есть 5 минут, чтобы отправить трейд в Roblox на аккаунт ${targetNick}`
     });
     res.json({ ok: true });
-});
+}));
 
-app.post('/api/admin/deposits/complete', authMiddleware, requireAdmin, async (req, res) => {
+app.post('/api/admin/deposits/complete', authMiddleware, requireAdmin, asyncHandler(async (req, res) => {
     const id = String(req.body?.depositId || '').trim().toUpperCase();
     let dep = null;
 
@@ -979,22 +997,22 @@ app.post('/api/admin/deposits/complete', authMiddleware, requireAdmin, async (re
         text: `Пополнение #${dep.id} выполнено! Начислено ${dep.totalCoins} монет.`
     });
     res.json({ ok: true });
-});
+}));
 
-app.get('/api/admin/withdrawals', authMiddleware, requireAdmin, async (req, res) => {
+app.get('/api/admin/withdrawals', authMiddleware, requireAdmin, asyncHandler(async (req, res) => {
     res.json({
         withdrawalsEnabled: await getWithdrawalsEnabled(),
         queue: await getActiveWithdrawals()
     });
-});
+}));
 
-app.post('/api/admin/withdrawals/toggle', authMiddleware, requireAdmin, async (req, res) => {
+app.post('/api/admin/withdrawals/toggle', authMiddleware, requireAdmin, asyncHandler(async (req, res) => {
     const enabled = Boolean(req.body?.enabled);
     await setWithdrawalsEnabled(enabled);
     res.json({ withdrawalsEnabled: enabled });
-});
+}));
 
-app.post('/api/admin/withdrawals/assign', authMiddleware, requireAdmin, async (req, res) => {
+app.post('/api/admin/withdrawals/assign', authMiddleware, requireAdmin, asyncHandler(async (req, res) => {
     const id = String(req.body?.withdrawId || '').trim().toUpperCase();
     const targetNick = String(req.body?.targetNick || '').trim();
     if (!targetNick) return res.status(400).json({ error: 'Укажите ник на вывод' });
@@ -1023,9 +1041,9 @@ app.post('/api/admin/withdrawals/assign', authMiddleware, requireAdmin, async (r
         text: `Вывод #${id}: назначен ник ${targetNick}. У вас есть 5 минут, чтобы кинуть заявку в Roblox!`
     });
     res.json({ ok: true });
-});
+}));
 
-app.post('/api/admin/withdrawals/complete', authMiddleware, requireAdmin, async (req, res) => {
+app.post('/api/admin/withdrawals/complete', authMiddleware, requireAdmin, asyncHandler(async (req, res) => {
     const id = String(req.body?.withdrawId || '').trim().toUpperCase();
     let w = null;
 
@@ -1055,9 +1073,9 @@ app.post('/api/admin/withdrawals/complete', authMiddleware, requireAdmin, async 
         text: `Вывод #${w.id} (${w.brainrotName}) успешно выполнен!`
     });
     res.json({ ok: true });
-});
+}));
 
-app.post('/api/admin/withdrawals/cancel', authMiddleware, requireAdmin, async (req, res) => {
+app.post('/api/admin/withdrawals/cancel', authMiddleware, requireAdmin, asyncHandler(async (req, res) => {
     const id = String(req.body?.withdrawId || '').trim().toUpperCase();
     if (!pool) {
         const w = memWithdrawals.get(id);
@@ -1067,12 +1085,17 @@ app.post('/api/admin/withdrawals/cancel', authMiddleware, requireAdmin, async (r
     }
     await pool.query(`UPDATE withdrawals SET status = 'cancelled' WHERE id = $1`, [id]);
     res.json({ ok: true });
-});
+}));
 
 // ==================== TELEGRAM WEBHOOK ====================
 
-app.post(`/telegram/webhook/${WEBHOOK_SECRET}`, async (req, res) => {
+app.post(`/telegram/webhook/${WEBHOOK_SECRET}`, asyncHandler(async (req, res) => {
+    const secretHeader = String(req.headers['x-telegram-bot-api-secret-token'] || '');
+    if (WEBHOOK_SECRET && secretHeader !== WEBHOOK_SECRET) {
+        return res.sendStatus(403);
+    }
     res.sendStatus(200);
+
     const msg = req.body?.message;
     if (!msg || !msg.chat) return;
 
@@ -1088,9 +1111,9 @@ app.post(`/telegram/webhook/${WEBHOOK_SECRET}`, async (req, res) => {
             }
         });
     }
-});
+}));
 
-// ==================== STATIC ASSETS (ПОИСК В ЛЮБОЙ ПАПКЕ И РЕГИСТРЕ) ====================
+// ==================== РЕКУРСИВНЫЙ ИНДЕКС КАРТИНОК ====================
 
 const ALLOWED_ASSET_NAMES = new Set([
     'phon.png', 'moneta.png', 'brainaerolooogo.png', 'strelka.png',
@@ -1102,26 +1125,25 @@ const ALLOWED_ASSET_NAMES = new Set([
 ]);
 
 const assetFileIndex = new Map();
-function buildAssetIndex() {
-    const searchDirs = [
-        __dirname,
-        path.join(__dirname, 'public'),
-        path.join(__dirname, 'assets'),
-        path.join(__dirname, 'images'),
-        path.join(__dirname, 'img')
-    ];
-    for (const dir of searchDirs) {
-        try {
-            if (!fs.existsSync(dir)) continue;
-            const entries = fs.readdirSync(dir, { withFileTypes: true });
-            for (const entry of entries) {
-                if (!entry.isFile()) continue;
-                const lower = entry.name.toLowerCase();
-                if (ALLOWED_ASSET_NAMES.has(lower) && !assetFileIndex.has(lower)) {
-                    assetFileIndex.set(lower, path.join(dir, entry.name));
-                }
+function buildAssetIndex(rootDir = __dirname, depth = 0) {
+    if (depth > 4) return;
+    let entries;
+    try {
+        entries = fs.readdirSync(rootDir, { withFileTypes: true });
+    } catch {
+        return;
+    }
+    for (const entry of entries) {
+        if (entry.name === 'node_modules' || entry.name === '.git') continue;
+        const fullPath = path.join(rootDir, entry.name);
+        if (entry.isDirectory()) {
+            buildAssetIndex(fullPath, depth + 1);
+        } else if (entry.isFile()) {
+            const lower = entry.name.toLowerCase();
+            if (ALLOWED_ASSET_NAMES.has(lower) && !assetFileIndex.has(lower)) {
+                assetFileIndex.set(lower, fullPath);
             }
-        } catch {}
+        }
     }
 }
 buildAssetIndex();
@@ -1141,12 +1163,31 @@ app.get('*', (req, res) => {
     res.sendFile(path.join(__dirname, 'index.html'));
 });
 
+app.use((err, req, res, next) => {
+    console.error('Unhandled route error:', err.message);
+    if (res.headersSent) return next(err);
+    res.status(500).json({ error: 'Внутренняя ошибка сервера' });
+});
+
 (async () => {
-    await initDb();
-    app.listen(PORT, async () => {
+    try {
+        await initDb();
+        console.log('PostgreSQL initialized and migrated');
+    } catch (err) {
+        console.error('Database init warning:', err.message);
+    }
+
+    app.listen(PORT, '0.0.0.0', async () => {
+        const missingAssets = Array.from(ALLOWED_ASSET_NAMES).filter(n => !assetFileIndex.has(n));
         console.log(`BrainAero listening on port ${PORT} | indexed assets: ${assetFileIndex.size}/${ALLOWED_ASSET_NAMES.size}`);
+        if (missingAssets.length) {
+            console.log('Missing asset files in repo:', missingAssets.join(', '));
+        }
         if (BOT_TOKEN && WEBAPP_URL) {
-            await tgApi('setWebhook', { url: `${WEBAPP_URL}/telegram/webhook/${WEBHOOK_SECRET}` });
+            await tgApi('setWebhook', {
+                url: `${WEBAPP_URL}/telegram/webhook/${WEBHOOK_SECRET}`,
+                secret_token: WEBHOOK_SECRET
+            });
             await tgApi('setChatMenuButton', {
                 menu_button: {
                     type: 'web_app',
