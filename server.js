@@ -29,6 +29,11 @@ const RTP_FACTOR = 0.94;
 const CHANCE_CAP = 75;
 const CASE_MIN_DROP_RATIO = 0.48;
 const CASE_PROFIT_CHANCE = 0.42;
+const FREE_CASE_COOLDOWN_MS = 24 * 60 * 60 * 1000;
+const FREE_CASE_REWARDS = [2, 3, 4, 5, 6];
+const REQUIRED_CHANNEL_USERNAME = '@BrainrotAero';
+const REQUIRED_NICK_TAG = '@BrainAeroBot';
+
 const MAX_INVENTORY_SIZE = 100;
 const TRADE_WINDOW_MS = 5 * 60 * 1000;
 const MAX_ACTIVE_DEPOSITS_PER_USER = 2;
@@ -92,7 +97,7 @@ const BRAINROTS = [
     { id: 'rico_dinero', name: 'Rico Dinero', price: 290, img: assetUrl(EXTRA_ASSETS_BASE_URL, 'ricodinero2.png') },
     { id: 'steakini_fattini', name: 'Steakini Fattini', price: 340, img: assetUrl(EXTRA_ASSETS_BASE_URL, 'stekinifatini.png') },
     { id: 'la_casa_boo', name: 'La Casa Boo', price: 410, img: assetUrl(EXTRA_ASSETS_BASE_URL, 'lacasaboo2.png') },
-    { id: 'dragon_cannelloni', name: 'Dragon Cannelloni', price: 640, img: DRAGON_IMG },
+    { id: 'dragon_cannelloni', name: 'Dragon Cannelloni', price: 1055, img: DRAGON_IMG },
     { id: 'rose_base', name: 'Rose Base', price: 2, img: assetUrl(ASSETS_BASE_URL, 'Brainrots/RoseBase.webp') },
     { id: 'summer_base', name: 'Summer Base', price: 4, img: assetUrl(ASSETS_BASE_URL, 'Brainrots/SummerBase.webp') },
     { id: 'taco_base', name: 'Taco Base', price: 6, img: assetUrl(ASSETS_BASE_URL, 'Brainrots/TacoBase.webp') },
@@ -107,14 +112,13 @@ const BRAINROTS = [
 const BRAINROT_MAP = new Map(BRAINROTS.map(b => [b.id, b]));
 
 const CASES_DATA = [
-    { id: 'base_case', name: 'Базовый кейс', price: 9, img: assetUrl(ASSETS_BASE_URL, 'cases/Base_case.png'), barColor: 'linear-gradient(90deg, #c91c32, #157a4c)', locked: false, poolIds: ['la_grande', 'summer_base', 'taco_base', 'nuclearo', 'pot_of_gold_base', 'tang_tang', 'bunny_base', 'tictac_sahur'] },
-    { id: 'autumn_case', name: 'Осенний кейс', price: 49, img: assetUrl(ASSETS_BASE_URL, 'cases/Autumn_case.png'), barColor: 'linear-gradient(90deg, #c91c32, #22b573)', locked: false, poolIds: ['ventoliero', 'orcaledon', 'yes_my_examen', 'money_puggy', 'lavadarito', 'la_jolly_grande', 'garama', 'gold_gold_gold', 'boppin_bunny', 'burguro'] },
-    { id: 'money_case', name: 'Денежный кейс', price: 99, img: assetUrl(ASSETS_BASE_URL, 'cases/Money_case.png'), barColor: 'linear-gradient(90deg, #157a4c, #c91c32)', locked: false, poolIds: ['lavadarito', 'la_jolly_grande', 'garama', 'gold_gold_gold', 'boppin_bunny', 'burguro', 'celestial_pegasus', 'capitano_moby', 'los_amigos_new', 'noo_my_examen', 'cerberus'] },
-    { id: 'king_case', name: 'Королевский кейс', price: 199, img: assetUrl(ASSETS_BASE_URL, 'cases/King_case.png'), barColor: 'linear-gradient(90deg, #ef2b44, #157a4c, #ef2b44)', locked: false, poolIds: ['burguro', 'celestial_pegasus', 'capitano_moby', 'los_amigos_new', 'noo_my_examen', 'cerberus', 'cooki_and_milki', 'jolly_jolly_sahur', 'los_amigos_orig', 'rico_dinero', 'quackini_snakini'] },
-    { id: 'newyear_case', name: 'Новогодний кейс', price: 499, img: assetUrl(ASSETS_BASE_URL, 'cases/NewYear_case.png'), barColor: 'linear-gradient(90deg, #c91c32, #22b573, #c91c32)', locked: false, poolIds: ['jolly_jolly_sahur', 'los_amigos_orig', 'rico_dinero', 'quackini_snakini', 'steakini_fattini', 'la_casa_boo', 'dragon_cannelloni', 'la_breakfast'] },
-    { id: 'winter_case', name: 'Зимний кейс', price: 1999, img: assetUrl(ASSETS_BASE_URL, 'cases/Winter_case.png'), barColor: 'linear-gradient(90deg, #22b573, #c91c32, #22b573)', locked: false, poolIds: ['dragon_cannelloni', 'la_breakfast'] },
-    { id: 'telegram_case', name: 'ТГК кейс', price: 1, img: assetUrl(ASSETS_BASE_URL, 'cases/Telegram_case.png'), barColor: 'linear-gradient(90deg, #c91c32, #157a4c)', locked: true, poolIds: [] },
-    { id: 'user_case', name: 'Юзернейм кейс', price: 2, img: assetUrl(ASSETS_BASE_URL, 'cases/User_case.png'), barColor: 'linear-gradient(90deg, #157a4c, #c91c32)', locked: true, poolIds: [] }
+    { id: 'base_case', name: 'Базовый кейс', price: 9, img: assetUrl(ASSETS_BASE_URL, 'cases/Base_case.png'), barColor: 'linear-gradient(90deg, #c91c32, #157a4c)', type: 'paid', poolIds: ['la_grande', 'summer_base', 'taco_base', 'nuclearo', 'pot_of_gold_base', 'tang_tang', 'bunny_base', 'tictac_sahur'] },
+    { id: 'autumn_case', name: 'Осенний кейс', price: 49, img: assetUrl(ASSETS_BASE_URL, 'cases/Autumn_case.png'), barColor: 'linear-gradient(90deg, #c91c32, #22b573)', type: 'paid', poolIds: ['ventoliero', 'orcaledon', 'yes_my_examen', 'money_puggy', 'lavadarito', 'la_jolly_grande', 'garama', 'gold_gold_gold', 'boppin_bunny', 'burguro'] },
+    { id: 'money_case', name: 'Денежный кейс', price: 99, img: assetUrl(ASSETS_BASE_URL, 'cases/Money_case.png'), barColor: 'linear-gradient(90deg, #157a4c, #c91c32)', type: 'paid', poolIds: ['lavadarito', 'la_jolly_grande', 'garama', 'gold_gold_gold', 'boppin_bunny', 'burguro', 'celestial_pegasus', 'capitano_moby', 'los_amigos_new', 'noo_my_examen', 'cerberus'] },
+    { id: 'king_case', name: 'Королевский кейс', price: 199, img: assetUrl(ASSETS_BASE_URL, 'cases/King_case.png'), barColor: 'linear-gradient(90deg, #ef2b44, #157a4c, #ef2b44)', type: 'paid', poolIds: ['burguro', 'celestial_pegasus', 'capitano_moby', 'los_amigos_new', 'noo_my_examen', 'cerberus', 'cooki_and_milki', 'jolly_jolly_sahur', 'los_amigos_orig', 'rico_dinero', 'quackini_snakini'] },
+    { id: 'newyear_case', name: 'Новогодний кейс', price: 499, img: assetUrl(ASSETS_BASE_URL, 'cases/NewYear_case.png'), barColor: 'linear-gradient(90deg, #c91c32, #22b573, #c91c32)', type: 'paid', poolIds: ['jolly_jolly_sahur', 'los_amigos_orig', 'rico_dinero', 'quackini_snakini', 'steakini_fattini', 'la_casa_boo', 'la_breakfast', 'dragon_cannelloni'] },
+    { id: 'telegram_case', name: 'ТГК кейс', price: 0, img: assetUrl(ASSETS_BASE_URL, 'cases/Telegram_case.png'), barColor: 'linear-gradient(90deg, #c91c32, #157a4c)', type: 'free_tg', rewards: FREE_CASE_REWARDS, poolIds: [] },
+    { id: 'user_case', name: 'Юзернейм кейс', price: 0, img: assetUrl(ASSETS_BASE_URL, 'cases/User_case.png'), barColor: 'linear-gradient(90deg, #157a4c, #c91c32)', type: 'free_nick', rewards: FREE_CASE_REWARDS, poolIds: [] }
 ];
 const CASE_MAP = new Map(CASES_DATA.map(c => [c.id, c]));
 
@@ -143,8 +147,13 @@ async function initDatabase() {
                 first_deposit_at TIMESTAMPTZ NULL,
                 inventory JSONB NOT NULL DEFAULT '[]'::jsonb,
                 best_drop JSONB NULL,
+                last_tg_case_at BIGINT NULL,
+                last_nick_case_at BIGINT NULL,
                 updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
             );
+
+            ALTER TABLE users ADD COLUMN IF NOT EXISTS last_tg_case_at BIGINT NULL;
+            ALTER TABLE users ADD COLUMN IF NOT EXISTS last_nick_case_at BIGINT NULL;
 
             CREATE TABLE IF NOT EXISTS bot_users (
                 tg_id TEXT PRIMARY KEY,
@@ -302,6 +311,9 @@ app.get('/api/public-config', (req, res) => {
         maxUpgradeChance: CHANCE_CAP,
         caseMinDropRatio: CASE_MIN_DROP_RATIO,
         caseProfitChance: CASE_PROFIT_CHANCE,
+        freeCaseCooldownMs: FREE_CASE_COOLDOWN_MS,
+        requiredChannelUsername: REQUIRED_CHANNEL_USERNAME,
+        requiredNickTag: REQUIRED_NICK_TAG,
         coinImg: COIN_IMG,
         logoImg: LOGO_IMG,
         arrowImg: ARROW_IMG,
@@ -361,11 +373,17 @@ function resolveVerifiedUser(req) {
     if (!/^\d+$/.test(tgId)) return null;
 
     const cleanUsername = String(verifiedUser.username || '').replace(/^@/, '').trim();
-    const displayName = cleanUsername || `tg_${tgId}`;
+    const firstName = String(verifiedUser.first_name || '').trim();
+    const lastName = String(verifiedUser.last_name || '').trim();
+    const photoUrl = String(verifiedUser.photo_url || '').trim();
+    const displayName = cleanUsername || firstName || `tg_${tgId}`;
 
     return {
         id: tgId,
         username: cleanUsername,
+        firstName,
+        lastName,
+        photoUrl,
         displayName
     };
 }
@@ -494,10 +512,13 @@ async function buildPlayerState(client, identity, userRow) {
     });
 
     const canWithdraw = await hasQualifyingDeposit(client, identity);
+    const lastTgAt = userRow.last_tg_case_at ? Number(userRow.last_tg_case_at) : 0;
+    const lastNickAt = userRow.last_nick_case_at ? Number(userRow.last_nick_case_at) : 0;
 
     return {
         ok: true,
         username: identity.displayName,
+        photoUrl: identity.photoUrl || '',
         balance: Math.max(0, Number(userRow.balance) || 0),
         inventory: Array.isArray(userRow.inventory) ? userRow.inventory : [],
         bestDrop: userRow.best_drop || null,
@@ -506,12 +527,16 @@ async function buildPlayerState(client, identity, userRow) {
         isAdmin: isAdminIdentity(identity),
         withdrawalsEnabled,
         queueLength: activeRows.length,
-        myRequests
+        myRequests,
+        nextTgCaseAt: lastTgAt ? lastTgAt + FREE_CASE_COOLDOWN_MS : 0,
+        nextNickCaseAt: lastNickAt ? lastNickAt + FREE_CASE_COOLDOWN_MS : 0
     };
 }
 
 // =========================================================================
-// СЕРВЕРНЫЙ RNG: МИН. ДРОП 48% ОТ ЦЕНЫ КЕЙСА, ШАНС ОКУПА 42%
+// СЕРВЕРНЫЙ RNG:
+// - МИН. ДРОП 48% ОТ ЦЕНЫ КЕЙСА
+// - ШАНС НА ОКУП 42% ТОЛЬКО НА МИНИ-ОКУП (1.0x..2.2x), НА БОЛЬШОЙ ОКУП НАМНОГО МЕНЬШЕ
 // =========================================================================
 function getValidCasePool(caseObj) {
     const minDropPrice = Math.floor(caseObj.price * CASE_MIN_DROP_RATIO);
@@ -520,10 +545,10 @@ function getValidCasePool(caseObj) {
         .filter(b => b && b.price >= minDropPrice);
 }
 
-function pickWeightedFromList(list, casePrice) {
+function pickWeightedFromList(list, casePrice, exponent = 1.45) {
     const weights = list.map(b => {
-        const ratio = Math.max(0.2, b.price / Math.max(1, casePrice));
-        return Math.max(1, Math.round(10000 / Math.pow(ratio, 1.38)));
+        const ratio = Math.max(0.25, b.price / Math.max(1, casePrice));
+        return Math.max(1, Math.round(100000 / Math.pow(ratio, exponent)));
     });
     const totalWeight = weights.reduce((s, w) => s + w, 0);
     let ticket = crypto.randomInt(0, totalWeight);
@@ -542,18 +567,58 @@ function rollCaseDrop(caseObj) {
     const nonProfitItems = pool.filter(b => b.price < caseObj.price);
 
     if (profitItems.length && nonProfitItems.length) {
-        const profitRoll = crypto.randomInt(0, 10000) / 10000;
-        const targetGroup = profitRoll < CASE_PROFIT_CHANCE ? profitItems : nonProfitItems;
-        return pickWeightedFromList(targetGroup, caseObj.price);
+        const roll = crypto.randomInt(0, 10000) / 10000;
+        if (roll < CASE_PROFIT_CHANCE) {
+            // Внутри пула окупа: мини-окуп (до 2.2x от цены кейса) занимает подавляющую часть,
+            // а крупный окуп (> 2.2x) получает сверхнизкий вес (exponent = 4.6)
+            return pickWeightedFromList(profitItems, caseObj.price, 4.6);
+        }
+        return pickWeightedFromList(nonProfitItems, caseObj.price, 1.25);
     }
 
-    return pickWeightedFromList(pool, caseObj.price);
+    return pickWeightedFromList(pool, caseObj.price, 2.8);
 }
 
 function computeUpgradeChance(sourcePrice, targetPrice) {
     if (!sourcePrice || !targetPrice || targetPrice <= sourcePrice) return 0;
     const raw = (sourcePrice / targetPrice) * RTP_FACTOR * 100;
     return Math.max(1, Math.min(CHANCE_CAP, Number(raw.toFixed(2))));
+}
+
+// =========================================================================
+// ПРОВЕРКА УСЛОВИЙ БЕСПЛАТНЫХ КЕЙСОВ (ТГК И ПРИПИСКА В НИКЕ)
+// =========================================================================
+async function checkUserChannelSubscription(tgId) {
+    if (!BOT_TOKEN) return false;
+    try {
+        const url = `https://api.telegram.org/bot${BOT_TOKEN}/getChatMember?chat_id=${encodeURIComponent(REQUIRED_CHANNEL_USERNAME)}&user_id=${encodeURIComponent(tgId)}`;
+        const res = await fetch(url, { signal: AbortSignal.timeout(7000) });
+        const data = await res.json();
+        if (!data?.ok || !data?.result) return false;
+        const status = String(data.result.status || '');
+        return ['member', 'administrator', 'creator', 'restricted'].includes(status);
+    } catch {
+        return false;
+    }
+}
+
+async function checkUserNickSuffix(identity) {
+    const needle = REQUIRED_NICK_TAG.toLowerCase();
+    const localFull = `${identity.firstName || ''} ${identity.lastName || ''}`.toLowerCase();
+    if (localFull.includes(needle)) return true;
+
+    if (!BOT_TOKEN) return false;
+    try {
+        const res = await fetch(`https://api.telegram.org/bot${BOT_TOKEN}/getChat?chat_id=${encodeURIComponent(identity.id)}`, {
+            signal: AbortSignal.timeout(7000)
+        });
+        const data = await res.json();
+        if (!data?.ok || !data?.result) return false;
+        const remoteFull = `${data.result.first_name || ''} ${data.result.last_name || ''} ${data.result.bio || ''}`.toLowerCase();
+        return remoteFull.includes(needle);
+    } catch {
+        return false;
+    }
 }
 
 // =========================================================================
@@ -629,8 +694,92 @@ app.post('/api/cases/open', createRateLimiter(5000, 10, 'cases_open'), async (re
     if (!identity) return res.status(401).json({ error: 'Откройте приложение через Telegram WebApp' });
 
     const caseObj = CASE_MAP.get(String(req.body?.caseId || ''));
+    if (!caseObj) {
+        return res.status(400).json({ error: 'Кейс недоступен' });
+    }
+
+    // Бесплатные кейсы за ТГК и юзернейм (1 раз в 24 часа, равные 20% на 2, 3, 4, 5, 6 монет)
+    if (caseObj.type === 'free_tg' || caseObj.type === 'free_nick') {
+        try {
+            if (caseObj.type === 'free_tg') {
+                const isSub = await checkUserChannelSubscription(identity.id);
+                if (!isSub) {
+                    return res.status(403).json({
+                        error: `Подпишитесь на канал ${REQUIRED_CHANNEL_USERNAME}, чтобы открыть этот кейс!`
+                    });
+                }
+            } else {
+                const hasTag = await checkUserNickSuffix(identity);
+                if (!hasTag) {
+                    return res.status(403).json({
+                        error: `Добавьте ${REQUIRED_NICK_TAG} в имя своего профиля Telegram, чтобы открыть этот кейс!`
+                    });
+                }
+            }
+
+            const result = await withTx(async (client) => {
+                const userRow = await getOrLockUser(client, identity);
+                const now = Date.now();
+                const lastAt = caseObj.type === 'free_tg'
+                    ? (Number(userRow.last_tg_case_at) || 0)
+                    : (Number(userRow.last_nick_case_at) || 0);
+
+                if (lastAt && now - lastAt < FREE_CASE_COOLDOWN_MS) {
+                    const remMs = FREE_CASE_COOLDOWN_MS - (now - lastAt);
+                    const hrs = Math.floor(remMs / 3600000);
+                    const mins = Math.ceil((remMs % 3600000) / 60000);
+                    return {
+                        status: 429,
+                        payload: { error: `Кейс уже получен. Следующее открытие через ${hrs} ч. ${mins} мин.` }
+                    };
+                }
+
+                // Равновероятный выбор 20% из [2, 3, 4, 5, 6]
+                const rewardCoins = FREE_CASE_REWARDS[crypto.randomInt(0, FREE_CASE_REWARDS.length)];
+                userRow.balance += rewardCoins;
+
+                if (caseObj.type === 'free_tg') {
+                    userRow.last_tg_case_at = now;
+                    await client.query(
+                        `UPDATE users SET balance = $1, last_tg_case_at = $2, updated_at = NOW() WHERE tg_id = $3`,
+                        [userRow.balance, now, identity.id]
+                    );
+                } else {
+                    userRow.last_nick_case_at = now;
+                    await client.query(
+                        `UPDATE users SET balance = $1, last_nick_case_at = $2, updated_at = NOW() WHERE tg_id = $3`,
+                        [userRow.balance, now, identity.id]
+                    );
+                }
+
+                return {
+                    status: 200,
+                    payload: {
+                        ...(await buildPlayerState(client, identity, userRow)),
+                        isFreeCoinDrop: true,
+                        rewardCoins,
+                        drops: [{
+                            uid: crypto.randomBytes(6).toString('hex'),
+                            brainrotId: `coin_${rewardCoins}`,
+                            name: `${rewardCoins}`,
+                            price: rewardCoins,
+                            img: COIN_IMG,
+                            isCoin: true
+                        }]
+                    }
+                };
+            });
+
+            return res.status(result.status).json(result.payload);
+        } catch (err) {
+            console.error('Ошибка бесплатного кейса:', err.message);
+            return res.status(500).json({ error: 'Внутренняя ошибка сервера' });
+        }
+    }
+
+    // Обычные кейсы за монеты
     const mult = Math.round(Number(req.body?.mult ?? 1));
-    if (!caseObj || caseObj.locked || !caseObj.poolIds.length) {
+    if (!caseObj.poolIds.length) {
         return res.status(400).json({ error: 'Кейс недоступен' });
     }
     if (![1, 2, 3, 5, 10].includes(mult)) {
@@ -962,7 +1111,7 @@ app.post('/api/deposits', createRateLimiter(60000, 4, 'deposits_create'), async 
 
         if (out.status !== 200) return res.status(out.status).json({ error: out.error });
 
-        const lines = computed.safeItems.map(i => `- x${i.qty} ${i.name} (${i.unitPrice * i.qty} м.)`).join('\n');
+        const lines = computed.safeItems.map(i => `- x${i.qty} ${i.name} (${i.unitPrice * i.qty})`).join('\n');
         await sendTelegramMessage(
             ADMIN_CHAT_ID,
             `Новая заявка на пополнение #${out.deposit.id}\n${lines}\nИтого монет: ${computed.totalCoins}\nИгрок: @${identity.displayName} (ID: ${identity.id})\nRoblox ник: ${cleanNick}`
@@ -1212,7 +1361,7 @@ app.post('/api/withdrawals', createRateLimiter(60000, 5, 'withdraw_create'), asy
         });
 
         if (result.status === 200) {
-            const lines = result.verifiedItems.map(i => `- ${i.name} (${i.price} м.)`).join('\n');
+            const lines = result.verifiedItems.map(i => `- ${i.name} (${i.price})`).join('\n');
             await sendTelegramMessage(
                 ADMIN_CHAT_ID,
                 `Новая заявка на вывод #${result.payload.request.id}\n${lines}\nИгрок: @${identity.displayName} (ID: ${identity.id}) | Roblox: ${cleanNick}\nПозиция в очереди: #${result.payload.request.position}`
