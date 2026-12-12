@@ -4,10 +4,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>BrainAero — Апгрейдер</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
-    <script src="https://telegram.org/js/telegram-web-app.js"></script>
+    <link rel="stylesheet" href="/fonts/unbounded.css">
+    <script src="/telegram-web-app.js"></script>
     <style>
         :root {
             --bg-void: #030f0a;
@@ -72,7 +70,7 @@
             text-align: center;
         }
 
-        /* ================= ФОН ИЗ РЕПОЗИТОРИЯ (Phon.png) ================= */
+        /* ================= ЛОКАЛЬНЫЙ ФОН С RENDER (/assets/Phon.png) ================= */
         .aero-wallpaper {
             position: fixed;
             inset: 0;
@@ -82,7 +80,7 @@
             background-color: #030f0a;
             background-image:
                 linear-gradient(180deg, rgba(3, 15, 10, 0.56) 0%, rgba(3, 15, 10, 0.68) 50%, rgba(2, 10, 7, 0.88) 100%),
-                url('https://raw.githubusercontent.com/andsa1yzl-hash/BrainAero/main/Phon.png');
+                url('/assets/Phon.png');
             background-size: cover;
             background-position: center center;
             background-repeat: no-repeat;
@@ -572,7 +570,7 @@
             cursor: not-allowed;
         }
 
-        /* ================= КОЛЕСО АПГРЕЙДЕРА И СТРЕЛКА Strelka.png ================= */
+        /* ================= КОЛЕСО АПГРЕЙДЕРА И ЛОКАЛЬНАЯ СТРЕЛКА (/assets/Strelka.png) ================= */
         .center-wheel-col {
             position: relative;
             z-index: 3;
@@ -679,7 +677,6 @@
             background: rgba(239, 43, 68, 0.72);
         }
 
-        /* ВРАЩАЮЩАЯСЯ СТРЕЛКА (Strelka.png) */
         .rotor-arm {
             position: absolute;
             inset: -16px;
@@ -821,7 +818,6 @@
             background: linear-gradient(135deg, rgba(201, 28, 50, 0.76), rgba(21, 122, 76, 0.68));
         }
 
-        /* ================= МОБИЛЬНЫЙ ПЕРЕКЛЮЧАТЕЛЬ НИЖНИХ ВКЛАДОК ================= */
         .mobile-deck-tabs {
             display: none;
             grid-column: 1 / -1;
@@ -849,7 +845,6 @@
             border-color: rgba(255, 255, 255, 0.16);
         }
 
-        /* ================= НИЖНИЕ ПАНЕЛИ ИНВЕНТАРЯ И ЦЕЛЕЙ ================= */
         .bottom-deck-panel {
             padding: 14px;
             display: flex;
@@ -1546,7 +1541,6 @@
             color: #03150d;
         }
 
-        /* ================= МОДАЛЬНЫЕ ОКНА ================= */
         .modal-overlay {
             position: fixed;
             inset: 0;
@@ -1726,7 +1720,7 @@
             margin-bottom: 10px;
         }
 
-        /* ================= МОБИЛЬНАЯ АДАПТАЦИЯ (КОМПАКТНЫЙ АПГРЕЙДЕР) ================= */
+        /* ================= МОБИЛЬНАЯ АДАПТАЦИЯ ================= */
         @media (max-width: 900px) {
             .energy-bridge {
                 display: none;
@@ -1898,7 +1892,7 @@
         <header class="top-bar">
             <div class="top-left-cluster">
                 <div class="logo-wrap">
-                    <img id="app-logo-img" alt="BrainAero" class="logo" style="display: none;">
+                    <img id="app-logo-img" src="/assets/Logo.png" alt="BrainAero" class="logo" style="display: none;">
                 </div>
                 <nav class="section-nav" aria-label="Разделы">
                     <button class="nav-tab-btn" id="tab-btn-cases" data-nav="cases">
@@ -1994,10 +1988,10 @@
                             </svg>
                             <div class="wheel-ticks" id="wheel-ticks"></div>
 
-                            <!-- КАРТИНКА СТРЕЛКИ ИЗ РЕПОЗИТОРИЯ (Strelka.png) -->
+                            <!-- ЛОКАЛЬНАЯ КАРТИНКА СТРЕЛКИ (/assets/Strelka.png) -->
                             <div class="rotor-arm" id="rotor-arm">
                                 <div class="rotor-pointer-wrap" id="rotor-pointer-wrap">
-                                    <img class="rotor-arrow-img" id="rotor-arrow-img" src="https://raw.githubusercontent.com/andsa1yzl-hash/BrainAero/main/Strelka.png?raw=true" alt="Указатель">
+                                    <img class="rotor-arrow-img" id="rotor-arrow-img" src="/assets/Strelka.png" alt="Указатель">
                                 </div>
                             </div>
 
@@ -2047,7 +2041,7 @@
             </div>
         </section>
 
-        <!-- МОБИЛЬНЫЙ ПЕРЕКЛЮЧАТЕЛЬ ВКЛАДОК: МОИ БРЕЙНРОТЫ / ЖЕЛАЕМЫЕ -->
+        <!-- МОБИЛЬНЫЙ ПЕРЕКЛЮЧАТЕЛЬ ВКЛАДОК -->
         <div class="mobile-deck-tabs" id="mobile-deck-tabs">
             <button class="mobile-deck-tab-btn active" data-deck-tab="inv">Мои брейнроты</button>
             <button class="mobile-deck-tab-btn" data-deck-tab="targets">Желаемые</button>
@@ -2105,9 +2099,9 @@
 
         const $ = id => document.getElementById(id);
         const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-        const safeUrl = (u) => {
+        const safeLocalPath = (u) => {
             const s = String(u ?? '').trim();
-            return (/^https?:\/\//i.test(s) || s.startsWith('/')) ? s : '';
+            return (s.startsWith('/') && !s.startsWith('//')) ? s : '';
         };
 
         const ROBLOX_NICK_RE = /^[A-Za-z0-9_]{3,20}$/;
@@ -2267,9 +2261,9 @@
             freeCaseCooldownMs: 86400000,
             requiredChannelUsername: '@BrainrotAero',
             requiredNickTag: '@BrainAeroBot',
-            coinImg: '',
-            logoImg: '',
-            arrowImg: 'https://raw.githubusercontent.com/andsa1yzl-hash/BrainAero/main/Strelka?raw=true.png',
+            coinImg: '/assets/Moneta.png',
+            logoImg: '/assets/Logo.png',
+            arrowImg: '/assets/Strelka.png',
             brainrots: [],
             cases: [],
             depositCatalog: [],
@@ -2292,7 +2286,6 @@
             sellAllTimer: null,
             tgUserId: 0,
             tgUsername: '',
-            tgPhotoUrl: '',
             isAdmin: false,
             consoleLogs: [],
             activeCaseId: null,
@@ -2398,7 +2391,7 @@
         }
 
         function imgTag(b, cls = '', lazy = false) {
-            const s = esc(safeUrl(b.img));
+            const s = esc(safeLocalPath(b.img));
             const nm = esc(b.name);
             return `<img ${cls ? `class="${cls}"` : ''} src="${s}" alt="${nm}" ${lazy ? 'loading="lazy"' : ''}>`;
         }
@@ -2412,7 +2405,6 @@
             }
         }
 
-        /* ================= ЛЁГКИЙ СНЕГОПАД ПОВЕРХ ФОНА ================= */
         class AeroParticleField {
             constructor(canvas) {
                 this.canvas = canvas;
@@ -2477,7 +2469,6 @@
             if (typeof srv.balance === 'number' && Number.isFinite(srv.balance)) state.balance = srv.balance;
             if (typeof srv.totalDeposited === 'number' && Number.isFinite(srv.totalDeposited)) state.totalDeposited = srv.totalDeposited;
             if (typeof srv.canWithdrawByDeposit === 'boolean') state.hasQualifyingDeposit = srv.canWithdrawByDeposit;
-            if (typeof srv.photoUrl === 'string' && srv.photoUrl) state.tgPhotoUrl = safeUrl(srv.photoUrl);
             if (typeof srv.nextTgCaseAt === 'number') state.nextTgCaseAt = srv.nextTgCaseAt;
             if (typeof srv.nextNickCaseAt === 'number') state.nextNickCaseAt = srv.nextNickCaseAt;
             if (Array.isArray(srv.inventory)) {
@@ -2573,7 +2564,6 @@
 
             state.tgUserId = Number(tgUser.id) || 0;
             state.tgUsername = String(tgUser.username || tgUser.first_name || `id${state.tgUserId}`).replace(/^@/, '');
-            state.tgPhotoUrl = safeUrl(tgUser.photo_url || '');
 
             try {
                 setStatusToast('Подключение к серверу...');
@@ -2587,9 +2577,9 @@
                 state.freeCaseCooldownMs = Number(cfg.freeCaseCooldownMs) || 86400000;
                 state.requiredChannelUsername = String(cfg.requiredChannelUsername || '@BrainrotAero');
                 state.requiredNickTag = String(cfg.requiredNickTag || '@BrainAeroBot');
-                state.coinImg = safeUrl(cfg.coinImg);
-                state.logoImg = safeUrl(cfg.logoImg);
-                state.arrowImg = safeUrl(cfg.arrowImg) || 'https://raw.githubusercontent.com/andsa1yzl-hash/BrainAero/main/Strelka?raw=true.png';
+                state.coinImg = safeLocalPath(cfg.coinImg) || '/assets/Moneta.png';
+                state.logoImg = safeLocalPath(cfg.logoImg) || '/assets/Logo.png';
+                state.arrowImg = safeLocalPath(cfg.arrowImg) || '/assets/Strelka.png';
                 state.brainrots = Array.isArray(cfg.brainrots) ? cfg.brainrots.sort((a, b) => a.price - b.price) : [];
                 state.cases = Array.isArray(cfg.cases) ? cfg.cases : [];
                 state.depositCatalog = Array.isArray(cfg.depositCatalog) ? cfg.depositCatalog : [];
@@ -2860,12 +2850,9 @@
 
             if ($('profile-identity-card')) {
                 const letter = esc((state.tgUsername || 'P').charAt(0).toUpperCase());
-                const avatarHtml = state.tgPhotoUrl
-                    ? `<img src="${esc(state.tgPhotoUrl)}" alt="@${esc(state.tgUsername)}">`
-                    : `<span>${letter}</span>`;
                 $('profile-identity-card').innerHTML = `
                     <div class="player-avatar-ring">
-                        <div class="player-avatar-inner">${avatarHtml}</div>
+                        <div class="player-avatar-inner"><span>${letter}</span></div>
                     </div>
                     <div class="player-username-title">@${esc(state.tgUsername)}</div>
                     <div class="profile-stats-row">
@@ -2994,7 +2981,7 @@
                 return `
                     <div class="case-tile ${isFree ? 'free-promo' : ''}" style="--case-bar-color:${esc(c.barColor)};" data-action="open-case" data-cid="${esc(c.id)}">
                         ${isFree ? `<span class="case-promo-badge">24Ч</span>` : ''}
-                        <div class="case-art-wrap"><div class="case-art-glow"></div><img class="case-art-img" src="${esc(safeUrl(c.img))}" alt="${esc(c.name)}" loading="lazy"></div>
+                        <div class="case-art-wrap"><div class="case-art-glow"></div><img class="case-art-img" src="${esc(safeLocalPath(c.img))}" alt="${esc(c.name)}" loading="lazy"></div>
                         <div class="case-tile-title">${esc(c.name)}</div>
                         <div class="case-tile-sub">${subHtml}</div>
                         <div class="case-price-pill">${pillHtml}</div>
@@ -3065,7 +3052,7 @@
                 </div>
                 <div class="case-hero-stage">
                     <div class="case-bg-parade">${pool.slice(0, 6).map(b => imgTag(b)).join('')}</div>
-                    <img class="case-hero-img" src="${esc(safeUrl(c.img))}" alt="${esc(c.name)}">
+                    <img class="case-hero-img" src="${esc(safeLocalPath(c.img))}" alt="${esc(c.name)}">
                     <div class="case-hero-name">${esc(c.name)}</div>
                     ${reqBanner}
                 </div>
