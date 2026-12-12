@@ -2269,7 +2269,7 @@
             requiredNickTag: '@BrainAeroBot',
             coinImg: '',
             logoImg: '',
-            arrowImg: 'https://raw.githubusercontent.com/andsa1yzl-hash/BrainAero/main/Strelka.png',
+            arrowImg: 'https://raw.githubusercontent.com/andsa1yzl-hash/BrainAero/main/Strelka?raw=true.png',
             brainrots: [],
             cases: [],
             depositCatalog: [],
@@ -2589,7 +2589,7 @@
                 state.requiredNickTag = String(cfg.requiredNickTag || '@BrainAeroBot');
                 state.coinImg = safeUrl(cfg.coinImg);
                 state.logoImg = safeUrl(cfg.logoImg);
-                state.arrowImg = safeUrl(cfg.arrowImg) || 'https://raw.githubusercontent.com/andsa1yzl-hash/BrainAero/main/Strelka.png';
+                state.arrowImg = safeUrl(cfg.arrowImg) || 'https://raw.githubusercontent.com/andsa1yzl-hash/BrainAero/main/Strelka?raw=true.png';
                 state.brainrots = Array.isArray(cfg.brainrots) ? cfg.brainrots.sort((a, b) => a.price - b.price) : [];
                 state.cases = Array.isArray(cfg.cases) ? cfg.cases : [];
                 state.depositCatalog = Array.isArray(cfg.depositCatalog) ? cfg.depositCatalog : [];
