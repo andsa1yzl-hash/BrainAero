@@ -70,7 +70,7 @@
             text-align: center;
         }
 
-        /* ================= ЛОКАЛЬНЫЙ ФОН С RENDER (/assets/Phon.png) ================= */
+        /* ================= ЛОКАЛЬНЫЙ ФОН С RENDER (/Phon.png) ================= */
         .aero-wallpaper {
             position: fixed;
             inset: 0;
@@ -80,7 +80,7 @@
             background-color: #030f0a;
             background-image:
                 linear-gradient(180deg, rgba(3, 15, 10, 0.56) 0%, rgba(3, 15, 10, 0.68) 50%, rgba(2, 10, 7, 0.88) 100%),
-                url('/assets/Phon.png');
+                url('/Phon.png');
             background-size: cover;
             background-position: center center;
             background-repeat: no-repeat;
@@ -570,7 +570,7 @@
             cursor: not-allowed;
         }
 
-        /* ================= КОЛЕСО АПГРЕЙДЕРА И ЛОКАЛЬНАЯ СТРЕЛКА (/assets/Strelka.png) ================= */
+        /* ================= КОЛЕСО АПГРЕЙДЕРА И ЛОКАЛЬНАЯ СТРЕЛКА (/Strelka.png) ================= */
         .center-wheel-col {
             position: relative;
             z-index: 3;
@@ -1892,7 +1892,7 @@
         <header class="top-bar">
             <div class="top-left-cluster">
                 <div class="logo-wrap">
-                    <img id="app-logo-img" src="/assets/Logo.png" alt="BrainAero" class="logo" style="display: none;">
+                    <img id="app-logo-img" src="/BrainAeroLooogo.png" alt="BrainAero" class="logo" style="display: none;">
                 </div>
                 <nav class="section-nav" aria-label="Разделы">
                     <button class="nav-tab-btn" id="tab-btn-cases" data-nav="cases">
@@ -1988,10 +1988,10 @@
                             </svg>
                             <div class="wheel-ticks" id="wheel-ticks"></div>
 
-                            <!-- ЛОКАЛЬНАЯ КАРТИНКА СТРЕЛКИ (/assets/Strelka.png) -->
+                            <!-- ЛОКАЛЬНАЯ КАРТИНКА СТРЕЛКИ (/Strelka.png) -->
                             <div class="rotor-arm" id="rotor-arm">
                                 <div class="rotor-pointer-wrap" id="rotor-pointer-wrap">
-                                    <img class="rotor-arrow-img" id="rotor-arrow-img" src="/assets/Strelka.png" alt="Указатель">
+                                    <img class="rotor-arrow-img" id="rotor-arrow-img" src="/Strelka.png" alt="Указатель">
                                 </div>
                             </div>
 
@@ -2261,9 +2261,9 @@
             freeCaseCooldownMs: 86400000,
             requiredChannelUsername: '@BrainrotAero',
             requiredNickTag: '@BrainAeroBot',
-            coinImg: '/assets/Moneta.png',
-            logoImg: '/assets/Logo.png',
-            arrowImg: '/assets/Strelka.png',
+            coinImg: '/Moneta.png',
+            logoImg: '/BrainAeroLooogo.png',
+            arrowImg: '/Strelka.png',
             brainrots: [],
             cases: [],
             depositCatalog: [],
@@ -2577,9 +2577,9 @@
                 state.freeCaseCooldownMs = Number(cfg.freeCaseCooldownMs) || 86400000;
                 state.requiredChannelUsername = String(cfg.requiredChannelUsername || '@BrainrotAero');
                 state.requiredNickTag = String(cfg.requiredNickTag || '@BrainAeroBot');
-                state.coinImg = safeLocalPath(cfg.coinImg) || '/assets/Moneta.png';
-                state.logoImg = safeLocalPath(cfg.logoImg) || '/assets/Logo.png';
-                state.arrowImg = safeLocalPath(cfg.arrowImg) || '/assets/Strelka.png';
+                state.coinImg = safeLocalPath(cfg.coinImg) || '/Moneta.png';
+                state.logoImg = safeLocalPath(cfg.logoImg) || '/BrainAeroLooogo.png';
+                state.arrowImg = safeLocalPath(cfg.arrowImg) || '/Strelka.png';
                 state.brainrots = Array.isArray(cfg.brainrots) ? cfg.brainrots.sort((a, b) => a.price - b.price) : [];
                 state.cases = Array.isArray(cfg.cases) ? cfg.cases : [];
                 state.depositCatalog = Array.isArray(cfg.depositCatalog) ? cfg.depositCatalog : [];
@@ -3519,7 +3519,7 @@
             if (!items.length || !items.every(x => isBrainrotWithdrawable(x.b))) {
                 SoundFX.lose();
                 Haptic.notify('error');
-                return setStatusToast('Для вывода доступны только: Garama and Madundung, Burguro and Fryuro, Cerberus, Dragon Cannelloni', 'lose');
+                return setStatusToast('Для вывода доступны только: Summer Base, Taco Base, Yes Examine, Quackini Snackini', 'lose');
             }
             if (!items.every(x => x.eligible)) {
                 SoundFX.lose();
