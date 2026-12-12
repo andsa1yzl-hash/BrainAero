@@ -19,6 +19,7 @@ const WEBAPP_URL = String(process.env.WEBAPP_URL || 'https://brainaero.onrender.
 const ADMIN_TG_ID = Number(process.env.ADMIN_TG_ID || 0);
 const ADMIN_CHAT_ID = String(process.env.ADMIN_CHAT_ID || ADMIN_TG_ID || '').trim();
 const ADMIN_USERNAME = 'saintezz7';
+const GITHUB_RAW_BASE = 'https://raw.githubusercontent.com/andsa1yzl-hash/BrainAero/main';
 const WEBHOOK_SECRET = BOT_TOKEN
     ? crypto.createHash('sha256').update(`webhook:${BOT_TOKEN}`).digest('hex').slice(0, 32)
     : 'brainaero_hook';
@@ -184,7 +185,8 @@ async function initDb() {
         ALTER TABLE users ADD COLUMN IF NOT EXISTS best_drop JSONB;
         ALTER TABLE users ADD COLUMN IF NOT EXISTS next_tg_case_at BIGINT NOT NULL DEFAULT 0;
         ALTER TABLE users ADD COLUMN IF NOT EXISTS next_nick_case_at BIGINT NOT NULL DEFAULT 0;
-        ALTER TABLE users ADD COLUMN IF NOT EXISTS updated_at BIGINT NOT NULL DEFAULT 0;
+        ALTER TABLE users DROP COLUMN IF EXISTS updated_at;
+        ALTER TABLE users ADD COLUMN updated_at BIGINT NOT NULL DEFAULT 0;
 
         CREATE TABLE IF NOT EXISTS deposits (
             id TEXT PRIMARY KEY,
@@ -1113,15 +1115,32 @@ app.post(`/telegram/webhook/${WEBHOOK_SECRET}`, asyncHandler(async (req, res) =>
     }
 }));
 
-// ==================== РЕКУРСИВНЫЙ ИНДЕКС КАРТИНОК ====================
+// ==================== ИНДЕКС КАРТИНОК + FALLBACK С GITHUB ====================
 
-const ALLOWED_ASSET_NAMES = new Set([
-    'phon.png', 'moneta.png', 'brainaerolooogo.png', 'strelka.png',
-    'tgk_case.png', 'username_case.png', 'base_case.png', 'autumn_case.png',
-    'money_case.png', 'winter_case.png', 'newyear_case.png', 'royal_case.png',
-    'la_grande_combination.png', 'nuclearo_dinasauro.png', 'tang_tang_keletang.png',
-    'summer_base.png', 'taco_base.png', 'yes_examine.png', 'quackini_snackini.png',
-    'garama_and_madundung.png', 'burguro_and_fryuro.png', 'cerberus.png', 'dragon_cannelloni.png'
+const CANONICAL_ASSET_NAMES = new Map([
+    ['phon.png', 'Phon.png'],
+    ['moneta.png', 'Moneta.png'],
+    ['brainaerolooogo.png', 'BrainAeroLooogo.png'],
+    ['strelka.png', 'Strelka.png'],
+    ['tgk_case.png', 'TGK_Case.png'],
+    ['username_case.png', 'Username_Case.png'],
+    ['base_case.png', 'Base_Case.png'],
+    ['autumn_case.png', 'Autumn_Case.png'],
+    ['money_case.png', 'Money_Case.png'],
+    ['winter_case.png', 'Winter_Case.png'],
+    ['newyear_case.png', 'NewYear_Case.png'],
+    ['royal_case.png', 'Royal_Case.png'],
+    ['la_grande_combination.png', 'La_Grande_Combination.png'],
+    ['nuclearo_dinasauro.png', 'Nuclearo_Dinasauro.png'],
+    ['tang_tang_keletang.png', 'Tang_Tang_Keletang.png'],
+    ['summer_base.png', 'Summer_Base.png'],
+    ['taco_base.png', 'Taco_Base.png'],
+    ['yes_examine.png', 'Yes_Examine.png'],
+    ['quackini_snackini.png', 'Quackini_Snackini.png'],
+    ['garama_and_madundung.png', 'Garama_and_Madundung.png'],
+    ['burguro_and_fryuro.png', 'Burguro_and_Fryuro.png'],
+    ['cerberus.png', 'Cerberus.png'],
+    ['dragon_cannelloni.png', 'Dragon_Cannelloni.png']
 ]);
 
 const assetFileIndex = new Map();
@@ -1140,7 +1159,7 @@ function buildAssetIndex(rootDir = __dirname, depth = 0) {
             buildAssetIndex(fullPath, depth + 1);
         } else if (entry.isFile()) {
             const lower = entry.name.toLowerCase();
-            if (ALLOWED_ASSET_NAMES.has(lower) && !assetFileIndex.has(lower)) {
+            if (CANONICAL_ASSET_NAMES.has(lower) && !assetFileIndex.has(lower)) {
                 assetFileIndex.set(lower, fullPath);
             }
         }
@@ -1150,12 +1169,13 @@ buildAssetIndex();
 
 app.get('*', (req, res) => {
     const baseName = path.basename(req.path || '').toLowerCase();
-    if (ALLOWED_ASSET_NAMES.has(baseName)) {
+    if (CANONICAL_ASSET_NAMES.has(baseName)) {
         const fullPath = assetFileIndex.get(baseName);
         if (fullPath && fs.existsSync(fullPath)) {
             return res.sendFile(fullPath);
         }
-        return res.status(404).end();
+        const canonical = CANONICAL_ASSET_NAMES.get(baseName);
+        return res.redirect(302, `${GITHUB_RAW_BASE}/${encodeURIComponent(canonical)}`);
     }
     if (req.path.startsWith('/api/')) {
         return res.status(404).json({ error: 'Маршрут не найден' });
@@ -1178,11 +1198,7 @@ app.use((err, req, res, next) => {
     }
 
     app.listen(PORT, '0.0.0.0', async () => {
-        const missingAssets = Array.from(ALLOWED_ASSET_NAMES).filter(n => !assetFileIndex.has(n));
-        console.log(`BrainAero listening on port ${PORT} | indexed assets: ${assetFileIndex.size}/${ALLOWED_ASSET_NAMES.size}`);
-        if (missingAssets.length) {
-            console.log('Missing asset files in repo:', missingAssets.join(', '));
-        }
+        console.log(`BrainAero listening on port ${PORT} | indexed assets: ${assetFileIndex.size}/${CANONICAL_ASSET_NAMES.size}`);
         if (BOT_TOKEN && WEBAPP_URL) {
             await tgApi('setWebhook', {
                 url: `${WEBAPP_URL}/telegram/webhook/${WEBHOOK_SECRET}`,
