@@ -4,6 +4,7 @@ try { require('dotenv').config(); } catch {}
 
 const express = require('express');
 const crypto = require('crypto');
+const fs = require('fs');
 const path = require('path');
 const { Pool } = require('pg');
 
@@ -12,7 +13,7 @@ app.set('trust proxy', 1);
 app.use(express.json({ limit: '256kb' }));
 
 const PORT = Number(process.env.PORT) || 10000;
-const BOT_TOKEN = String(process.env.BOT_TOKEN || '').trim();
+const BOT_TOKEN = String(process.env.BOT_TOKEN || '').trim().replace(/^["']|["']$/g, '');
 const DATABASE_URL = String(process.env.DATABASE_URL || '').trim();
 const WEBAPP_URL = String(process.env.WEBAPP_URL || 'https://brainaero.onrender.com').trim().replace(/\/+$/, '');
 const ADMIN_TG_ID = Number(process.env.ADMIN_TG_ID || 0);
@@ -134,6 +135,17 @@ const CASES = [
 const brainrotMap = new Map(BRAINROTS.map(b => [b.id, b]));
 const caseMap = new Map(CASES.map(c => [c.id, c]));
 const depositCatalogMap = new Map(DEPOSIT_CATALOG.map(d => [d.id, d]));
+
+const userLocks = new Map();
+function withUserLock(tgId, task) {
+    const key = Number(tgId);
+    const prev = userLocks.get(key) || Promise.resolve();
+    const next = prev.then(task, task);
+    userLocks.set(key, next.finally(() => {
+        if (userLocks.get(key) === next) userLocks.delete(key);
+    }));
+    return next;
+}
 
 const pool = DATABASE_URL
     ? new Pool({
@@ -332,30 +344,22 @@ function isUserAdmin(tgUser) {
 
 function verifyTelegramInitData(rawInitData) {
     if (!rawInitData || typeof rawInitData !== 'string') {
-        return { ok: false, error: 'Откройте игру через кнопку в Telegram-боте' };
+        return { ok: false, error: 'Telegram не передал initData (откройте игру через кнопку WebApp в боте)' };
     }
     if (!BOT_TOKEN) {
-        return { ok: false, error: 'На сервере не задан BOT_TOKEN' };
+        return { ok: false, error: 'На сервере Render не задана переменная BOT_TOKEN' };
     }
 
     let params;
     try {
         params = new URLSearchParams(rawInitData);
     } catch {
-        return { ok: false, error: 'Некорректный формат данных Telegram' };
+        return { ok: false, error: 'Некорректный формат initData' };
     }
 
     const hash = params.get('hash');
     if (!hash) {
-        return { ok: false, error: 'Отсутствует подпись Telegram (откройте через кнопку бота)' };
-    }
-
-    const authDate = Number(params.get('auth_date') || 0);
-    if (authDate > 0) {
-        const ageSec = Math.floor(Date.now() / 1000) - authDate;
-        if (ageSec > 86400) {
-            return { ok: false, error: 'Сессия устарела. Нажмите /start в боте заново' };
-        }
+        return { ok: false, error: 'В initData отсутствует hash (откройте игру через кнопку бота)' };
     }
 
     const pairs = [];
@@ -369,18 +373,18 @@ function verifyTelegramInitData(rawInitData) {
     const expectedHash = crypto.createHmac('sha256', secretKey).update(dataCheckString).digest('hex');
 
     if (expectedHash.length !== hash.length || !crypto.timingSafeEqual(Buffer.from(expectedHash), Buffer.from(hash))) {
-        return { ok: false, error: 'Неверная подпись Telegram (проверьте BOT_TOKEN или нажмите /start)' };
+        return { ok: false, error: 'Неверная подпись Telegram: проверьте, что BOT_TOKEN на Render совпадает с токеном бота' };
     }
 
     try {
         const userRaw = params.get('user');
         const user = userRaw ? JSON.parse(userRaw) : null;
         if (!user || !user.id) {
-            return { ok: false, error: 'Не удалось определить пользователя Telegram' };
+            return { ok: false, error: 'В данных Telegram отсутствует ID пользователя' };
         }
         return { ok: true, user };
     } catch {
-        return { ok: false, error: 'Ошибка чтения профиля Telegram' };
+        return { ok: false, error: 'Ошибка чтения JSON пользователя из initData' };
     }
 }
 
@@ -499,7 +503,7 @@ app.get('/api/state', authMiddleware, async (req, res) => {
     res.json(await buildStatePayload(u, req.isAdmin));
 });
 
-app.post('/api/cases/open', authMiddleware, async (req, res) => {
+app.post('/api/cases/open', authMiddleware, (req, res) => withUserLock(req.tgUser.id, async () => {
     const { caseId, mult = 1 } = req.body || {};
     const c = caseMap.get(String(caseId || ''));
     if (!c) return res.status(400).json({ error: 'Кейс не найден' });
@@ -581,9 +585,9 @@ app.post('/api/cases/open', authMiddleware, async (req, res) => {
         balanceAfterDebit,
         drops
     });
-});
+}));
 
-app.post('/api/inventory/sell', authMiddleware, async (req, res) => {
+app.post('/api/inventory/sell', authMiddleware, (req, res) => withUserLock(req.tgUser.id, async () => {
     const uid = String(req.body?.uid || '');
     const u = await getUser(req.tgUser.id, req.tgUser.username, req.tgUser.first_name);
     const activeW = await getActiveWithdrawals();
@@ -610,9 +614,9 @@ app.post('/api/inventory/sell', authMiddleware, async (req, res) => {
         ...(await buildStatePayload(u, req.isAdmin)),
         gained
     });
-});
+}));
 
-app.post('/api/inventory/sell-all', authMiddleware, async (req, res) => {
+app.post('/api/inventory/sell-all', authMiddleware, (req, res) => withUserLock(req.tgUser.id, async () => {
     const u = await getUser(req.tgUser.id, req.tgUser.username, req.tgUser.first_name);
     const activeW = await getActiveWithdrawals();
     const lockedUids = new Set();
@@ -640,9 +644,9 @@ app.post('/api/inventory/sell-all', authMiddleware, async (req, res) => {
         ...(await buildStatePayload(u, req.isAdmin)),
         gained
     });
-});
+}));
 
-app.post('/api/upgrade', authMiddleware, async (req, res) => {
+app.post('/api/upgrade', authMiddleware, (req, res) => withUserLock(req.tgUser.id, async () => {
     const sourceUid = String(req.body?.sourceUid || '');
     const targetBrainrotId = String(req.body?.targetBrainrotId || '');
 
@@ -693,7 +697,7 @@ app.post('/api/upgrade', authMiddleware, async (req, res) => {
         chance,
         stopDeg: rollDeg
     });
-});
+}));
 
 // ==================== DEPOSITS ====================
 
@@ -787,7 +791,7 @@ app.get('/api/withdrawals/status', authMiddleware, async (req, res) => {
     res.json(await buildStatePayload(u, req.isAdmin));
 });
 
-app.post('/api/withdrawals', authMiddleware, async (req, res) => {
+app.post('/api/withdrawals', authMiddleware, (req, res) => withUserLock(req.tgUser.id, async () => {
     const enabled = await getWithdrawalsEnabled();
     if (!enabled) return res.status(400).json({ error: 'Выводы временно закрыты администратором' });
 
@@ -863,7 +867,7 @@ app.post('/api/withdrawals', authMiddleware, async (req, res) => {
     }
 
     res.json({ request: myRow });
-});
+}));
 
 // ==================== ADMIN ROUTES ====================
 
@@ -1086,20 +1090,50 @@ app.post(`/telegram/webhook/${WEBHOOK_SECRET}`, async (req, res) => {
     }
 });
 
-// ==================== STATIC ASSETS ====================
+// ==================== STATIC ASSETS (ПОИСК В ЛЮБОЙ ПАПКЕ И РЕГИСТРЕ) ====================
 
-const ALLOWED_ASSETS = new Set([
-    '/Phon.png', '/Moneta.png', '/BrainAeroLooogo.png', '/Strelka.png',
-    '/TGK_Case.png', '/Username_Case.png', '/Base_Case.png', '/Autumn_Case.png',
-    '/Money_Case.png', '/Winter_Case.png', '/NewYear_Case.png', '/Royal_Case.png',
-    '/La_Grande_Combination.png', '/Nuclearo_Dinasauro.png', '/Tang_Tang_Keletang.png',
-    '/Summer_Base.png', '/Taco_Base.png', '/Yes_Examine.png', '/Quackini_Snackini.png',
-    '/Garama_and_Madundung.png', '/Burguro_and_Fryuro.png', '/Cerberus.png', '/Dragon_Cannelloni.png'
+const ALLOWED_ASSET_NAMES = new Set([
+    'phon.png', 'moneta.png', 'brainaerolooogo.png', 'strelka.png',
+    'tgk_case.png', 'username_case.png', 'base_case.png', 'autumn_case.png',
+    'money_case.png', 'winter_case.png', 'newyear_case.png', 'royal_case.png',
+    'la_grande_combination.png', 'nuclearo_dinasauro.png', 'tang_tang_keletang.png',
+    'summer_base.png', 'taco_base.png', 'yes_examine.png', 'quackini_snackini.png',
+    'garama_and_madundung.png', 'burguro_and_fryuro.png', 'cerberus.png', 'dragon_cannelloni.png'
 ]);
 
+const assetFileIndex = new Map();
+function buildAssetIndex() {
+    const searchDirs = [
+        __dirname,
+        path.join(__dirname, 'public'),
+        path.join(__dirname, 'assets'),
+        path.join(__dirname, 'images'),
+        path.join(__dirname, 'img')
+    ];
+    for (const dir of searchDirs) {
+        try {
+            if (!fs.existsSync(dir)) continue;
+            const entries = fs.readdirSync(dir, { withFileTypes: true });
+            for (const entry of entries) {
+                if (!entry.isFile()) continue;
+                const lower = entry.name.toLowerCase();
+                if (ALLOWED_ASSET_NAMES.has(lower) && !assetFileIndex.has(lower)) {
+                    assetFileIndex.set(lower, path.join(dir, entry.name));
+                }
+            }
+        } catch {}
+    }
+}
+buildAssetIndex();
+
 app.get('*', (req, res) => {
-    if (ALLOWED_ASSETS.has(req.path)) {
-        return res.sendFile(path.join(__dirname, req.path.slice(1)));
+    const baseName = path.basename(req.path || '').toLowerCase();
+    if (ALLOWED_ASSET_NAMES.has(baseName)) {
+        const fullPath = assetFileIndex.get(baseName);
+        if (fullPath && fs.existsSync(fullPath)) {
+            return res.sendFile(fullPath);
+        }
+        return res.status(404).end();
     }
     if (req.path.startsWith('/api/')) {
         return res.status(404).json({ error: 'Маршрут не найден' });
@@ -1110,9 +1144,16 @@ app.get('*', (req, res) => {
 (async () => {
     await initDb();
     app.listen(PORT, async () => {
-        console.log(`BrainAero listening on port ${PORT}`);
+        console.log(`BrainAero listening on port ${PORT} | indexed assets: ${assetFileIndex.size}/${ALLOWED_ASSET_NAMES.size}`);
         if (BOT_TOKEN && WEBAPP_URL) {
             await tgApi('setWebhook', { url: `${WEBAPP_URL}/telegram/webhook/${WEBHOOK_SECRET}` });
+            await tgApi('setChatMenuButton', {
+                menu_button: {
+                    type: 'web_app',
+                    text: 'Играть',
+                    web_app: { url: WEBAPP_URL }
+                }
+            });
         }
     });
 })();
