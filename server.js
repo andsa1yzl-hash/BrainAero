@@ -1,6 +1,8 @@
-require('dotenv').config();
+try { require('dotenv').config(); } catch (_) {}
+
 const express = require('express');
 const crypto = require('crypto');
+const fs = require('fs');
 const path = require('path');
 const { Pool } = require('pg');
 
@@ -159,8 +161,16 @@ const BONUS_REWARDS = [
 
 app.use(express.json({ limit: '256kb' }));
 
-// Отдаем строго index.html (никакие .json / .js серверные файлы наружу не отдаются)
+// Отдача главной страницы без утечки серверных файлов
 app.get('/', (req, res) => {
+  res.setHeader(
+    'Content-Security-Policy',
+    "default-src 'self' https://telegram.org https://raw.githubusercontent.com; " +
+    "script-src 'self' 'unsafe-inline' https://telegram.org; " +
+    "style-src 'self' 'unsafe-inline'; " +
+    "img-src 'self' data: https://raw.githubusercontent.com https://t.me; " +
+    "connect-src 'self';"
+  );
   res.sendFile(path.join(__dirname, 'index.html'));
 });
 
@@ -297,7 +307,6 @@ async function checkProfileNameTag(userId) {
   return fullName.includes(BONUS_NAME_TAG.toLowerCase());
 }
 
-// Загрузка начального состояния игрока
 app.post('/api/state', authMiddleware, async (req, res) => {
   const user = await getOrCreateUser(req.tgUser);
   const settingRes = await pool.query("SELECT value FROM settings WHERE key = 'withdraw_open'");
@@ -331,7 +340,6 @@ app.post('/api/state', authMiddleware, async (req, res) => {
   });
 });
 
-// Открытие кейса
 app.post('/api/cases/open', authMiddleware, async (req, res) => {
   const { caseId } = req.body;
   const selectedCase = CASES.find(c => c.id === caseId);
@@ -375,7 +383,6 @@ app.post('/api/cases/open', authMiddleware, async (req, res) => {
   }
 });
 
-// Продажа предмета из инвентаря
 app.post('/api/inventory/sell', authMiddleware, async (req, res) => {
   const { uid } = req.body;
   const client = await pool.connect();
@@ -411,7 +418,6 @@ app.post('/api/inventory/sell', authMiddleware, async (req, res) => {
   }
 });
 
-// Апгрейдер (кап 75%, RTP 94%, только из инвентаря)
 app.post('/api/upgrade', authMiddleware, async (req, res) => {
   const { sourceUid, targetItemId } = req.body;
   const targetItem = ITEMS.find(i => i.id === targetItemId);
@@ -437,7 +443,6 @@ app.post('/api/upgrade', authMiddleware, async (req, res) => {
       return res.status(400).json({ error: 'Целевой предмет должен быть дороже исходного' });
     }
 
-    // RTP 94%, максимальный шанс 75%
     const rawChance = (sourcePrice / targetItem.price) * 94;
     const chance = Math.min(75, Math.max(1, Number(rawChance.toFixed(2))));
 
@@ -480,7 +485,6 @@ app.post('/api/upgrade', authMiddleware, async (req, res) => {
   }
 });
 
-// Статус бонусов
 app.post('/api/bonuses/status', authMiddleware, async (req, res) => {
   const user = await getOrCreateUser(req.tgUser);
   const now = Date.now();
@@ -490,7 +494,6 @@ app.post('/api/bonuses/status', authMiddleware, async (req, res) => {
   });
 });
 
-// Открытие бонусных кейсов ('tgk' или 'nick')
 app.post('/api/bonuses/open', authMiddleware, async (req, res) => {
   const { type } = req.body;
   if (type !== 'tgk' && type !== 'nick') {
@@ -536,7 +539,6 @@ app.post('/api/bonuses/open', authMiddleware, async (req, res) => {
   });
 });
 
-// Создание заявки на вывод (мультивыбор, пополнение >= 41, ограниченный список)
 app.post('/api/withdraw/create', authMiddleware, async (req, res) => {
   const { uids, robloxNick } = req.body;
   if (!Array.isArray(uids) || uids.length === 0) {
@@ -588,7 +590,6 @@ app.post('/api/withdraw/create', authMiddleware, async (req, res) => {
   res.json({ ok: true, withdrawal: ins.rows[0] });
 });
 
-// Админ-панель: список заявок и переключатель вывода
 app.post('/api/admin/withdrawals', authMiddleware, async (req, res) => {
   if (Number(req.tgUser.id) !== ADMIN_ID) return res.status(403).json({ error: 'Нет доступа' });
   const list = await pool.query('SELECT * FROM withdrawals ORDER BY id DESC LIMIT 50');
@@ -609,7 +610,6 @@ app.post('/api/admin/toggle-withdraw', authMiddleware, async (req, res) => {
   res.json({ ok: true, withdrawOpen: Boolean(open) });
 });
 
-// Подтверждение готовности вывода админом (списание предметов + уведомление игроку)
 app.post('/api/admin/withdraw/complete', authMiddleware, async (req, res) => {
   if (Number(req.tgUser.id) !== ADMIN_ID) return res.status(403).json({ error: 'Нет доступа' });
   const { withdrawalId, adminRobloxNick } = req.body;
@@ -664,7 +664,6 @@ app.post('/api/admin/withdraw/reject', authMiddleware, async (req, res) => {
   res.json({ ok: true });
 });
 
-// Telegram Webhook (защищенный секретным токеном)
 app.post('/telegram/webhook', async (req, res) => {
   const secretHeader = req.headers['x-telegram-bot-api-secret-token'];
   if (secretHeader !== WEBHOOK_SECRET) {
@@ -696,7 +695,6 @@ app.post('/telegram/webhook', async (req, res) => {
   res.sendStatus(200);
 });
 
-// Создание инвойса Telegram Stars для пополнения
 app.post('/api/deposit/invoice', authMiddleware, async (req, res) => {
   const amount = Math.floor(Number(req.body.amount));
   if (!amount || amount < 1 || amount > 10000) {
