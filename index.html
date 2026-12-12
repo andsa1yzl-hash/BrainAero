@@ -7,58 +7,66 @@
     <script src="https://telegram.org/js/telegram-web-app.js"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
     <style>
         :root {
-            --bg-pine-deep: #02100a;
+            --bg-pine-deep: #020e09;
             --bg-pine-mid: #082b1e;
             --bg-crimson-deep: #22060c;
-            --border-crimson: rgba(239, 43, 68, 0.45);
-            --border-pine: rgba(34, 181, 115, 0.36);
+            --border-crimson: rgba(239, 43, 68, 0.48);
+            --border-pine: rgba(34, 181, 115, 0.38);
             --text-main: #f4faf6;
             --text-muted: #98bfa9;
             --xmas-red: #c91c32;
             --xmas-red-bright: #ef2b44;
             --xmas-pine: #157a4c;
             --xmas-emerald: #22b573;
+            --font-main: 'Unbounded', -apple-system, BlinkMacSystemFont, sans-serif;
             --ease-spring: cubic-bezier(0.22, 1, 0.36, 1);
             --ease-smooth: cubic-bezier(0.16, 1, 0.3, 1);
         }
-        * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            -webkit-tap-highlight-color: transparent;
+            font-family: var(--font-main);
+        }
         html, body {
             min-height: 100vh;
             background:
-                radial-gradient(ellipse at 14% 4%, rgba(217, 30, 54, 0.36) 0%, transparent 46%),
-                radial-gradient(ellipse at 86% 10%, rgba(21, 138, 86, 0.32) 0%, transparent 48%),
-                radial-gradient(ellipse at 50% 96%, rgba(168, 18, 38, 0.34) 0%, transparent 56%),
-                linear-gradient(165deg, #020f09 0%, #062519 46%, #18060b 82%, #02120b 100%);
+                radial-gradient(ellipse at 12% 4%, rgba(224, 32, 58, 0.4) 0%, transparent 45%),
+                radial-gradient(ellipse at 88% 8%, rgba(22, 148, 92, 0.35) 0%, transparent 48%),
+                radial-gradient(ellipse at 50% 96%, rgba(175, 18, 40, 0.36) 0%, transparent 56%),
+                linear-gradient(165deg, #020d08 0%, #052216 46%, #16050a 82%, #02100a 100%);
             background-attachment: fixed;
             color: var(--text-main);
-            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            font-family: var(--font-main);
             overflow-x: hidden;
             scroll-behavior: smooth;
+            -webkit-font-smoothing: antialiased;
         }
+        button, input, select, textarea {
+            font-family: var(--font-main);
+        }
+
+        /* Иконка монеты ровно в размер цифры (1em x 1em) */
         .coin-inline {
             display: inline-flex;
             align-items: center;
-            gap: 5px;
+            justify-content: center;
+            gap: 0.32em;
+            line-height: 1;
             vertical-align: middle;
         }
         .coin-inline img {
-            width: 15px;
-            height: 15px;
+            width: 1em;
+            height: 1em;
             object-fit: contain;
             border-radius: 50%;
             flex-shrink: 0;
-            filter: drop-shadow(0 2px 5px rgba(0, 0, 0, 0.45));
-        }
-        .coin-inline.lg img {
-            width: 19px;
-            height: 19px;
-        }
-        .coin-inline.sm img {
-            width: 13px;
-            height: 13px;
+            display: inline-block;
+            filter: drop-shadow(0 1px 4px rgba(0, 0, 0, 0.45));
         }
 
         .tg-guard-screen {
@@ -67,24 +75,25 @@
             display: flex; align-items: center; justify-content: center; padding: 24px; text-align: center;
         }
         .tg-guard-box {
-            max-width: 420px; width: 100%; padding: 28px 22px; border-radius: 26px;
-            background: rgba(8, 36, 25, 0.96); border: 1.5px solid rgba(239, 43, 68, 0.65);
-            box-shadow: 0 24px 60px rgba(0, 0, 0, 0.75);
+            max-width: 440px; width: 100%; padding: 30px 24px; border-radius: 28px;
+            background: linear-gradient(165deg, rgba(8, 36, 25, 0.97) 0%, rgba(34, 8, 15, 0.97) 100%);
+            border: 1.5px solid rgba(239, 43, 68, 0.65);
+            box-shadow: 0 28px 70px rgba(0, 0, 0, 0.8), inset 0 1px 0 rgba(255, 255, 255, 0.1);
         }
         .aero-wallpaper { position: fixed; inset: 0; pointer-events: none; z-index: 0; overflow: hidden; }
         .aurora-ribbon {
             position: absolute; top: -10%; left: -15%; width: 130%; height: 48vh;
             background:
-                radial-gradient(ellipse at 25% 35%, rgba(201, 28, 50, 0.3) 0%, transparent 55%),
-                radial-gradient(ellipse at 72% 30%, rgba(21, 122, 76, 0.32) 0%, transparent 55%);
-            filter: blur(36px);
+                radial-gradient(ellipse at 25% 35%, rgba(201, 28, 50, 0.34) 0%, transparent 55%),
+                radial-gradient(ellipse at 72% 30%, rgba(21, 122, 76, 0.36) 0%, transparent 55%);
+            filter: blur(38px);
             animation: auroraDrift 14s ease-in-out infinite alternate;
             will-change: transform, opacity;
         }
         @keyframes auroraDrift {
-            0% { transform: translate3d(-3%, 0, 0) scale(1); opacity: 0.78; }
-            50% { transform: translate3d(2%, 1.5%, 0) scale(1.04); opacity: 0.96; }
-            100% { transform: translate3d(4%, -1%, 0) scale(1.02); opacity: 0.82; }
+            0% { transform: translate3d(-3%, 0, 0) scale(1); opacity: 0.8; }
+            50% { transform: translate3d(2%, 1.5%, 0) scale(1.04); opacity: 0.98; }
+            100% { transform: translate3d(4%, -1%, 0) scale(1.02); opacity: 0.84; }
         }
         .aero-wave-svg { position: absolute; bottom: 0; left: 0; width: 100%; height: 52vh; opacity: 0.95; }
         .xmas-garland-bar {
@@ -114,74 +123,80 @@
         .top-wrapper { position: relative; z-index: 25; max-width: 1460px; margin: 0 auto; padding: 26px 20px 10px; }
         .top-bar {
             position: relative; display: flex; align-items: center; justify-content: space-between;
-            gap: 14px; padding: 12px 18px 10px; border-radius: 24px;
-            background: linear-gradient(135deg, rgba(7, 36, 24, 0.95) 0%, rgba(44, 9, 17, 0.92) 52%, rgba(6, 32, 22, 0.95) 100%);
-            backdrop-filter: blur(24px); -webkit-backdrop-filter: blur(24px);
-            border: 1.5px solid rgba(217, 30, 54, 0.48);
-            box-shadow: 0 16px 38px rgba(0, 0, 0, 0.56), inset 0 1px 0 rgba(34, 181, 115, 0.28);
+            gap: 14px; padding: 12px 18px 10px; border-radius: 26px;
+            background: linear-gradient(135deg, rgba(7, 36, 24, 0.96) 0%, rgba(46, 9, 18, 0.94) 52%, rgba(6, 32, 22, 0.96) 100%);
+            backdrop-filter: blur(26px); -webkit-backdrop-filter: blur(26px);
+            border: 1.5px solid rgba(224, 32, 58, 0.52);
+            box-shadow:
+                0 18px 44px rgba(0, 0, 0, 0.6),
+                inset 0 1px 0 rgba(255, 255, 255, 0.14),
+                inset 0 0 28px rgba(34, 181, 115, 0.12);
             flex-wrap: wrap;
         }
         .top-bar::before {
-            content: ''; position: absolute; top: -2px; left: 26px; right: 26px; height: 3px;
+            content: ''; position: absolute; top: -2px; left: 28px; right: 28px; height: 3px;
             border-radius: 99px; background: linear-gradient(90deg, #157a4c 0%, #ef2b44 50%, #157a4c 100%);
-            box-shadow: 0 2px 12px rgba(239, 43, 68, 0.6); pointer-events: none;
+            box-shadow: 0 2px 14px rgba(239, 43, 68, 0.65); pointer-events: none;
         }
         .top-left-cluster { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
         .logo-wrap {
-            display: flex; align-items: center; padding: 5px 12px; border-radius: 15px;
-            background: linear-gradient(145deg, rgba(3, 18, 12, 0.85) 0%, rgba(28, 7, 13, 0.78) 100%);
-            border: 1.5px solid rgba(34, 181, 115, 0.36);
-            box-shadow: 0 6px 18px rgba(0, 0, 0, 0.38), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+            display: flex; align-items: center; padding: 6px 13px; border-radius: 16px;
+            background: linear-gradient(145deg, rgba(3, 18, 12, 0.9) 0%, rgba(30, 7, 14, 0.84) 100%);
+            border: 1.5px solid rgba(34, 181, 115, 0.42);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.1);
         }
         .logo { height: 42px; width: auto; object-fit: contain; display: block; filter: drop-shadow(0 3px 10px rgba(0, 0, 0, 0.5)); }
         .section-nav {
-            display: flex; align-items: center; gap: 5px; padding: 5px; border-radius: 16px;
-            background: rgba(3, 16, 11, 0.86); border: 1px solid rgba(34, 181, 115, 0.28);
+            display: flex; align-items: center; gap: 5px; padding: 5px; border-radius: 17px;
+            background: rgba(3, 16, 11, 0.9); border: 1px solid rgba(34, 181, 115, 0.32);
+            box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.45);
         }
         .nav-tab-btn {
-            display: inline-flex; align-items: center; justify-content: center; gap: 7px; padding: 9px 16px;
+            display: inline-flex; align-items: center; justify-content: center; gap: 7px; padding: 9px 15px;
             border-radius: 12px; border: 1px solid transparent; background: transparent; color: #9dc5b0;
-            font-family: inherit; font-size: 13.5px; font-weight: 800; cursor: pointer;
+            font-size: 12px; font-weight: 700; cursor: pointer;
             transition: all 0.28s var(--ease-spring); white-space: nowrap;
         }
-        .nav-tab-btn svg { width: 16px; height: 16px; flex-shrink: 0; }
-        .nav-tab-btn:hover { color: #ffffff; background: rgba(21, 122, 76, 0.24); }
+        .nav-tab-btn svg { width: 15px; height: 15px; flex-shrink: 0; }
+        .nav-tab-btn:hover { color: #ffffff; background: rgba(21, 122, 76, 0.26); }
         .nav-tab-btn.active {
-            background: linear-gradient(135deg, #d91e36 0%, #861020 100%);
-            color: #ffffff; border-color: rgba(239, 43, 68, 0.78);
-            box-shadow: 0 6px 16px rgba(201, 28, 50, 0.5);
+            background: linear-gradient(135deg, #e0203a 0%, #861020 100%);
+            color: #ffffff; border-color: rgba(239, 43, 68, 0.82);
+            box-shadow: 0 6px 18px rgba(201, 28, 50, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.25);
         }
         .header-controls { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
         .hud-btn {
-            display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 9px 14px;
-            border-radius: 13px; border: 1px solid rgba(34, 181, 115, 0.38); background: rgba(9, 42, 29, 0.9);
-            color: #e4f5ec; font-family: inherit; font-size: 13px; font-weight: 800; cursor: pointer;
+            display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 9px 13px;
+            border-radius: 13px; border: 1px solid rgba(34, 181, 115, 0.42); background: rgba(9, 42, 29, 0.92);
+            color: #e4f5ec; font-size: 11.5px; font-weight: 700; cursor: pointer;
             transition: all 0.25s var(--ease-spring); white-space: nowrap;
         }
         .hud-btn:hover { transform: translateY(-1.5px); border-color: var(--xmas-red-bright); box-shadow: 0 6px 16px rgba(0, 0, 0, 0.35); }
         .hud-btn.deposit-btn {
-            background: linear-gradient(135deg, rgba(18, 92, 58, 0.95) 0%, rgba(10, 52, 33, 0.98) 100%);
-            border-color: rgba(34, 181, 115, 0.6); color: #ccf7e0;
+            background: linear-gradient(135deg, rgba(20, 102, 65, 0.96) 0%, rgba(10, 52, 33, 0.98) 100%);
+            border-color: rgba(34, 181, 115, 0.65); color: #ccf7e0;
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14);
         }
         .hud-btn.admin-btn {
             background: linear-gradient(135deg, #c91c32 0%, #7d0f1d 100%);
-            color: #ffffff; border-color: rgba(239, 43, 68, 0.75);
-            box-shadow: 0 5px 14px rgba(201, 28, 50, 0.42);
+            color: #ffffff; border-color: rgba(239, 43, 68, 0.78);
+            box-shadow: 0 5px 14px rgba(201, 28, 50, 0.45);
         }
         .balance-capsule {
-            display: inline-flex; align-items: center; gap: 8px; padding: 6px 15px 6px 8px; border-radius: 999px;
-            background: linear-gradient(135deg, rgba(11, 48, 33, 0.98) 0%, rgba(56, 12, 22, 0.95) 100%);
-            border: 1.5px solid rgba(239, 43, 68, 0.62); box-shadow: 0 8px 20px rgba(0, 0, 0, 0.44);
+            display: inline-flex; align-items: center; gap: 7px; padding: 6px 14px 6px 8px; border-radius: 999px;
+            background: linear-gradient(135deg, rgba(11, 48, 33, 0.98) 0%, rgba(56, 12, 22, 0.96) 100%);
+            border: 1.5px solid rgba(239, 43, 68, 0.65);
+            box-shadow: 0 8px 22px rgba(0, 0, 0, 0.48), inset 0 1px 0 rgba(255, 255, 255, 0.14);
             transition: transform 0.28s var(--ease-spring);
         }
         .balance-capsule.bump { transform: scale(1.07); }
         .aero-coin {
-            width: 26px; height: 26px; border-radius: 50%; background: radial-gradient(circle at 30% 30%, #22b573, #0e5937);
-            display: flex; align-items: center; justify-content: center; font-weight: 900; font-size: 11px;
+            width: 22px; height: 22px; border-radius: 50%; background: radial-gradient(circle at 30% 30%, #22b573, #0e5937);
+            display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 10px;
             color: #ffffff; overflow: hidden; flex-shrink: 0;
         }
         .aero-coin img { width: 100%; height: 100%; object-fit: cover; }
-        .balance-val { font-family: 'JetBrains Mono', monospace; font-size: 16px; font-weight: 800; color: #f4faf6; }
+        .balance-val { font-size: 14.5px; font-weight: 800; color: #f4faf6; }
         .topbar-fairy-lights { width: 100%; display: flex; justify-content: space-between; align-items: center; padding: 3px 6px 0; pointer-events: none; }
         .mini-fairy-dot {
             width: 5px; height: 5px; border-radius: 50%; background: var(--dot-c, #ef2b44);
@@ -192,29 +207,32 @@
             .xmas-garland-bar { height: 28px; }
             .garland-bulb { width: 8px; height: 12px; margin-top: 6px; }
             .top-wrapper { padding: 20px 10px 6px; }
-            .top-bar { padding: 9px 10px 7px; border-radius: 18px; gap: 8px; }
+            .top-bar { padding: 9px 10px 7px; border-radius: 20px; gap: 8px; }
             .top-bar::before { left: 16px; right: 16px; height: 2.5px; }
             .top-left-cluster { display: contents; }
-            .logo-wrap { order: 1; padding: 4px 9px; border-radius: 11px; }
+            .logo-wrap { order: 1; padding: 4px 9px; border-radius: 12px; }
             .logo { height: 30px; }
             .header-controls { order: 2; margin-left: auto; gap: 6px; flex-wrap: nowrap; }
-            .hud-btn { padding: 7px 9px; font-size: 11.5px; border-radius: 10px; gap: 4px; }
-            .balance-capsule { padding: 4px 11px 4px 6px; gap: 6px; }
-            .aero-coin { width: 22px; height: 22px; }
-            .balance-val { font-size: 14px; }
+            .hud-btn { padding: 7px 9px; font-size: 10px; border-radius: 10px; gap: 4px; }
+            .balance-capsule { padding: 5px 10px 5px 6px; gap: 5px; }
+            .aero-coin { width: 18px; height: 18px; }
+            .balance-val { font-size: 12.5px; }
             .section-nav { order: 3; width: 100%; display: grid; grid-template-columns: repeat(3, 1fr); padding: 3px; border-radius: 13px; gap: 4px; }
-            .nav-tab-btn { padding: 7px 6px; font-size: 12px; border-radius: 10px; gap: 5px; }
-            .nav-tab-btn svg { width: 14px; height: 14px; }
+            .nav-tab-btn { padding: 7px 4px; font-size: 10.5px; border-radius: 10px; gap: 4px; }
+            .nav-tab-btn svg { width: 13px; height: 13px; }
             .topbar-fairy-lights { order: 4; padding-top: 2px; }
             .mini-fairy-dot { width: 4px; height: 4px; }
         }
 
         .prism-panel {
-            border-radius: 26px;
-            background: linear-gradient(160deg, rgba(8, 38, 26, 0.93) 0%, rgba(38, 9, 17, 0.9) 55%, rgba(6, 28, 19, 0.95) 100%);
-            backdrop-filter: blur(22px); -webkit-backdrop-filter: blur(22px);
-            border: 1.5px solid rgba(217, 30, 54, 0.44);
-            box-shadow: 0 20px 46px rgba(0, 0, 0, 0.52), inset 0 1px 0 rgba(34, 181, 115, 0.25);
+            border-radius: 28px;
+            background: linear-gradient(160deg, rgba(8, 38, 26, 0.95) 0%, rgba(40, 9, 18, 0.92) 55%, rgba(6, 28, 19, 0.96) 100%);
+            backdrop-filter: blur(24px); -webkit-backdrop-filter: blur(24px);
+            border: 1.5px solid rgba(224, 32, 58, 0.48);
+            box-shadow:
+                0 22px 50px rgba(0, 0, 0, 0.56),
+                inset 0 1px 0 rgba(255, 255, 255, 0.12),
+                inset 0 0 32px rgba(34, 181, 115, 0.1);
         }
         @keyframes fadeSlideUp { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
         .cases-empty-view { display: none; position: relative; z-index: 15; max-width: 1460px; margin: 10px auto 36px; padding: 0 20px; animation: fadeSlideUp 0.35s var(--ease-smooth); }
@@ -224,92 +242,92 @@
         @media (max-width: 768px) {
             .cases-empty-view { padding: 0 10px; margin-top: 6px; }
             .cases-showcase-grid { grid-template-columns: repeat(2, 1fr); gap: 10px; }
-            .case-tile { padding: 14px 8px 12px; border-radius: 18px; }
+            .case-tile { padding: 14px 8px 12px; border-radius: 20px; }
             .case-tile::before { width: 48px; height: 3.5px; }
             .case-art-wrap { width: 88px; height: 82px; margin: 2px 0 6px; }
             .case-art-glow { width: 76px; height: 76px; }
-            .case-tile-title { font-size: 12.5px; line-height: 1.2; margin-bottom: 3px; }
-            .case-tile-sub { font-size: 10px; margin-bottom: 8px; }
-            .case-price-pill { padding: 7px 8px; border-radius: 11px; font-size: 12px; gap: 5px; }
-            .case-price-pill .aero-coin { width: 16px !important; height: 16px !important; }
+            .case-tile-title { font-size: 11px; line-height: 1.25; margin-bottom: 4px; }
+            .case-tile-sub { font-size: 9px; margin-bottom: 8px; }
+            .case-price-pill { padding: 7px 8px; border-radius: 12px; font-size: 11.5px; }
         }
         .case-tile {
             position: relative; border-radius: 26px; padding: 24px 16px 18px;
-            background: radial-gradient(circle at 50% 0%, rgba(217, 30, 54, 0.36) 0%, transparent 66%), linear-gradient(175deg, rgba(11, 50, 34, 0.95) 0%, rgba(36, 9, 17, 0.93) 62%, rgba(7, 32, 22, 0.97) 100%);
-            backdrop-filter: blur(20px); border: 1.5px solid rgba(34, 181, 115, 0.36);
-            box-shadow: 0 18px 40px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(34, 181, 115, 0.28);
+            background: radial-gradient(circle at 50% 0%, rgba(224, 32, 58, 0.4) 0%, transparent 66%), linear-gradient(175deg, rgba(11, 50, 34, 0.96) 0%, rgba(38, 9, 18, 0.94) 62%, rgba(7, 32, 22, 0.98) 100%);
+            backdrop-filter: blur(22px); border: 1.5px solid rgba(34, 181, 115, 0.4);
+            box-shadow: 0 20px 44px rgba(0, 0, 0, 0.54), inset 0 1px 0 rgba(255, 255, 255, 0.14);
             display: flex; flex-direction: column; align-items: center; text-align: center; cursor: pointer; overflow: hidden;
             transition: transform 0.32s var(--ease-spring), box-shadow 0.32s var(--ease-spring), border-color 0.32s;
         }
         .case-tile::before {
             content: ''; position: absolute; top: 0; left: 50%; transform: translateX(-50%); width: 84px; height: 5px;
             border-radius: 0 0 10px 10px; background: var(--case-bar-color, linear-gradient(90deg, #c91c32, #157a4c));
-            box-shadow: 0 2px 14px rgba(239, 43, 68, 0.7);
+            box-shadow: 0 2px 14px rgba(239, 43, 68, 0.75);
         }
-        .case-tile:hover { transform: translateY(-6px) scale(1.015); box-shadow: 0 26px 52px rgba(201, 28, 50, 0.34), 0 0 24px rgba(21, 122, 76, 0.28); border-color: var(--xmas-red-bright); }
-        .case-tile.free-promo { border-color: rgba(34, 181, 115, 0.62); }
+        .case-tile:hover { transform: translateY(-6px) scale(1.015); box-shadow: 0 28px 56px rgba(201, 28, 50, 0.38), 0 0 26px rgba(21, 122, 76, 0.32); border-color: var(--xmas-red-bright); }
+        .case-tile.free-promo { border-color: rgba(34, 181, 115, 0.68); }
         .case-promo-badge {
             position: absolute; top: 10px; right: 10px; padding: 3px 8px; border-radius: 999px;
-            background: rgba(21, 122, 76, 0.85); border: 1px solid #22b573;
-            font-family: 'JetBrains Mono', monospace; font-size: 9.5px; font-weight: 900; color: #e6fff2;
+            background: rgba(21, 122, 76, 0.88); border: 1px solid #22b573;
+            font-size: 8.5px; font-weight: 800; color: #e6fff2;
         }
         .case-art-wrap { position: relative; width: 156px; height: 144px; display: flex; align-items: center; justify-content: center; margin: 4px 0 8px; }
-        .case-art-glow { position: absolute; width: 128px; height: 128px; border-radius: 50%; background: radial-gradient(circle, rgba(201, 28, 50, 0.34) 0%, rgba(21, 122, 76, 0.26) 50%, transparent 72%); pointer-events: none; transition: transform 0.38s var(--ease-spring); }
+        .case-art-glow { position: absolute; width: 128px; height: 128px; border-radius: 50%; background: radial-gradient(circle, rgba(201, 28, 50, 0.38) 0%, rgba(21, 122, 76, 0.28) 50%, transparent 72%); pointer-events: none; transition: transform 0.38s var(--ease-spring); }
         .case-tile:hover .case-art-glow { transform: scale(1.24); }
         .case-art-img { position: relative; z-index: 2; max-width: 100%; max-height: 100%; object-fit: contain; filter: drop-shadow(0 14px 22px rgba(0, 0, 0, 0.65)); transition: transform 0.38s var(--ease-spring); }
         .case-tile:hover .case-art-img { transform: translateY(-5px) scale(1.06); }
-        .case-tile-title { font-size: 16.5px; font-weight: 900; color: #f4faf6; margin-bottom: 4px; }
-        .case-tile-sub { font-size: 11.5px; font-weight: 700; color: #98bfa9; margin-bottom: 12px; display: inline-flex; align-items: center; justify-content: center; gap: 4px; }
+        .case-tile-title { font-size: 14.5px; font-weight: 800; color: #f4faf6; margin-bottom: 5px; }
+        .case-tile-sub { font-size: 10.5px; font-weight: 600; color: #98bfa9; margin-bottom: 12px; display: inline-flex; align-items: center; justify-content: center; gap: 4px; }
         .case-price-pill {
             width: 100%; padding: 10px 12px; border-radius: 14px;
             background: linear-gradient(135deg, rgba(15, 66, 44, 0.96) 0%, rgba(9, 40, 27, 0.96) 100%);
-            border: 1px solid rgba(34, 181, 115, 0.45); display: inline-flex; align-items: center; justify-content: center;
-            gap: 7px; font-family: 'JetBrains Mono', monospace; font-size: 14px; font-weight: 800; color: #e4f5ec;
+            border: 1px solid rgba(34, 181, 115, 0.48); display: inline-flex; align-items: center; justify-content: center;
+            font-size: 13.5px; font-weight: 800; color: #e4f5ec;
             transition: all 0.25s var(--ease-spring);
         }
-        .case-tile:hover .case-price-pill { background: linear-gradient(135deg, #d91e36 0%, #861020 100%); color: #ffffff; border-color: rgba(239, 43, 68, 0.85); box-shadow: 0 8px 20px rgba(201, 28, 50, 0.5); }
+        .case-tile:hover .case-price-pill { background: linear-gradient(135deg, #e0203a 0%, #861020 100%); color: #ffffff; border-color: rgba(239, 43, 68, 0.85); box-shadow: 0 8px 20px rgba(201, 28, 50, 0.52); }
 
         .case-opener-view {
             display: none; border-radius: 28px; padding: 20px 22px 26px;
-            background: linear-gradient(160deg, rgba(8, 36, 25, 0.94) 0%, rgba(36, 9, 16, 0.9) 55%, rgba(6, 28, 19, 0.96) 100%);
-            backdrop-filter: blur(22px); border: 1.5px solid rgba(201, 28, 50, 0.45);
-            box-shadow: 0 22px 50px rgba(0, 0, 0, 0.55); animation: fadeSlideUp 0.35s var(--ease-smooth);
+            background: linear-gradient(160deg, rgba(8, 36, 25, 0.95) 0%, rgba(38, 9, 17, 0.92) 55%, rgba(6, 28, 19, 0.96) 100%);
+            backdrop-filter: blur(24px); border: 1.5px solid rgba(201, 28, 50, 0.48);
+            box-shadow: 0 24px 54px rgba(0, 0, 0, 0.58), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+            animation: fadeSlideUp 0.35s var(--ease-smooth);
         }
         .case-opener-view.active { display: block; }
         @media (max-width: 600px) { .case-opener-view { padding: 14px 12px 20px; border-radius: 22px; } }
         .case-scene-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; flex-wrap: wrap; gap: 8px; }
         .back-cases-btn {
-            display: inline-flex; align-items: center; gap: 6px; padding: 9px 15px; border-radius: 13px;
-            border: 1px solid rgba(34, 181, 115, 0.4); background: rgba(10, 44, 30, 0.9); color: #f4faf6;
-            font-family: inherit; font-size: 13px; font-weight: 800; cursor: pointer;
+            display: inline-flex; align-items: center; gap: 6px; padding: 9px 14px; border-radius: 13px;
+            border: 1px solid rgba(34, 181, 115, 0.42); background: rgba(10, 44, 30, 0.92); color: #f4faf6;
+            font-size: 11.5px; font-weight: 700; cursor: pointer;
             transition: transform 0.25s var(--ease-spring), border-color 0.25s;
         }
         .back-cases-btn:hover { transform: translateX(-3px); border-color: var(--xmas-red-bright); }
         .case-hero-stage {
             position: relative; min-height: 184px; display: flex; flex-direction: column; align-items: center; justify-content: center;
             overflow: hidden; border-radius: 22px;
-            background: radial-gradient(ellipse at 50% 45%, rgba(201, 28, 50, 0.28) 0%, rgba(21, 122, 76, 0.22) 50%, rgba(4, 20, 14, 0.82) 100%);
-            border: 1px solid rgba(34, 181, 115, 0.28); margin-bottom: 16px; padding: 14px;
+            background: radial-gradient(ellipse at 50% 45%, rgba(201, 28, 50, 0.32) 0%, rgba(21, 122, 76, 0.24) 50%, rgba(4, 20, 14, 0.85) 100%);
+            border: 1px solid rgba(34, 181, 115, 0.32); margin-bottom: 16px; padding: 14px;
         }
         .case-bg-parade { position: absolute; inset: 0; display: flex; align-items: center; justify-content: space-around; gap: 20px; opacity: 0.34; pointer-events: none; padding: 0 20px; }
         .case-bg-parade img { width: 78px; height: 78px; object-fit: contain; filter: drop-shadow(0 6px 12px rgba(0, 0, 0, 0.5)); animation: floatItem 4.2s ease-in-out infinite alternate; }
         .case-bg-parade img:nth-child(even) { animation-delay: 1.2s; }
         @keyframes floatItem { 0% { transform: translateY(-5px) scale(0.97); } 100% { transform: translateY(5px) scale(1.03); } }
         .case-hero-img { position: relative; z-index: 3; width: 132px; height: 132px; object-fit: contain; filter: drop-shadow(0 14px 24px rgba(0, 0, 0, 0.6)); animation: floatItem 3.4s ease-in-out infinite alternate; }
-        .case-hero-name { position: relative; z-index: 3; margin-top: 6px; font-size: 20px; font-weight: 900; color: #f4faf6; }
+        .case-hero-name { position: relative; z-index: 3; margin-top: 6px; font-size: 17px; font-weight: 800; color: #f4faf6; }
         .case-promo-req-box {
             margin-top: 8px; padding: 8px 14px; border-radius: 12px;
-            background: rgba(4, 20, 14, 0.84); border: 1px solid rgba(34, 181, 115, 0.38);
-            font-size: 12.5px; font-weight: 700; color: #d6ede0; text-align: center; z-index: 3;
+            background: rgba(4, 20, 14, 0.86); border: 1px solid rgba(34, 181, 115, 0.4);
+            font-size: 11px; font-weight: 600; color: #d6ede0; text-align: center; z-index: 3;
         }
 
         .case-roulettes-stack { display: flex; flex-direction: column; gap: 10px; margin-bottom: 14px; }
         .case-roulette-box {
-            position: relative; width: 100%; height: 144px; border-radius: 20px; background: rgba(3, 18, 12, 0.92);
-            border: 2px solid rgba(201, 28, 50, 0.52); box-shadow: inset 0 4px 18px rgba(0, 0, 0, 0.6), 0 10px 24px rgba(0, 0, 0, 0.4);
+            position: relative; width: 100%; height: 146px; border-radius: 20px; background: rgba(3, 18, 12, 0.94);
+            border: 2px solid rgba(201, 28, 50, 0.56); box-shadow: inset 0 4px 18px rgba(0, 0, 0, 0.65), 0 10px 24px rgba(0, 0, 0, 0.42);
             overflow: hidden;
         }
-        .case-roulettes-stack.multi-mode .case-roulette-box { height: 112px; border-radius: 16px; }
+        .case-roulettes-stack.multi-mode .case-roulette-box { height: 114px; border-radius: 16px; }
         .case-roulette-pointer {
             position: absolute; top: 0; bottom: 0; left: 50%; width: 3px; transform: translateX(-50%);
             background: linear-gradient(180deg, #ef2b44 0%, #22b573 50%, #ef2b44 100%);
@@ -323,129 +341,94 @@
         .case-roulette-pointer::after { bottom: 0; border-bottom: 10px solid #22b573; }
         .case-roulette-track { display: flex; align-items: center; height: 100%; gap: 10px; padding: 10px; will-change: transform; }
         .roulette-slot {
-            flex: 0 0 124px; width: 124px; height: 120px; border-radius: 16px;
-            background: linear-gradient(180deg, rgba(12, 50, 34, 0.94) 0%, rgba(32, 9, 16, 0.94) 100%);
-            border: 1.5px solid rgba(34, 181, 115, 0.32); box-shadow: 0 6px 14px rgba(0, 0, 0, 0.4);
+            flex: 0 0 126px; width: 126px; height: 122px; border-radius: 16px;
+            background: linear-gradient(180deg, rgba(12, 50, 34, 0.95) 0%, rgba(32, 9, 16, 0.95) 100%);
+            border: 1.5px solid rgba(34, 181, 115, 0.34); box-shadow: 0 6px 14px rgba(0, 0, 0, 0.42);
             display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 8px; text-align: center;
         }
-        .case-roulettes-stack.multi-mode .roulette-slot { flex: 0 0 104px; width: 104px; height: 92px; padding: 5px; border-radius: 13px; }
-        .roulette-slot.winner { background: linear-gradient(180deg, rgba(201, 28, 50, 0.88) 0%, rgba(105, 11, 24, 0.96) 100%); border-color: #22b573; box-shadow: 0 0 22px rgba(34, 181, 115, 0.7); transform: scale(1.03); }
-        .roulette-slot img { width: 66px; height: 66px; object-fit: contain; margin-bottom: 4px; }
-        .case-roulettes-stack.multi-mode .roulette-slot img { width: 46px; height: 46px; margin-bottom: 2px; }
-        .roulette-slot-name { font-size: 11px; font-weight: 800; color: #f4faf6; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; width: 100%; }
-        .case-roulettes-stack.multi-mode .roulette-slot-name { font-size: 10px; }
-        .roulette-slot-price { font-family: 'JetBrains Mono', monospace; font-size: 11px; font-weight: 800; color: #4ade80; display: inline-flex; align-items: center; justify-content: center; gap: 4px; }
-        .case-roulettes-stack.multi-mode .roulette-slot-price { font-size: 10px; }
+        .case-roulettes-stack.multi-mode .roulette-slot { flex: 0 0 106px; width: 106px; height: 94px; padding: 5px; border-radius: 13px; }
+        .roulette-slot.winner { background: linear-gradient(180deg, rgba(201, 28, 50, 0.9) 0%, rgba(105, 11, 24, 0.96) 100%); border-color: #22b573; box-shadow: 0 0 22px rgba(34, 181, 115, 0.72); transform: scale(1.03); }
+        .roulette-slot img { width: 64px; height: 64px; object-fit: contain; margin-bottom: 4px; }
+        .case-roulettes-stack.multi-mode .roulette-slot img { width: 44px; height: 44px; margin-bottom: 2px; }
+        .roulette-slot-name { font-size: 10px; font-weight: 700; color: #f4faf6; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; width: 100%; }
+        .case-roulettes-stack.multi-mode .roulette-slot-name { font-size: 9px; }
+        .roulette-slot-price { font-size: 10.5px; font-weight: 800; color: #4ade80; margin-top: 2px; }
+        .case-roulettes-stack.multi-mode .roulette-slot-price { font-size: 9.5px; }
 
         .case-controls-stack { display: flex; flex-direction: column; gap: 8px; margin-bottom: 14px; }
-        .case-seg-row { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; padding: 4px; border-radius: 15px; background: rgba(3, 18, 12, 0.78); border: 1px solid rgba(34, 181, 115, 0.25); }
+        .case-seg-row { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; padding: 4px; border-radius: 15px; background: rgba(3, 18, 12, 0.8); border: 1px solid rgba(34, 181, 115, 0.28); }
         .case-seg-row.five-cols { grid-template-columns: repeat(5, 1fr); }
-        .case-seg-btn { padding: 10px 8px; border-radius: 11px; border: 1px solid transparent; background: transparent; color: #9dc5b0; font-family: inherit; font-size: 12px; font-weight: 800; cursor: pointer; transition: all 0.22s var(--ease-spring); }
+        .case-seg-btn { padding: 10px 6px; border-radius: 11px; border: 1px solid transparent; background: transparent; color: #9dc5b0; font-size: 10.5px; font-weight: 700; cursor: pointer; transition: all 0.22s var(--ease-spring); }
         .case-seg-btn.active { background: linear-gradient(135deg, #157a4c 0%, #0d5232 100%); color: #ffffff; border-color: #22b573; box-shadow: 0 5px 14px rgba(21, 122, 76, 0.45); }
         .case-open-cta {
-            width: 100%; padding: 15px 20px; border-radius: 16px; border: 1.5px solid rgba(239, 43, 68, 0.85);
-            background: linear-gradient(135deg, #c91c32 0%, #861020 100%); color: #ffffff; font-family: inherit;
-            font-size: 15px; font-weight: 900; letter-spacing: 0.03em;
-            box-shadow: 0 10px 26px rgba(201, 28, 50, 0.48), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+            width: 100%; padding: 15px 20px; border-radius: 16px; border: 1.5px solid rgba(239, 43, 68, 0.88);
+            background: linear-gradient(135deg, #e0203a 0%, #861020 100%); color: #ffffff;
+            font-size: 13.5px; font-weight: 800; letter-spacing: 0.02em;
+            box-shadow: 0 12px 28px rgba(201, 28, 50, 0.52), inset 0 1px 0 rgba(255, 255, 255, 0.26);
             cursor: pointer; transition: all 0.25s var(--ease-spring);
             display: inline-flex; align-items: center; justify-content: center; gap: 7px;
         }
-        .case-open-cta:hover:not(:disabled) { transform: translateY(-2px); box-shadow: 0 14px 30px rgba(201, 28, 50, 0.62); }
+        .case-open-cta:hover:not(:disabled) { transform: translateY(-2px); box-shadow: 0 16px 32px rgba(201, 28, 50, 0.65); }
         .case-open-cta:disabled { opacity: 0.55; cursor: not-allowed; }
-        .case-loot-list-title { margin: 20px 0 10px; font-size: 13px; font-weight: 900; color: #4ade80; text-transform: uppercase; letter-spacing: 0.05em; }
-        .case-loot-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(135px, 1fr)); gap: 10px; }
-        .loot-preview-card { border-radius: 16px; padding: 11px 9px; background: linear-gradient(180deg, rgba(12, 50, 34, 0.88) 0%, rgba(32, 9, 16, 0.88) 100%); border: 1px solid rgba(34, 181, 115, 0.3); display: flex; flex-direction: column; align-items: center; text-align: center; }
-        .loot-preview-card img { width: 60px; height: 60px; object-fit: contain; margin-bottom: 6px; }
-        .loot-preview-name { font-size: 12px; font-weight: 800; color: #f4faf6; margin-bottom: 3px; }
-        .loot-preview-price { font-family: 'JetBrains Mono', monospace; font-size: 12px; font-weight: 800; color: #4ade80; display: inline-flex; align-items: center; gap: 4px; }
+        .case-loot-list-title { margin: 20px 0 10px; font-size: 11.5px; font-weight: 800; color: #4ade80; text-transform: uppercase; letter-spacing: 0.05em; }
+        .case-loot-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(145px, 1fr)); gap: 10px; }
+        .loot-preview-card { border-radius: 16px; padding: 11px 9px; background: linear-gradient(180deg, rgba(12, 50, 34, 0.9) 0%, rgba(32, 9, 16, 0.9) 100%); border: 1px solid rgba(34, 181, 115, 0.34); display: flex; flex-direction: column; align-items: center; text-align: center; }
+        .loot-preview-card img { width: 58px; height: 58px; object-fit: contain; margin-bottom: 6px; }
+        .loot-preview-name { font-size: 10.5px; font-weight: 700; color: #f4faf6; margin-bottom: 4px; }
+        .loot-preview-price { font-size: 11.5px; font-weight: 800; color: #4ade80; }
 
-        /* =====================================================================
-           ПРОФИЛЬ: СВЕРХУ КАРТОЧКА ИГРОКА (АВАТАРКА + ЮЗЕРНЕЙМ), НИЖЕ ЛУЧШИЙ ДРОП
-           ===================================================================== */
+        /* ПРОФИЛЬ */
         .profile-view { display: none; position: relative; z-index: 15; max-width: 1460px; margin: 12px auto 40px; padding: 0 24px; animation: fadeSlideUp 0.4s var(--ease-smooth); }
         .profile-view.active { display: block; }
         @media (max-width: 600px) { .profile-view { padding: 0 12px; } }
-        .profile-layout { display: grid; grid-template-columns: 340px 1fr; gap: 20px; align-items: start; }
+        .profile-layout { display: grid; grid-template-columns: 350px 1fr; gap: 20px; align-items: start; }
         @media (max-width: 960px) { .profile-layout { grid-template-columns: 1fr; } }
         .profile-side-stack { display: flex; flex-direction: column; gap: 14px; }
         .player-identity-card {
-            padding: 20px 18px;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            text-align: center;
-            background: radial-gradient(circle at 50% 0%, rgba(34, 181, 115, 0.28) 0%, transparent 65%), linear-gradient(165deg, rgba(10, 44, 30, 0.96) 0%, rgba(36, 9, 17, 0.94) 100%);
+            padding: 20px 18px; display: flex; flex-direction: column; align-items: center; text-align: center;
+            background: radial-gradient(circle at 50% 0%, rgba(34, 181, 115, 0.3) 0%, transparent 65%), linear-gradient(165deg, rgba(10, 44, 30, 0.96) 0%, rgba(36, 9, 17, 0.94) 100%);
         }
         .player-avatar-ring {
-            position: relative;
-            width: 88px;
-            height: 88px;
-            border-radius: 50%;
-            padding: 3px;
+            position: relative; width: 88px; height: 88px; border-radius: 50%; padding: 3px;
             background: linear-gradient(135deg, #ef2b44 0%, #22b573 100%);
-            box-shadow: 0 10px 26px rgba(0, 0, 0, 0.55);
-            margin-bottom: 10px;
+            box-shadow: 0 10px 26px rgba(0, 0, 0, 0.55); margin-bottom: 10px;
         }
         .player-avatar-inner {
-            width: 100%;
-            height: 100%;
-            border-radius: 50%;
-            overflow: hidden;
-            background: #051d14;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 30px;
-            font-weight: 900;
-            color: #4ade80;
+            width: 100%; height: 100%; border-radius: 50%; overflow: hidden; background: #051d14;
+            display: flex; align-items: center; justify-content: center; font-size: 28px; font-weight: 800; color: #4ade80;
         }
-        .player-avatar-inner img {
-            width: 100%;
-            height: 100%;
-            object-fit: cover;
-        }
-        .player-username-title {
-            font-size: 18px;
-            font-weight: 900;
-            color: #f4faf6;
-            margin-bottom: 12px;
-        }
+        .player-avatar-inner img { width: 100%; height: 100%; object-fit: cover; }
+        .player-username-title { font-size: 16px; font-weight: 800; color: #f4faf6; margin-bottom: 12px; }
         .best-drop-card {
-            padding: 15px 16px;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            text-align: center;
-            background: radial-gradient(circle at 50% 0%, rgba(201, 28, 50, 0.28) 0%, transparent 68%), linear-gradient(165deg, rgba(10, 44, 30, 0.92) 0%, rgba(36, 9, 17, 0.9) 100%);
+            padding: 15px 16px; display: flex; flex-direction: column; align-items: center; text-align: center;
+            background: radial-gradient(circle at 50% 0%, rgba(201, 28, 50, 0.3) 0%, transparent 68%), linear-gradient(165deg, rgba(10, 44, 30, 0.92) 0%, rgba(36, 9, 17, 0.9) 100%);
         }
-        .best-drop-badge { font-size: 10px; font-weight: 900; letter-spacing: 0.08em; text-transform: uppercase; padding: 4px 10px; border-radius: 999px; background: rgba(201, 28, 50, 0.35); border: 1px solid rgba(239, 43, 68, 0.55); color: #ff8fa0; margin-bottom: 10px; }
-        .best-drop-stage { position: relative; width: 98px; height: 98px; border-radius: 50%; background: radial-gradient(circle, rgba(34, 181, 115, 0.24) 0%, rgba(201, 28, 50, 0.16) 55%, transparent 74%); border: 1.5px dashed rgba(34, 181, 115, 0.42); display: flex; align-items: center; justify-content: center; margin-bottom: 8px; }
-        .best-drop-stage img { width: 74px; height: 74px; object-fit: contain; filter: drop-shadow(0 8px 14px rgba(0, 0, 0, 0.6)); animation: floatItem 3.6s ease-in-out infinite alternate; }
-        .best-drop-name { font-size: 15px; font-weight: 900; color: #f4faf6; margin-bottom: 3px; }
-        .best-drop-price { font-family: 'JetBrains Mono', monospace; font-size: 13.5px; font-weight: 800; color: #4ade80; display: inline-flex; align-items: center; gap: 5px; }
+        .best-drop-badge { font-size: 9px; font-weight: 800; letter-spacing: 0.05em; text-transform: uppercase; padding: 4px 10px; border-radius: 999px; background: rgba(201, 28, 50, 0.35); border: 1px solid rgba(239, 43, 68, 0.55); color: #ff8fa0; margin-bottom: 10px; }
+        .best-drop-stage { position: relative; width: 96px; height: 96px; border-radius: 50%; background: radial-gradient(circle, rgba(34, 181, 115, 0.24) 0%, rgba(201, 28, 50, 0.16) 55%, transparent 74%); border: 1.5px dashed rgba(34, 181, 115, 0.42); display: flex; align-items: center; justify-content: center; margin-bottom: 8px; }
+        .best-drop-stage img { width: 72px; height: 72px; object-fit: contain; filter: drop-shadow(0 8px 14px rgba(0, 0, 0, 0.6)); animation: floatItem 3.6s ease-in-out infinite alternate; }
+        .best-drop-name { font-size: 13px; font-weight: 800; color: #f4faf6; margin-bottom: 4px; }
+        .best-drop-price { font-size: 13px; font-weight: 800; color: #4ade80; }
         .profile-stats-row { width: 100%; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-        .profile-stat-box { padding: 9px; border-radius: 13px; background: rgba(4, 20, 14, 0.78); border: 1px solid rgba(34, 181, 115, 0.24); }
-        .profile-stat-label { font-size: 10.5px; font-weight: 700; color: #98bfa9; margin-bottom: 3px; }
-        .profile-stat-val { font-family: 'JetBrains Mono', monospace; font-size: 14px; font-weight: 900; color: #f4faf6; display: inline-flex; align-items: center; justify-content: center; gap: 4px; }
+        .profile-stat-box { padding: 9px; border-radius: 13px; background: rgba(4, 20, 14, 0.8); border: 1px solid rgba(34, 181, 115, 0.26); }
+        .profile-stat-label { font-size: 9.5px; font-weight: 600; color: #98bfa9; margin-bottom: 4px; }
+        .profile-stat-val { font-size: 12.5px; font-weight: 800; color: #f4faf6; display: inline-flex; align-items: center; justify-content: center; gap: 3px; }
         .profile-inv-panel { padding: 20px; }
         .deposit-rule-banner { padding: 12px 15px; border-radius: 16px; margin-bottom: 14px; display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
-        .deposit-rule-banner.locked { background: rgba(165, 20, 40, 0.26); border: 1px solid rgba(239, 43, 68, 0.55); }
-        .deposit-rule-banner.unlocked { background: rgba(21, 122, 76, 0.24); border: 1px solid rgba(34, 181, 115, 0.55); }
-        .multi-withdraw-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 14px; border-radius: 16px; background: rgba(4, 20, 14, 0.85); border: 1px solid rgba(34, 181, 115, 0.34); margin-top: 12px; flex-wrap: wrap; }
-        .profile-inv-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(175px, 1fr)); gap: 12px; margin-top: 14px; }
+        .deposit-rule-banner.locked { background: rgba(165, 20, 40, 0.28); border: 1px solid rgba(239, 43, 68, 0.55); }
+        .deposit-rule-banner.unlocked { background: rgba(21, 122, 76, 0.26); border: 1px solid rgba(34, 181, 115, 0.55); }
+        .multi-withdraw-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 14px; border-radius: 16px; background: rgba(4, 20, 14, 0.88); border: 1px solid rgba(34, 181, 115, 0.36); margin-top: 12px; flex-wrap: wrap; }
+        .profile-inv-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 12px; margin-top: 14px; }
         @media (max-width: 600px) { .profile-inv-grid { grid-template-columns: repeat(2, 1fr); gap: 10px; } }
-        .profile-item-card { position: relative; border-radius: 18px; padding: 12px 10px; background: linear-gradient(175deg, rgba(12, 50, 34, 0.9) 0%, rgba(32, 9, 16, 0.9) 100%); border: 1.5px solid rgba(34, 181, 115, 0.3); display: flex; flex-direction: column; align-items: center; text-align: center; transition: border-color 0.2s, transform 0.2s; }
+        .profile-item-card { position: relative; border-radius: 18px; padding: 12px 10px; background: linear-gradient(175deg, rgba(12, 50, 34, 0.9) 0%, rgba(32, 9, 16, 0.9) 100%); border: 1.5px solid rgba(34, 181, 115, 0.32); display: flex; flex-direction: column; align-items: center; text-align: center; transition: border-color 0.2s, transform 0.2s; }
         .profile-item-card.withdraw-picked { border-color: #ef2b44; box-shadow: 0 0 0 2px rgba(239, 43, 68, 0.45); }
-        .profile-item-card > img { width: 72px; height: 72px; object-fit: contain; margin-bottom: 6px; }
+        .profile-item-card > img { width: 70px; height: 70px; object-fit: contain; margin-bottom: 6px; }
         .profile-item-actions { width: 100%; display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 8px; }
-        .prof-act-btn { padding: 7px 6px; border-radius: 10px; font-family: inherit; font-size: 11px; font-weight: 800; cursor: pointer; transition: all 0.2s var(--ease-spring); }
+        .prof-act-btn { padding: 7px 4px; border-radius: 10px; font-size: 9.5px; font-weight: 700; cursor: pointer; transition: all 0.2s var(--ease-spring); }
         .prof-act-btn.sell { background: linear-gradient(135deg, #c91c32 0%, #861020 100%); border: 1px solid rgba(239, 43, 68, 0.7); color: #ffffff; }
-        .prof-act-btn.withdraw { background: rgba(10, 44, 30, 0.85); border: 1px solid rgba(34, 181, 115, 0.35); color: #e4f5ec; }
+        .prof-act-btn.withdraw { background: rgba(10, 44, 30, 0.88); border: 1px solid rgba(34, 181, 115, 0.38); color: #e4f5ec; }
         .prof-act-btn.withdraw.picked { background: linear-gradient(135deg, #157a4c 0%, #0d5232 100%); border-color: #22b573; color: #ffffff; }
 
-        /* =====================================================================
-           АПГРЕЙДЕР — ТОЛЬКО МНОЖИТЕЛИ (x1.5, x2, x3, x5, x10, MAX), БЕЗ ПРОЦЕНТОВ
-           ===================================================================== */
+        /* АПГРЕЙДЕР — ШАНСЫ В ПРОЦЕНТАХ + МНОЖИТЕЛИ */
         .main-grid {
             position: relative; z-index: 15; max-width: 1460px; margin: 10px auto 36px; padding: 0 20px;
             display: grid; grid-template-columns: 1fr 1fr; gap: 16px; align-items: start;
@@ -467,18 +450,18 @@
 
         .arena-top { display: flex; align-items: center; justify-content: center; gap: 10px; flex-wrap: wrap; }
         .status-toast {
-            width: 100%; text-align: center; padding: 9px 14px; border-radius: 14px;
-            background: rgba(6, 28, 19, 0.9); border: 1px solid rgba(34, 181, 115, 0.34);
-            font-size: 13px; font-weight: 800; color: #e4f5ec;
+            width: 100%; text-align: center; padding: 10px 14px; border-radius: 15px;
+            background: rgba(6, 28, 19, 0.92); border: 1px solid rgba(34, 181, 115, 0.36);
+            font-size: 11.5px; font-weight: 700; color: #e4f5ec;
             display: inline-flex; align-items: center; justify-content: center; gap: 6px; flex-wrap: wrap;
         }
-        .status-toast.win { background: linear-gradient(135deg, rgba(21, 122, 76, 0.95) 0%, rgba(11, 68, 42, 0.95) 100%); color: #ffffff; border-color: #22b573; }
-        .status-toast.lose { background: linear-gradient(135deg, rgba(185, 22, 44, 0.95) 0%, rgba(110, 12, 26, 0.95) 100%); color: #ffe8ec; border-color: #ef2b44; }
+        .status-toast.win { background: linear-gradient(135deg, rgba(21, 122, 76, 0.96) 0%, rgba(11, 68, 42, 0.96) 100%); color: #ffffff; border-color: #22b573; }
+        .status-toast.lose { background: linear-gradient(135deg, rgba(185, 22, 44, 0.96) 0%, rgba(110, 12, 26, 0.96) 100%); color: #ffe8ec; border-color: #ef2b44; }
 
         .stage-grid {
             position: relative;
             display: grid;
-            grid-template-columns: 1fr 330px 1fr;
+            grid-template-columns: 1fr 350px 1fr;
             align-items: start;
             gap: 16px;
             padding: 2px 0;
@@ -499,10 +482,10 @@
         }
         .center-pills-bar {
             width: 100%;
-            padding: 8px;
-            border-radius: 15px;
-            background: rgba(4, 20, 14, 0.86);
-            border: 1px solid rgba(34, 181, 115, 0.3);
+            padding: 7px;
+            border-radius: 16px;
+            background: rgba(4, 20, 14, 0.88);
+            border: 1px solid rgba(34, 181, 115, 0.32);
         }
         .unified-pill-row {
             display: grid;
@@ -513,40 +496,37 @@
             padding: 8px 2px;
             border-radius: 10px;
             border: 1px solid rgba(34, 181, 115, 0.3);
-            background: rgba(10, 44, 30, 0.9);
+            background: rgba(10, 44, 30, 0.92);
             color: #e4f5ec;
-            font-family: 'JetBrains Mono', monospace;
-            font-size: 11.5px;
-            font-weight: 800;
+            font-size: 9.5px;
+            font-weight: 700;
             cursor: pointer;
             transition: all 0.2s var(--ease-spring);
         }
-        .p-opt.active { background: linear-gradient(135deg, #d91e36 0%, #861020 100%); color: #ffffff; border-color: #ef2b44; box-shadow: 0 4px 12px rgba(201, 28, 50, 0.45); }
+        .p-opt.active { background: linear-gradient(135deg, #e0203a 0%, #861020 100%); color: #ffffff; border-color: #ef2b44; box-shadow: 0 4px 12px rgba(201, 28, 50, 0.45); }
         .toggle-chip {
-            padding: 13px 14px;
+            padding: 13px 12px;
             border-radius: 14px;
-            border: 1px solid rgba(34, 181, 115, 0.42);
-            background: rgba(10, 44, 30, 0.92);
+            border: 1px solid rgba(34, 181, 115, 0.44);
+            background: rgba(10, 44, 30, 0.94);
             color: #f4faf6;
-            font-family: inherit;
-            font-size: 12px;
-            font-weight: 900;
+            font-size: 10.5px;
+            font-weight: 800;
             cursor: pointer;
             white-space: nowrap;
         }
         .toggle-chip.active { background: linear-gradient(135deg, #157a4c 0%, #0c4d30 100%); color: #ffffff; border-color: #22b573; }
         .upgrade-cta {
             flex: 1;
-            padding: 13px 16px;
+            padding: 13px 14px;
             border-radius: 14px;
-            border: 1.5px solid rgba(239, 43, 68, 0.85);
-            background: linear-gradient(135deg, #d91e36 0%, #861020 100%);
+            border: 1.5px solid rgba(239, 43, 68, 0.88);
+            background: linear-gradient(135deg, #e0203a 0%, #861020 100%);
             color: #ffffff;
-            font-family: inherit;
-            font-size: 13.5px;
-            font-weight: 900;
-            letter-spacing: 0.03em;
-            box-shadow: 0 10px 26px rgba(201, 28, 50, 0.48);
+            font-size: 11.5px;
+            font-weight: 800;
+            letter-spacing: 0.02em;
+            box-shadow: 0 10px 26px rgba(201, 28, 50, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.22);
             cursor: pointer;
             display: inline-flex;
             align-items: center;
@@ -568,21 +548,21 @@
             .stage-grid .center-reactor-col { grid-area: reactor; width: 100%; }
             .stage-grid .reactor-wrap { width: 248px; height: 248px; margin: 2px 0; }
             .stage-grid .reactor-chassis { width: 248px; height: 248px; }
-            .stage-grid .reactor-hub { width: 144px; height: 144px; }
-            .stage-grid .hub-chance { font-size: 25px; }
+            .stage-grid .reactor-hub { width: 146px; height: 146px; }
+            .stage-grid .hub-chance { font-size: 21px; }
             .stage-grid .reactor-tick { transform-origin: 50% 100px; }
             .stage-grid .rotor-arrow-img { width: 42px; height: 42px; top: -4px; }
             .stage-grid #source-pedestal { grid-area: source; }
             .stage-grid #target-pedestal { grid-area: target; }
             .pedestal-card { padding: 10px 8px; border-radius: 18px; }
-            .pedestal-role-tag { font-size: 9px; padding: 3px 7px; }
-            .step-arrow { width: 24px; height: 24px; font-size: 13px; }
+            .pedestal-role-tag { font-size: 8px; padding: 3px 7px; }
+            .step-arrow { width: 24px; height: 24px; font-size: 12px; }
             .orbit-stage { width: 92px; height: 92px; margin: 2px 0 6px; }
             .pedestal-sprite { width: 68px; height: 68px; }
-            .fallback-monogram { width: 46px; height: 46px; font-size: 18px; }
-            .pedestal-name { font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 135px; }
-            .pedestal-price { font-size: 11.5px; }
-            .pedestal-btn { padding: 8px 6px; font-size: 11px; border-radius: 11px; }
+            .fallback-monogram { width: 46px; height: 46px; font-size: 16px; }
+            .pedestal-name { font-size: 10.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 135px; }
+            .pedestal-price { font-size: 11px; }
+            .pedestal-btn { padding: 8px 6px; font-size: 9.5px; border-radius: 11px; }
             .plasma-bridge { display: none; }
         }
 
@@ -594,16 +574,16 @@
         @keyframes photonMove { 0% { cx: 0; opacity: 0; } 15% { opacity: 1; } 85% { opacity: 1; } 100% { cx: 400; opacity: 0; } }
 
         .pedestal-card {
-            position: relative; z-index: 3; width: 100%; min-height: 286px; border-radius: 22px; padding: 16px;
-            background: linear-gradient(175deg, rgba(12, 50, 34, 0.92) 0%, rgba(36, 10, 18, 0.9) 100%);
-            border: 1.5px solid rgba(34, 181, 115, 0.36); box-shadow: 0 14px 32px rgba(0, 0, 0, 0.45);
+            position: relative; z-index: 3; width: 100%; min-height: 290px; border-radius: 22px; padding: 16px;
+            background: linear-gradient(175deg, rgba(12, 50, 34, 0.94) 0%, rgba(36, 10, 18, 0.92) 100%);
+            border: 1.5px solid rgba(34, 181, 115, 0.38); box-shadow: 0 14px 32px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.1);
             display: flex; flex-direction: column; align-items: center; justify-content: space-between; text-align: center;
         }
         @media (max-width: 900px) { .pedestal-card { min-height: auto; } }
         .pedestal-header { width: 100%; display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px; }
-        .pedestal-role-tag { font-size: 10px; font-weight: 900; letter-spacing: 0.06em; padding: 4px 9px; border-radius: 999px; background: rgba(201, 28, 50, 0.38); border: 1px solid rgba(239, 43, 68, 0.45); color: #ff9aa8; }
+        .pedestal-role-tag { font-size: 9px; font-weight: 800; letter-spacing: 0.04em; padding: 4px 9px; border-radius: 999px; background: rgba(201, 28, 50, 0.38); border: 1px solid rgba(239, 43, 68, 0.48); color: #ff9aa8; }
         .target-switcher { display: flex; gap: 4px; }
-        .step-arrow { width: 28px; height: 28px; border-radius: 8px; border: 1px solid rgba(34, 181, 115, 0.4); background: rgba(10, 44, 30, 0.92); color: #4ade80; font-weight: 900; cursor: pointer; }
+        .step-arrow { width: 28px; height: 28px; border-radius: 8px; border: 1px solid rgba(34, 181, 115, 0.42); background: rgba(10, 44, 30, 0.94); color: #4ade80; font-weight: 800; cursor: pointer; }
         .step-arrow:disabled { opacity: 0.4; cursor: not-allowed; }
         .orbit-stage { position: relative; width: 146px; height: 146px; display: flex; align-items: center; justify-content: center; margin: 4px 0 8px; cursor: pointer; }
         .orbit-ring { position: absolute; inset: 4px; border-radius: 50%; border: 2px dashed rgba(34, 181, 115, 0.45); animation: slowSpin 24s linear infinite; }
@@ -612,24 +592,25 @@
         .pedestal-glow { position: absolute; width: 108px; height: 108px; border-radius: 50%; background: radial-gradient(circle, rgba(201, 28, 50, 0.25) 0%, transparent 72%); }
         .pedestal-sprite { position: relative; z-index: 2; width: 106px; height: 106px; display: flex; align-items: center; justify-content: center; }
         .pedestal-sprite img { max-width: 100%; max-height: 100%; object-fit: contain; animation: floatItem 3.6s ease-in-out infinite alternate; }
-        .fallback-monogram { width: 62px; height: 62px; border-radius: 50%; background: rgba(10, 44, 30, 0.92); border: 2px solid rgba(34, 181, 115, 0.5); display: flex; align-items: center; justify-content: center; font-size: 22px; font-weight: 900; color: #4ade80; }
+        .fallback-monogram { width: 62px; height: 62px; border-radius: 50%; background: rgba(10, 44, 30, 0.92); border: 2px solid rgba(34, 181, 115, 0.5); display: flex; align-items: center; justify-content: center; font-size: 20px; font-weight: 800; color: #4ade80; }
         .pedestal-meta { margin-bottom: 10px; }
-        .pedestal-name { font-size: 14.5px; font-weight: 900; color: #f4faf6; margin-bottom: 3px; }
-        .pedestal-price { font-family: 'JetBrains Mono', monospace; font-size: 13px; font-weight: 800; color: #4ade80; display: inline-flex; align-items: center; justify-content: center; gap: 5px; }
-        .pedestal-btn { width: 100%; padding: 10px 12px; border-radius: 13px; border: 1px solid rgba(34, 181, 115, 0.42); background: rgba(10, 44, 30, 0.92); color: #f4faf6; font-family: inherit; font-size: 12px; font-weight: 800; cursor: pointer; transition: all 0.22s var(--ease-spring); }
+        .pedestal-name { font-size: 13px; font-weight: 800; color: #f4faf6; margin-bottom: 4px; }
+        .pedestal-price { font-size: 12.5px; font-weight: 800; color: #4ade80; }
+        .pedestal-btn { width: 100%; padding: 10px 12px; border-radius: 13px; border: 1px solid rgba(34, 181, 115, 0.44); background: rgba(10, 44, 30, 0.94); color: #f4faf6; font-size: 11px; font-weight: 700; cursor: pointer; transition: all 0.22s var(--ease-spring); }
         .pedestal-btn:hover:not(:disabled) { background: linear-gradient(135deg, #c91c32 0%, #861020 100%); border-color: #ef2b44; }
         .pedestal-btn:disabled { opacity: 0.45; cursor: not-allowed; }
 
         .reactor-wrap { position: relative; z-index: 4; width: 292px; height: 292px; display: flex; align-items: center; justify-content: center; }
-        .reactor-halo { position: absolute; inset: -12px; border-radius: 50%; background: radial-gradient(circle, rgba(201, 28, 50, 0.3) 0%, rgba(21, 122, 76, 0.22) 55%, transparent 74%); pointer-events: none; }
+        .reactor-halo { position: absolute; inset: -14px; border-radius: 50%; background: radial-gradient(circle, rgba(201, 28, 50, 0.34) 0%, rgba(21, 122, 76, 0.24) 55%, transparent 74%); pointer-events: none; }
         .shockwave-ring { position: absolute; inset: 14px; border-radius: 50%; border: 3px solid rgba(34, 181, 115, 0.9); opacity: 0; pointer-events: none; }
         .shockwave-ring.active { animation: shockwavePulse 0.9s var(--ease-smooth) forwards; }
         .shockwave-ring.second.active { animation-delay: 0.18s; }
         @keyframes shockwavePulse { 0% { transform: scale(0.85); opacity: 0.95; } 100% { transform: scale(1.32); opacity: 0; } }
         .reactor-chassis {
             position: relative; width: 292px; height: 292px; border-radius: 50%;
-            background: radial-gradient(circle, rgba(12, 48, 33, 0.96) 0%, rgba(36, 9, 16, 0.96) 100%);
-            border: 3px solid rgba(201, 28, 50, 0.68); box-shadow: 0 18px 42px rgba(0, 0, 0, 0.55), inset 0 2px 14px rgba(34, 181, 115, 0.28);
+            background: radial-gradient(circle, rgba(12, 48, 33, 0.98) 0%, rgba(36, 9, 16, 0.98) 100%);
+            border: 3px solid rgba(201, 28, 50, 0.72);
+            box-shadow: 0 20px 46px rgba(0, 0, 0, 0.6), inset 0 2px 16px rgba(34, 181, 115, 0.32);
             display: flex; align-items: center; justify-content: center;
         }
         .reactor-svg { position: absolute; inset: 0; width: 100%; height: 100%; transform: rotate(-90deg); }
@@ -637,16 +618,11 @@
         .sector-arc { fill: none; stroke: url(#aeroSectorGrad); stroke-width: 22; stroke-linecap: round; stroke-dasharray: 842; stroke-dashoffset: 421; transition: stroke-dashoffset 0.35s var(--ease-smooth); }
         .reactor-ticks { position: absolute; inset: 24px; border-radius: 50%; pointer-events: none; }
         .reactor-tick { position: absolute; top: 0; left: 50%; width: 2px; height: 7px; background: rgba(34, 181, 115, 0.35); transform-origin: 50% 122px; }
-        .reactor-tick.major { height: 11px; width: 2.5px; background: rgba(239, 43, 68, 0.8); }
+        .reactor-tick.major { height: 11px; width: 2.5px; background: rgba(239, 43, 68, 0.85); }
         .rotor-arm { position: absolute; inset: 0; pointer-events: none; z-index: 6; will-change: transform; }
         .rotor-arrow-img {
-            position: absolute;
-            top: -6px;
-            left: 50%;
-            transform: translateX(-50%);
-            width: 50px;
-            height: 50px;
-            object-fit: contain;
+            position: absolute; top: -6px; left: 50%; transform: translateX(-50%);
+            width: 50px; height: 50px; object-fit: contain;
             filter: drop-shadow(0 4px 12px rgba(0, 0, 0, 0.78)) drop-shadow(0 0 10px rgba(239, 43, 68, 0.75));
             user-select: none;
         }
@@ -654,28 +630,30 @@
         .rotor-needle-cap { width: 14px; height: 14px; border-radius: 50%; background: linear-gradient(180deg, #ef2b44, #9b1124); border: 2px solid #ffffff; }
         .rotor-needle-tip { width: 0; height: 0; border-left: 7px solid transparent; border-right: 7px solid transparent; border-top: 15px solid #ef2b44; margin-top: -2px; }
         .reactor-hub {
-            position: relative; z-index: 5; width: 168px; height: 168px; border-radius: 50%;
-            background: radial-gradient(circle, rgba(10, 44, 30, 0.98) 0%, rgba(30, 7, 13, 0.98) 100%);
-            border: 2px solid rgba(34, 181, 115, 0.52); display: flex; flex-direction: column; align-items: center; justify-content: center;
+            position: relative; z-index: 5; width: 170px; height: 170px; border-radius: 50%;
+            background: radial-gradient(circle, rgba(10, 44, 30, 0.99) 0%, rgba(30, 7, 13, 0.99) 100%);
+            border: 2px solid rgba(34, 181, 115, 0.56);
+            box-shadow: inset 0 0 18px rgba(0, 0, 0, 0.6);
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
             text-align: center; padding: 12px;
         }
-        .hub-kicker { font-size: 10px; font-weight: 900; letter-spacing: 0.08em; color: #98bfa9; margin-bottom: 4px; }
-        .hub-chance { font-family: 'JetBrains Mono', monospace; font-size: 30px; font-weight: 900; color: #f4faf6; line-height: 1.05; }
-        .hub-mult { margin-top: 6px; font-size: 10.5px; font-weight: 800; padding: 3px 10px; border-radius: 999px; background: rgba(201, 28, 50, 0.45); border: 1px solid rgba(239, 43, 68, 0.55); color: #ff9aa8; letter-spacing: 0.04em; }
+        .hub-kicker { font-size: 9px; font-weight: 800; letter-spacing: 0.05em; color: #98bfa9; margin-bottom: 4px; }
+        .hub-chance { font-size: 25px; font-weight: 900; color: #f4faf6; line-height: 1.05; }
+        .hub-mult { margin-top: 6px; font-size: 9.5px; font-weight: 800; padding: 3px 10px; border-radius: 999px; background: rgba(201, 28, 50, 0.45); border: 1px solid rgba(239, 43, 68, 0.58); color: #ff9aa8; letter-spacing: 0.03em; }
 
         .bottom-deck-panel { padding: 16px; display: flex; flex-direction: column; gap: 11px; height: 430px; }
         @media (max-width: 720px) { .bottom-deck-panel { padding: 12px; border-radius: 20px; height: 380px; } }
         .inv-header { display: flex; flex-direction: column; gap: 9px; }
         .inv-title-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
-        .inv-title { display: flex; align-items: center; gap: 8px; font-size: 15px; font-weight: 900; color: #f4faf6; }
-        .inv-counter { font-family: 'JetBrains Mono', monospace; font-size: 11.5px; font-weight: 800; padding: 3px 9px; border-radius: 999px; background: rgba(201, 28, 50, 0.35); border: 1px solid rgba(239, 43, 68, 0.45); color: #ff9aa8; }
+        .inv-title { display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 800; color: #f4faf6; }
+        .inv-counter { font-size: 10px; font-weight: 800; padding: 3px 9px; border-radius: 999px; background: rgba(201, 28, 50, 0.38); border: 1px solid rgba(239, 43, 68, 0.48); color: #ff9aa8; }
         .inv-quick-actions { display: flex; align-items: center; gap: 6px; }
-        .mini-btn { padding: 6px 10px; border-radius: 10px; border: 1px solid rgba(34, 181, 115, 0.38); background: rgba(11, 48, 33, 0.9); color: #e4f5ec; font-family: inherit; font-size: 11px; font-weight: 800; cursor: pointer; transition: all 0.2s var(--ease-spring); display: inline-flex; align-items: center; gap: 4px; }
+        .mini-btn { padding: 6px 10px; border-radius: 10px; border: 1px solid rgba(34, 181, 115, 0.4); background: rgba(11, 48, 33, 0.92); color: #e4f5ec; font-size: 10px; font-weight: 700; cursor: pointer; transition: all 0.2s var(--ease-spring); display: inline-flex; align-items: center; gap: 4px; }
         .mini-btn:hover { transform: translateY(-1px); border-color: var(--xmas-red-bright); }
-        .mini-btn.sell-all { background: rgba(175, 22, 42, 0.88); border-color: rgba(239, 43, 68, 0.55); color: #ffffff; }
+        .mini-btn.sell-all { background: rgba(175, 22, 42, 0.9); border-color: rgba(239, 43, 68, 0.58); color: #ffffff; }
         .search-box { position: relative; }
-        .search-icon { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); width: 15px; height: 15px; color: #98bfa9; pointer-events: none; }
-        .search-input { width: 100%; padding: 9px 14px 9px 36px; border-radius: 12px; border: 1px solid rgba(34, 181, 115, 0.3); background: rgba(4, 20, 14, 0.82); color: #f4faf6; font-family: inherit; font-size: 12.5px; font-weight: 600; outline: none; }
+        .search-icon { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); width: 14px; height: 14px; color: #98bfa9; pointer-events: none; }
+        .search-input { width: 100%; padding: 9px 14px 9px 34px; border-radius: 12px; border: 1px solid rgba(34, 181, 115, 0.32); background: rgba(4, 20, 14, 0.85); color: #f4faf6; font-size: 11px; font-weight: 600; outline: none; }
         .search-input:focus { border-color: var(--xmas-red-bright); }
         .inventory-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; overflow-y: auto; padding-right: 4px; flex: 1; align-content: start; }
         @media (max-width: 1240px) { .inventory-grid { grid-template-columns: repeat(3, 1fr); } }
@@ -684,53 +662,53 @@
         .inventory-grid::-webkit-scrollbar-thumb { background: rgba(34, 181, 115, 0.35); border-radius: 99px; }
         .inv-card {
             position: relative; border-radius: 15px; padding: 9px 7px 8px;
-            background: linear-gradient(175deg, rgba(12, 50, 34, 0.88) 0%, rgba(32, 9, 16, 0.88) 100%);
-            border: 1.5px solid rgba(34, 181, 115, 0.28); display: flex; flex-direction: column; align-items: center; text-align: center;
+            background: linear-gradient(175deg, rgba(12, 50, 34, 0.9) 0%, rgba(32, 9, 16, 0.9) 100%);
+            border: 1.5px solid rgba(34, 181, 115, 0.3); display: flex; flex-direction: column; align-items: center; text-align: center;
             cursor: pointer; transition: transform 0.24s var(--ease-spring), border-color 0.24s;
         }
-        .inv-card:hover { transform: translateY(-2px); border-color: rgba(239, 43, 68, 0.65); }
-        .inv-card.selected { border-color: #ef2b44; background: linear-gradient(175deg, rgba(175, 22, 42, 0.5) 0%, rgba(12, 50, 34, 0.94) 100%); box-shadow: 0 0 0 2px rgba(239, 43, 68, 0.45); }
+        .inv-card:hover { transform: translateY(-2px); border-color: rgba(239, 43, 68, 0.68); }
+        .inv-card.selected { border-color: #ef2b44; background: linear-gradient(175deg, rgba(175, 22, 42, 0.52) 0%, rgba(12, 50, 34, 0.95) 100%); box-shadow: 0 0 0 2px rgba(239, 43, 68, 0.45); }
         .inv-card-img { width: 54px; height: 54px; object-fit: contain; margin-bottom: 5px; }
-        .inv-card-name { font-size: 11px; font-weight: 800; color: #f4faf6; line-height: 1.2; margin-bottom: 5px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; min-height: 26px; }
-        .inv-card-footer { width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 4px; padding-top: 5px; border-top: 1px solid rgba(34, 181, 115, 0.2); }
-        .inv-card-price { font-family: 'JetBrains Mono', monospace; font-size: 11px; font-weight: 800; color: #4ade80; display: inline-flex; align-items: center; gap: 4px; }
-        .inv-sell-mini { padding: 3px 6px; border-radius: 7px; border: 1px solid rgba(239, 43, 68, 0.45); background: rgba(201, 28, 50, 0.35); color: #ffd6de; font-size: 9.5px; font-weight: 800; cursor: pointer; }
+        .inv-card-name { font-size: 9.5px; font-weight: 700; color: #f4faf6; line-height: 1.25; margin-bottom: 5px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; min-height: 24px; }
+        .inv-card-footer { width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 4px; padding-top: 5px; border-top: 1px solid rgba(34, 181, 115, 0.22); }
+        .inv-card-price { font-size: 10.5px; font-weight: 800; color: #4ade80; }
+        .inv-sell-mini { padding: 3px 6px; border-radius: 7px; border: 1px solid rgba(239, 43, 68, 0.48); background: rgba(201, 28, 50, 0.38); color: #ffd6de; font-size: 8.5px; font-weight: 700; cursor: pointer; }
         .inv-sell-mini:hover { background: #c91c32; color: #ffffff; }
 
-        .modal-overlay { position: fixed; inset: 0; z-index: 100; background: rgba(2, 12, 8, 0.78); backdrop-filter: blur(10px); display: none; align-items: center; justify-content: center; padding: 16px; }
+        .modal-overlay { position: fixed; inset: 0; z-index: 100; background: rgba(2, 12, 8, 0.8); backdrop-filter: blur(12px); display: none; align-items: center; justify-content: center; padding: 16px; }
         .modal-overlay.open { display: flex; }
-        .hub-modal { width: 100%; max-width: 760px; max-height: 86vh; border-radius: 26px; background: linear-gradient(160deg, rgba(10, 44, 30, 0.98) 0%, rgba(36, 9, 16, 0.98) 100%); border: 1.5px solid rgba(201, 28, 50, 0.55); box-shadow: 0 26px 60px rgba(0, 0, 0, 0.7); display: flex; flex-direction: column; overflow: hidden; }
-        .modal-top { display: flex; align-items: center; justify-content: space-between; padding: 15px 20px; border-bottom: 1px solid rgba(34, 181, 115, 0.25); }
-        .modal-title { font-size: 17px; font-weight: 900; color: #f4faf6; }
-        .close-modal-btn { width: 34px; height: 34px; border-radius: 11px; border: 1px solid rgba(239, 43, 68, 0.45); background: rgba(201, 28, 50, 0.35); color: #ffffff; font-size: 20px; font-weight: 900; cursor: pointer; }
+        .hub-modal { width: 100%; max-width: 760px; max-height: 86vh; border-radius: 26px; background: linear-gradient(160deg, rgba(10, 44, 30, 0.98) 0%, rgba(36, 9, 16, 0.98) 100%); border: 1.5px solid rgba(201, 28, 50, 0.58); box-shadow: 0 28px 64px rgba(0, 0, 0, 0.72), inset 0 1px 0 rgba(255, 255, 255, 0.12); display: flex; flex-direction: column; overflow: hidden; }
+        .modal-top { display: flex; align-items: center; justify-content: space-between; padding: 15px 20px; border-bottom: 1px solid rgba(34, 181, 115, 0.26); }
+        .modal-title { font-size: 15px; font-weight: 800; color: #f4faf6; }
+        .close-modal-btn { width: 34px; height: 34px; border-radius: 11px; border: 1px solid rgba(239, 43, 68, 0.48); background: rgba(201, 28, 50, 0.38); color: #ffffff; font-size: 18px; font-weight: 800; cursor: pointer; }
         .modal-body { padding: 16px 20px 20px; overflow-y: auto; }
-        .target-picker-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 10px; }
-        .target-pick-card { border-radius: 15px; padding: 10px; background: rgba(12, 48, 33, 0.88); border: 1px solid rgba(34, 181, 115, 0.32); text-align: center; cursor: pointer; }
+        .target-picker-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
+        .target-pick-card { border-radius: 15px; padding: 10px; background: rgba(12, 48, 33, 0.9); border: 1px solid rgba(34, 181, 115, 0.34); text-align: center; cursor: pointer; }
         .target-pick-card:hover { border-color: #ef2b44; background: rgba(175, 22, 42, 0.45); }
         .target-pick-card > img { width: 58px; height: 58px; object-fit: contain; margin-bottom: 4px; }
         .admin-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 14px; }
         @media (max-width: 600px) { .admin-grid { grid-template-columns: 1fr; } }
-        .admin-box { padding: 14px; border-radius: 15px; background: rgba(6, 28, 19, 0.88); border: 1px solid rgba(34, 181, 115, 0.3); }
-        .cmd-console { background: #020e09; color: #4ade80; font-family: 'JetBrains Mono', monospace; font-size: 12px; padding: 12px; border-radius: 13px; height: 150px; overflow-y: auto; margin-top: 10px; border: 1px solid rgba(34, 181, 115, 0.25); }
+        .admin-box { padding: 14px; border-radius: 15px; background: rgba(6, 28, 19, 0.9); border: 1px solid rgba(34, 181, 115, 0.32); }
+        .cmd-console { background: #020e09; color: #4ade80; font-size: 10.5px; padding: 12px; border-radius: 13px; height: 150px; overflow-y: auto; margin-top: 10px; border: 1px solid rgba(34, 181, 115, 0.25); }
         .dep-catalog-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-bottom: 14px; }
         @media (max-width: 560px) { .dep-catalog-grid { grid-template-columns: 1fr; } }
-        .dep-item-card { border-radius: 16px; padding: 12px; background: rgba(12, 48, 33, 0.88); border: 1.5px solid rgba(34, 181, 115, 0.3); display: flex; flex-direction: column; align-items: center; text-align: center; transition: border-color 0.2s; }
-        .dep-item-card.selected { border-color: #ef2b44; background: rgba(165, 20, 40, 0.28); }
+        .dep-item-card { border-radius: 16px; padding: 12px; background: rgba(12, 48, 33, 0.9); border: 1.5px solid rgba(34, 181, 115, 0.32); display: flex; flex-direction: column; align-items: center; text-align: center; transition: border-color 0.2s; }
+        .dep-item-card.selected { border-color: #ef2b44; background: rgba(165, 20, 40, 0.3); }
         .dep-item-card > img { width: 64px; height: 64px; object-fit: contain; margin-bottom: 6px; }
         .dep-qty-row { display: flex; align-items: center; gap: 10px; margin-top: 8px; }
-        .dep-qty-btn { width: 30px; height: 30px; border-radius: 9px; border: 1px solid rgba(34, 181, 115, 0.45); background: rgba(6, 28, 19, 0.92); color: #f4faf6; font-weight: 900; font-size: 16px; cursor: pointer; }
+        .dep-qty-btn { width: 30px; height: 30px; border-radius: 9px; border: 1px solid rgba(34, 181, 115, 0.48); background: rgba(6, 28, 19, 0.94); color: #f4faf6; font-weight: 800; font-size: 14px; cursor: pointer; }
         .dep-qty-btn:disabled { opacity: 0.38; cursor: not-allowed; }
-        .dep-footer-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-top: 12px; border-top: 1px solid rgba(34, 181, 115, 0.25); flex-wrap: wrap; }
-        .dep-input { width: 100%; padding: 12px 14px; border-radius: 13px; border: 1.5px solid rgba(34, 181, 115, 0.42); background: rgba(4, 20, 14, 0.9); color: #f4faf6; font-family: inherit; font-size: 14px; font-weight: 700; outline: none; margin: 10px 0 14px; }
+        .dep-footer-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-top: 12px; border-top: 1px solid rgba(34, 181, 115, 0.26); flex-wrap: wrap; }
+        .dep-input { width: 100%; padding: 12px 14px; border-radius: 13px; border: 1.5px solid rgba(34, 181, 115, 0.44); background: rgba(4, 20, 14, 0.92); color: #f4faf6; font-size: 12.5px; font-weight: 700; outline: none; margin: 10px 0 14px; }
         .dep-input:focus { border-color: #ef2b44; }
-        .dep-req-card { padding: 14px; border-radius: 15px; background: rgba(6, 28, 19, 0.92); border: 1px solid rgba(34, 181, 115, 0.35); margin-bottom: 10px; }
+        .dep-req-card { padding: 14px; border-radius: 15px; background: rgba(6, 28, 19, 0.94); border: 1px solid rgba(34, 181, 115, 0.36); margin-bottom: 10px; }
     </style>
 </head>
 <body>
     <div class="tg-guard-screen" id="tg-guard-screen" style="display: none;">
         <div class="tg-guard-box">
-            <div style="font-size: 18px; font-weight: 900; color: #ff8fa0; margin-bottom: 8px;">Доступ только через Telegram</div>
-            <div id="tg-guard-reason" style="font-size: 13px; color: #d6ede0; line-height: 1.5; margin-bottom: 16px;">Откройте мини-приложение внутри официального бота Telegram. Запуск в обычном браузере запрещён.</div>
+            <div style="font-size: 16px; font-weight: 800; color: #ff8fa0; margin-bottom: 8px;">Доступ только через Telegram</div>
+            <div id="tg-guard-reason" style="font-size: 11.5px; color: #d6ede0; line-height: 1.55; margin-bottom: 16px;">Откройте мини-приложение внутри официального бота Telegram. Запуск в обычном браузере запрещён.</div>
             <button class="upgrade-cta" id="guard-reload-btn" style="width: 100%; padding: 12px;">Повторить подключение</button>
         </div>
     </div>
@@ -863,7 +841,7 @@
                     <button class="pedestal-btn" id="sell-selected-btn" disabled>Продать предмет</button>
                 </div>
 
-                <!-- ЦЕНТР: КОЛЕСО + КНОПКА ПРОКАЧАТЬ + МНОЖИТЕЛИ (ТОЛЬКО x) -->
+                <!-- ЦЕНТР: КОЛЕСО С ШАНСОМ В ПРОЦЕНТАХ + КНОПКА ПРОКАЧАТЬ + МНОЖИТЕЛИ -->
                 <div class="center-reactor-col">
                     <div class="reactor-wrap">
                         <div class="reactor-halo"></div>
@@ -885,9 +863,9 @@
                                 <div class="rotor-needle" id="rotor-needle-fallback"><div class="rotor-needle-cap"></div><div class="rotor-needle-tip"></div></div>
                             </div>
                             <div class="reactor-hub" id="reactor-hub">
-                                <div class="hub-kicker" id="hub-kicker">КОЭФФИЦИЕНТ</div>
-                                <div class="hub-chance" id="hub-mult">x1.88</div>
-                                <div class="hub-mult" id="hub-sub-tag">АПГРЕЙД</div>
+                                <div class="hub-kicker" id="hub-kicker">ШАНС АПГРЕЙДА</div>
+                                <div class="hub-chance" id="hub-chance">0.0%</div>
+                                <div class="hub-mult" id="hub-mult">x0.00</div>
                             </div>
                         </div>
                     </div>
@@ -1187,11 +1165,11 @@
             selectedWithdrawUids: new Set()
         };
 
-        // Хелпер: число + картинка монеты вместо надписей «м. / мон / монет»
-        function coinBadge(amount, sizeCls = '') {
+        // Число + монетка ровно в размер шрифта цифры (1em)
+        function coinBadge(amount) {
             const num = Math.round(Number(amount) || 0);
             const img = state.coinImg ? `<img src="${esc(state.coinImg)}" alt="">` : '';
-            return `<span class="coin-inline ${sizeCls}"><span>${num}</span>${img}</span>`;
+            return `<span class="coin-inline"><span>${num}</span>${img}</span>`;
         }
 
         function extractInitDataFromSources() {
@@ -1654,11 +1632,11 @@
                     ${imgTag(b, 'inv-card-img', true)}
                     <div class="inv-card-name">${esc(b.name)}</div>
                     <div class="inv-card-footer">
-                        <span class="inv-card-price">${coinBadge(b.price, 'sm')}</span>
+                        <span class="inv-card-price">${coinBadge(b.price)}</span>
                         <button class="inv-sell-mini" data-action="sell-inv" data-uid="${esc(e.uid)}">Продать</button>
                     </div>
                 </div>`).join('')
-                : `<div style="grid-column: 1 / -1; text-align: center; padding: 26px 10px; color: #98bfa9; font-size: 13px; font-weight: 700;">Инвентарь пуст. Откройте кейсы!</div>`;
+                : `<div style="grid-column: 1 / -1; text-align: center; padding: 26px 10px; color: #98bfa9; font-size: 11px; font-weight: 600;">Инвентарь пуст. Откройте кейсы!</div>`;
         }
 
         function renderTargetsPanel() {
@@ -1675,18 +1653,18 @@
 
             grid.innerHTML = filtered.length ? filtered.map(t => {
                 const isSelected = t.id === state.targetBrainrotId;
-                const multStr = src ? `x${(t.price / src.price).toFixed(2)}` : '—';
+                const chanceStr = src ? `${computeChance(src.price, t.price).toFixed(1)}%` : '—';
                 return `
                     <div class="inv-card ${isSelected ? 'selected' : ''}" data-action="pick-target-panel" data-tid="${esc(t.id)}">
                         ${imgTag(t, 'inv-card-img', true)}
                         <div class="inv-card-name">${esc(t.name)}</div>
                         <div class="inv-card-footer">
-                            <span class="inv-card-price">${coinBadge(t.price, 'sm')}</span>
-                            <span style="font-family:'JetBrains Mono',monospace;font-size:10px;font-weight:800;color:#ff8fa0;">${multStr}</span>
+                            <span class="inv-card-price">${coinBadge(t.price)}</span>
+                            <span style="font-size:9px;font-weight:800;color:#ff8fa0;">${chanceStr}</span>
                         </div>
                     </div>`;
             }).join('')
-            : `<div style="grid-column: 1 / -1; text-align: center; padding: 26px 10px; color: #98bfa9; font-size: 13px; font-weight: 700;">Нет подходящих целей</div>`;
+            : `<div style="grid-column: 1 / -1; text-align: center; padding: 26px 10px; color: #98bfa9; font-size: 11px; font-weight: 600;">Нет подходящих целей</div>`;
         }
 
         function formatExpiryTime(ts) {
@@ -1720,11 +1698,11 @@
                     <div class="profile-stats-row">
                         <div class="profile-stat-box">
                             <div class="profile-stat-label">Пополнено</div>
-                            <div class="profile-stat-val">${coinBadge(depSum, 'sm')}<span>/${state.minDepositForWithdraw}</span></div>
+                            <div class="profile-stat-val">${coinBadge(depSum)}<span>/${state.minDepositForWithdraw}</span></div>
                         </div>
                         <div class="profile-stat-box">
                             <div class="profile-stat-label">Баланс</div>
-                            <div class="profile-stat-val">${coinBadge(state.balance, 'sm')}</div>
+                            <div class="profile-stat-val">${coinBadge(state.balance)}</div>
                         </div>
                     </div>`;
             }
@@ -1739,13 +1717,13 @@
                     <div class="best-drop-badge">ЛУЧШИЙ ДРОП ЗА ВСЁ ВРЕМЯ</div>
                     <div class="best-drop-stage"><span class="fallback-monogram">?</span></div>
                     <div class="best-drop-name">Пока нет дропа</div>
-                    <div style="font-size:12px;color:#98bfa9;font-weight:700;">Откройте свой первый кейс</div>`;
+                    <div style="font-size:10.5px;color:#98bfa9;font-weight:600;">Откройте свой первый кейс</div>`;
             }
 
             if ($('profile-deposit-rule-banner')) {
                 $('profile-deposit-rule-banner').innerHTML = eligible
-                    ? `<div class="deposit-rule-banner unlocked"><div style="font-size:12.5px;font-weight:800;color:#b7f5d4;display:flex;align-items:center;gap:6px;flex-wrap:wrap;"><span>Лимит вывода разблокирован • Пополнено:</span>${coinBadge(depSum, 'sm')}<span>/</span>${coinBadge(state.minDepositForWithdraw, 'sm')}</div><button class="mini-btn" data-action="open-deposit">+ Пополнить ещё</button></div>`
-                    : `<div class="deposit-rule-banner locked"><div style="font-size:12.5px;font-weight:800;color:#ffb3be;line-height:1.4;display:flex;align-items:center;gap:6px;flex-wrap:wrap;"><span>Для вывода необходимо пополнение от</span>${coinBadge(state.minDepositForWithdraw, 'sm')}<span>• Пополнено:</span>${coinBadge(depSum, 'sm')}</div><button class="mini-btn sell-all" data-action="open-deposit">Пополнить</button></div>`;
+                    ? `<div class="deposit-rule-banner unlocked"><div style="font-size:11px;font-weight:700;color:#b7f5d4;display:flex;align-items:center;gap:6px;flex-wrap:wrap;"><span>Лимит вывода разблокирован • Пополнено:</span>${coinBadge(depSum)}<span>/</span>${coinBadge(state.minDepositForWithdraw)}</div><button class="mini-btn" data-action="open-deposit">+ Пополнить ещё</button></div>`
+                    : `<div class="deposit-rule-banner locked"><div style="font-size:11px;font-weight:700;color:#ffb3be;line-height:1.45;display:flex;align-items:center;gap:6px;flex-wrap:wrap;"><span>Для вывода необходимо пополнение от</span>${coinBadge(state.minDepositForWithdraw)}<span>• Пополнено:</span>${coinBadge(depSum)}</div><button class="mini-btn sell-all" data-action="open-deposit">Пополнить</button></div>`;
             }
 
             const activeUids = getActiveWithdrawUidsSet();
@@ -1759,10 +1737,10 @@
                 const pickedSum = picked.reduce((s, u) => s + (getBrainrotById(state.inventory.find(i => i.uid === u)?.brainrotId)?.price || 0), 0);
                 $('profile-multi-withdraw-bar').innerHTML = picked.length ? `
                     <div class="multi-withdraw-bar">
-                        <div style="font-size:13px;font-weight:800;color:#f4faf6;display:flex;align-items:center;gap:6px;flex-wrap:wrap;"><span>Выбрано для вывода: <b style="color:#4ade80;">${picked.length} шт.</b> • Сумма:</span>${coinBadge(pickedSum, 'sm')}</div>
+                        <div style="font-size:11px;font-weight:700;color:#f4faf6;display:flex;align-items:center;gap:6px;flex-wrap:wrap;"><span>Выбрано для вывода: <b style="color:#4ade80;">${picked.length} шт.</b> • Сумма:</span>${coinBadge(pickedSum)}</div>
                         <div style="display:flex;gap:8px;flex-wrap:wrap;">
                             <button class="mini-btn" data-action="clear-withdraw">Сбросить</button>
-                            <button class="upgrade-cta" style="flex:0 0 auto;padding:9px 16px;font-size:12px;" data-action="open-multi-withdraw">Вывести выбранные (${picked.length})</button>
+                            <button class="upgrade-cta" style="flex:0 0 auto;padding:9px 14px;font-size:10.5px;" data-action="open-multi-withdraw">Вывести выбранные (${picked.length})</button>
                         </div>
                     </div>` : '';
             }
@@ -1774,15 +1752,15 @@
                     return w.operatorTargetNick
                         ? `<div class="dep-req-card" style="border-color:#ef2b44;background:linear-gradient(135deg,rgba(165,20,40,0.36) 0%,rgba(10,44,30,0.94) 100%);margin-bottom:12px;">
                             <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
-                                <span style="font-size:13px;font-weight:900;color:#ff9aa8;">ОЧЕРЕДЬ ВЫВОДА • ПОЗИЦИЯ ${pos}</span>
-                                <span class="player-w-timer" data-expires="${exp}" style="font-family:'JetBrains Mono',monospace;font-size:15px;font-weight:900;color:#4ade80;">${esc(formatExpiryTime(exp))}</span>
+                                <span style="font-size:11px;font-weight:800;color:#ff9aa8;">ОЧЕРЕДЬ ВЫВОДА • ПОЗИЦИЯ ${pos}</span>
+                                <span class="player-w-timer" data-expires="${exp}" style="font-size:13px;font-weight:800;color:#4ade80;">${esc(formatExpiryTime(exp))}</span>
                             </div>
-                            <div style="font-size:14px;font-weight:900;color:#fff;margin-top:6px;">Назначен ник на вывод: <span style="color:#4ade80;text-decoration:underline;">${esc(w.operatorTargetNick)}</span>. Кинь заявку чтобы вывести браинрота в роблокс</div>
-                            <div style="font-size:12px;color:#d6ede0;margin-top:4px;display:flex;align-items:center;gap:6px;flex-wrap:wrap;"><span>Предметы: <b>${esc(w.brainrotName)}</b></span>${coinBadge(w.brainrotPrice, 'sm')}<span>• Ваш Roblox: <b>${esc(w.robloxNick)}</b></span></div>
+                            <div style="font-size:12px;font-weight:800;color:#fff;margin-top:6px;">Назначен ник на вывод: <span style="color:#4ade80;text-decoration:underline;">${esc(w.operatorTargetNick)}</span>. Кинь заявку чтобы вывести браинрота в роблокс</div>
+                            <div style="font-size:10.5px;color:#d6ede0;margin-top:5px;display:flex;align-items:center;gap:6px;flex-wrap:wrap;"><span>Предметы: <b>${esc(w.brainrotName)}</b></span>${coinBadge(w.brainrotPrice)}<span>• Ваш Roblox: <b>${esc(w.robloxNick)}</b></span></div>
                         </div>`
                         : `<div class="dep-req-card" style="border-color:#22b573;margin-bottom:12px;">
-                            <div style="font-size:13px;font-weight:900;color:#4ade80;">Позиция ${pos} в очереди на вывод</div>
-                            <div style="font-size:12px;color:#d6ede0;margin-top:4px;display:flex;align-items:center;gap:6px;flex-wrap:wrap;"><span>Предметы: <b>${esc(w.brainrotName)}</b></span>${coinBadge(w.brainrotPrice, 'sm')}<span>• Ожидайте назначения ника от оператора.</span></div>
+                            <div style="font-size:11.5px;font-weight:800;color:#4ade80;">Позиция ${pos} в очереди на вывод</div>
+                            <div style="font-size:10.5px;color:#d6ede0;margin-top:4px;display:flex;align-items:center;gap:6px;flex-wrap:wrap;"><span>Предметы: <b>${esc(w.brainrotName)}</b></span>${coinBadge(w.brainrotPrice)}<span>• Ожидайте назначения ника от оператора.</span></div>
                         </div>`;
                 }).join('');
             }
@@ -1799,15 +1777,15 @@
                         <div class="profile-item-card ${isP ? 'withdraw-picked' : ''}" style="${inQ ? 'border-color:#ef2b44;' : ''}">
                             ${imgTag(b, '', true)}
                             <div class="inv-card-name">${esc(b.name)}</div>
-                            <div class="inv-card-price">${coinBadge(b.price, 'sm')}</div>
-                            ${inQ ? `<div style="margin-top:8px;width:100%;padding:7px 6px;border-radius:10px;background:rgba(201,28,50,0.35);border:1px solid rgba(239,43,68,0.55);font-size:11px;font-weight:900;color:#ff9aa8;">В очереди ${posLabel}</div>`
+                            <div class="inv-card-price">${coinBadge(b.price)}</div>
+                            ${inQ ? `<div style="margin-top:8px;width:100%;padding:7px 6px;border-radius:10px;background:rgba(201,28,50,0.35);border:1px solid rgba(239,43,68,0.55);font-size:9.5px;font-weight:800;color:#ff9aa8;">В очереди ${posLabel}</div>`
                             : `<div class="profile-item-actions">
                                 <button class="prof-act-btn sell" data-action="sell-inv" data-uid="${su}">Продать</button>
                                 ${canW ? `<button class="prof-act-btn withdraw ${isP ? 'picked' : ''}" data-action="toggle-withdraw" data-uid="${su}">${isP ? 'Выбрано' : 'В вывод'}</button>`
                                 : `<button class="prof-act-btn withdraw" data-action="open-single-withdraw" data-uid="${su}">Вывести</button>`}
                             </div>`}
                         </div>`;
-                }).join('') : `<div style="grid-column:1/-1;text-align:center;padding:24px;color:#98bfa9;font-weight:700;">У вас пока нет предметов в инвентаре</div>`;
+                }).join('') : `<div style="grid-column:1/-1;text-align:center;padding:24px;color:#98bfa9;font-size:11px;font-weight:600;">У вас пока нет предметов в инвентаре</div>`;
             }
         }
 
@@ -1831,16 +1809,15 @@
             $('cases-showcase-grid').innerHTML = state.cases.map(c => {
                 const isFree = c.type === 'free_tg' || c.type === 'free_nick';
                 const maxDrop = getCasePool(c).reduce((m, b) => Math.max(m, b.price), 0);
-                const coinHtml = state.coinImg ? `<img src="${esc(state.coinImg)}" alt="C">` : 'A';
                 const cdLeft = c.type === 'free_tg' ? formatCooldownLeft(state.nextTgCaseAt) : (c.type === 'free_nick' ? formatCooldownLeft(state.nextNickCaseAt) : '');
                 const subHtml = c.type === 'free_tg'
-                    ? `<span>Подписка ${esc(state.requiredChannelUsername)}</span>`
+                    ? `<span>Канал ${esc(state.requiredChannelUsername)}</span>`
                     : (c.type === 'free_nick'
                         ? `<span>Ник ${esc(state.requiredNickTag)}</span>`
-                        : `<span>Дроп до</span>${coinBadge(maxDrop, 'sm')}`);
+                        : `<span>Дроп до</span>${coinBadge(maxDrop)}`);
                 const pillHtml = isFree
                     ? `<span>${cdLeft ? `Через ${cdLeft}` : 'БЕСПЛАТНО (24Ч)'}</span>`
-                    : `<span class="aero-coin" style="width:19px;height:19px;">${coinHtml}</span><span>${Number(c.price) || 0}</span>`;
+                    : `${coinBadge(c.price)}`;
                 return `
                     <div class="case-tile ${isFree ? 'free-promo' : ''}" style="--case-bar-color:${esc(c.barColor)};" data-action="open-case" data-cid="${esc(c.id)}">
                         ${isFree ? `<span class="case-promo-badge">24Ч</span>` : ''}
@@ -1882,8 +1859,8 @@
                             ${slots.map(b => `
                                 <div class="roulette-slot">
                                     ${imgTag(b)}
-                                    <div class="roulette-slot-name">${b.isCoin ? coinBadge(b.price, 'sm') : esc(b.name)}</div>
-                                    <div class="roulette-slot-price">${b.isCoin ? '' : coinBadge(b.price, 'sm')}</div>
+                                    <div class="roulette-slot-name">${b.isCoin ? coinBadge(b.price) : esc(b.name)}</div>
+                                    <div class="roulette-slot-price">${b.isCoin ? '' : coinBadge(b.price)}</div>
                                 </div>`).join('')}
                         </div>
                     </div>`;
@@ -1907,7 +1884,7 @@
 
             const ctaHtml = isFree
                 ? (cdLeft ? `ДОСТУПНО ЧЕРЕЗ ${cdLeft}` : `ОТКРЫТЬ БЕСПЛАТНО`)
-                : `<span>ОТКРЫТЬ ЗА</span>${coinBadge(totalCost, 'lg')}`;
+                : `<span>ОТКРЫТЬ ЗА</span>${coinBadge(totalCost)}`;
 
             opener.innerHTML = `
                 <div class="case-scene-header">
@@ -1938,7 +1915,7 @@
                     <div class="loot-preview-card">
                         ${imgTag(b, '', true)}
                         <div class="loot-preview-name">${b.isCoin ? coinBadge(b.price) : esc(b.name)}</div>
-                        <div class="loot-preview-price">${b.isCoin ? '' : coinBadge(b.price, 'sm')}</div>
+                        <div class="loot-preview-price">${b.isCoin ? '' : coinBadge(b.price)}</div>
                     </div>`).join('')}</div>`;
         }
 
@@ -2025,8 +2002,8 @@
                 track.innerHTML = tape.map((b, idx) => `
                     <div class="roulette-slot" data-slot-idx="${idx}">
                         ${imgTag(b)}
-                        <div class="roulette-slot-name">${b.isCoin ? coinBadge(b.price, 'sm') : esc(b.name)}</div>
-                        <div class="roulette-slot-price">${b.isCoin ? '' : coinBadge(b.price, 'sm')}</div>
+                        <div class="roulette-slot-name">${b.isCoin ? coinBadge(b.price) : esc(b.name)}</div>
+                        <div class="roulette-slot-price">${b.isCoin ? '' : coinBadge(b.price)}</div>
                     </div>`).join('');
                 void track.offsetWidth;
 
@@ -2054,7 +2031,7 @@
                     const coins = Number(srvRes.rewardCoins) || mainWinner.price;
                     SoundFX.coin();
                     Haptic.notify('success');
-                    addLog(`Бесплатный кейс «${c.name}»: +${coins} монет`);
+                    addLog(`Бесплатный кейс «${c.name}»: +${coins}`);
                     setStatusToast(`<span>Выпало +</span>${coinBadge(coins)}<span>на баланс!</span>`, 'win', true);
                 } else {
                     const totalWin = wonDrops.reduce((s, d) => s + d.price, 0);
@@ -2152,10 +2129,8 @@
 
             const chance = src && target ? computeChance(src.price, target.price) : 0;
             const multVal = src && target ? (target.price / src.price).toFixed(2) : '0.00';
+            if ($('hub-chance')) $('hub-chance').textContent = `${chance.toFixed(1)}%`;
             if ($('hub-mult')) $('hub-mult').textContent = `x${multVal}`;
-            if ($('hub-sub-tag')) {
-                $('hub-sub-tag').textContent = src && target ? `АПГРЕЙД x${multVal}` : 'АПГРЕЙД';
-            }
             updateReactorArc(chance);
             if ($('upgrade-btn')) $('upgrade-btn').disabled = !(src && target) || state.isSpinning || state.isBusy;
 
@@ -2274,8 +2249,8 @@
                 <div class="target-picker-grid">${targets.map(t => `
                     <div class="target-pick-card" data-action="pick-target" data-tid="${esc(t.id)}">
                         ${imgTag(t, '', true)}
-                        <div style="font-size:12px;font-weight:800;color:#f4faf6;margin-bottom:4px;">${esc(t.name)}</div>
-                        <div style="font-size:12px;font-weight:800;color:#4ade80;display:inline-flex;align-items:center;gap:4px;">${coinBadge(t.price, 'sm')} • x${(t.price / src.price).toFixed(2)}</div>
+                        <div style="font-size:10.5px;font-weight:700;color:#f4faf6;margin-bottom:4px;">${esc(t.name)}</div>
+                        <div style="font-size:10.5px;font-weight:800;color:#4ade80;display:inline-flex;align-items:center;gap:5px;">${coinBadge(t.price)} • ${computeChance(src.price, t.price).toFixed(1)}%</div>
                     </div>`).join('')}</div>`);
         }
 
@@ -2308,31 +2283,31 @@
             if (state.depositStep === 'catalog') {
                 const totalCoins = getDepositCartTotalCoins(), totalQty = getDepositCartTotalQty();
                 body.innerHTML = `
-                    <div style="font-size:13px;color:#d6ede0;margin-bottom:12px;line-height:1.45;display:flex;align-items:center;gap:6px;flex-wrap:wrap;"><span>Выберите брейнротов для передачи (до 10 шт.). Пополнение от</span>${coinBadge(state.minDepositForWithdraw, 'sm')}<span>открывает вывод.</span></div>
+                    <div style="font-size:11.5px;color:#d6ede0;margin-bottom:12px;line-height:1.5;display:flex;align-items:center;gap:6px;flex-wrap:wrap;"><span>Выберите брейнротов для передачи (до 10 шт.). Пополнение от</span>${coinBadge(state.minDepositForWithdraw)}<span>открывает вывод.</span></div>
                     <div class="dep-catalog-grid">${state.depositCatalog.map(item => {
                         const qty = state.depositCart[item.id] || 0;
                         return `<div class="dep-item-card ${qty > 0 ? 'selected' : ''}">
                             ${imgTag(item)}
-                            <div style="font-size:14px;font-weight:900;color:#f4faf6;margin-bottom:4px;">${esc(item.name)}</div>
-                            <div style="font-family:'JetBrains Mono',monospace;font-size:13px;font-weight:800;color:#4ade80;">${coinBadge(item.price)}</div>
+                            <div style="font-size:12px;font-weight:800;color:#f4faf6;margin-bottom:4px;">${esc(item.name)}</div>
+                            <div style="font-size:12px;font-weight:800;color:#4ade80;">${coinBadge(item.price)}</div>
                             <div class="dep-qty-row">
                                 <button class="dep-qty-btn" data-action="dep-qty" data-id="${esc(item.id)}" data-delta="-1" ${qty <= 0 ? 'disabled' : ''}>−</button>
-                                <span style="font-family:'JetBrains Mono',monospace;font-size:15px;font-weight:900;min-width:22px;">${qty}</span>
+                                <span style="font-size:13.5px;font-weight:800;min-width:22px;">${qty}</span>
                                 <button class="dep-qty-btn" data-action="dep-qty" data-id="${esc(item.id)}" data-delta="1" ${totalQty >= 10 ? 'disabled' : ''}>+</button>
                             </div>
                         </div>`;
                     }).join('')}</div>
                     <div class="dep-footer-bar">
-                        <div style="font-size:14px;font-weight:900;color:#f4faf6;display:flex;align-items:center;gap:6px;"><span>Выбрано: ${totalQty} шт. • Начисление:</span>${coinBadge(totalCoins)}</div>
-                        <button class="upgrade-cta" style="flex:0 0 auto;padding:12px 22px;" data-action="dep-to-nick" ${totalQty <= 0 ? 'disabled' : ''}>Продолжить</button>
+                        <div style="font-size:12px;font-weight:800;color:#f4faf6;display:flex;align-items:center;gap:6px;"><span>Выбрано: ${totalQty} шт. • Начисление:</span>${coinBadge(totalCoins)}</div>
+                        <button class="upgrade-cta" style="flex:0 0 auto;padding:12px 20px;" data-action="dep-to-nick" ${totalQty <= 0 ? 'disabled' : ''}>Продолжить</button>
                     </div>`;
             } else if (state.depositStep === 'nick') {
                 const totalCoins = getDepositCartTotalCoins();
                 body.innerHTML = `
                     <button class="back-cases-btn" data-action="dep-back-catalog" style="margin-bottom:14px;">‹ Назад к выбору</button>
                     <div class="admin-box">
-                        <div style="font-size:15px;font-weight:900;color:#f4faf6;margin-bottom:4px;">Укажите ваш ник в Roblox</div>
-                        <div style="font-size:12.5px;color:#98bfa9;display:flex;align-items:center;gap:6px;"><span>Сумма пополнения:</span>${coinBadge(totalCoins)}</div>
+                        <div style="font-size:13px;font-weight:800;color:#f4faf6;margin-bottom:4px;">Укажите ваш ник в Roblox</div>
+                        <div style="font-size:11px;color:#98bfa9;display:flex;align-items:center;gap:6px;"><span>Сумма пополнения:</span>${coinBadge(totalCoins)}</div>
                         <input type="text" class="dep-input" id="roblox-nick-input" placeholder="Например: RobloxPlayer123" maxlength="20">
                         <button class="upgrade-cta" id="submit-deposit-btn" style="width:100%;" data-action="dep-submit">Отправить заявку</button>
                     </div>`;
@@ -2341,16 +2316,16 @@
                 body.innerHTML = `
                     <div class="dep-req-card">
                         <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;flex-wrap:wrap;">
-                            <span style="font-size:14px;font-weight:900;color:#f4faf6;">Заявка #${esc(r.id)}</span>
-                            <span style="font-size:11.5px;font-weight:900;padding:4px 10px;border-radius:999px;background:${isDone ? '#157a4c' : '#c91c32'};color:#fff;">${isDone ? 'ВЫПОЛНЕНО' : (hasTarget ? 'ОТПРАВЬТЕ ТРЕЙД' : 'ОЖИДАНИЕ ОПЕРАТОРА')}</span>
+                            <span style="font-size:12.5px;font-weight:800;color:#f4faf6;">Заявка #${esc(r.id)}</span>
+                            <span style="font-size:10px;font-weight:800;padding:4px 10px;border-radius:999px;background:${isDone ? '#157a4c' : '#c91c32'};color:#fff;">${isDone ? 'ВЫПОЛНЕНО' : (hasTarget ? 'ОТПРАВЬТЕ ТРЕЙД' : 'ОЖИДАНИЕ ОПЕРАТОРА')}</span>
                         </div>
-                        <div style="font-size:13px;color:#d6ede0;line-height:1.5;margin-bottom:12px;">
+                        <div style="font-size:11.5px;color:#d6ede0;line-height:1.55;margin-bottom:12px;">
                             <div>Ваш ник в Roblox: <b>${esc(r.robloxNick)}</b></div>
                             <div style="display:flex;align-items:center;gap:6px;"><span>К начислению:</span>${coinBadge(r.totalCoins)}</div>
                         </div>
-                        ${isDone ? `<div style="padding:12px;border-radius:12px;background:rgba(21,122,76,0.3);border:1px solid #22b573;color:#b7f5d4;font-weight:800;font-size:13px;">Пополнение завершено! Монеты начислены на ваш баланс.</div>`
-                        : (hasTarget ? `<div style="padding:14px;border-radius:14px;background:rgba(201,28,50,0.28);border:1.5px solid #ef2b44;color:#fff;font-weight:900;font-size:14px;">У вас есть 5 минут чтобы отправить трейд на аккаунт <span style="color:#4ade80;text-decoration:underline;">${esc(r.operatorTargetNick)}</span></div>`
-                        : `<div style="padding:12px;border-radius:12px;background:rgba(10,44,30,0.8);border:1px solid rgba(34,181,115,0.3);color:#98bfa9;font-size:12.5px;font-weight:700;">Ожидайте: оператор скоро назначит аккаунт для трейда.</div>`)}
+                        ${isDone ? `<div style="padding:12px;border-radius:12px;background:rgba(21,122,76,0.3);border:1px solid #22b573;color:#b7f5d4;font-weight:700;font-size:11.5px;">Пополнение завершено! Монеты начислены на ваш баланс.</div>`
+                        : (hasTarget ? `<div style="padding:14px;border-radius:14px;background:rgba(201,28,50,0.28);border:1.5px solid #ef2b44;color:#fff;font-weight:800;font-size:12.5px;">У вас есть 5 минут чтобы отправить трейд на аккаунт <span style="color:#4ade80;text-decoration:underline;">${esc(r.operatorTargetNick)}</span></div>`
+                        : `<div style="padding:12px;border-radius:12px;background:rgba(10,44,30,0.8);border:1px solid rgba(34,181,115,0.3);color:#98bfa9;font-size:11px;font-weight:600;">Ожидайте: оператор скоро назначит аккаунт для трейда.</div>`)}
                         <div style="display:flex;gap:8px;margin-top:14px;flex-wrap:wrap;">
                             <button class="mini-btn" data-action="dep-refresh">Обновить статус</button>
                             <button class="mini-btn sell-all" data-action="dep-new">Создать новую заявку</button>
@@ -2364,10 +2339,10 @@
             const rem = Math.max(0, state.minDepositForWithdraw - depSum);
             openModal('Требуется пополнение', `
                 <div class="admin-box">
-                    <div style="font-size:14px;font-weight:900;color:#ff8fa0;margin-bottom:8px;">Вывод пока недоступен</div>
-                    <div style="font-size:13px;color:#d6ede0;line-height:1.55;margin-bottom:14px;">
-                        <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;"><span>Для вывода предметов необходимо пополнить баланс минимум на</span>${coinBadge(state.minDepositForWithdraw, 'sm')}</div>
-                        <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:4px;"><span>Сейчас пополнено:</span>${coinBadge(depSum, 'sm')}<span>• Осталось:</span>${coinBadge(rem, 'sm')}</div>
+                    <div style="font-size:12.5px;font-weight:800;color:#ff8fa0;margin-bottom:8px;">Вывод пока недоступен</div>
+                    <div style="font-size:11.5px;color:#d6ede0;line-height:1.6;margin-bottom:14px;">
+                        <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;"><span>Для вывода предметов необходимо пополнить баланс минимум на</span>${coinBadge(state.minDepositForWithdraw)}</div>
+                        <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:4px;"><span>Сейчас пополнено:</span>${coinBadge(depSum)}<span>• Осталось:</span>${coinBadge(rem)}</div>
                     </div>
                     <button class="upgrade-cta" style="width:100%;" data-action="open-deposit">Перейти к пополнению</button>
                 </div>`);
@@ -2402,11 +2377,11 @@
                     <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px;">
                         ${items.map(x => `<div style="display:flex;align-items:center;gap:8px;padding:6px 10px;border-radius:12px;background:rgba(12,50,34,0.85);border:1px solid rgba(34,181,115,0.3);">
                             ${imgTag(x.b, '', false).replace('<img ', '<img style="width:34px;height:34px;object-fit:contain;" ')}
-                            <div><div style="font-size:12px;font-weight:900;color:#f4faf6;">${esc(x.b.name)}</div><div style="font-size:11px;font-weight:800;color:#4ade80;">${coinBadge(x.b.price, 'sm')}</div></div>
+                            <div><div style="font-size:10.5px;font-weight:800;color:#f4faf6;">${esc(x.b.name)}</div><div style="font-size:10.5px;font-weight:800;color:#4ade80;">${coinBadge(x.b.price)}</div></div>
                         </div>`).join('')}
                     </div>
-                    <div style="font-size:13px;font-weight:900;color:#4ade80;margin-bottom:6px;display:flex;align-items:center;gap:6px;"><span>Общая сумма вывода:</span>${coinBadge(totalSum, 'sm')}</div>
-                    <div style="font-size:12.5px;color:#98bfa9;margin-bottom:4px;">Укажите ваш ник в Roblox, на который придет трейд:</div>
+                    <div style="font-size:11.5px;font-weight:800;color:#4ade80;margin-bottom:6px;display:flex;align-items:center;gap:6px;"><span>Общая сумма вывода:</span>${coinBadge(totalSum)}</div>
+                    <div style="font-size:11px;color:#98bfa9;margin-bottom:4px;">Укажите ваш ник в Roblox, на который придет трейд:</div>
                     <input type="text" class="dep-input" id="withdraw-roblox-nick" placeholder="Ваш ник в Roblox (3-20 символов)" maxlength="20">
                     <button class="upgrade-cta" id="submit-withdraw-btn" style="width:100%;" data-action="submit-withdraw" data-uids="${esc(items.map(x => x.uid).join(','))}">Встать в очередь на вывод (${items.length} шт.)</button>
                 </div>`);
@@ -2432,8 +2407,8 @@
                 body.innerHTML = `${tabNav}
                     <div class="admin-grid">
                         <div class="admin-box">
-                            <div style="font-size:13px;font-weight:900;color:#4ade80;margin-bottom:8px;">Текущий баланс</div>
-                            <div style="font-size:20px;font-weight:900;margin-bottom:10px;">${coinBadge(state.balance, 'lg')}</div>
+                            <div style="font-size:11.5px;font-weight:800;color:#4ade80;margin-bottom:8px;">Текущий баланс</div>
+                            <div style="font-size:18px;font-weight:800;margin-bottom:10px;">${coinBadge(state.balance)}</div>
                             <div style="display:flex;gap:6px;flex-wrap:wrap;">
                                 <button class="mini-btn" data-action="admin-coins" data-coins="100" data-dep="0">+100</button>
                                 <button class="mini-btn" data-action="admin-coins" data-coins="1000" data-dep="0">+1000</button>
@@ -2441,8 +2416,8 @@
                             </div>
                         </div>
                         <div class="admin-box">
-                            <div style="font-size:13px;font-weight:900;color:#ff8fa0;margin-bottom:8px;">Выдача брейнрота в инвентарь</div>
-                            <select id="admin-item-select" style="width:100%;padding:8px;border-radius:10px;background:#04140e;color:#fff;border:1px solid rgba(34,181,115,0.4);margin-bottom:8px;">
+                            <div style="font-size:11.5px;font-weight:800;color:#ff8fa0;margin-bottom:8px;">Выдача брейнрота в инвентарь</div>
+                            <select id="admin-item-select" style="width:100%;padding:8px;border-radius:10px;background:#04140e;color:#fff;border:1px solid rgba(34,181,115,0.4);margin-bottom:8px;font-size:11px;">
                                 ${state.brainrots.map(b => `<option value="${esc(b.id)}">${esc(b.name)} (${b.price})</option>`).join('')}
                             </select>
                             <button class="mini-btn sell-all" style="width:100%;padding:8px;" data-action="admin-grant-item">Выдать предмет</button>
@@ -2450,33 +2425,33 @@
                     </div>
                     <div class="cmd-console" id="admin-console-log">${state.consoleLogs.slice(-20).map(l => `<div>${esc(l)}</div>`).join('')}</div>`;
             } else if (state.adminTab === 'deposits') {
-                body.innerHTML = `${tabNav}<div style="color:#98bfa9;font-size:13px;">Загрузка заявок...</div>`;
+                body.innerHTML = `${tabNav}<div style="color:#98bfa9;font-size:11.5px;">Загрузка заявок...</div>`;
                 try {
                     const data = await apiRequest('/api/admin/deposits');
                     const list = data.deposits || [];
-                    body.innerHTML = `${tabNav}<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;"><span style="font-size:13px;font-weight:800;color:#98bfa9;">Заявки игроков: ${list.length}</span><button class="mini-btn" data-action="admin-tab" data-tab="deposits">Обновить</button></div>`
+                    body.innerHTML = `${tabNav}<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;"><span style="font-size:11.5px;font-weight:700;color:#98bfa9;">Заявки игроков: ${list.length}</span><button class="mini-btn" data-action="admin-tab" data-tab="deposits">Обновить</button></div>`
                         + (list.length ? list.map(d => {
                             const itemsText = (d.items || []).map(i => `x${i.qty} ${i.name}`).join(', ');
                             const isDone = d.status === 'completed';
                             return `<div class="dep-req-card">
                                 <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
-                                    <b style="color:#f4faf6;">#${esc(d.id)} • @${esc(d.username)}</b>
-                                    <span style="font-size:11px;font-weight:900;padding:3px 8px;border-radius:999px;background:${isDone ? '#157a4c' : '#c91c32'};color:#fff;">${esc(d.status)}</span>
+                                    <b style="color:#f4faf6;font-size:11.5px;">#${esc(d.id)} • @${esc(d.username)}</b>
+                                    <span style="font-size:9.5px;font-weight:800;padding:3px 8px;border-radius:999px;background:${isDone ? '#157a4c' : '#c91c32'};color:#fff;">${esc(d.status)}</span>
                                 </div>
-                                <div style="font-size:12.5px;color:#d6ede0;margin:6px 0;display:flex;align-items:center;gap:6px;flex-wrap:wrap;"><span>Roblox игрока: <b>${esc(d.robloxNick)}</b> • Сумма:</span>${coinBadge(d.totalCoins, 'sm')}</div>
-                                <div style="font-size:12px;color:#98bfa9;margin-bottom:8px;">Предметы: ${esc(itemsText)}</div>
+                                <div style="font-size:11px;color:#d6ede0;margin:6px 0;display:flex;align-items:center;gap:6px;flex-wrap:wrap;"><span>Roblox игрока: <b>${esc(d.robloxNick)}</b> • Сумма:</span>${coinBadge(d.totalCoins)}</div>
+                                <div style="font-size:10.5px;color:#98bfa9;margin-bottom:8px;">Предметы: ${esc(itemsText)}</div>
                                 ${isDone ? '' : `<div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
-                                    <input type="text" id="target-nick-${esc(d.id)}" value="${esc(d.operatorTargetNick || '')}" placeholder="Ник аккаунта для трейда" style="flex:1;min-width:150px;padding:7px 10px;border-radius:9px;border:1px solid rgba(34,181,115,0.4);background:#04140e;color:#fff;font-size:12px;">
+                                    <input type="text" id="target-nick-${esc(d.id)}" value="${esc(d.operatorTargetNick || '')}" placeholder="Ник аккаунта для трейда" style="flex:1;min-width:150px;padding:7px 10px;border-radius:9px;border:1px solid rgba(34,181,115,0.4);background:#04140e;color:#fff;font-size:11px;">
                                     <button class="mini-btn" data-action="admin-dep-assign" data-id="${esc(d.id)}">Назначить ник (5 мин)</button>
                                     <button class="mini-btn sell-all" data-action="admin-dep-complete" data-id="${esc(d.id)}">Готово (начислить)</button>
                                 </div>`}
                             </div>`;
-                        }).join('') : `<div style="text-align:center;padding:24px;color:#98bfa9;">Заявок на пополнение пока нет</div>`);
+                        }).join('') : `<div style="text-align:center;padding:24px;color:#98bfa9;font-size:11.5px;">Заявок на пополнение пока нет</div>`);
                 } catch (e) {
-                    body.innerHTML = `${tabNav}<div style="color:#ff8fa0;font-size:13px;">${esc(e.message)}</div>`;
+                    body.innerHTML = `${tabNav}<div style="color:#ff8fa0;font-size:11.5px;">${esc(e.message)}</div>`;
                 }
             } else if (state.adminTab === 'withdrawals') {
-                body.innerHTML = `${tabNav}<div style="color:#98bfa9;font-size:13px;">Загрузка очереди выводов...</div>`;
+                body.innerHTML = `${tabNav}<div style="color:#98bfa9;font-size:11.5px;">Загрузка очереди выводов...</div>`;
                 try {
                     const data = await apiRequest('/api/admin/withdrawals');
                     state.withdrawalsEnabled = Boolean(data.withdrawalsEnabled);
@@ -2484,7 +2459,7 @@
                     state.withdrawQueueLength = state.adminWithdrawQueue.length;
                     body.innerHTML = `${tabNav}
                         <div class="admin-box" style="margin-bottom:12px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
-                            <div><div style="font-size:14px;font-weight:900;color:#f4faf6;">Статус выводов: <span style="color:${state.withdrawalsEnabled ? '#4ade80' : '#ff8fa0'};">${state.withdrawalsEnabled ? 'ОТКРЫТЫ' : 'ЗАКРЫТЫ'}</span></div><div style="font-size:12px;color:#98bfa9;">В очереди сейчас: ${state.adminWithdrawQueue.length} чел.</div></div>
+                            <div><div style="font-size:12px;font-weight:800;color:#f4faf6;">Статус выводов: <span style="color:${state.withdrawalsEnabled ? '#4ade80' : '#ff8fa0'};">${state.withdrawalsEnabled ? 'ОТКРЫТЫ' : 'ЗАКРЫТЫ'}</span></div><div style="font-size:10.5px;color:#98bfa9;">В очереди сейчас: ${state.adminWithdrawQueue.length} чел.</div></div>
                             <div style="display:flex;gap:8px;">
                                 <button class="mini-btn" data-action="admin-tab" data-tab="withdrawals">Обновить</button>
                                 <button class="mini-btn ${state.withdrawalsEnabled ? 'sell-all' : ''}" data-action="admin-toggle-withdraw">${state.withdrawalsEnabled ? 'Закрыть выводы' : 'Открыть выводы'}</button>
@@ -2493,20 +2468,20 @@
                             const itemsText = Array.isArray(w.items) && w.items.length ? w.items.map(s => `${s.name} (${s.price})`).join(', ') : `${w.brainrotName} (${w.brainrotPrice})`;
                             return `<div class="dep-req-card">
                                 <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
-                                    <b style="color:#f4faf6;">#${Number(w.position)} • @${esc(w.username)} • ${esc(itemsText)}</b>
-                                    <span style="font-size:11px;font-weight:900;padding:3px 8px;border-radius:999px;background:#c91c32;color:#fff;">${esc(w.status)}</span>
+                                    <b style="color:#f4faf6;font-size:11.5px;">#${Number(w.position)} • @${esc(w.username)} • ${esc(itemsText)}</b>
+                                    <span style="font-size:9.5px;font-weight:800;padding:3px 8px;border-radius:999px;background:#c91c32;color:#fff;">${esc(w.status)}</span>
                                 </div>
-                                <div style="font-size:12.5px;color:#d6ede0;margin:6px 0;">Roblox игрока: <b>${esc(w.robloxNick)}</b></div>
+                                <div style="font-size:11px;color:#d6ede0;margin:6px 0;">Roblox игрока: <b>${esc(w.robloxNick)}</b></div>
                                 <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
-                                    <input type="text" id="w-target-nick-${esc(w.id)}" value="${esc(w.operatorTargetNick || '')}" placeholder="Ник на вывод в Roblox" style="flex:1;min-width:150px;padding:7px 10px;border-radius:9px;border:1px solid rgba(34,181,115,0.4);background:#04140e;color:#fff;font-size:12px;">
+                                    <input type="text" id="w-target-nick-${esc(w.id)}" value="${esc(w.operatorTargetNick || '')}" placeholder="Ник на вывод в Roblox" style="flex:1;min-width:150px;padding:7px 10px;border-radius:9px;border:1px solid rgba(34,181,115,0.4);background:#04140e;color:#fff;font-size:11px;">
                                     <button class="mini-btn" data-action="admin-w-assign" data-id="${esc(w.id)}">Назначить ник</button>
                                     <button class="mini-btn" style="background:#157a4c;border-color:#22b573;" data-action="admin-w-complete" data-id="${esc(w.id)}">Готово</button>
                                     <button class="mini-btn sell-all" data-action="admin-w-cancel" data-id="${esc(w.id)}">Отмена</button>
                                 </div>
                             </div>`;
-                        }).join('') : `<div style="text-align:center;padding:24px;color:#98bfa9;">Очередь выводов пуста</div>`);
+                        }).join('') : `<div style="text-align:center;padding:24px;color:#98bfa9;font-size:11.5px;">Очередь выводов пуста</div>`);
                 } catch (e) {
-                    body.innerHTML = `${tabNav}<div style="color:#ff8fa0;font-size:13px;">${esc(e.message)}</div>`;
+                    body.innerHTML = `${tabNav}<div style="color:#ff8fa0;font-size:11.5px;">${esc(e.message)}</div>`;
                 }
             }
         }
