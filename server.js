@@ -57,15 +57,13 @@ pgPool.on('error', (err) => {
 
 const assetUrl = (base, relPath) => {
     const cleanRel = String(relPath || '').replace(/^\/+/, '');
-    if (base.startsWith('http://') || base.startsWith('https://')) {
-        return `${base}/${cleanRel}`;
-    }
     return `${base}/${cleanRel}`;
 };
 
 const DRAGON_IMG = assetUrl(EXTRA_ASSETS_BASE_URL, 'dragoncannelloni.png');
 const COIN_IMG = assetUrl(ASSETS_BASE_URL, 'Moneta.png');
 const LOGO_IMG = assetUrl(ASSETS_BASE_URL, 'BrainAeroLooogo.png');
+const ARROW_IMG = String(process.env.ARROW_IMG_URL || assetUrl(ASSETS_BASE_URL, 'Strela.png')).trim();
 
 // =========================================================================
 // КАТАЛОГ ПРЕДМЕТОВ, КЕЙСОВ И ПОПОЛНЕНИЙ
@@ -305,6 +303,7 @@ app.get('/api/public-config', (req, res) => {
         maxUpgradeChance: CHANCE_CAP,
         coinImg: COIN_IMG,
         logoImg: LOGO_IMG,
+        arrowImg: ARROW_IMG,
         brainrots: BRAINROTS,
         cases: CASES_DATA,
         depositCatalog: DEPOSIT_CATALOG,
