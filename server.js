@@ -1,5 +1,5 @@
 // Aero Upgrader — Hardened Server-Authoritative Backend (Normalized Neon PostgreSQL)
-// Обязательные ENV на Render:
+// ENV на Render:
 // BOT_TOKEN, WEBAPP_URL, DATABASE_URL, ADMIN_TG_ID, WEBHOOK_SECRET,
 // ASSETS_BASE_URL, EXTRA_ASSETS_BASE_URL, BANNER_URL
 
@@ -18,13 +18,12 @@ const ADMIN_TG_ID = String(process.env.ADMIN_TG_ID || '').trim();
 const ADMIN_CHAT_ID = String(process.env.ADMIN_CHAT_ID || ADMIN_TG_ID).trim();
 const WEBHOOK_SECRET = String(process.env.WEBHOOK_SECRET || '').trim();
 
-// Базовые URL ассетов передаются через ENV, чтобы не хранить пути репозиториев в коде
 const ASSETS_BASE_URL = String(process.env.ASSETS_BASE_URL || '/assets/main').trim().replace(/\/+$/, '');
 const EXTRA_ASSETS_BASE_URL = String(process.env.EXTRA_ASSETS_BASE_URL || '/assets/extra').trim().replace(/\/+$/, '');
 const BANNER_URL = String(process.env.BANNER_URL || `${ASSETS_BASE_URL}/bannner.png`).trim();
 
 const MIN_DEPOSIT_FOR_WITHDRAW = 41;
-const INIT_DATA_MAX_AGE_SEC = 43200; // 12 часов
+const INIT_DATA_MAX_AGE_SEC = 43200;
 const INIT_DATA_MAX_SKEW_SEC = 60;
 const RTP_FACTOR = 0.94;
 const CHANCE_CAP = 75;
@@ -33,6 +32,7 @@ const TRADE_WINDOW_MS = 5 * 60 * 1000;
 const MAX_ACTIVE_DEPOSITS_PER_USER = 2;
 const MAX_ACTIVE_WITHDRAWS_PER_USER = 3;
 const STARTING_BALANCE = 0;
+const ADVENT_TOTAL_DAYS = 18;
 
 if (!DATABASE_URL) {
     console.error('КРИТИЧЕСКАЯ ОШИБКА: DATABASE_URL не задан.');
@@ -57,15 +57,13 @@ pgPool.on('error', (err) => {
 
 const assetUrl = (base, relPath) => {
     const cleanRel = String(relPath || '').replace(/^\/+/, '');
-    if (base.startsWith('http://') || base.startsWith('https://')) {
-        return `${base}/${cleanRel}`;
-    }
     return `${base}/${cleanRel}`;
 };
 
 const DRAGON_IMG = assetUrl(EXTRA_ASSETS_BASE_URL, 'dragoncannelloni.png');
 const COIN_IMG = assetUrl(ASSETS_BASE_URL, 'Moneta.png');
 const LOGO_IMG = assetUrl(ASSETS_BASE_URL, 'BrainAeroLooogo.png');
+const ADVENT_IMG = assetUrl(ASSETS_BASE_URL, 'Advent.png');
 
 // =========================================================================
 // КАТАЛОГ ПРЕДМЕТОВ, КЕЙСОВ И ПОПОЛНЕНИЙ
@@ -130,6 +128,58 @@ const DEPOSIT_BY_ID = new Map(DEPOSIT_CATALOG.map(d => [d.id, d]));
 const WITHDRAW_ALLOWED_IDS = new Set(['garama', 'burguro', 'cerberus', 'dragon_cannelloni']);
 
 // =========================================================================
+// ЛОГИКА АДВЕНТ-КАЛЕНДАРЯ (18 ДНЕЙ ДО 31 ДЕКАБРЯ)
+// =========================================================================
+function getCurrentAdventState(now = new Date()) {
+    const mskMs = now.getTime() + 3 * 3600 * 1000;
+    const msk = new Date(mskMs);
+    const month = msk.getUTCMonth(); // 11 = декабрь
+    const dayOfMonth = msk.getUTCDate();
+
+    let unlockedDay = 0;
+    if (month === 11) {
+        if (dayOfMonth <= 14) {
+            unlockedDay = 1;
+        } else if (dayOfMonth <= 31) {
+            unlockedDay = Math.min(ADVENT_TOTAL_DAYS, dayOfMonth - 13);
+        }
+    } else if (month === 0) {
+        unlockedDay = 0; // Новый год уже наступил, адвент завершён
+    } else {
+        unlockedDay = 1;
+    }
+
+    const daysMeta = Array.from({ length: ADVENT_TOTAL_DAYS }, (_, idx) => {
+        const day = idx + 1;
+        const calDate = `${13 + day} дек.`;
+        let rewardLabel = '2 м.';
+        let isRandom = false;
+        if (day <= 5) {
+            rewardLabel = '2 монеты';
+        } else if (day <= 10) {
+            rewardLabel = '3 монеты';
+        } else {
+            rewardLabel = '2–5 монет';
+            isRandom = true;
+        }
+        return { day, calDate, rewardLabel, isRandom };
+    });
+
+    return {
+        totalDays: ADVENT_TOTAL_DAYS,
+        unlockedDay,
+        daysMeta
+    };
+}
+
+function rollAdventReward(day) {
+    if (day >= 1 && day <= 5) return 2;
+    if (day >= 6 && day <= 10) return 3;
+    if (day >= 11 && day <= 18) return crypto.randomInt(2, 6); // от 2 до 5 включительно
+    return 0;
+}
+
+// =========================================================================
 // ИНИЦИАЛИЗАЦИЯ НОРМАЛИЗОВАННЫХ ТАБЛИЦ POSTGRESQL
 // =========================================================================
 async function initDatabase() {
@@ -144,8 +194,13 @@ async function initDatabase() {
                 first_deposit_at TIMESTAMPTZ NULL,
                 inventory JSONB NOT NULL DEFAULT '[]'::jsonb,
                 best_drop JSONB NULL,
+                advent_claims JSONB NOT NULL DEFAULT '{}'::jsonb,
+                last_seen_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
                 updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
             );
+            ALTER TABLE users ADD COLUMN IF NOT EXISTS advent_claims JSONB NOT NULL DEFAULT '{}'::jsonb;
+            ALTER TABLE users ADD COLUMN IF NOT EXISTS last_seen_at TIMESTAMPTZ NOT NULL DEFAULT NOW();
+            CREATE INDEX IF NOT EXISTS idx_users_last_seen ON users (last_seen_at);
 
             CREATE TABLE IF NOT EXISTS bot_users (
                 tg_id TEXT PRIMARY KEY,
@@ -190,10 +245,12 @@ async function initDatabase() {
 
             CREATE TABLE IF NOT EXISTS app_settings (
                 id INTEGER PRIMARY KEY,
-                withdrawals_enabled BOOLEAN NOT NULL DEFAULT TRUE
+                withdrawals_enabled BOOLEAN NOT NULL DEFAULT TRUE,
+                deposits_enabled BOOLEAN NOT NULL DEFAULT TRUE
             );
-            INSERT INTO app_settings (id, withdrawals_enabled)
-            VALUES (1, TRUE)
+            ALTER TABLE app_settings ADD COLUMN IF NOT EXISTS deposits_enabled BOOLEAN NOT NULL DEFAULT TRUE;
+            INSERT INTO app_settings (id, withdrawals_enabled, deposits_enabled)
+            VALUES (1, TRUE, TRUE)
             ON CONFLICT (id) DO NOTHING;
         `);
         console.log('Нормализованная схема PostgreSQL инициализирована.');
@@ -225,7 +282,7 @@ app.use((req, res, next) => {
     res.setHeader(
         'Content-Security-Policy',
         "default-src 'self'; " +
-        `script-src 'self' 'nonce-${nonce}' https://telegram.org; ` +
+        `script-src 'self' 'nonce-${nonce}' https://telegram.org; " +
         "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; " +
         "font-src 'self' https://fonts.gstatic.com; " +
         "img-src 'self' data: https:; " +
@@ -248,7 +305,6 @@ app.use((req, res, next) => {
     return next();
 });
 
-// Ограниченный по памяти rate limiter
 const rateBuckets = new Map();
 const MAX_RATE_BUCKETS = 10000;
 setInterval(() => {
@@ -287,7 +343,6 @@ function createRateLimiter(windowMs, maxRequests, scope = 'api') {
 app.use('/api/', createRateLimiter(10000, 45, 'api_general'));
 app.use('/telegram/webhook', createRateLimiter(10000, 40, 'tg_webhook'));
 
-// Раздача статики только из изолированной папки /public
 const PUBLIC_DIR = path.join(__dirname, 'public');
 if (fs.existsSync(PUBLIC_DIR)) {
     app.use(express.static(PUBLIC_DIR, { index: false, dotfiles: 'deny' }));
@@ -298,6 +353,7 @@ app.get('/api/ping', (req, res) => {
 });
 
 app.get('/api/public-config', (req, res) => {
+    const advent = getCurrentAdventState();
     res.json({
         ok: true,
         minDepositForWithdraw: MIN_DEPOSIT_FOR_WITHDRAW,
@@ -305,6 +361,9 @@ app.get('/api/public-config', (req, res) => {
         maxUpgradeChance: CHANCE_CAP,
         coinImg: COIN_IMG,
         logoImg: LOGO_IMG,
+        adventImg: ADVENT_IMG,
+        adventTotalDays: advent.totalDays,
+        adventDaysMeta: advent.daysMeta,
         brainrots: BRAINROTS,
         cases: CASES_DATA,
         depositCatalog: DEPOSIT_CATALOG,
@@ -370,7 +429,6 @@ function resolveVerifiedUser(req) {
     };
 }
 
-// Строго по числовому ADMIN_TG_ID без фолбэков
 const isAdminIdentity = (identity) => Boolean(identity && identity.id === ADMIN_TG_ID);
 
 function sanitizeRobloxNick(nick) {
@@ -410,25 +468,27 @@ async function expireStaleTrades(client) {
          WHERE status = 'waiting_trade' AND trade_expires_at IS NOT NULL AND trade_expires_at < $1`,
         [now]
     );
-    // Очистка старых завершённых/отменённых записей старше 30 дней
     await client.query(`DELETE FROM withdraw_queue WHERE status IN ('completed', 'cancelled') AND created_at < NOW() - INTERVAL '30 days'`);
     await client.query(`DELETE FROM deposits WHERE status IN ('completed', 'expired') AND created_at < NOW() - INTERVAL '30 days'`);
 }
 
 async function getOrLockUser(client, identity) {
     await client.query(
-        `INSERT INTO users (tg_id, username, balance, total_deposited, inventory)
-         VALUES ($1, $2, $3, 0, '[]'::jsonb)
+        `INSERT INTO users (tg_id, username, balance, total_deposited, inventory, advent_claims, last_seen_at)
+         VALUES ($1, $2, $3, 0, '[]'::jsonb, '{}'::jsonb, NOW())
          ON CONFLICT (tg_id) DO NOTHING`,
         [identity.id, identity.username || '', STARTING_BALANCE]
     );
     const res = await client.query('SELECT * FROM users WHERE tg_id = $1 FOR UPDATE', [identity.id]);
     const row = res.rows[0];
     if (identity.username && row.username !== identity.username) {
-        await client.query('UPDATE users SET username = $1 WHERE tg_id = $2', [identity.username, identity.id]);
+        await client.query('UPDATE users SET username = $1, last_seen_at = NOW() WHERE tg_id = $2', [identity.username, identity.id]);
         row.username = identity.username;
+    } else {
+        await client.query('UPDATE users SET last_seen_at = NOW() WHERE tg_id = $1', [identity.id]);
     }
     row.inventory = Array.isArray(row.inventory) ? row.inventory : [];
+    row.advent_claims = (row.advent_claims && typeof row.advent_claims === 'object' && !Array.isArray(row.advent_claims)) ? row.advent_claims : {};
     return row;
 }
 
@@ -467,8 +527,9 @@ function updateBestDropObj(currentBest, brainrot) {
 }
 
 async function buildPlayerState(client, identity, userRow) {
-    const settingsRes = await client.query('SELECT withdrawals_enabled FROM app_settings WHERE id = 1');
+    const settingsRes = await client.query('SELECT withdrawals_enabled, deposits_enabled FROM app_settings WHERE id = 1');
     const withdrawalsEnabled = settingsRes.rows[0] ? Boolean(settingsRes.rows[0].withdrawals_enabled) : true;
+    const depositsEnabled = settingsRes.rows[0] ? Boolean(settingsRes.rows[0].deposits_enabled) : true;
     const { activeRows } = await getActiveWithdrawalsMap(client);
 
     const myReqRes = await client.query(
@@ -496,6 +557,7 @@ async function buildPlayerState(client, identity, userRow) {
     });
 
     const canWithdraw = await hasQualifyingDeposit(client, identity);
+    const advent = getCurrentAdventState();
 
     return {
         ok: true,
@@ -507,8 +569,11 @@ async function buildPlayerState(client, identity, userRow) {
         canWithdrawByDeposit: canWithdraw,
         isAdmin: isAdminIdentity(identity),
         withdrawalsEnabled,
+        depositsEnabled,
         queueLength: activeRows.length,
-        myRequests
+        myRequests,
+        adventUnlockedDay: advent.unlockedDay,
+        adventClaims: userRow.advent_claims || {}
     };
 }
 
@@ -544,7 +609,7 @@ function computeUpgradeChance(sourcePrice, targetPrice) {
 }
 
 // =========================================================================
-// TELEGRAM BOT API (С ЗАЩИТНЫМ ТАЙМАУТОМ)
+// TELEGRAM BOT API
 // =========================================================================
 async function setupTelegramWebhook() {
     if (!BOT_TOKEN || !WEBHOOK_SECRET || !WEBAPP_URL.startsWith('https://')) {
@@ -592,7 +657,7 @@ async function getBotChatId(client, tgId) {
 }
 
 // =========================================================================
-// API ЭНДПОИНТЫ ИГРЫ
+// API ЭНДПОИНТЫ ИГРЫ И АДВЕНТ-КАЛЕНДАРЯ
 // =========================================================================
 app.get('/api/state', async (req, res) => {
     const identity = resolveVerifiedUser(req);
@@ -607,6 +672,57 @@ app.get('/api/state', async (req, res) => {
         return res.json(payload);
     } catch (err) {
         console.error('Ошибка /api/state:', err.message);
+        return res.status(500).json({ error: 'Внутренняя ошибка сервера' });
+    }
+});
+
+app.post('/api/advent/claim', createRateLimiter(5000, 10, 'advent_claim'), async (req, res) => {
+    const identity = resolveVerifiedUser(req);
+    if (!identity) return res.status(401).json({ error: 'Откройте приложение через Telegram WebApp' });
+
+    const day = Math.round(Number(req.body?.day || 0));
+    if (!Number.isInteger(day) || day < 1 || day > ADVENT_TOTAL_DAYS) {
+        return res.status(400).json({ error: 'Некорректный день календаря' });
+    }
+
+    const advent = getCurrentAdventState();
+    if (advent.unlockedDay <= 0) {
+        return res.status(400).json({ error: 'Новогодний адвент-календарь уже завершился' });
+    }
+    if (day > advent.unlockedDay) {
+        return res.status(400).json({ error: 'Этот день календаря ещё не наступил' });
+    }
+
+    try {
+        const result = await withTx(async (client) => {
+            const userRow = await getOrLockUser(client, identity);
+            const claims = userRow.advent_claims || {};
+            if (claims[String(day)] !== undefined) {
+                return { status: 400, payload: { error: `Награда за день #${day} уже получена` } };
+            }
+
+            const reward = rollAdventReward(day);
+            claims[String(day)] = reward;
+            userRow.advent_claims = claims;
+            userRow.balance += reward;
+
+            await client.query(
+                `UPDATE users SET balance = $1, advent_claims = $2::jsonb, updated_at = NOW() WHERE tg_id = $3`,
+                [userRow.balance, JSON.stringify(userRow.advent_claims), identity.id]
+            );
+
+            return {
+                status: 200,
+                payload: {
+                    ...(await buildPlayerState(client, identity, userRow)),
+                    claimedDay: day,
+                    reward
+                }
+            };
+        });
+        return res.status(result.status).json(result.payload);
+    } catch (err) {
+        console.error('Ошибка /api/advent/claim:', err.message);
         return res.status(500).json({ error: 'Внутренняя ошибка сервера' });
     }
 });
@@ -817,8 +933,55 @@ app.post('/api/inventory/sell-all', async (req, res) => {
 });
 
 // =========================================================================
-// АДМИН-ДЕЙСТВИЯ
+// АДМИН-ДЕЙСТВИЯ, СТАТИСТИКА ОНЛАЙНА И ВКЛЮЧЕНИЕ ПОПОЛНЕНИЙ
 // =========================================================================
+app.get('/api/admin/overview', async (req, res) => {
+    const identity = resolveVerifiedUser(req);
+    if (!isAdminIdentity(identity)) return res.status(403).json({ error: 'Доступ запрещён' });
+
+    try {
+        const data = await withTx(async (client) => {
+            const settingsRes = await client.query('SELECT withdrawals_enabled, deposits_enabled FROM app_settings WHERE id = 1');
+            const onlineRes = await client.query(`SELECT COUNT(*)::int AS cnt FROM users WHERE last_seen_at > NOW() - INTERVAL '2 minutes'`);
+            const active24Res = await client.query(`SELECT COUNT(*)::int AS cnt FROM users WHERE last_seen_at > NOW() - INTERVAL '24 hours'`);
+            const totalUsersRes = await client.query(`SELECT COUNT(*)::int AS cnt FROM users`);
+            const botUsersRes = await client.query(`SELECT COUNT(*)::int AS cnt FROM bot_users WHERE started_at IS NOT NULL`);
+
+            return {
+                ok: true,
+                withdrawalsEnabled: Boolean(settingsRes.rows[0]?.withdrawals_enabled),
+                depositsEnabled: Boolean(settingsRes.rows[0]?.deposits_enabled),
+                onlineNow: onlineRes.rows[0]?.cnt || 0,
+                active24h: active24Res.rows[0]?.cnt || 0,
+                totalWebappUsers: totalUsersRes.rows[0]?.cnt || 0,
+                totalBotUsers: botUsersRes.rows[0]?.cnt || 0
+            };
+        });
+        return res.json(data);
+    } catch (err) {
+        console.error('Ошибка /api/admin/overview:', err.message);
+        return res.status(500).json({ error: 'Внутренняя ошибка сервера' });
+    }
+});
+
+app.post('/api/admin/deposits/toggle', async (req, res) => {
+    const identity = resolveVerifiedUser(req);
+    if (!isAdminIdentity(identity)) return res.status(403).json({ error: 'Доступ запрещён' });
+
+    try {
+        const depositsEnabled = await withTx(async (client) => {
+            const curRes = await client.query('SELECT deposits_enabled FROM app_settings WHERE id = 1 FOR UPDATE');
+            const nextVal = typeof req.body?.enabled === 'boolean' ? req.body.enabled : !curRes.rows[0]?.deposits_enabled;
+            await client.query('UPDATE app_settings SET deposits_enabled = $1 WHERE id = 1', [nextVal]);
+            return nextVal;
+        });
+        return res.json({ ok: true, depositsEnabled });
+    } catch (err) {
+        console.error('Ошибка /api/admin/deposits/toggle:', err.message);
+        return res.status(500).json({ error: 'Внутренняя ошибка сервера' });
+    }
+});
+
 app.post('/api/admin/grant-coins', async (req, res) => {
     const identity = resolveVerifiedUser(req);
     if (!isAdminIdentity(identity)) return res.status(403).json({ error: 'Доступ запрещён' });
@@ -917,6 +1080,12 @@ app.post('/api/deposits', createRateLimiter(60000, 4, 'deposits_create'), async 
     try {
         const out = await withTx(async (client) => {
             await expireStaleTrades(client);
+
+            const settingsRes = await client.query('SELECT deposits_enabled FROM app_settings WHERE id = 1 FOR SHARE');
+            if (settingsRes.rows[0] && !settingsRes.rows[0].deposits_enabled && !isAdminIdentity(identity)) {
+                return { status: 403, error: 'Приём пополнений временно закрыт оператором' };
+            }
+
             await getOrLockUser(client, identity);
 
             const activeCountRes = await client.query(
@@ -1161,7 +1330,6 @@ app.post('/api/withdrawals', createRateLimiter(60000, 5, 'withdraw_create'), asy
                 const invEntry = userRow.inventory.find(e => e.uid === uid);
                 if (!invEntry) return { status: 400, payload: { error: 'Предмет не найден в инвентаре' } };
 
-                // Защита от фарминга бесплатных твинков до первого депозита
                 if (!invEntry.withdrawableEligible && !isAdminIdentity(identity)) {
                     return { status: 400, payload: { error: 'Предмет получен до первого пополнения и не подлежит выводу' } };
                 }
@@ -1389,7 +1557,7 @@ app.post('/api/admin/withdrawals/cancel', async (req, res) => {
 });
 
 // =========================================================================
-// WEBHOOK ДЛЯ TELEGRAM-БОТА
+// WEBHOOK ДЛЯ TELEGRAM-БОТА (С ФОЛБЭКОМ ОТПРАВКИ)
 // =========================================================================
 function isValidTelegramWebhookSecret(req) {
     if (!BOT_TOKEN || !WEBHOOK_SECRET) return false;
@@ -1443,26 +1611,41 @@ app.post('/telegram/webhook', async (req, res) => {
                     `Зашел ${displayName} (ID: ${tgId})\n${note}\nВсего пользователей: ${info.totalUsers}`
                 );
             }
-            await fetch(`https://api.telegram.org/bot${BOT_TOKEN}/sendPhoto`, {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({
-                    chat_id: chatId,
-                    photo: BANNER_URL,
-                    caption: 'Добро пожаловать в BrainAero! Нажмите кнопку ниже, чтобы запустить приложение',
-                    reply_markup: {
-                        inline_keyboard: [[{ text: 'Открыть BrainAero', web_app: { url: WEBAPP_URL } }]]
+            const replyMarkup = {
+                inline_keyboard: [[{ text: 'Открыть BrainAero', web_app: { url: WEBAPP_URL } }]]
+            };
+            const welcomeText = 'Добро пожаловать в BrainAero! Нажмите кнопку ниже, чтобы запустить приложение';
+
+            let photoSent = false;
+            if (BANNER_URL && /^https?:\/\//i.test(BANNER_URL)) {
+                try {
+                    const photoRes = await fetch(`https://api.telegram.org/bot${BOT_TOKEN}/sendPhoto`, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({
+                            chat_id: chatId,
+                            photo: BANNER_URL,
+                            caption: welcomeText,
+                            reply_markup: replyMarkup
+                        }),
+                        signal: AbortSignal.timeout(10000)
+                    });
+                    const photoData = await photoRes.json();
+                    if (photoData?.ok) {
+                        photoSent = true;
                     }
-                }),
-                signal: AbortSignal.timeout(8000)
-            });
+                } catch {}
+            }
+
+            if (!photoSent) {
+                await sendTelegramMessage(chatId, welcomeText, { reply_markup: replyMarkup });
+            }
         }
     } catch (e) {
         console.error('Ошибка обработки /telegram/webhook:', e.message);
     }
 });
 
-// Отдача index.html с инъекцией CSP nonce для единственного скрипта
 const INDEX_HTML_PATH = path.join(__dirname, 'index.html');
 app.get('/', (req, res) => {
     try {
