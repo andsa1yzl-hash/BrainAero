@@ -6,7 +6,7 @@
     <title>BrainAero — Апгрейдер</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;700;800&family=Montserrat:wght@500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
     <script src="https://telegram.org/js/telegram-web-app.js"></script>
     <style>
         :root {
@@ -25,7 +25,7 @@
             --border-green: rgba(34, 181, 115, 0.32);
             --border-red: rgba(239, 43, 68, 0.45);
             --font-display: 'Unbounded', sans-serif;
-            --font-ui: 'Montserrat', sans-serif;
+            --font-ui: 'Unbounded', sans-serif;
         }
 
         * {
@@ -42,6 +42,11 @@
             font-family: var(--font-ui);
             overflow-x: hidden;
             user-select: none;
+            letter-spacing: -0.01em;
+        }
+
+        button, input, select {
+            font-family: var(--font-ui);
         }
 
         /* ================= ЭКРАН БЛОКИРОВКИ БРАУЗЕРА ================= */
@@ -188,14 +193,13 @@
             display: inline-flex;
             align-items: center;
             gap: 5px;
-            padding: 7px 11px;
+            padding: 7px 10px;
             border-radius: 10px;
             border: 1px solid transparent;
             background: transparent;
             color: var(--text-muted);
-            font-family: var(--font-ui);
-            font-size: 11px;
-            font-weight: 700;
+            font-size: 9.5px;
+            font-weight: 600;
             cursor: pointer;
             transition: all 0.2s ease;
         }
@@ -222,11 +226,10 @@
         }
 
         .hud-btn {
-            padding: 8px 12px;
+            padding: 8px 11px;
             border-radius: 12px;
-            font-family: var(--font-ui);
-            font-size: 11px;
-            font-weight: 800;
+            font-size: 9.5px;
+            font-weight: 700;
             cursor: pointer;
             border: 1px solid rgba(34, 181, 115, 0.42);
             background: linear-gradient(135deg, rgba(16, 94, 61, 0.92), rgba(10, 56, 36, 0.95));
@@ -266,7 +269,7 @@
             display: flex;
             align-items: center;
             justify-content: center;
-            font-size: 10.5px;
+            font-size: 9.5px;
             font-weight: 800;
             color: #fff;
             background: linear-gradient(135deg, #ef2b44, #22b573);
@@ -278,8 +281,7 @@
             object-fit: contain;
         }
         .balance-val {
-            font-family: var(--font-display);
-            font-size: 12px;
+            font-size: 11px;
             font-weight: 700;
             color: #f4faf6;
         }
@@ -363,8 +365,8 @@
             border-radius: 999px;
             background: rgba(4, 20, 14, 0.9);
             border: 1px solid rgba(34, 181, 115, 0.34);
-            font-size: 11px;
-            font-weight: 700;
+            font-size: 9.5px;
+            font-weight: 600;
             color: #d6ede0;
             text-align: center;
             transition: all 0.25s ease;
@@ -447,9 +449,9 @@
             margin-bottom: 6px;
         }
         .pedestal-role-tag {
-            font-size: 9px;
-            font-weight: 800;
-            letter-spacing: 0.06em;
+            font-size: 8px;
+            font-weight: 700;
+            letter-spacing: 0.04em;
             color: var(--text-muted);
             padding: 3px 8px;
             border-radius: 999px;
@@ -469,8 +471,8 @@
             border: 1px solid rgba(34, 181, 115, 0.36);
             background: rgba(6, 28, 19, 0.92);
             color: #f4faf6;
-            font-size: 13px;
-            font-weight: 800;
+            font-size: 12px;
+            font-weight: 700;
             cursor: pointer;
             line-height: 1;
         }
@@ -524,8 +526,8 @@
             filter: drop-shadow(0 10px 16px rgba(0, 0, 0, 0.65));
         }
         .fallback-monogram {
-            font-family: var(--font-display);
-            font-size: 26px;
+            font-size: 24px;
+            font-weight: 700;
             color: rgba(152, 191, 169, 0.55);
         }
 
@@ -534,17 +536,17 @@
             width: 100%;
         }
         .pedestal-name {
-            font-size: 12px;
-            font-weight: 800;
+            font-size: 10.5px;
+            font-weight: 700;
             color: #f4faf6;
-            margin-bottom: 2px;
+            margin-bottom: 3px;
             white-space: nowrap;
             overflow: hidden;
             text-overflow: ellipsis;
         }
         .pedestal-price {
-            font-size: 11.5px;
-            font-weight: 800;
+            font-size: 10.5px;
+            font-weight: 700;
             color: var(--green-bright);
         }
 
@@ -555,9 +557,8 @@
             border: 1px solid rgba(239, 43, 68, 0.42);
             background: rgba(165, 20, 40, 0.28);
             color: #ffb3be;
-            font-family: var(--font-ui);
-            font-size: 10.5px;
-            font-weight: 800;
+            font-size: 9.5px;
+            font-weight: 700;
             cursor: pointer;
             transition: all 0.2s ease;
         }
@@ -571,7 +572,7 @@
             cursor: not-allowed;
         }
 
-        /* ================= КОЛЕСО АПГРЕЙДЕРА И УЛУЧШЕННАЯ СТРЕЛКА ================= */
+        /* ================= КОЛЕСО АПГРЕЙДЕРА И СТРЕЛКА Strelka.png ================= */
         .center-wheel-col {
             position: relative;
             z-index: 3;
@@ -678,29 +679,30 @@
             background: rgba(239, 43, 68, 0.72);
         }
 
-        /* УЛУЧШЕННАЯ ВРАЩАЮЩАЯСЯ СТРЕЛКА */
+        /* ВРАЩАЮЩАЯСЯ СТРЕЛКА (Strelka.png) */
         .rotor-arm {
             position: absolute;
-            inset: -14px;
+            inset: -16px;
             pointer-events: none;
             z-index: 6;
             will-change: transform;
         }
         .rotor-pointer-wrap {
             position: absolute;
-            top: 0;
+            top: -2px;
             left: 50%;
             transform: translateX(-50%);
-            width: 38px;
+            width: 44px;
             height: 44px;
             display: flex;
             align-items: flex-start;
             justify-content: center;
-            filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.9)) drop-shadow(0 0 12px rgba(239, 43, 68, 0.9));
+            filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.9)) drop-shadow(0 0 12px rgba(239, 43, 68, 0.85));
         }
-        .rotor-pointer-svg {
-            width: 34px;
+        .rotor-arrow-img {
+            width: 40px;
             height: 40px;
+            object-fit: contain;
             display: block;
         }
 
@@ -719,24 +721,23 @@
             justify-content: center;
         }
         .hub-kicker {
-            font-size: 9px;
-            font-weight: 800;
-            letter-spacing: 0.12em;
+            font-size: 8.5px;
+            font-weight: 700;
+            letter-spacing: 0.1em;
             color: var(--text-muted);
-            margin-bottom: 2px;
+            margin-bottom: 3px;
         }
         .hub-chance {
-            font-family: var(--font-display);
-            font-size: 22px;
+            font-size: 20px;
             font-weight: 800;
             color: #fff;
             text-shadow: 0 0 16px rgba(34, 181, 115, 0.45);
         }
         .hub-mult {
-            font-size: 11px;
-            font-weight: 800;
+            font-size: 10px;
+            font-weight: 700;
             color: #ff8fa0;
-            margin-top: 2px;
+            margin-top: 3px;
         }
 
         .center-controls-wrapper {
@@ -754,14 +755,13 @@
         }
 
         .toggle-chip {
-            padding: 12px 12px;
+            padding: 12px 11px;
             border-radius: 14px;
             border: 1px solid rgba(34, 181, 115, 0.38);
             background: rgba(6, 28, 19, 0.92);
             color: var(--text-muted);
-            font-family: var(--font-ui);
-            font-size: 10px;
-            font-weight: 800;
+            font-size: 9px;
+            font-weight: 700;
             cursor: pointer;
             transition: all 0.2s ease;
             white-space: nowrap;
@@ -775,15 +775,13 @@
 
         .upgrade-cta {
             flex: 1;
-            padding: 13px 16px;
+            padding: 13px 14px;
             border-radius: 14px;
             border: 1px solid rgba(255, 255, 255, 0.2);
             background: linear-gradient(135deg, #c91c32 0%, #ef2b44 52%, #157a4c 100%);
             color: #fff;
-            font-family: var(--font-display);
-            font-size: 11px;
+            font-size: 10px;
             font-weight: 700;
-            letter-spacing: 0.03em;
             cursor: pointer;
             box-shadow: 0 10px 24px rgba(239, 43, 68, 0.38);
             transition: transform 0.15s ease, filter 0.2s ease;
@@ -807,14 +805,13 @@
             gap: 5px;
         }
         .p-opt {
-            padding: 8px 4px;
+            padding: 8px 3px;
             border-radius: 10px;
             border: 1px solid rgba(34, 181, 115, 0.28);
             background: rgba(5, 23, 16, 0.92);
             color: var(--text-muted);
-            font-family: var(--font-ui);
-            font-size: 10.5px;
-            font-weight: 800;
+            font-size: 9px;
+            font-weight: 700;
             cursor: pointer;
             transition: all 0.18s ease;
         }
@@ -841,9 +838,8 @@
             border: 1px solid transparent;
             background: transparent;
             color: var(--text-muted);
-            font-family: var(--font-ui);
-            font-size: 11.5px;
-            font-weight: 800;
+            font-size: 10px;
+            font-weight: 700;
             cursor: pointer;
             transition: all 0.2s ease;
         }
@@ -875,13 +871,13 @@
             display: flex;
             align-items: center;
             gap: 7px;
-            font-size: 13px;
-            font-weight: 800;
+            font-size: 11.5px;
+            font-weight: 700;
             color: #f4faf6;
         }
         .inv-counter {
-            font-size: 10.5px;
-            font-weight: 800;
+            font-size: 9px;
+            font-weight: 700;
             padding: 2px 8px;
             border-radius: 999px;
             background: rgba(34, 181, 115, 0.18);
@@ -893,14 +889,13 @@
             gap: 6px;
         }
         .mini-btn {
-            padding: 6px 10px;
+            padding: 6px 9px;
             border-radius: 10px;
             border: 1px solid rgba(34, 181, 115, 0.34);
             background: rgba(6, 28, 19, 0.9);
             color: #d6ede0;
-            font-family: var(--font-ui);
-            font-size: 10px;
-            font-weight: 800;
+            font-size: 9px;
+            font-weight: 700;
             cursor: pointer;
         }
         .mini-btn.sell-all {
@@ -928,9 +923,8 @@
             border: 1px solid rgba(34, 181, 115, 0.28);
             background: rgba(3, 15, 10, 0.85);
             color: #f4faf6;
-            font-family: var(--font-ui);
-            font-size: 11.5px;
-            font-weight: 600;
+            font-size: 10px;
+            font-weight: 500;
             outline: none;
         }
         .search-input:focus {
@@ -939,7 +933,7 @@
 
         .inventory-grid {
             display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(108px, 1fr));
+            grid-template-columns: repeat(auto-fill, minmax(112px, 1fr));
             gap: 8px;
             max-height: 360px;
             overflow-y: auto;
@@ -975,11 +969,11 @@
             filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.55));
         }
         .inv-card-name {
-            font-size: 10px;
-            font-weight: 700;
+            font-size: 8.5px;
+            font-weight: 600;
             color: #f4faf6;
-            line-height: 1.25;
-            min-height: 25px;
+            line-height: 1.3;
+            min-height: 23px;
             display: -webkit-box;
             -webkit-line-clamp: 2;
             -webkit-box-orient: vertical;
@@ -996,18 +990,18 @@
             border-top: 1px solid rgba(34, 181, 115, 0.18);
         }
         .inv-card-price {
-            font-size: 10.5px;
-            font-weight: 800;
+            font-size: 9px;
+            font-weight: 700;
             color: var(--green-bright);
         }
         .inv-sell-mini {
-            padding: 3px 6px;
+            padding: 3px 5px;
             border-radius: 7px;
             border: 1px solid rgba(239, 43, 68, 0.45);
             background: rgba(201, 28, 50, 0.28);
             color: #ffb3be;
-            font-size: 9px;
-            font-weight: 800;
+            font-size: 8px;
+            font-weight: 700;
             cursor: pointer;
         }
 
@@ -1025,7 +1019,7 @@
         }
         .cases-showcase-grid {
             display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(165px, 1fr));
+            grid-template-columns: repeat(auto-fill, minmax(168px, 1fr));
             gap: 10px;
         }
         .case-tile {
@@ -1061,8 +1055,8 @@
             right: 10px;
             padding: 2px 7px;
             border-radius: 999px;
-            font-size: 9px;
-            font-weight: 800;
+            font-size: 8px;
+            font-weight: 700;
             background: #ef2b44;
             color: #fff;
         }
@@ -1091,14 +1085,14 @@
             object-fit: contain;
         }
         .case-tile-title {
-            font-size: 12px;
-            font-weight: 800;
+            font-size: 10.5px;
+            font-weight: 700;
             color: #f4faf6;
             margin-bottom: 4px;
         }
         .case-tile-sub {
-            font-size: 10px;
-            font-weight: 600;
+            font-size: 8.5px;
+            font-weight: 500;
             color: var(--text-muted);
             margin-bottom: 10px;
             display: flex;
@@ -1111,8 +1105,8 @@
             padding: 8px 10px;
             border-radius: 12px;
             background: linear-gradient(135deg, rgba(201, 28, 50, 0.85), rgba(21, 122, 76, 0.85));
-            font-size: 11px;
-            font-weight: 800;
+            font-size: 9.5px;
+            font-weight: 700;
             color: #fff;
         }
 
@@ -1131,8 +1125,8 @@
             border: 1px solid rgba(34, 181, 115, 0.35);
             background: rgba(6, 28, 19, 0.9);
             color: #f4faf6;
-            font-size: 11.5px;
-            font-weight: 700;
+            font-size: 10px;
+            font-weight: 600;
             cursor: pointer;
         }
         .case-hero-stage {
@@ -1170,8 +1164,7 @@
         .case-hero-name {
             position: relative;
             z-index: 2;
-            font-family: var(--font-display);
-            font-size: 15px;
+            font-size: 13.5px;
             font-weight: 800;
         }
         .case-promo-req-box {
@@ -1180,7 +1173,7 @@
             border-radius: 12px;
             background: rgba(201, 28, 50, 0.25);
             border: 1px solid rgba(239, 43, 68, 0.45);
-            font-size: 11px;
+            font-size: 9.5px;
             color: #ffd6dc;
         }
 
@@ -1219,7 +1212,7 @@
             will-change: transform;
         }
         .roulette-slot {
-            flex: 0 0 104px;
+            flex: 0 0 106px;
             height: 102px;
             border-radius: 14px;
             padding: 6px;
@@ -1243,17 +1236,17 @@
             margin-bottom: 4px;
         }
         .roulette-slot-name {
-            font-size: 9.5px;
-            font-weight: 700;
+            font-size: 8px;
+            font-weight: 600;
             color: #f4faf6;
             white-space: nowrap;
             overflow: hidden;
             text-overflow: ellipsis;
-            max-width: 92px;
+            max-width: 94px;
         }
         .roulette-slot-price {
-            font-size: 9.5px;
-            font-weight: 800;
+            font-size: 8.5px;
+            font-weight: 700;
             color: var(--green-bright);
         }
 
@@ -1272,13 +1265,13 @@
             grid-template-columns: repeat(5, 1fr);
         }
         .case-seg-btn {
-            padding: 9px 10px;
+            padding: 9px 8px;
             border-radius: 12px;
             border: 1px solid rgba(34, 181, 115, 0.3);
             background: rgba(6, 28, 19, 0.9);
             color: var(--text-muted);
-            font-size: 10.5px;
-            font-weight: 800;
+            font-size: 9px;
+            font-weight: 700;
             cursor: pointer;
         }
         .case-seg-btn.active {
@@ -1294,9 +1287,8 @@
             border: 1px solid rgba(255, 255, 255, 0.2);
             background: linear-gradient(135deg, #c91c32 0%, #ef2b44 50%, #157a4c 100%);
             color: #fff;
-            font-family: var(--font-display);
-            font-size: 12px;
-            font-weight: 800;
+            font-size: 11px;
+            font-weight: 700;
             cursor: pointer;
             display: inline-flex;
             align-items: center;
@@ -1311,13 +1303,13 @@
         }
 
         .case-loot-list-title {
-            font-size: 12.5px;
-            font-weight: 800;
+            font-size: 11px;
+            font-weight: 700;
             margin-bottom: 10px;
         }
         .case-loot-grid {
             display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(108px, 1fr));
+            grid-template-columns: repeat(auto-fill, minmax(112px, 1fr));
             gap: 8px;
         }
         .loot-preview-card {
@@ -1334,13 +1326,13 @@
             margin-bottom: 4px;
         }
         .loot-preview-name {
-            font-size: 10px;
-            font-weight: 700;
+            font-size: 8.5px;
+            font-weight: 600;
             margin-bottom: 3px;
         }
         .loot-preview-price {
-            font-size: 10.5px;
-            font-weight: 800;
+            font-size: 9px;
+            font-weight: 700;
             color: var(--green-bright);
         }
 
@@ -1393,8 +1385,7 @@
             align-items: center;
             justify-content: center;
             overflow: hidden;
-            font-family: var(--font-display);
-            font-size: 24px;
+            font-size: 22px;
             font-weight: 800;
         }
         .player-avatar-inner img {
@@ -1403,8 +1394,8 @@
             object-fit: cover;
         }
         .player-username-title {
-            font-size: 14px;
-            font-weight: 800;
+            font-size: 12px;
+            font-weight: 700;
             margin-bottom: 12px;
         }
         .profile-stats-row {
@@ -1420,14 +1411,14 @@
             border: 1px solid rgba(34, 181, 115, 0.24);
         }
         .profile-stat-label {
-            font-size: 9.5px;
-            font-weight: 700;
+            font-size: 8px;
+            font-weight: 600;
             color: var(--text-muted);
             margin-bottom: 4px;
         }
         .profile-stat-val {
-            font-size: 12px;
-            font-weight: 800;
+            font-size: 10.5px;
+            font-weight: 700;
             color: var(--green-bright);
             display: inline-flex;
             align-items: center;
@@ -1435,8 +1426,8 @@
         }
 
         .best-drop-badge {
-            font-size: 9.5px;
-            font-weight: 800;
+            font-size: 8px;
+            font-weight: 700;
             padding: 4px 10px;
             border-radius: 999px;
             background: rgba(201, 28, 50, 0.28);
@@ -1458,13 +1449,13 @@
             object-fit: contain;
         }
         .best-drop-name {
-            font-size: 13px;
-            font-weight: 800;
+            font-size: 11px;
+            font-weight: 700;
             margin-bottom: 4px;
         }
         .best-drop-price {
-            font-size: 12px;
-            font-weight: 800;
+            font-size: 10.5px;
+            font-weight: 700;
             color: var(--green-bright);
         }
 
@@ -1502,7 +1493,7 @@
 
         .profile-inv-grid {
             display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+            grid-template-columns: repeat(auto-fill, minmax(134px, 1fr));
             gap: 10px;
         }
         .profile-item-card {
@@ -1535,8 +1526,8 @@
         .prof-act-btn {
             padding: 6px 4px;
             border-radius: 9px;
-            font-size: 9.5px;
-            font-weight: 800;
+            font-size: 8px;
+            font-weight: 700;
             cursor: pointer;
             border: 1px solid transparent;
         }
@@ -1590,8 +1581,8 @@
             border-bottom: 1px solid rgba(34, 181, 115, 0.24);
         }
         .modal-title {
-            font-size: 14px;
-            font-weight: 800;
+            font-size: 12px;
+            font-weight: 700;
         }
         .close-modal-btn {
             width: 30px;
@@ -1600,7 +1591,7 @@
             border: 1px solid rgba(239, 43, 68, 0.45);
             background: rgba(165, 20, 40, 0.28);
             color: #ffb3be;
-            font-size: 18px;
+            font-size: 16px;
             cursor: pointer;
         }
         .modal-body {
@@ -1610,7 +1601,7 @@
 
         .target-picker-grid {
             display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(126px, 1fr));
+            grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
             gap: 8px;
         }
         .target-pick-card {
@@ -1657,7 +1648,7 @@
 
         .dep-catalog-grid {
             display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(145px, 1fr));
+            grid-template-columns: repeat(auto-fill, minmax(148px, 1fr));
             gap: 10px;
             margin-bottom: 14px;
         }
@@ -1695,8 +1686,8 @@
             border: 1px solid rgba(34, 181, 115, 0.48);
             background: rgba(6, 28, 19, 0.94);
             color: #f4faf6;
-            font-weight: 800;
-            font-size: 14px;
+            font-weight: 700;
+            font-size: 13px;
             cursor: pointer;
         }
         .dep-qty-btn:disabled {
@@ -1719,8 +1710,8 @@
             border: 1.5px solid rgba(34, 181, 115, 0.44);
             background: rgba(4, 20, 14, 0.92);
             color: #f4faf6;
-            font-size: 12.5px;
-            font-weight: 700;
+            font-size: 11px;
+            font-weight: 600;
             outline: none;
             margin: 10px 0 14px;
         }
@@ -1747,7 +1738,6 @@
             .arena-panel {
                 padding: 12px 10px 14px;
             }
-            /* Колесо сверху на всю ширину, две карточки под ним в 2 колонки, кнопки в самом низу */
             .stage-grid {
                 display: grid;
                 grid-template-columns: 1fr 1fr;
@@ -1763,8 +1753,8 @@
             }
             .wheel-wrap {
                 grid-area: wheel;
-                width: 224px;
-                height: 224px;
+                width: 226px;
+                height: 226px;
                 margin: 2px auto 6px;
             }
             .wheel-chassis {
@@ -1778,14 +1768,14 @@
                 transform-origin: 50% 90px;
             }
             .rotor-arm {
-                inset: -12px;
+                inset: -14px;
             }
             .rotor-pointer-wrap {
-                width: 32px;
-                height: 36px;
+                width: 38px;
+                height: 38px;
             }
-            .rotor-pointer-svg {
-                width: 28px;
+            .rotor-arrow-img {
+                width: 34px;
                 height: 34px;
             }
             .wheel-hub {
@@ -1793,10 +1783,10 @@
                 height: 120px;
             }
             .hub-chance {
-                font-size: 18px;
+                font-size: 16.5px;
             }
             .hub-mult {
-                font-size: 10px;
+                font-size: 9px;
             }
             #source-pedestal {
                 grid-area: source;
@@ -1809,13 +1799,13 @@
                 border-radius: 16px;
             }
             .pedestal-role-tag {
-                font-size: 8px;
+                font-size: 7px;
                 padding: 2px 6px;
             }
             .step-arrow {
                 width: 20px;
                 height: 20px;
-                font-size: 12px;
+                font-size: 11px;
             }
             .orbit-stage {
                 width: 82px;
@@ -1833,14 +1823,14 @@
                 height: 64px;
             }
             .pedestal-name {
-                font-size: 10.5px;
+                font-size: 9px;
             }
             .pedestal-price {
-                font-size: 10.5px;
+                font-size: 9.5px;
             }
             .pedestal-btn {
                 padding: 7px 6px;
-                font-size: 9.5px;
+                font-size: 8.5px;
                 border-radius: 9px;
             }
             .center-controls-wrapper {
@@ -1848,8 +1838,8 @@
                 margin-top: 2px;
             }
             .upgrade-cta {
-                padding: 12px 12px;
-                font-size: 10.5px;
+                padding: 12px 10px;
+                font-size: 9.5px;
             }
             .mobile-deck-tabs {
                 display: grid;
@@ -1888,8 +1878,8 @@
 <body>
     <div class="tg-guard-screen" id="tg-guard-screen" style="display: none;">
         <div class="tg-guard-box">
-            <div style="font-size: 16px; font-weight: 800; color: #ff8fa0; margin-bottom: 8px;">Доступ только через Telegram</div>
-            <div id="tg-guard-reason" style="font-size: 11.5px; color: #d6ede0; line-height: 1.55; margin-bottom: 16px;">Откройте мини-приложение внутри официального бота Telegram. Запуск в обычном браузере запрещён.</div>
+            <div style="font-size: 14px; font-weight: 800; color: #ff8fa0; margin-bottom: 8px;">Доступ только через Telegram</div>
+            <div id="tg-guard-reason" style="font-size: 10px; color: #d6ede0; line-height: 1.6; margin-bottom: 16px;">Откройте мини-приложение внутри официального бота Telegram. Запуск в обычном браузере запрещён.</div>
             <button class="upgrade-cta" id="guard-reload-btn" style="width: 100%; padding: 12px;">Повторить подключение</button>
         </div>
     </div>
@@ -2004,20 +1994,10 @@
                             </svg>
                             <div class="wheel-ticks" id="wheel-ticks"></div>
 
-                            <!-- ОБЪЁМНАЯ ЧЁТКАЯ СТРЕЛКА УКАЗАТЕЛЯ -->
+                            <!-- КАРТИНКА СТРЕЛКИ ИЗ РЕПОЗИТОРИЯ (Strelka.png) -->
                             <div class="rotor-arm" id="rotor-arm">
-                                <div class="rotor-pointer-wrap">
-                                    <svg class="rotor-pointer-svg" viewBox="0 0 40 46" fill="none" xmlns="http://www.w3.org/2000/svg">
-                                        <defs>
-                                            <linearGradient id="pointerBodyGrad" x1="20" y1="2" x2="20" y2="44" gradientUnits="userSpaceOnUse">
-                                                <stop offset="0%" stop-color="#ff5c72"/>
-                                                <stop offset="48%" stop-color="#ef2b44"/>
-                                                <stop offset="100%" stop-color="#22b573"/>
-                                            </linearGradient>
-                                        </defs>
-                                        <path d="M20 43L5 11C4.3 9.5 5.4 7.8 7 7.8H14L20 2L26 7.8H33C34.6 7.8 35.7 9.5 35 11L20 43Z" fill="url(#pointerBodyGrad)" stroke="#f4faf6" stroke-width="2.4" stroke-linejoin="round"/>
-                                        <path d="M20 35L12.5 14H27.5L20 35Z" fill="#04170f" fill-opacity="0.45"/>
-                                    </svg>
+                                <div class="rotor-pointer-wrap" id="rotor-pointer-wrap">
+                                    <img class="rotor-arrow-img" id="rotor-arrow-img" src="https://raw.githubusercontent.com/andsa1yzl-hash/BrainAero/main/Strelka.png" alt="Указатель">
                                 </div>
                             </div>
 
@@ -2289,7 +2269,7 @@
             requiredNickTag: '@BrainAeroBot',
             coinImg: '',
             logoImg: '',
-            arrowImg: '',
+            arrowImg: 'https://raw.githubusercontent.com/andsa1yzl-hash/BrainAero/main/Strelka.png',
             brainrots: [],
             cases: [],
             depositCatalog: [],
@@ -2609,7 +2589,7 @@
                 state.requiredNickTag = String(cfg.requiredNickTag || '@BrainAeroBot');
                 state.coinImg = safeUrl(cfg.coinImg);
                 state.logoImg = safeUrl(cfg.logoImg);
-                state.arrowImg = safeUrl(cfg.arrowImg);
+                state.arrowImg = safeUrl(cfg.arrowImg) || 'https://raw.githubusercontent.com/andsa1yzl-hash/BrainAero/main/Strelka.png';
                 state.brainrots = Array.isArray(cfg.brainrots) ? cfg.brainrots.sort((a, b) => a.price - b.price) : [];
                 state.cases = Array.isArray(cfg.cases) ? cfg.cases : [];
                 state.depositCatalog = Array.isArray(cfg.depositCatalog) ? cfg.depositCatalog : [];
@@ -2621,6 +2601,9 @@
                 }
                 if (state.coinImg && $('header-coin-box')) {
                     $('header-coin-box').innerHTML = `<img src="${esc(state.coinImg)}" alt="Coin">`;
+                }
+                if ($('rotor-arrow-img')) {
+                    $('rotor-arrow-img').src = state.arrowImg;
                 }
 
                 await refreshServerState();
@@ -2826,7 +2809,7 @@
                         <button class="inv-sell-mini" data-action="sell-inv" data-uid="${esc(e.uid)}">Продать</button>
                     </div>
                 </div>`).join('')
-                : `<div style="grid-column: 1 / -1; text-align: center; padding: 26px 10px; color: #98bfa9; font-size: 11px; font-weight: 600;">Инвентарь пуст. Откройте кейсы!</div>`;
+                : `<div style="grid-column: 1 / -1; text-align: center; padding: 26px 10px; color: #98bfa9; font-size: 9.5px; font-weight: 500;">Инвентарь пуст. Откройте кейсы!</div>`;
         }
 
         function renderTargetsPanel() {
@@ -2850,11 +2833,11 @@
                         <div class="inv-card-name">${esc(t.name)}</div>
                         <div class="inv-card-footer">
                             <span class="inv-card-price">${coinBadge(t.price)}</span>
-                            <span style="font-size:9px;font-weight:800;color:#ff8fa0;">${chanceStr}</span>
+                            <span style="font-size:8px;font-weight:700;color:#ff8fa0;">${chanceStr}</span>
                         </div>
                     </div>`;
             }).join('')
-            : `<div style="grid-column: 1 / -1; text-align: center; padding: 26px 10px; color: #98bfa9; font-size: 11px; font-weight: 600;">Нет подходящих целей</div>`;
+            : `<div style="grid-column: 1 / -1; text-align: center; padding: 26px 10px; color: #98bfa9; font-size: 9.5px; font-weight: 500;">Нет подходящих целей</div>`;
         }
 
         function formatExpiryTime(ts) {
@@ -2907,13 +2890,13 @@
                     <div class="best-drop-badge">ЛУЧШИЙ ДРОП ЗА ВСЁ ВРЕМЯ</div>
                     <div class="best-drop-stage"><span class="fallback-monogram">?</span></div>
                     <div class="best-drop-name">Пока нет дропа</div>
-                    <div style="font-size:10.5px;color:#98bfa9;font-weight:600;">Откройте свой первый кейс</div>`;
+                    <div style="font-size:9px;color:#98bfa9;font-weight:500;">Откройте свой первый кейс</div>`;
             }
 
             if ($('profile-deposit-rule-banner')) {
                 $('profile-deposit-rule-banner').innerHTML = eligible
-                    ? `<div class="deposit-rule-banner unlocked"><div style="font-size:11px;font-weight:700;color:#b7f5d4;display:flex;align-items:center;gap:6px;flex-wrap:wrap;"><span>Лимит вывода разблокирован • Пополнено:</span>${coinBadge(depSum)}<span>/</span>${coinBadge(state.minDepositForWithdraw)}</div><button class="mini-btn" data-action="open-deposit">+ Пополнить ещё</button></div>`
-                    : `<div class="deposit-rule-banner locked"><div style="font-size:11px;font-weight:700;color:#ffb3be;line-height:1.45;display:flex;align-items:center;gap:6px;flex-wrap:wrap;"><span>Для вывода необходимо пополнение от</span>${coinBadge(state.minDepositForWithdraw)}<span>• Пополнено:</span>${coinBadge(depSum)}</div><button class="mini-btn sell-all" data-action="open-deposit">Пополнить</button></div>`;
+                    ? `<div class="deposit-rule-banner unlocked"><div style="font-size:9.5px;font-weight:600;color:#b7f5d4;display:flex;align-items:center;gap:6px;flex-wrap:wrap;"><span>Лимит вывода разблокирован • Пополнено:</span>${coinBadge(depSum)}<span>/</span>${coinBadge(state.minDepositForWithdraw)}</div><button class="mini-btn" data-action="open-deposit">+ Пополнить ещё</button></div>`
+                    : `<div class="deposit-rule-banner locked"><div style="font-size:9.5px;font-weight:600;color:#ffb3be;line-height:1.5;display:flex;align-items:center;gap:6px;flex-wrap:wrap;"><span>Для вывода необходимо пополнение от</span>${coinBadge(state.minDepositForWithdraw)}<span>• Пополнено:</span>${coinBadge(depSum)}</div><button class="mini-btn sell-all" data-action="open-deposit">Пополнить</button></div>`;
             }
 
             const activeUids = getActiveWithdrawUidsSet();
@@ -2927,10 +2910,10 @@
                 const pickedSum = picked.reduce((s, u) => s + (getBrainrotById(state.inventory.find(i => i.uid === u)?.brainrotId)?.price || 0), 0);
                 $('profile-multi-withdraw-bar').innerHTML = picked.length ? `
                     <div class="multi-withdraw-bar">
-                        <div style="font-size:11px;font-weight:700;color:#f4faf6;display:flex;align-items:center;gap:6px;flex-wrap:wrap;"><span>Выбрано для вывода: <b style="color:#4ade80;">${picked.length} шт.</b> • Сумма:</span>${coinBadge(pickedSum)}</div>
+                        <div style="font-size:9.5px;font-weight:600;color:#f4faf6;display:flex;align-items:center;gap:6px;flex-wrap:wrap;"><span>Выбрано для вывода: <b style="color:#4ade80;">${picked.length} шт.</b> • Сумма:</span>${coinBadge(pickedSum)}</div>
                         <div style="display:flex;gap:8px;flex-wrap:wrap;">
                             <button class="mini-btn" data-action="clear-withdraw">Сбросить</button>
-                            <button class="upgrade-cta" style="flex:0 0 auto;padding:9px 14px;font-size:10.5px;" data-action="open-multi-withdraw">Вывести выбранные (${picked.length})</button>
+                            <button class="upgrade-cta" style="flex:0 0 auto;padding:9px 14px;font-size:9.5px;" data-action="open-multi-withdraw">Вывести выбранные (${picked.length})</button>
                         </div>
                     </div>` : '';
             }
@@ -2942,15 +2925,15 @@
                     return w.operatorTargetNick
                         ? `<div class="dep-req-card" style="border-color:#ef2b44;background:linear-gradient(135deg,rgba(165,20,40,0.36) 0%,rgba(10,44,30,0.94) 100%);margin-bottom:12px;">
                             <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
-                                <span style="font-size:11px;font-weight:800;color:#ff9aa8;">ОЧЕРЕДЬ ВЫВОДА • ПОЗИЦИЯ ${pos}</span>
-                                <span class="player-w-timer" data-expires="${exp}" style="font-size:13px;font-weight:800;color:#4ade80;">${esc(formatExpiryTime(exp))}</span>
+                                <span style="font-size:9.5px;font-weight:700;color:#ff9aa8;">ОЧЕРЕДЬ ВЫВОДА • ПОЗИЦИЯ ${pos}</span>
+                                <span class="player-w-timer" data-expires="${exp}" style="font-size:11.5px;font-weight:800;color:#4ade80;">${esc(formatExpiryTime(exp))}</span>
                             </div>
-                            <div style="font-size:12px;font-weight:800;color:#fff;margin-top:6px;">Назначен ник на вывод: <span style="color:#4ade80;text-decoration:underline;">${esc(w.operatorTargetNick)}</span>. Кинь заявку чтобы вывести браинрота в роблокс</div>
-                            <div style="font-size:10.5px;color:#d6ede0;margin-top:5px;display:flex;align-items:center;gap:6px;flex-wrap:wrap;"><span>Предметы: <b>${esc(w.brainrotName)}</b></span>${coinBadge(w.brainrotPrice)}<span>• Ваш Roblox: <b>${esc(w.robloxNick)}</b></span></div>
+                            <div style="font-size:10.5px;font-weight:700;color:#fff;margin-top:6px;">Назначен ник на вывод: <span style="color:#4ade80;text-decoration:underline;">${esc(w.operatorTargetNick)}</span>. Кинь заявку чтобы вывести браинрота в роблокс</div>
+                            <div style="font-size:9px;color:#d6ede0;margin-top:5px;display:flex;align-items:center;gap:6px;flex-wrap:wrap;"><span>Предметы: <b>${esc(w.brainrotName)}</b></span>${coinBadge(w.brainrotPrice)}<span>• Ваш Roblox: <b>${esc(w.robloxNick)}</b></span></div>
                         </div>`
                         : `<div class="dep-req-card" style="border-color:#22b573;margin-bottom:12px;">
-                            <div style="font-size:11.5px;font-weight:800;color:#4ade80;">Позиция ${pos} в очереди на вывод</div>
-                            <div style="font-size:10.5px;color:#d6ede0;margin-top:4px;display:flex;align-items:center;gap:6px;flex-wrap:wrap;"><span>Предметы: <b>${esc(w.brainrotName)}</b></span>${coinBadge(w.brainrotPrice)}<span>• Ожидайте назначения ника от оператора.</span></div>
+                            <div style="font-size:10px;font-weight:700;color:#4ade80;">Позиция ${pos} в очереди на вывод</div>
+                            <div style="font-size:9px;color:#d6ede0;margin-top:4px;display:flex;align-items:center;gap:6px;flex-wrap:wrap;"><span>Предметы: <b>${esc(w.brainrotName)}</b></span>${coinBadge(w.brainrotPrice)}<span>• Ожидайте назначения ника от оператора.</span></div>
                         </div>`;
                 }).join('');
             }
@@ -2968,14 +2951,14 @@
                             ${imgTag(b, '', true)}
                             <div class="inv-card-name">${esc(b.name)}</div>
                             <div class="inv-card-price">${coinBadge(b.price)}</div>
-                            ${inQ ? `<div style="margin-top:8px;width:100%;padding:7px 6px;border-radius:10px;background:rgba(201,28,50,0.35);border:1px solid rgba(239,43,68,0.55);font-size:9.5px;font-weight:800;color:#ff9aa8;">В очереди ${posLabel}</div>`
+                            ${inQ ? `<div style="margin-top:8px;width:100%;padding:7px 6px;border-radius:10px;background:rgba(201,28,50,0.35);border:1px solid rgba(239,43,68,0.55);font-size:8px;font-weight:700;color:#ff9aa8;">В очереди ${posLabel}</div>`
                             : `<div class="profile-item-actions">
                                 <button class="prof-act-btn sell" data-action="sell-inv" data-uid="${su}">Продать</button>
                                 ${canW ? `<button class="prof-act-btn withdraw ${isP ? 'picked' : ''}" data-action="toggle-withdraw" data-uid="${su}">${isP ? 'Выбрано' : 'В вывод'}</button>`
                                 : `<button class="prof-act-btn withdraw" data-action="open-single-withdraw" data-uid="${su}">Вывести</button>`}
                             </div>`}
                         </div>`;
-                }).join('') : `<div style="grid-column:1/-1;text-align:center;padding:24px;color:#98bfa9;font-size:11px;font-weight:600;">У вас пока нет предметов в инвентаре</div>`;
+                }).join('') : `<div style="grid-column:1/-1;text-align:center;padding:24px;color:#98bfa9;font-size:9.5px;font-weight:500;">У вас пока нет предметов в инвентаре</div>`;
             }
         }
 
@@ -3439,8 +3422,8 @@
                 <div class="target-picker-grid">${targets.map(t => `
                     <div class="target-pick-card" data-action="pick-target" data-tid="${esc(t.id)}">
                         ${imgTag(t, '', true)}
-                        <div style="font-size:10.5px;font-weight:700;color:#f4faf6;margin-bottom:4px;">${esc(t.name)}</div>
-                        <div style="font-size:10.5px;font-weight:800;color:#4ade80;display:inline-flex;align-items:center;gap:5px;">${coinBadge(t.price)} • ${computeChance(src.price, t.price).toFixed(1)}%</div>
+                        <div style="font-size:9px;font-weight:600;color:#f4faf6;margin-bottom:4px;">${esc(t.name)}</div>
+                        <div style="font-size:9px;font-weight:700;color:#4ade80;display:inline-flex;align-items:center;gap:5px;">${coinBadge(t.price)} • ${computeChance(src.price, t.price).toFixed(1)}%</div>
                     </div>`).join('')}</div>`);
         }
 
@@ -3473,31 +3456,31 @@
             if (state.depositStep === 'catalog') {
                 const totalCoins = getDepositCartTotalCoins(), totalQty = getDepositCartTotalQty();
                 body.innerHTML = `
-                    <div style="font-size:11.5px;color:#d6ede0;margin-bottom:12px;line-height:1.5;display:flex;align-items:center;gap:6px;flex-wrap:wrap;"><span>Выберите брейнротов для передачи (до 10 шт.). Пополнение от</span>${coinBadge(state.minDepositForWithdraw)}<span>открывает вывод.</span></div>
+                    <div style="font-size:9.5px;color:#d6ede0;margin-bottom:12px;line-height:1.6;display:flex;align-items:center;gap:6px;flex-wrap:wrap;"><span>Выберите брейнротов для передачи (до 10 шт.). Пополнение от</span>${coinBadge(state.minDepositForWithdraw)}<span>открывает вывод.</span></div>
                     <div class="dep-catalog-grid">${state.depositCatalog.map(item => {
                         const qty = state.depositCart[item.id] || 0;
                         return `<div class="dep-item-card ${qty > 0 ? 'selected' : ''}">
                             ${imgTag(item)}
-                            <div style="font-size:12px;font-weight:800;color:#f4faf6;margin-bottom:4px;">${esc(item.name)}</div>
-                            <div style="font-size:12px;font-weight:800;color:#4ade80;">${coinBadge(item.price)}</div>
+                            <div style="font-size:10px;font-weight:700;color:#f4faf6;margin-bottom:4px;">${esc(item.name)}</div>
+                            <div style="font-size:10px;font-weight:700;color:#4ade80;">${coinBadge(item.price)}</div>
                             <div class="dep-qty-row">
                                 <button class="dep-qty-btn" data-action="dep-qty" data-id="${esc(item.id)}" data-delta="-1" ${qty <= 0 ? 'disabled' : ''}>−</button>
-                                <span style="font-size:13.5px;font-weight:800;min-width:22px;">${qty}</span>
+                                <span style="font-size:12px;font-weight:700;min-width:22px;">${qty}</span>
                                 <button class="dep-qty-btn" data-action="dep-qty" data-id="${esc(item.id)}" data-delta="1" ${totalQty >= 10 ? 'disabled' : ''}>+</button>
                             </div>
                         </div>`;
                     }).join('')}</div>
                     <div class="dep-footer-bar">
-                        <div style="font-size:12px;font-weight:800;color:#f4faf6;display:flex;align-items:center;gap:6px;"><span>Выбрано: ${totalQty} шт. • Начисление:</span>${coinBadge(totalCoins)}</div>
-                        <button class="upgrade-cta" style="flex:0 0 auto;padding:12px 20px;" data-action="dep-to-nick" ${totalQty <= 0 ? 'disabled' : ''}>Продолжить</button>
+                        <div style="font-size:10px;font-weight:700;color:#f4faf6;display:flex;align-items:center;gap:6px;"><span>Выбрано: ${totalQty} шт. • Начисление:</span>${coinBadge(totalCoins)}</div>
+                        <button class="upgrade-cta" style="flex:0 0 auto;padding:12px 18px;" data-action="dep-to-nick" ${totalQty <= 0 ? 'disabled' : ''}>Продолжить</button>
                     </div>`;
             } else if (state.depositStep === 'nick') {
                 const totalCoins = getDepositCartTotalCoins();
                 body.innerHTML = `
                     <button class="back-cases-btn" data-action="dep-back-catalog" style="margin-bottom:14px;">‹ Назад к выбору</button>
                     <div class="admin-box">
-                        <div style="font-size:13px;font-weight:800;color:#f4faf6;margin-bottom:4px;">Укажите ваш ник в Roblox</div>
-                        <div style="font-size:11px;color:#98bfa9;display:flex;align-items:center;gap:6px;"><span>Сумма пополнения:</span>${coinBadge(totalCoins)}</div>
+                        <div style="font-size:11px;font-weight:700;color:#f4faf6;margin-bottom:4px;">Укажите ваш ник в Roblox</div>
+                        <div style="font-size:9.5px;color:#98bfa9;display:flex;align-items:center;gap:6px;"><span>Сумма пополнения:</span>${coinBadge(totalCoins)}</div>
                         <input type="text" class="dep-input" id="roblox-nick-input" placeholder="Например: RobloxPlayer123" maxlength="20">
                         <button class="upgrade-cta" id="submit-deposit-btn" style="width:100%;" data-action="dep-submit">Отправить заявку</button>
                     </div>`;
@@ -3506,16 +3489,16 @@
                 body.innerHTML = `
                     <div class="dep-req-card">
                         <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;flex-wrap:wrap;">
-                            <span style="font-size:12.5px;font-weight:800;color:#f4faf6;">Заявка #${esc(r.id)}</span>
-                            <span style="font-size:10px;font-weight:800;padding:4px 10px;border-radius:999px;background:${isDone ? '#157a4c' : '#c91c32'};color:#fff;">${isDone ? 'ВЫПОЛНЕНО' : (hasTarget ? 'ОТПРАВЬТЕ ТРЕЙД' : 'ОЖИДАНИЕ ОПЕРАТОРА')}</span>
+                            <span style="font-size:10.5px;font-weight:700;color:#f4faf6;">Заявка #${esc(r.id)}</span>
+                            <span style="font-size:8.5px;font-weight:700;padding:4px 10px;border-radius:999px;background:${isDone ? '#157a4c' : '#c91c32'};color:#fff;">${isDone ? 'ВЫПОЛНЕНО' : (hasTarget ? 'ОТПРАВЬТЕ ТРЕЙД' : 'ОЖИДАНИЕ ОПЕРАТОРА')}</span>
                         </div>
-                        <div style="font-size:11.5px;color:#d6ede0;line-height:1.55;margin-bottom:12px;">
+                        <div style="font-size:9.5px;color:#d6ede0;line-height:1.6;margin-bottom:12px;">
                             <div>Ваш ник в Roblox: <b>${esc(r.robloxNick)}</b></div>
                             <div style="display:flex;align-items:center;gap:6px;"><span>К начислению:</span>${coinBadge(r.totalCoins)}</div>
                         </div>
-                        ${isDone ? `<div style="padding:12px;border-radius:12px;background:rgba(21,122,76,0.3);border:1px solid #22b573;color:#b7f5d4;font-weight:700;font-size:11.5px;">Пополнение завершено! Монеты начислены на ваш баланс.</div>`
-                        : (hasTarget ? `<div style="padding:14px;border-radius:14px;background:rgba(201,28,50,0.28);border:1.5px solid #ef2b44;color:#fff;font-weight:800;font-size:12.5px;">У вас есть 5 минут чтобы отправить трейд на аккаунт <span style="color:#4ade80;text-decoration:underline;">${esc(r.operatorTargetNick)}</span></div>`
-                        : `<div style="padding:12px;border-radius:12px;background:rgba(10,44,30,0.8);border:1px solid rgba(34,181,115,0.3);color:#98bfa9;font-size:11px;font-weight:600;">Ожидайте: оператор скоро назначит аккаунт для трейда.</div>`)}
+                        ${isDone ? `<div style="padding:12px;border-radius:12px;background:rgba(21,122,76,0.3);border:1px solid #22b573;color:#b7f5d4;font-weight:600;font-size:9.5px;">Пополнение завершено! Монеты начислены на ваш баланс.</div>`
+                        : (hasTarget ? `<div style="padding:14px;border-radius:14px;background:rgba(201,28,50,0.28);border:1.5px solid #ef2b44;color:#fff;font-weight:700;font-size:10.5px;">У вас есть 5 минут чтобы отправить трейд на аккаунт <span style="color:#4ade80;text-decoration:underline;">${esc(r.operatorTargetNick)}</span></div>`
+                        : `<div style="padding:12px;border-radius:12px;background:rgba(10,44,30,0.8);border:1px solid rgba(34,181,115,0.3);color:#98bfa9;font-size:9.5px;font-weight:500;">Ожидайте: оператор скоро назначит аккаунт для трейда.</div>`)}
                         <div style="display:flex;gap:8px;margin-top:14px;flex-wrap:wrap;">
                             <button class="mini-btn" data-action="dep-refresh">Обновить статус</button>
                             <button class="mini-btn sell-all" data-action="dep-new">Создать новую заявку</button>
@@ -3529,8 +3512,8 @@
             const rem = Math.max(0, state.minDepositForWithdraw - depSum);
             openModal('Требуется пополнение', `
                 <div class="admin-box">
-                    <div style="font-size:12.5px;font-weight:800;color:#ff8fa0;margin-bottom:8px;">Вывод пока недоступен</div>
-                    <div style="font-size:11.5px;color:#d6ede0;line-height:1.6;margin-bottom:14px;">
+                    <div style="font-size:11px;font-weight:700;color:#ff8fa0;margin-bottom:8px;">Вывод пока недоступен</div>
+                    <div style="font-size:9.5px;color:#d6ede0;line-height:1.65;margin-bottom:14px;">
                         <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;"><span>Для вывода предметов необходимо пополнить баланс минимум на</span>${coinBadge(state.minDepositForWithdraw)}</div>
                         <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:4px;"><span>Сейчас пополнено:</span>${coinBadge(depSum)}<span>• Осталось:</span>${coinBadge(rem)}</div>
                     </div>
@@ -3567,11 +3550,11 @@
                     <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px;">
                         ${items.map(x => `<div style="display:flex;align-items:center;gap:8px;padding:6px 10px;border-radius:12px;background:rgba(12,50,34,0.85);border:1px solid rgba(34,181,115,0.3);">
                             ${imgTag(x.b, '', false).replace('<img ', '<img style="width:34px;height:34px;object-fit:contain;" ')}
-                            <div><div style="font-size:10.5px;font-weight:800;color:#f4faf6;">${esc(x.b.name)}</div><div style="font-size:10.5px;font-weight:800;color:#4ade80;">${coinBadge(x.b.price)}</div></div>
+                            <div><div style="font-size:9px;font-weight:700;color:#f4faf6;">${esc(x.b.name)}</div><div style="font-size:9px;font-weight:700;color:#4ade80;">${coinBadge(x.b.price)}</div></div>
                         </div>`).join('')}
                     </div>
-                    <div style="font-size:11.5px;font-weight:800;color:#4ade80;margin-bottom:6px;display:flex;align-items:center;gap:6px;"><span>Общая сумма вывода:</span>${coinBadge(totalSum)}</div>
-                    <div style="font-size:11px;color:#98bfa9;margin-bottom:4px;">Укажите ваш ник в Roblox, на который придет трейд:</div>
+                    <div style="font-size:10px;font-weight:700;color:#4ade80;margin-bottom:6px;display:flex;align-items:center;gap:6px;"><span>Общая сумма вывода:</span>${coinBadge(totalSum)}</div>
+                    <div style="font-size:9.5px;color:#98bfa9;margin-bottom:4px;">Укажите ваш ник в Roblox, на который придет трейд:</div>
                     <input type="text" class="dep-input" id="withdraw-roblox-nick" placeholder="Ваш ник в Roblox (3-20 символов)" maxlength="20">
                     <button class="upgrade-cta" id="submit-withdraw-btn" style="width:100%;" data-action="submit-withdraw" data-uids="${esc(items.map(x => x.uid).join(','))}">Встать в очередь на вывод (${items.length} шт.)</button>
                 </div>`);
@@ -3597,8 +3580,8 @@
                 body.innerHTML = `${tabNav}
                     <div class="admin-grid">
                         <div class="admin-box">
-                            <div style="font-size:11.5px;font-weight:800;color:#4ade80;margin-bottom:8px;">Текущий баланс</div>
-                            <div style="font-size:18px;font-weight:800;margin-bottom:10px;">${coinBadge(state.balance)}</div>
+                            <div style="font-size:10px;font-weight:700;color:#4ade80;margin-bottom:8px;">Текущий баланс</div>
+                            <div style="font-size:15px;font-weight:800;margin-bottom:10px;">${coinBadge(state.balance)}</div>
                             <div style="display:flex;gap:6px;flex-wrap:wrap;">
                                 <button class="mini-btn" data-action="admin-coins" data-coins="100" data-dep="0">+100</button>
                                 <button class="mini-btn" data-action="admin-coins" data-coins="1000" data-dep="0">+1000</button>
@@ -3606,8 +3589,8 @@
                             </div>
                         </div>
                         <div class="admin-box">
-                            <div style="font-size:11.5px;font-weight:800;color:#ff8fa0;margin-bottom:8px;">Выдача брейнрота в инвентарь</div>
-                            <select id="admin-item-select" style="width:100%;padding:8px;border-radius:10px;background:#04140e;color:#fff;border:1px solid rgba(34,181,115,0.4);margin-bottom:8px;font-size:11px;">
+                            <div style="font-size:10px;font-weight:700;color:#ff8fa0;margin-bottom:8px;">Выдача брейнрота в инвентарь</div>
+                            <select id="admin-item-select" style="width:100%;padding:8px;border-radius:10px;background:#04140e;color:#fff;border:1px solid rgba(34,181,115,0.4);margin-bottom:8px;font-size:9.5px;">
                                 ${state.brainrots.map(b => `<option value="${esc(b.id)}">${esc(b.name)} (${b.price})</option>`).join('')}
                             </select>
                             <button class="mini-btn sell-all" style="width:100%;padding:8px;" data-action="admin-grant-item">Выдать предмет</button>
@@ -3615,33 +3598,33 @@
                     </div>
                     <div class="cmd-console" id="admin-console-log">${state.consoleLogs.slice(-20).map(l => `<div>${esc(l)}</div>`).join('')}</div>`;
             } else if (state.adminTab === 'deposits') {
-                body.innerHTML = `${tabNav}<div style="color:#98bfa9;font-size:11.5px;">Загрузка заявок...</div>`;
+                body.innerHTML = `${tabNav}<div style="color:#98bfa9;font-size:10px;">Загрузка заявок...</div>`;
                 try {
                     const data = await apiRequest('/api/admin/deposits');
                     const list = data.deposits || [];
-                    body.innerHTML = `${tabNav}<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;"><span style="font-size:11.5px;font-weight:700;color:#98bfa9;">Заявки игроков: ${list.length}</span><button class="mini-btn" data-action="admin-tab" data-tab="deposits">Обновить</button></div>`
+                    body.innerHTML = `${tabNav}<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;"><span style="font-size:10px;font-weight:600;color:#98bfa9;">Заявки игроков: ${list.length}</span><button class="mini-btn" data-action="admin-tab" data-tab="deposits">Обновить</button></div>`
                         + (list.length ? list.map(d => {
                             const itemsText = (d.items || []).map(i => `x${i.qty} ${i.name}`).join(', ');
                             const isDone = d.status === 'completed';
                             return `<div class="dep-req-card">
                                 <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
-                                    <b style="color:#f4faf6;font-size:11.5px;">#${esc(d.id)} • @${esc(d.username)}</b>
-                                    <span style="font-size:9.5px;font-weight:800;padding:3px 8px;border-radius:999px;background:${isDone ? '#157a4c' : '#c91c32'};color:#fff;">${esc(d.status)}</span>
+                                    <b style="color:#f4faf6;font-size:10px;">#${esc(d.id)} • @${esc(d.username)}</b>
+                                    <span style="font-size:8.5px;font-weight:700;padding:3px 8px;border-radius:999px;background:${isDone ? '#157a4c' : '#c91c32'};color:#fff;">${esc(d.status)}</span>
                                 </div>
-                                <div style="font-size:11px;color:#d6ede0;margin:6px 0;display:flex;align-items:center;gap:6px;flex-wrap:wrap;"><span>Roblox игрока: <b>${esc(d.robloxNick)}</b> • Сумма:</span>${coinBadge(d.totalCoins)}</div>
-                                <div style="font-size:10.5px;color:#98bfa9;margin-bottom:8px;">Предметы: ${esc(itemsText)}</div>
+                                <div style="font-size:9.5px;color:#d6ede0;margin:6px 0;display:flex;align-items:center;gap:6px;flex-wrap:wrap;"><span>Roblox игрока: <b>${esc(d.robloxNick)}</b> • Сумма:</span>${coinBadge(d.totalCoins)}</div>
+                                <div style="font-size:9px;color:#98bfa9;margin-bottom:8px;">Предметы: ${esc(itemsText)}</div>
                                 ${isDone ? '' : `<div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
-                                    <input type="text" id="target-nick-${esc(d.id)}" value="${esc(d.operatorTargetNick || '')}" placeholder="Ник аккаунта для трейда" style="flex:1;min-width:150px;padding:7px 10px;border-radius:9px;border:1px solid rgba(34,181,115,0.4);background:#04140e;color:#fff;font-size:11px;">
+                                    <input type="text" id="target-nick-${esc(d.id)}" value="${esc(d.operatorTargetNick || '')}" placeholder="Ник аккаунта для трейда" style="flex:1;min-width:150px;padding:7px 10px;border-radius:9px;border:1px solid rgba(34,181,115,0.4);background:#04140e;color:#fff;font-size:9.5px;">
                                     <button class="mini-btn" data-action="admin-dep-assign" data-id="${esc(d.id)}">Назначить ник (5 мин)</button>
                                     <button class="mini-btn sell-all" data-action="admin-dep-complete" data-id="${esc(d.id)}">Готово (начислить)</button>
                                 </div>`}
                             </div>`;
-                        }).join('') : `<div style="text-align:center;padding:24px;color:#98bfa9;font-size:11.5px;">Заявок на пополнение пока нет</div>`);
+                        }).join('') : `<div style="text-align:center;padding:24px;color:#98bfa9;font-size:10px;">Заявок на пополнение пока нет</div>`);
                 } catch (e) {
-                    body.innerHTML = `${tabNav}<div style="color:#ff8fa0;font-size:11.5px;">${esc(e.message)}</div>`;
+                    body.innerHTML = `${tabNav}<div style="color:#ff8fa0;font-size:10px;">${esc(e.message)}</div>`;
                 }
             } else if (state.adminTab === 'withdrawals') {
-                body.innerHTML = `${tabNav}<div style="color:#98bfa9;font-size:11.5px;">Загрузка очереди выводов...</div>`;
+                body.innerHTML = `${tabNav}<div style="color:#98bfa9;font-size:10px;">Загрузка очереди выводов...</div>`;
                 try {
                     const data = await apiRequest('/api/admin/withdrawals');
                     state.withdrawalsEnabled = Boolean(data.withdrawalsEnabled);
@@ -3649,7 +3632,7 @@
                     state.withdrawQueueLength = state.adminWithdrawQueue.length;
                     body.innerHTML = `${tabNav}
                         <div class="admin-box" style="margin-bottom:12px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
-                            <div><div style="font-size:12px;font-weight:800;color:#f4faf6;">Статус выводов: <span style="color:${state.withdrawalsEnabled ? '#4ade80' : '#ff8fa0'};">${state.withdrawalsEnabled ? 'ОТКРЫТЫ' : 'ЗАКРЫТЫ'}</span></div><div style="font-size:10.5px;color:#98bfa9;">В очереди сейчас: ${state.adminWithdrawQueue.length} чел.</div></div>
+                            <div><div style="font-size:10.5px;font-weight:700;color:#f4faf6;">Статус выводов: <span style="color:${state.withdrawalsEnabled ? '#4ade80' : '#ff8fa0'};">${state.withdrawalsEnabled ? 'ОТКРЫТЫ' : 'ЗАКРЫТЫ'}</span></div><div style="font-size:9px;color:#98bfa9;">В очереди сейчас: ${state.adminWithdrawQueue.length} чел.</div></div>
                             <div style="display:flex;gap:8px;">
                                 <button class="mini-btn" data-action="admin-tab" data-tab="withdrawals">Обновить</button>
                                 <button class="mini-btn ${state.withdrawalsEnabled ? 'sell-all' : ''}" data-action="admin-toggle-withdraw">${state.withdrawalsEnabled ? 'Закрыть выводы' : 'Открыть выводы'}</button>
@@ -3658,20 +3641,20 @@
                             const itemsText = Array.isArray(w.items) && w.items.length ? w.items.map(s => `${s.name} (${s.price})`).join(', ') : `${w.brainrotName} (${w.brainrotPrice})`;
                             return `<div class="dep-req-card">
                                 <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
-                                    <b style="color:#f4faf6;font-size:11.5px;">#${Number(w.position)} • @${esc(w.username)} • ${esc(itemsText)}</b>
-                                    <span style="font-size:9.5px;font-weight:800;padding:3px 8px;border-radius:999px;background:#c91c32;color:#fff;">${esc(w.status)}</span>
+                                    <b style="color:#f4faf6;font-size:10px;">#${Number(w.position)} • @${esc(w.username)} • ${esc(itemsText)}</b>
+                                    <span style="font-size:8.5px;font-weight:700;padding:3px 8px;border-radius:999px;background:#c91c32;color:#fff;">${esc(w.status)}</span>
                                 </div>
-                                <div style="font-size:11px;color:#d6ede0;margin:6px 0;">Roblox игрока: <b>${esc(w.robloxNick)}</b></div>
+                                <div style="font-size:9.5px;color:#d6ede0;margin:6px 0;">Roblox игрока: <b>${esc(w.robloxNick)}</b></div>
                                 <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
-                                    <input type="text" id="w-target-nick-${esc(w.id)}" value="${esc(w.operatorTargetNick || '')}" placeholder="Ник на вывод в Roblox" style="flex:1;min-width:150px;padding:7px 10px;border-radius:9px;border:1px solid rgba(34,181,115,0.4);background:#04140e;color:#fff;font-size:11px;">
+                                    <input type="text" id="w-target-nick-${esc(w.id)}" value="${esc(w.operatorTargetNick || '')}" placeholder="Ник на вывод в Roblox" style="flex:1;min-width:150px;padding:7px 10px;border-radius:9px;border:1px solid rgba(34,181,115,0.4);background:#04140e;color:#fff;font-size:9.5px;">
                                     <button class="mini-btn" data-action="admin-w-assign" data-id="${esc(w.id)}">Назначить ник</button>
                                     <button class="mini-btn" style="background:#157a4c;border-color:#22b573;" data-action="admin-w-complete" data-id="${esc(w.id)}">Готово</button>
                                     <button class="mini-btn sell-all" data-action="admin-w-cancel" data-id="${esc(w.id)}">Отмена</button>
                                 </div>
                             </div>`;
-                        }).join('') : `<div style="text-align:center;padding:24px;color:#98bfa9;font-size:11.5px;">Очередь выводов пуста</div>`);
+                        }).join('') : `<div style="text-align:center;padding:24px;color:#98bfa9;font-size:10px;">Очередь выводов пуста</div>`);
                 } catch (e) {
-                    body.innerHTML = `${tabNav}<div style="color:#ff8fa0;font-size:11.5px;">${esc(e.message)}</div>`;
+                    body.innerHTML = `${tabNav}<div style="color:#ff8fa0;font-size:10px;">${esc(e.message)}</div>`;
                 }
             }
         }
