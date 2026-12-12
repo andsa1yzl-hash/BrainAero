@@ -4,8 +4,10 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>BrainAero — Апгрейдер</title>
-    <link rel="stylesheet" href="/fonts/unbounded.css">
-    <script src="/telegram-web-app.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
     <style>
         :root {
             --bg-void: #030f0a;
@@ -2313,14 +2315,25 @@
 
         function extractInitDataFromSources() {
             const sdkData = window.Telegram?.WebApp?.initData;
-            if (sdkData && typeof sdkData === 'string' && sdkData.includes('hash=')) return sdkData;
+            if (sdkData && typeof sdkData === 'string' && sdkData.includes('hash=')) {
+                try { sessionStorage.setItem('tg_init_data', sdkData); } catch {}
+                return sdkData;
+            }
             try {
                 const hashParams = new URLSearchParams(String(location.hash || '').replace(/^#/, ''));
                 const fromHash = hashParams.get('tgWebAppData');
-                if (fromHash && fromHash.includes('hash=')) return fromHash;
+                if (fromHash && fromHash.includes('hash=')) {
+                    sessionStorage.setItem('tg_init_data', fromHash);
+                    return fromHash;
+                }
                 const searchParams = new URLSearchParams(location.search || '');
                 const fromSearch = searchParams.get('tgWebAppData');
-                if (fromSearch && fromSearch.includes('hash=')) return fromSearch;
+                if (fromSearch && fromSearch.includes('hash=')) {
+                    sessionStorage.setItem('tg_init_data', fromSearch);
+                    return fromSearch;
+                }
+                const fromStorage = sessionStorage.getItem('tg_init_data');
+                if (fromStorage && fromStorage.includes('hash=')) return fromStorage;
             } catch {}
             return state.resolvedInitData || '';
         }
@@ -2526,12 +2539,15 @@
             syncArenaUI();
         }
 
-        async function waitForTelegramInitData(maxWaitMs = 2000) {
+        async function waitForTelegramInitData(maxWaitMs = 4500) {
             const deadline = Date.now() + maxWaitMs;
             while (Date.now() < deadline) {
+                if (window.Telegram?.WebApp) {
+                    try { window.Telegram.WebApp.ready(); window.Telegram.WebApp.expand(); } catch {}
+                }
                 const initData = getInitData();
                 if (initData) return initData;
-                await sleep(100);
+                await sleep(120);
             }
             return getInitData();
         }
@@ -2549,12 +2565,7 @@
         }
 
         async function initTelegramAndState() {
-            const tg = window.Telegram?.WebApp;
-            if (tg) {
-                try { tg.ready(); tg.expand(); } catch {}
-            }
-
-            const initData = await waitForTelegramInitData(2000);
+            const initData = await waitForTelegramInitData(4500);
             const tgUser = parseUserFromInitData(initData);
 
             if (!initData || !tgUser || !tgUser.id) {
@@ -2598,6 +2609,7 @@
 
                 await refreshServerState();
                 state.authorized = true;
+                if ($('tg-guard-screen')) $('tg-guard-screen').style.display = 'none';
                 setStatusToast('Выберите брейнрота для апгрейда');
             } catch (e) {
                 lockNonTelegramAccess(e.message || 'Не удалось подтвердить сессию Telegram на сервере.');
