@@ -12,7 +12,7 @@
         :root {
             --bg-void: #030f0a;
             --bg-deep: #071e15;
-            --bg-card: rgba(7, 29, 20, 0.84);
+            --bg-card: rgba(6, 25, 17, 0.84);
             --bg-card-strong: rgba(5, 22, 15, 0.94);
             --green-primary: #22b573;
             --green-bright: #4ade80;
@@ -22,8 +22,8 @@
             --red-soft: #ff8fa0;
             --text-main: #f4faf6;
             --text-muted: #98bfa9;
-            --border-green: rgba(34, 181, 115, 0.28);
-            --border-red: rgba(239, 43, 68, 0.42);
+            --border-green: rgba(34, 181, 115, 0.32);
+            --border-red: rgba(239, 43, 68, 0.45);
             --font-display: 'Unbounded', sans-serif;
             --font-ui: 'Montserrat', sans-serif;
         }
@@ -67,119 +67,26 @@
             text-align: center;
         }
 
-        /* ================= МНОГОСЛОЙНЫЙ ПРЕМИУМ-ФОН ================= */
+        /* ================= ФОН ИЗ РЕПОЗИТОРИЯ (Phon.png) ================= */
         .aero-wallpaper {
             position: fixed;
             inset: 0;
             z-index: 0;
             pointer-events: none;
             overflow: hidden;
-            background:
-                radial-gradient(ellipse 90% 55% at 50% -10%, rgba(20, 92, 62, 0.42) 0%, transparent 68%),
-                radial-gradient(ellipse 70% 50% at 15% 20%, rgba(184, 20, 42, 0.22) 0%, transparent 65%),
-                radial-gradient(ellipse 75% 55% at 85% 25%, rgba(34, 181, 115, 0.2) 0%, transparent 68%),
-                linear-gradient(180deg, #03110b 0%, #051911 45%, #020b07 100%);
-        }
-
-        .aurora-curtain {
-            position: absolute;
-            top: -18%;
-            left: -15%;
-            width: 130%;
-            height: 62%;
-            background: conic-gradient(
-                from 195deg at 50% 50%,
-                transparent 0deg,
-                rgba(34, 181, 115, 0.24) 55deg,
-                rgba(239, 43, 68, 0.18) 125deg,
-                rgba(34, 181, 115, 0.22) 200deg,
-                transparent 310deg
-            );
-            filter: blur(52px);
-            opacity: 0.85;
-            animation: auroraWave 16s ease-in-out infinite alternate;
-            transform-origin: center top;
-        }
-
-        .aurora-curtain.secondary {
-            top: -12%;
-            opacity: 0.6;
-            filter: blur(64px);
-            background: radial-gradient(ellipse at 35% 30%, rgba(239, 43, 68, 0.26), transparent 60%),
-                        radial-gradient(ellipse at 70% 25%, rgba(34, 181, 115, 0.28), transparent 60%);
-            animation: auroraWaveAlt 21s ease-in-out infinite alternate;
-        }
-
-        @keyframes auroraWave {
-            0% { transform: translateX(-3%) scaleY(0.95) rotate(-1.5deg); }
-            100% { transform: translateX(3%) scaleY(1.08) rotate(1.5deg); }
-        }
-        @keyframes auroraWaveAlt {
-            0% { transform: translateX(3%) scale(1.02); }
-            100% { transform: translateX(-3%) scale(0.96); }
-        }
-
-        .bg-orb {
-            position: absolute;
-            border-radius: 50%;
-            filter: blur(85px);
-            opacity: 0.42;
-        }
-        .bg-orb.red-left {
-            width: 420px;
-            height: 420px;
-            left: -110px;
-            top: 18%;
-            background: radial-gradient(circle, rgba(239, 43, 68, 0.55) 0%, transparent 72%);
-            animation: orbFloat 14s ease-in-out infinite alternate;
-        }
-        .bg-orb.green-right {
-            width: 460px;
-            height: 460px;
-            right: -120px;
-            top: 12%;
-            background: radial-gradient(circle, rgba(34, 181, 115, 0.5) 0%, transparent 72%);
-            animation: orbFloat 18s ease-in-out infinite alternate-reverse;
-        }
-        .bg-orb.crimson-bottom {
-            width: 560px;
-            height: 280px;
-            left: 50%;
-            bottom: -90px;
-            transform: translateX(-50%);
-            background: radial-gradient(circle, rgba(184, 20, 42, 0.45) 0%, transparent 72%);
-        }
-
-        @keyframes orbFloat {
-            0% { transform: translateY(0px) scale(1); }
-            100% { transform: translateY(-28px) scale(1.08); }
-        }
-
-        .aero-landscape-svg {
-            position: absolute;
-            left: 0;
-            right: 0;
-            bottom: 0;
-            width: 100%;
-            height: 44vh;
-            min-height: 240px;
-            max-height: 440px;
-            opacity: 0.94;
-        }
-
-        .ground-mist {
-            position: absolute;
-            left: 0;
-            right: 0;
-            bottom: 0;
-            height: 22vh;
-            background: linear-gradient(180deg, transparent 0%, rgba(3, 18, 12, 0.72) 55%, rgba(2, 10, 7, 0.96) 100%);
+            background-color: #030f0a;
+            background-image:
+                linear-gradient(180deg, rgba(3, 15, 10, 0.56) 0%, rgba(3, 15, 10, 0.68) 50%, rgba(2, 10, 7, 0.88) 100%),
+                url('https://raw.githubusercontent.com/andsa1yzl-hash/BrainAero/main/Phon.png');
+            background-size: cover;
+            background-position: center center;
+            background-repeat: no-repeat;
         }
 
         .bg-vignette {
             position: absolute;
             inset: 0;
-            background: radial-gradient(circle at 50% 45%, transparent 48%, rgba(1, 8, 5, 0.76) 100%);
+            background: radial-gradient(circle at 50% 35%, transparent 35%, rgba(1, 8, 5, 0.74) 100%);
         }
 
         #aero-canvas {
@@ -195,7 +102,7 @@
             top: 0;
             left: 0;
             right: 0;
-            height: 18px;
+            height: 16px;
             z-index: 30;
             pointer-events: none;
             display: flex;
@@ -208,16 +115,16 @@
             top: 0;
             left: 0;
             right: 0;
-            height: 4px;
+            height: 3px;
             border-bottom: 1.5px solid rgba(34, 181, 115, 0.35);
         }
         .garland-bulb {
-            width: 7px;
-            height: 11px;
+            width: 6px;
+            height: 10px;
             margin-top: 2px;
             border-radius: 50% 50% 55% 55%;
             background: var(--bulb-color, #ef2b44);
-            box-shadow: 0 0 10px var(--bulb-color, #ef2b44), 0 0 18px var(--bulb-color, #ef2b44);
+            box-shadow: 0 0 10px var(--bulb-color, #ef2b44);
             animation: bulbTwinkle var(--twinkle-dur, 2s) ease-in-out infinite alternate;
             animation-delay: var(--twinkle-delay, 0s);
         }
@@ -231,7 +138,7 @@
             z-index: 15;
             max-width: 1220px;
             margin: 0 auto;
-            padding: 16px 14px 10px;
+            padding: 14px 12px 8px;
         }
 
         .top-bar {
@@ -239,20 +146,20 @@
             display: flex;
             align-items: center;
             justify-content: space-between;
-            gap: 10px;
-            padding: 10px 14px;
-            border-radius: 20px;
-            background: rgba(6, 26, 18, 0.86);
+            gap: 8px;
+            padding: 8px 12px;
+            border-radius: 18px;
+            background: rgba(5, 22, 15, 0.86);
             backdrop-filter: blur(18px);
             border: 1px solid rgba(34, 181, 115, 0.32);
-            box-shadow: 0 14px 36px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+            box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.06);
             flex-wrap: wrap;
         }
 
         .top-left-cluster {
             display: flex;
             align-items: center;
-            gap: 12px;
+            gap: 10px;
             flex-wrap: wrap;
         }
 
@@ -261,7 +168,7 @@
             align-items: center;
         }
         .logo {
-            height: 34px;
+            height: 30px;
             width: auto;
             object-fit: contain;
             filter: drop-shadow(0 0 10px rgba(239, 43, 68, 0.35));
@@ -270,31 +177,31 @@
         .section-nav {
             display: flex;
             align-items: center;
-            gap: 6px;
-            background: rgba(3, 16, 11, 0.78);
-            padding: 4px;
-            border-radius: 14px;
+            gap: 4px;
+            background: rgba(3, 16, 11, 0.8);
+            padding: 3px;
+            border-radius: 13px;
             border: 1px solid rgba(34, 181, 115, 0.22);
         }
 
         .nav-tab-btn {
             display: inline-flex;
             align-items: center;
-            gap: 6px;
-            padding: 8px 13px;
-            border-radius: 11px;
+            gap: 5px;
+            padding: 7px 11px;
+            border-radius: 10px;
             border: 1px solid transparent;
             background: transparent;
             color: var(--text-muted);
             font-family: var(--font-ui);
-            font-size: 11.5px;
+            font-size: 11px;
             font-weight: 700;
             cursor: pointer;
             transition: all 0.2s ease;
         }
         .nav-tab-btn svg {
-            width: 14px;
-            height: 14px;
+            width: 13px;
+            height: 13px;
         }
         .nav-tab-btn:hover {
             color: var(--text-main);
@@ -304,21 +211,21 @@
             color: #fff;
             background: linear-gradient(135deg, #c91c32 0%, #ef2b44 55%, #157a4c 100%);
             border-color: rgba(255, 255, 255, 0.18);
-            box-shadow: 0 4px 16px rgba(239, 43, 68, 0.35);
+            box-shadow: 0 4px 14px rgba(239, 43, 68, 0.35);
         }
 
         .header-controls {
             display: flex;
             align-items: center;
-            gap: 8px;
+            gap: 7px;
             margin-left: auto;
         }
 
         .hud-btn {
-            padding: 9px 14px;
-            border-radius: 13px;
+            padding: 8px 12px;
+            border-radius: 12px;
             font-family: var(--font-ui);
-            font-size: 11.5px;
+            font-size: 11px;
             font-weight: 800;
             cursor: pointer;
             border: 1px solid rgba(34, 181, 115, 0.42);
@@ -338,9 +245,9 @@
         .balance-capsule {
             display: inline-flex;
             align-items: center;
-            gap: 8px;
-            padding: 6px 13px 6px 8px;
-            border-radius: 14px;
+            gap: 7px;
+            padding: 5px 11px 5px 7px;
+            border-radius: 13px;
             background: rgba(3, 16, 11, 0.92);
             border: 1.5px solid rgba(34, 181, 115, 0.38);
             box-shadow: inset 0 0 12px rgba(34, 181, 115, 0.12);
@@ -353,13 +260,13 @@
             50% { transform: scale(1.08); border-color: #ef2b44; }
         }
         .aero-coin {
-            width: 22px;
-            height: 22px;
+            width: 20px;
+            height: 20px;
             border-radius: 50%;
             display: flex;
             align-items: center;
             justify-content: center;
-            font-size: 11px;
+            font-size: 10.5px;
             font-weight: 800;
             color: #fff;
             background: linear-gradient(135deg, #ef2b44, #22b573);
@@ -372,7 +279,7 @@
         }
         .balance-val {
             font-family: var(--font-display);
-            font-size: 13px;
+            font-size: 12px;
             font-weight: 700;
             color: #f4faf6;
         }
@@ -403,8 +310,8 @@
             vertical-align: middle;
         }
         .coin-inline img {
-            width: 14px;
-            height: 14px;
+            width: 13px;
+            height: 13px;
             object-fit: contain;
         }
 
@@ -412,9 +319,9 @@
         .prism-panel {
             background: var(--bg-card);
             backdrop-filter: blur(18px);
-            border: 1px solid rgba(34, 181, 115, 0.26);
-            border-radius: 22px;
-            box-shadow: 0 18px 44px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(34, 181, 115, 0.28);
+            border-radius: 20px;
+            box-shadow: 0 18px 44px rgba(0, 0, 0, 0.58), inset 0 1px 0 rgba(255, 255, 255, 0.05);
         }
 
         .main-grid {
@@ -422,19 +329,19 @@
             z-index: 10;
             max-width: 1220px;
             margin: 0 auto;
-            padding: 6px 14px 32px;
+            padding: 4px 12px 32px;
             display: grid;
             grid-template-columns: 1fr 1fr;
-            gap: 14px;
+            gap: 12px;
         }
 
         .arena-panel {
             grid-column: 1 / -1;
-            padding: 16px 18px 20px;
+            padding: 14px 16px 18px;
             position: relative;
             overflow: hidden;
             background:
-                radial-gradient(circle at 50% 45%, rgba(239, 43, 68, 0.12), transparent 56%),
+                radial-gradient(circle at 50% 35%, rgba(239, 43, 68, 0.14), transparent 58%),
                 radial-gradient(circle at 20% 20%, rgba(34, 181, 115, 0.14), transparent 50%),
                 var(--bg-card);
         }
@@ -442,7 +349,7 @@
         .arena-top {
             display: flex;
             justify-content: center;
-            margin-bottom: 14px;
+            margin-bottom: 12px;
         }
 
         .status-toast {
@@ -451,12 +358,12 @@
             justify-content: center;
             gap: 6px;
             flex-wrap: wrap;
-            min-height: 34px;
-            padding: 7px 16px;
+            min-height: 32px;
+            padding: 6px 14px;
             border-radius: 999px;
-            background: rgba(4, 20, 14, 0.88);
+            background: rgba(4, 20, 14, 0.9);
             border: 1px solid rgba(34, 181, 115, 0.34);
-            font-size: 11.5px;
+            font-size: 11px;
             font-weight: 700;
             color: #d6ede0;
             text-align: center;
@@ -464,13 +371,13 @@
         }
         .status-toast.win {
             border-color: rgba(74, 222, 128, 0.65);
-            background: rgba(12, 62, 40, 0.92);
+            background: rgba(12, 62, 40, 0.94);
             color: #bbf7d0;
             box-shadow: 0 0 22px rgba(34, 181, 115, 0.3);
         }
         .status-toast.lose {
             border-color: rgba(239, 43, 68, 0.65);
-            background: rgba(92, 14, 26, 0.9);
+            background: rgba(92, 14, 26, 0.92);
             color: #fecdd3;
             box-shadow: 0 0 22px rgba(239, 43, 68, 0.28);
         }
@@ -519,10 +426,10 @@
         .pedestal-card {
             position: relative;
             z-index: 2;
-            border-radius: 20px;
-            padding: 14px;
+            border-radius: 18px;
+            padding: 12px;
             background: linear-gradient(165deg, rgba(9, 36, 25, 0.92) 0%, rgba(4, 18, 12, 0.96) 100%);
-            border: 1px solid rgba(34, 181, 115, 0.28);
+            border: 1px solid rgba(34, 181, 115, 0.3);
             display: flex;
             flex-direction: column;
             align-items: center;
@@ -535,32 +442,34 @@
             display: flex;
             align-items: center;
             justify-content: space-between;
-            min-height: 24px;
-            margin-bottom: 8px;
+            gap: 4px;
+            min-height: 22px;
+            margin-bottom: 6px;
         }
         .pedestal-role-tag {
-            font-size: 9.5px;
+            font-size: 9px;
             font-weight: 800;
-            letter-spacing: 0.08em;
+            letter-spacing: 0.06em;
             color: var(--text-muted);
-            padding: 3px 9px;
+            padding: 3px 8px;
             border-radius: 999px;
-            background: rgba(3, 15, 10, 0.8);
+            background: rgba(3, 15, 10, 0.85);
             border: 1px solid rgba(34, 181, 115, 0.24);
+            white-space: nowrap;
         }
 
         .target-switcher {
             display: flex;
-            gap: 5px;
+            gap: 4px;
         }
         .step-arrow {
-            width: 24px;
-            height: 24px;
-            border-radius: 8px;
+            width: 22px;
+            height: 22px;
+            border-radius: 7px;
             border: 1px solid rgba(34, 181, 115, 0.36);
-            background: rgba(6, 28, 19, 0.9);
+            background: rgba(6, 28, 19, 0.92);
             color: #f4faf6;
-            font-size: 14px;
+            font-size: 13px;
             font-weight: 800;
             cursor: pointer;
             line-height: 1;
@@ -572,12 +481,12 @@
 
         .orbit-stage {
             position: relative;
-            width: 138px;
-            height: 138px;
+            width: 126px;
+            height: 126px;
             display: flex;
             align-items: center;
             justify-content: center;
-            margin: 4px 0 10px;
+            margin: 2px 0 8px;
             cursor: pointer;
         }
         .orbit-ring {
@@ -587,14 +496,14 @@
             border: 1px dashed rgba(34, 181, 115, 0.32);
         }
         .orbit-ring.inner {
-            inset: 22px;
+            inset: 20px;
             border-style: solid;
-            border-color: rgba(239, 43, 68, 0.26);
+            border-color: rgba(239, 43, 68, 0.28);
         }
         .pedestal-glow {
             position: absolute;
-            width: 86px;
-            height: 86px;
+            width: 80px;
+            height: 80px;
             border-radius: 50%;
             background: radial-gradient(circle, rgba(34, 181, 115, 0.35), rgba(239, 43, 68, 0.16) 55%, transparent 72%);
             filter: blur(8px);
@@ -602,8 +511,8 @@
         .pedestal-sprite {
             position: relative;
             z-index: 2;
-            width: 102px;
-            height: 102px;
+            width: 94px;
+            height: 94px;
             display: flex;
             align-items: center;
             justify-content: center;
@@ -616,41 +525,45 @@
         }
         .fallback-monogram {
             font-family: var(--font-display);
-            font-size: 28px;
+            font-size: 26px;
             color: rgba(152, 191, 169, 0.55);
         }
 
         .pedestal-meta {
-            margin-bottom: 10px;
+            margin-bottom: 8px;
+            width: 100%;
         }
         .pedestal-name {
-            font-size: 12.5px;
+            font-size: 12px;
             font-weight: 800;
             color: #f4faf6;
-            margin-bottom: 3px;
+            margin-bottom: 2px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
         }
         .pedestal-price {
-            font-size: 12px;
+            font-size: 11.5px;
             font-weight: 800;
             color: var(--green-bright);
         }
 
         .pedestal-btn {
             width: 100%;
-            padding: 9px 12px;
-            border-radius: 12px;
+            padding: 8px 10px;
+            border-radius: 11px;
             border: 1px solid rgba(239, 43, 68, 0.42);
-            background: rgba(165, 20, 40, 0.26);
+            background: rgba(165, 20, 40, 0.28);
             color: #ffb3be;
             font-family: var(--font-ui);
-            font-size: 11px;
+            font-size: 10.5px;
             font-weight: 800;
             cursor: pointer;
             transition: all 0.2s ease;
         }
         .pedestal-btn.choose-target {
             border-color: rgba(34, 181, 115, 0.44);
-            background: rgba(16, 94, 61, 0.3);
+            background: rgba(16, 94, 61, 0.34);
             color: #bbf7d0;
         }
         .pedestal-btn:disabled {
@@ -658,7 +571,7 @@
             cursor: not-allowed;
         }
 
-        /* ================= КОЛЕСО АПГРЕЙДЕРА ================= */
+        /* ================= КОЛЕСО АПГРЕЙДЕРА И УЛУЧШЕННАЯ СТРЕЛКА ================= */
         .center-wheel-col {
             position: relative;
             z-index: 3;
@@ -669,8 +582,8 @@
 
         .wheel-wrap {
             position: relative;
-            width: 286px;
-            height: 286px;
+            width: 276px;
+            height: 276px;
             display: flex;
             align-items: center;
             justify-content: center;
@@ -678,9 +591,9 @@
         }
         .wheel-halo {
             position: absolute;
-            inset: 8px;
+            inset: 6px;
             border-radius: 50%;
-            background: radial-gradient(circle, rgba(239, 43, 68, 0.22) 0%, rgba(34, 181, 115, 0.16) 55%, transparent 74%);
+            background: radial-gradient(circle, rgba(239, 43, 68, 0.24) 0%, rgba(34, 181, 115, 0.18) 55%, transparent 74%);
             filter: blur(12px);
         }
 
@@ -708,12 +621,15 @@
 
         .wheel-chassis {
             position: relative;
-            width: 274px;
-            height: 274px;
+            width: 262px;
+            height: 262px;
             border-radius: 50%;
-            background: radial-gradient(circle at 50% 45%, #0b3323 0%, #04160f 75%, #020c08 100%);
-            border: 2px solid rgba(34, 181, 115, 0.38);
-            box-shadow: 0 18px 40px rgba(0, 0, 0, 0.7), inset 0 0 26px rgba(0, 0, 0, 0.85);
+            background: radial-gradient(circle at 50% 45%, #0c3826 0%, #04160f 75%, #020c08 100%);
+            border: 2px solid rgba(34, 181, 115, 0.44);
+            box-shadow:
+                0 18px 40px rgba(0, 0, 0, 0.75),
+                0 0 24px rgba(34, 181, 115, 0.14),
+                inset 0 0 26px rgba(0, 0, 0, 0.85);
             display: flex;
             align-items: center;
             justify-content: center;
@@ -728,7 +644,7 @@
         }
         .win-zone-track {
             fill: none;
-            stroke: rgba(255, 255, 255, 0.06);
+            stroke: rgba(255, 255, 255, 0.07);
             stroke-width: 15;
         }
         .win-zone-arc {
@@ -737,12 +653,12 @@
             stroke-width: 15;
             stroke-linecap: round;
             transition: stroke-dashoffset 0.35s ease;
-            filter: drop-shadow(0 0 8px rgba(239, 43, 68, 0.55));
+            filter: drop-shadow(0 0 9px rgba(239, 43, 68, 0.65));
         }
 
         .wheel-ticks {
             position: absolute;
-            inset: 22px;
+            inset: 21px;
             border-radius: 50%;
             pointer-events: none;
         }
@@ -753,58 +669,50 @@
             width: 1.5px;
             height: 6px;
             margin-left: -0.75px;
-            background: rgba(152, 191, 169, 0.25);
-            transform-origin: 50% 115px;
+            background: rgba(152, 191, 169, 0.28);
+            transform-origin: 50% 110px;
         }
         .wheel-tick.major {
             height: 10px;
             width: 2px;
-            background: rgba(239, 43, 68, 0.65);
+            background: rgba(239, 43, 68, 0.72);
         }
 
+        /* УЛУЧШЕННАЯ ВРАЩАЮЩАЯСЯ СТРЕЛКА */
         .rotor-arm {
             position: absolute;
-            inset: 0;
+            inset: -14px;
             pointer-events: none;
-            z-index: 4;
+            z-index: 6;
+            will-change: transform;
         }
-        .rotor-arrow-img {
+        .rotor-pointer-wrap {
             position: absolute;
-            top: -10px;
+            top: 0;
             left: 50%;
             transform: translateX(-50%);
-            width: 34px;
-            height: 34px;
-            object-fit: contain;
-            filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.8));
-        }
-        .rotor-needle {
-            position: absolute;
-            top: 4px;
-            left: 50%;
-            transform: translateX(-50%);
+            width: 38px;
+            height: 44px;
             display: flex;
-            flex-direction: column;
-            align-items: center;
+            align-items: flex-start;
+            justify-content: center;
+            filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.9)) drop-shadow(0 0 12px rgba(239, 43, 68, 0.9));
         }
-        .rotor-needle-tip {
-            width: 0;
-            height: 0;
-            border-left: 9px solid transparent;
-            border-right: 9px solid transparent;
-            border-top: 18px solid #ef2b44;
-            filter: drop-shadow(0 0 8px rgba(239, 43, 68, 0.85));
+        .rotor-pointer-svg {
+            width: 34px;
+            height: 40px;
+            display: block;
         }
 
         .wheel-hub {
             position: relative;
             z-index: 3;
-            width: 158px;
-            height: 158px;
+            width: 148px;
+            height: 148px;
             border-radius: 50%;
-            background: radial-gradient(circle at 50% 35%, #0d3a28 0%, #04170f 85%);
-            border: 1.5px solid rgba(34, 181, 115, 0.36);
-            box-shadow: 0 10px 26px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+            background: radial-gradient(circle at 50% 35%, #0e3f2c 0%, #04170f 85%);
+            border: 1.5px solid rgba(34, 181, 115, 0.42);
+            box-shadow: 0 10px 26px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.1);
             display: flex;
             flex-direction: column;
             align-items: center;
@@ -819,7 +727,7 @@
         }
         .hub-chance {
             font-family: var(--font-display);
-            font-size: 24px;
+            font-size: 22px;
             font-weight: 800;
             color: #fff;
             text-shadow: 0 0 16px rgba(34, 181, 115, 0.45);
@@ -831,38 +739,45 @@
             margin-top: 2px;
         }
 
+        .center-controls-wrapper {
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
         .center-action-row {
             width: 100%;
             display: flex;
             align-items: center;
             gap: 8px;
-            margin-bottom: 10px;
         }
 
         .toggle-chip {
             padding: 12px 12px;
             border-radius: 14px;
-            border: 1px solid rgba(34, 181, 115, 0.35);
-            background: rgba(6, 28, 19, 0.9);
+            border: 1px solid rgba(34, 181, 115, 0.38);
+            background: rgba(6, 28, 19, 0.92);
             color: var(--text-muted);
             font-family: var(--font-ui);
             font-size: 10px;
             font-weight: 800;
             cursor: pointer;
             transition: all 0.2s ease;
+            white-space: nowrap;
         }
         .toggle-chip.active {
             color: #fff;
             border-color: #22b573;
-            background: rgba(21, 122, 76, 0.45);
-            box-shadow: 0 0 14px rgba(34, 181, 115, 0.3);
+            background: rgba(21, 122, 76, 0.48);
+            box-shadow: 0 0 14px rgba(34, 181, 115, 0.34);
         }
 
         .upgrade-cta {
             flex: 1;
             padding: 13px 16px;
             border-radius: 14px;
-            border: 1px solid rgba(255, 255, 255, 0.18);
+            border: 1px solid rgba(255, 255, 255, 0.2);
             background: linear-gradient(135deg, #c91c32 0%, #ef2b44 52%, #157a4c 100%);
             color: #fff;
             font-family: var(--font-display);
@@ -870,7 +785,7 @@
             font-weight: 700;
             letter-spacing: 0.03em;
             cursor: pointer;
-            box-shadow: 0 10px 24px rgba(239, 43, 68, 0.36);
+            box-shadow: 0 10px 24px rgba(239, 43, 68, 0.38);
             transition: transform 0.15s ease, filter 0.2s ease;
         }
         .upgrade-cta:hover:not(:disabled) {
@@ -892,10 +807,10 @@
             gap: 5px;
         }
         .p-opt {
-            padding: 7px 4px;
+            padding: 8px 4px;
             border-radius: 10px;
-            border: 1px solid rgba(34, 181, 115, 0.26);
-            background: rgba(5, 23, 16, 0.9);
+            border: 1px solid rgba(34, 181, 115, 0.28);
+            background: rgba(5, 23, 16, 0.92);
             color: var(--text-muted);
             font-family: var(--font-ui);
             font-size: 10.5px;
@@ -906,7 +821,36 @@
         .p-opt.active {
             color: #fff;
             border-color: #ef2b44;
-            background: linear-gradient(135deg, rgba(201, 28, 50, 0.72), rgba(21, 122, 76, 0.65));
+            background: linear-gradient(135deg, rgba(201, 28, 50, 0.76), rgba(21, 122, 76, 0.68));
+        }
+
+        /* ================= МОБИЛЬНЫЙ ПЕРЕКЛЮЧАТЕЛЬ НИЖНИХ ВКЛАДОК ================= */
+        .mobile-deck-tabs {
+            display: none;
+            grid-column: 1 / -1;
+            grid-template-columns: 1fr 1fr;
+            gap: 6px;
+            padding: 5px;
+            border-radius: 16px;
+            background: rgba(5, 22, 15, 0.9);
+            border: 1px solid rgba(34, 181, 115, 0.3);
+        }
+        .mobile-deck-tab-btn {
+            padding: 10px 8px;
+            border-radius: 12px;
+            border: 1px solid transparent;
+            background: transparent;
+            color: var(--text-muted);
+            font-family: var(--font-ui);
+            font-size: 11.5px;
+            font-weight: 800;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        .mobile-deck-tab-btn.active {
+            color: #fff;
+            background: linear-gradient(135deg, rgba(201, 28, 50, 0.8), rgba(21, 122, 76, 0.72));
+            border-color: rgba(255, 255, 255, 0.16);
         }
 
         /* ================= НИЖНИЕ ПАНЕЛИ ИНВЕНТАРЯ И ЦЕЛЕЙ ================= */
@@ -914,7 +858,7 @@
             padding: 14px;
             display: flex;
             flex-direction: column;
-            min-height: 360px;
+            min-height: 320px;
         }
         .inv-header {
             margin-bottom: 10px;
@@ -995,7 +939,7 @@
 
         .inventory-grid {
             display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(112px, 1fr));
+            grid-template-columns: repeat(auto-fill, minmax(108px, 1fr));
             gap: 8px;
             max-height: 360px;
             overflow-y: auto;
@@ -1024,8 +968,8 @@
             box-shadow: 0 0 18px rgba(239, 43, 68, 0.28);
         }
         .inv-card-img {
-            width: 58px;
-            height: 58px;
+            width: 56px;
+            height: 56px;
             object-fit: contain;
             margin-bottom: 5px;
             filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.55));
@@ -1074,15 +1018,15 @@
             z-index: 10;
             max-width: 1220px;
             margin: 0 auto;
-            padding: 8px 14px 36px;
+            padding: 8px 12px 36px;
         }
         .cases-empty-view.active {
             display: block;
         }
         .cases-showcase-grid {
             display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
-            gap: 12px;
+            grid-template-columns: repeat(auto-fill, minmax(165px, 1fr));
+            gap: 10px;
         }
         .case-tile {
             position: relative;
@@ -1124,8 +1068,8 @@
         }
         .case-art-wrap {
             position: relative;
-            width: 112px;
-            height: 112px;
+            width: 108px;
+            height: 108px;
             display: flex;
             align-items: center;
             justify-content: center;
@@ -1133,8 +1077,8 @@
         }
         .case-art-glow {
             position: absolute;
-            width: 78px;
-            height: 78px;
+            width: 74px;
+            height: 74px;
             border-radius: 50%;
             background: radial-gradient(circle, rgba(239, 43, 68, 0.32), rgba(34, 181, 115, 0.24) 60%, transparent 75%);
             filter: blur(8px);
@@ -1147,7 +1091,7 @@
             object-fit: contain;
         }
         .case-tile-title {
-            font-size: 12.5px;
+            font-size: 12px;
             font-weight: 800;
             color: #f4faf6;
             margin-bottom: 4px;
@@ -1167,7 +1111,7 @@
             padding: 8px 10px;
             border-radius: 12px;
             background: linear-gradient(135deg, rgba(201, 28, 50, 0.85), rgba(21, 122, 76, 0.85));
-            font-size: 11.5px;
+            font-size: 11px;
             font-weight: 800;
             color: #fff;
         }
@@ -1218,8 +1162,8 @@
         .case-hero-img {
             position: relative;
             z-index: 2;
-            width: 120px;
-            height: 120px;
+            width: 116px;
+            height: 116px;
             object-fit: contain;
             margin-bottom: 6px;
         }
@@ -1227,7 +1171,7 @@
             position: relative;
             z-index: 2;
             font-family: var(--font-display);
-            font-size: 16px;
+            font-size: 15px;
             font-weight: 800;
         }
         .case-promo-req-box {
@@ -1248,7 +1192,7 @@
         }
         .case-roulette-box {
             position: relative;
-            height: 124px;
+            height: 122px;
             border-radius: 18px;
             background: rgba(4, 18, 12, 0.94);
             border: 1.5px solid rgba(34, 181, 115, 0.35);
@@ -1275,8 +1219,8 @@
             will-change: transform;
         }
         .roulette-slot {
-            flex: 0 0 106px;
-            height: 104px;
+            flex: 0 0 104px;
+            height: 102px;
             border-radius: 14px;
             padding: 6px;
             background: rgba(10, 42, 29, 0.9);
@@ -1293,8 +1237,8 @@
             box-shadow: 0 0 18px rgba(239, 43, 68, 0.45);
         }
         .roulette-slot img {
-            width: 52px;
-            height: 52px;
+            width: 50px;
+            height: 50px;
             object-fit: contain;
             margin-bottom: 4px;
         }
@@ -1305,7 +1249,7 @@
             white-space: nowrap;
             overflow: hidden;
             text-overflow: ellipsis;
-            max-width: 94px;
+            max-width: 92px;
         }
         .roulette-slot-price {
             font-size: 9.5px;
@@ -1351,7 +1295,7 @@
             background: linear-gradient(135deg, #c91c32 0%, #ef2b44 50%, #157a4c 100%);
             color: #fff;
             font-family: var(--font-display);
-            font-size: 12.5px;
+            font-size: 12px;
             font-weight: 800;
             cursor: pointer;
             display: inline-flex;
@@ -1373,7 +1317,7 @@
         }
         .case-loot-grid {
             display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(112px, 1fr));
+            grid-template-columns: repeat(auto-fill, minmax(108px, 1fr));
             gap: 8px;
         }
         .loot-preview-card {
@@ -1384,8 +1328,8 @@
             text-align: center;
         }
         .loot-preview-card img {
-            width: 56px;
-            height: 56px;
+            width: 54px;
+            height: 54px;
             object-fit: contain;
             margin-bottom: 4px;
         }
@@ -1407,7 +1351,7 @@
             z-index: 10;
             max-width: 1220px;
             margin: 0 auto;
-            padding: 8px 14px 36px;
+            padding: 8px 12px 36px;
         }
         .profile-view.active {
             display: block;
@@ -1433,8 +1377,8 @@
             text-align: center;
         }
         .player-avatar-ring {
-            width: 78px;
-            height: 78px;
+            width: 76px;
+            height: 76px;
             border-radius: 50%;
             padding: 3px;
             background: linear-gradient(135deg, #ef2b44, #22b573);
@@ -1501,8 +1445,8 @@
             margin-bottom: 10px;
         }
         .best-drop-stage {
-            width: 96px;
-            height: 96px;
+            width: 94px;
+            height: 94px;
             display: flex;
             align-items: center;
             justify-content: center;
@@ -1558,7 +1502,7 @@
 
         .profile-inv-grid {
             display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(135px, 1fr));
+            grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
             gap: 10px;
         }
         .profile-item-card {
@@ -1576,8 +1520,8 @@
             background: rgba(16, 94, 61, 0.38);
         }
         .profile-item-card > img {
-            width: 64px;
-            height: 64px;
+            width: 62px;
+            height: 62px;
             object-fit: contain;
             margin-bottom: 6px;
         }
@@ -1791,15 +1735,144 @@
             margin-bottom: 10px;
         }
 
+        /* ================= МОБИЛЬНАЯ АДАПТАЦИЯ (КОМПАКТНЫЙ АПГРЕЙДЕР) ================= */
         @media (max-width: 900px) {
-            .stage-grid {
-                grid-template-columns: 1fr;
-            }
             .energy-bridge {
                 display: none;
             }
             .main-grid {
                 grid-template-columns: 1fr;
+                gap: 10px;
+            }
+            .arena-panel {
+                padding: 12px 10px 14px;
+            }
+            /* Колесо сверху на всю ширину, две карточки под ним в 2 колонки, кнопки в самом низу */
+            .stage-grid {
+                display: grid;
+                grid-template-columns: 1fr 1fr;
+                grid-template-areas:
+                    "wheel wheel"
+                    "source target"
+                    "controls controls";
+                gap: 8px;
+                align-items: stretch;
+            }
+            .center-wheel-col {
+                display: contents;
+            }
+            .wheel-wrap {
+                grid-area: wheel;
+                width: 224px;
+                height: 224px;
+                margin: 2px auto 6px;
+            }
+            .wheel-chassis {
+                width: 214px;
+                height: 214px;
+            }
+            .wheel-ticks {
+                inset: 17px;
+            }
+            .wheel-tick {
+                transform-origin: 50% 90px;
+            }
+            .rotor-arm {
+                inset: -12px;
+            }
+            .rotor-pointer-wrap {
+                width: 32px;
+                height: 36px;
+            }
+            .rotor-pointer-svg {
+                width: 28px;
+                height: 34px;
+            }
+            .wheel-hub {
+                width: 120px;
+                height: 120px;
+            }
+            .hub-chance {
+                font-size: 18px;
+            }
+            .hub-mult {
+                font-size: 10px;
+            }
+            #source-pedestal {
+                grid-area: source;
+            }
+            #target-pedestal {
+                grid-area: target;
+            }
+            .pedestal-card {
+                padding: 9px 8px;
+                border-radius: 16px;
+            }
+            .pedestal-role-tag {
+                font-size: 8px;
+                padding: 2px 6px;
+            }
+            .step-arrow {
+                width: 20px;
+                height: 20px;
+                font-size: 12px;
+            }
+            .orbit-stage {
+                width: 82px;
+                height: 82px;
+                margin: 2px 0 6px;
+            }
+            .orbit-ring {
+                inset: 3px;
+            }
+            .orbit-ring.inner {
+                inset: 12px;
+            }
+            .pedestal-sprite {
+                width: 64px;
+                height: 64px;
+            }
+            .pedestal-name {
+                font-size: 10.5px;
+            }
+            .pedestal-price {
+                font-size: 10.5px;
+            }
+            .pedestal-btn {
+                padding: 7px 6px;
+                font-size: 9.5px;
+                border-radius: 9px;
+            }
+            .center-controls-wrapper {
+                grid-area: controls;
+                margin-top: 2px;
+            }
+            .upgrade-cta {
+                padding: 12px 12px;
+                font-size: 10.5px;
+            }
+            .mobile-deck-tabs {
+                display: grid;
+            }
+            .bottom-deck-panel {
+                display: none;
+                min-height: 240px;
+                padding: 11px;
+            }
+            .bottom-deck-panel.mobile-active {
+                display: flex;
+            }
+            .inventory-grid {
+                grid-template-columns: repeat(3, 1fr);
+                max-height: 290px;
+                gap: 6px;
+            }
+            .inv-card {
+                padding: 7px 5px;
+            }
+            .inv-card-img {
+                width: 46px;
+                height: 46px;
             }
             .profile-layout {
                 grid-template-columns: 1fr;
@@ -1826,97 +1899,6 @@
     </div>
 
     <div class="aero-wallpaper" aria-hidden="true">
-        <div class="aurora-curtain"></div>
-        <div class="aurora-curtain secondary"></div>
-        <div class="bg-orb red-left"></div>
-        <div class="bg-orb green-right"></div>
-        <div class="bg-orb crimson-bottom"></div>
-
-        <svg class="aero-landscape-svg" viewBox="0 0 1440 460" preserveAspectRatio="none">
-            <defs>
-                <linearGradient id="farMountainGrad" x1="0%" y1="0%" x2="0%" y2="100%">
-                    <stop offset="0%" stop-color="#114732" stop-opacity="0.52"/>
-                    <stop offset="55%" stop-color="#09291d" stop-opacity="0.78"/>
-                    <stop offset="100%" stop-color="#03120c" stop-opacity="0.96"/>
-                </linearGradient>
-                <linearGradient id="midRidgeGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-                    <stop offset="0%" stop-color="#0a3524" stop-opacity="0.92"/>
-                    <stop offset="50%" stop-color="#2b0a14" stop-opacity="0.88"/>
-                    <stop offset="100%" stop-color="#082c1e" stop-opacity="0.94"/>
-                </linearGradient>
-                <linearGradient id="frontSnowHill" x1="0%" y1="0%" x2="0%" y2="100%">
-                    <stop offset="0%" stop-color="#09291c" stop-opacity="0.98"/>
-                    <stop offset="100%" stop-color="#020b07" stop-opacity="1"/>
-                </linearGradient>
-                <linearGradient id="pineRich" x1="0%" y1="0%" x2="0%" y2="100%">
-                    <stop offset="0%" stop-color="#1e9463"/>
-                    <stop offset="60%" stop-color="#0f583a"/>
-                    <stop offset="100%" stop-color="#05291a"/>
-                </linearGradient>
-                <linearGradient id="pineDark" x1="0%" y1="0%" x2="0%" y2="100%">
-                    <stop offset="0%" stop-color="#115e3e"/>
-                    <stop offset="100%" stop-color="#031b11"/>
-                </linearGradient>
-                <filter id="softGlow" x="-30%" y="-30%" width="160%" height="160%">
-                    <feGaussianBlur stdDeviation="3.5" result="blur"/>
-                    <feMerge>
-                        <feMergeNode in="blur"/>
-                        <feMergeNode in="SourceGraphic"/>
-                    </feMerge>
-                </filter>
-            </defs>
-
-            <path d="M0,250 L140,165 L290,235 L470,130 L670,225 L860,120 L1070,215 L1250,145 L1440,220 L1440,460 L0,460 Z" fill="url(#farMountainGrad)"/>
-            <path d="M470,130 L422,162 Q450,156 470,166 Q492,155 516,160 Z" fill="#d9f5e6" opacity="0.22"/>
-            <path d="M860,120 L808,154 Q836,148 860,159 Q885,147 912,153 Z" fill="#d9f5e6" opacity="0.22"/>
-            <path d="M1250,145 L1204,174 Q1228,169 1250,178 Q1272,168 1296,173 Z" fill="#d9f5e6" opacity="0.18"/>
-
-            <g fill="url(#pineDark)" opacity="0.72">
-                <polygon points="35,230 12,315 58,315"/>
-                <polygon points="210,215 182,310 238,310"/>
-                <polygon points="365,225 340,315 390,315"/>
-                <polygon points="610,215 584,310 636,310"/>
-                <polygon points="750,225 726,315 774,315"/>
-                <polygon points="995,210 966,310 1024,310"/>
-                <polygon points="1145,222 1120,315 1170,315"/>
-                <polygon points="1395,212 1368,310 1422,310"/>
-            </g>
-
-            <path d="M0,285 C280,210 560,335 880,245 C1140,175 1310,245 1440,225 L1440,460 L0,460 Z" fill="url(#midRidgeGrad)"/>
-
-            <g transform="translate(72, 168)">
-                <rect x="46" y="175" width="16" height="36" rx="4" fill="#2d1308"/>
-                <polygon points="54,60 4,182 104,182" fill="url(#pineRich)"/>
-                <polygon points="54,28 14,134 94,134" fill="url(#pineRich)"/>
-                <polygon points="54,0 24,88 84,88" fill="url(#pineRich)"/>
-                <path d="M36,48 Q54,58 72,48 L54,0 Z" fill="#e6f7ee" opacity="0.65"/>
-                <g filter="url(#softGlow)">
-                    <circle cx="42" cy="68" r="4.8" fill="#ef2b44"/>
-                    <circle cx="66" cy="112" r="5.2" fill="#22b573"/>
-                    <circle cx="34" cy="150" r="5.2" fill="#ef2b44"/>
-                    <circle cx="74" cy="156" r="4.8" fill="#22b573"/>
-                </g>
-            </g>
-
-            <g transform="translate(1245, 158) scale(1.06)">
-                <rect x="46" y="175" width="16" height="36" rx="4" fill="#2d1308"/>
-                <polygon points="54,60 4,182 104,182" fill="url(#pineRich)"/>
-                <polygon points="54,28 14,134 94,134" fill="url(#pineRich)"/>
-                <polygon points="54,0 24,88 84,88" fill="url(#pineRich)"/>
-                <path d="M36,48 Q54,58 72,48 L54,0 Z" fill="#e6f7ee" opacity="0.65"/>
-                <g filter="url(#softGlow)">
-                    <circle cx="64" cy="66" r="4.8" fill="#22b573"/>
-                    <circle cx="38" cy="114" r="5.2" fill="#ef2b44"/>
-                    <circle cx="70" cy="152" r="5.2" fill="#22b573"/>
-                    <circle cx="32" cy="158" r="4.8" fill="#ef2b44"/>
-                </g>
-            </g>
-
-            <path d="M0,335 C360,410 740,255 1130,330 C1290,360 1385,320 1440,305 L1440,460 L0,460 Z" fill="url(#frontSnowHill)"/>
-            <path d="M0,335 C360,410 740,255 1130,330 C1290,360 1385,320 1440,305" fill="none" stroke="rgba(34, 181, 115, 0.25)" stroke-width="2"/>
-        </svg>
-
-        <div class="ground-mist"></div>
         <div class="bg-vignette"></div>
     </div>
 
@@ -1993,6 +1975,7 @@
                     </svg>
                 </div>
 
+                <!-- ЛЕВАЯ КАРТОЧКА: ВАШ ПРЕДМЕТ -->
                 <div class="pedestal-card" id="source-pedestal">
                     <div class="pedestal-header"><span class="pedestal-role-tag">ВАШ ПРЕДМЕТ</span></div>
                     <div class="orbit-stage">
@@ -2003,6 +1986,7 @@
                     <button class="pedestal-btn" id="sell-selected-btn" disabled>Продать предмет</button>
                 </div>
 
+                <!-- ЦЕНТР: КОЛЕСО И КНОПКИ -->
                 <div class="center-wheel-col">
                     <div class="wheel-wrap">
                         <div class="wheel-halo"></div>
@@ -2019,10 +2003,24 @@
                                 <circle class="win-zone-arc" id="win-zone-arc" cx="152" cy="152" r="130"></circle>
                             </svg>
                             <div class="wheel-ticks" id="wheel-ticks"></div>
+
+                            <!-- ОБЪЁМНАЯ ЧЁТКАЯ СТРЕЛКА УКАЗАТЕЛЯ -->
                             <div class="rotor-arm" id="rotor-arm">
-                                <img id="rotor-arrow-img" class="rotor-arrow-img" alt="Указатель" style="display: none;">
-                                <div class="rotor-needle" id="rotor-needle-fallback"><div class="rotor-needle-cap"></div><div class="rotor-needle-tip"></div></div>
+                                <div class="rotor-pointer-wrap">
+                                    <svg class="rotor-pointer-svg" viewBox="0 0 40 46" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                        <defs>
+                                            <linearGradient id="pointerBodyGrad" x1="20" y1="2" x2="20" y2="44" gradientUnits="userSpaceOnUse">
+                                                <stop offset="0%" stop-color="#ff5c72"/>
+                                                <stop offset="48%" stop-color="#ef2b44"/>
+                                                <stop offset="100%" stop-color="#22b573"/>
+                                            </linearGradient>
+                                        </defs>
+                                        <path d="M20 43L5 11C4.3 9.5 5.4 7.8 7 7.8H14L20 2L26 7.8H33C34.6 7.8 35.7 9.5 35 11L20 43Z" fill="url(#pointerBodyGrad)" stroke="#f4faf6" stroke-width="2.4" stroke-linejoin="round"/>
+                                        <path d="M20 35L12.5 14H27.5L20 35Z" fill="#04170f" fill-opacity="0.45"/>
+                                    </svg>
+                                </div>
                             </div>
+
                             <div class="wheel-hub" id="wheel-hub">
                                 <div class="hub-kicker" id="hub-kicker">ШАНС</div>
                                 <div class="hub-chance" id="hub-chance">0.0%</div>
@@ -2031,23 +2029,26 @@
                         </div>
                     </div>
 
-                    <div class="center-action-row">
-                        <button class="toggle-chip" id="turbo-btn" title="Мгновенная прокрутка колеса"><span>БЫСТРО</span></button>
-                        <button class="upgrade-cta" id="upgrade-btn" disabled><span>ПРОКАЧАТЬ БРЕЙНРОТА</span></button>
-                    </div>
+                    <div class="center-controls-wrapper">
+                        <div class="center-action-row">
+                            <button class="toggle-chip" id="turbo-btn" title="Мгновенная прокрутка колеса"><span>БЫСТРО</span></button>
+                            <button class="upgrade-cta" id="upgrade-btn" disabled><span>ПРОКАЧАТЬ БРЕЙНРОТА</span></button>
+                        </div>
 
-                    <div class="center-pills-bar">
-                        <div class="unified-pill-row">
-                            <button class="p-opt" data-val="1.5">x1.5</button>
-                            <button class="p-opt active" data-val="2">x2</button>
-                            <button class="p-opt" data-val="3">x3</button>
-                            <button class="p-opt" data-val="5">x5</button>
-                            <button class="p-opt" data-val="10">x10</button>
-                            <button class="p-opt" data-val="999">MAX</button>
+                        <div class="center-pills-bar">
+                            <div class="unified-pill-row">
+                                <button class="p-opt" data-val="1.5">x1.5</button>
+                                <button class="p-opt active" data-val="2">x2</button>
+                                <button class="p-opt" data-val="3">x3</button>
+                                <button class="p-opt" data-val="5">x5</button>
+                                <button class="p-opt" data-val="10">x10</button>
+                                <button class="p-opt" data-val="999">MAX</button>
+                            </div>
                         </div>
                     </div>
                 </div>
 
+                <!-- ПРАВАЯ КАРТОЧКА: ЖЕЛАЕМЫЙ ДРОП -->
                 <div class="pedestal-card" id="target-pedestal">
                     <div class="pedestal-header">
                         <span class="pedestal-role-tag">ЖЕЛАЕМЫЙ ДРОП</span>
@@ -2066,7 +2067,14 @@
             </div>
         </section>
 
-        <aside class="bottom-deck-panel prism-panel">
+        <!-- МОБИЛЬНЫЙ ПЕРЕКЛЮЧАТЕЛЬ ВКЛАДОК: МОИ БРЕЙНРОТЫ / ЖЕЛАЕМЫЕ -->
+        <div class="mobile-deck-tabs" id="mobile-deck-tabs">
+            <button class="mobile-deck-tab-btn active" data-deck-tab="inv">Мои брейнроты</button>
+            <button class="mobile-deck-tab-btn" data-deck-tab="targets">Желаемые</button>
+        </div>
+
+        <!-- НИЖНЯЯ ЛЕВАЯ ПАНЕЛЬ: ИНВЕНТАРЬ -->
+        <aside class="bottom-deck-panel prism-panel mobile-active" id="deck-panel-inv">
             <div class="inv-header">
                 <div class="inv-title-row">
                     <div class="inv-title"><span>Инвентарь</span><span class="inv-counter" id="inv-count">0/100</span></div>
@@ -2083,7 +2091,8 @@
             <div class="inventory-grid" id="inventory-grid"></div>
         </aside>
 
-        <section class="bottom-deck-panel prism-panel">
+        <!-- НИЖНЯЯ ПРАВАЯ ПАНЕЛЬ: ПРОКАЧАТЬ ДО -->
+        <section class="bottom-deck-panel prism-panel" id="deck-panel-targets">
             <div class="inv-header">
                 <div class="inv-title-row">
                     <div class="inv-title"><span>Прокачать до</span><span class="inv-counter" id="targets-count">0</span></div>
@@ -2423,33 +2432,15 @@
             }
         }
 
-        /* ================= ПАРАЛЛАКС-СНЕГОПАД + ЗВЁЗДНАЯ ПЫЛЬ ================= */
+        /* ================= ЛЁГКИЙ СНЕГОПАД ПОВЕРХ ФОНА ================= */
         class AeroParticleField {
             constructor(canvas) {
                 this.canvas = canvas;
                 this.ctx = canvas.getContext('2d');
-                this.pointerX = 0;
-                this.pointerY = 0;
-                this.targetPointerX = 0;
-                this.targetPointerY = 0;
                 this.resize();
                 window.addEventListener('resize', () => this.resize());
-                window.addEventListener('pointermove', (e) => {
-                    this.targetPointerX = (e.clientX / Math.max(1, innerWidth) - 0.5) * 2;
-                    this.targetPointerY = (e.clientY / Math.max(1, innerHeight) - 0.5) * 2;
-                }, { passive: true });
-
-                this.stars = Array.from({ length: 48 }, () => ({
-                    x: Math.random() * this.canvas.width,
-                    y: Math.random() * this.canvas.height * 0.65,
-                    r: 0.7 + Math.random() * 1.4,
-                    phase: Math.random() * Math.PI * 2,
-                    speed: 0.015 + Math.random() * 0.025,
-                    tint: Math.random() > 0.78 ? 'rgba(239, 43, 68,' : (Math.random() > 0.55 ? 'rgba(34, 181, 115,' : 'rgba(244, 250, 246,')
-                }));
-
-                this.flakes = Array.from({ length: 95 }, (_, idx) => {
-                    const layer = idx < 50 ? 0 : idx < 82 ? 1 : 2;
+                this.flakes = Array.from({ length: 65 }, (_, idx) => {
+                    const layer = idx < 42 ? 0 : 1;
                     return this.createFlake(true, layer);
                 });
                 this.loop();
@@ -2458,11 +2449,10 @@
                 this.canvas.width = innerWidth;
                 this.canvas.height = innerHeight;
             }
-            createFlake(rnd = false, layer = 1) {
+            createFlake(rnd = false, layer = 0) {
                 const specs = [
-                    { rMin: 1.0, rMax: 2.0, vyMin: 0.25, vyMax: 0.55, alpha: 0.35, parallax: 6 },
-                    { rMin: 2.0, rMax: 3.4, vyMin: 0.55, vyMax: 1.05, alpha: 0.62, parallax: 14 },
-                    { rMin: 4.0, rMax: 7.2, vyMin: 1.05, vyMax: 1.85, alpha: 0.32, parallax: 26 }
+                    { rMin: 1.1, rMax: 2.2, vyMin: 0.3, vyMax: 0.7, alpha: 0.42 },
+                    { rMin: 2.3, rMax: 4.2, vyMin: 0.7, vyMax: 1.35, alpha: 0.65 }
                 ][layer];
                 return {
                     layer,
@@ -2470,58 +2460,29 @@
                     y: rnd ? Math.random() * this.canvas.height : -16,
                     r: specs.rMin + Math.random() * (specs.rMax - specs.rMin),
                     vy: specs.vyMin + Math.random() * (specs.vyMax - specs.vyMin),
-                    swayAmp: 0.35 + Math.random() * 0.85,
+                    swayAmp: 0.3 + Math.random() * 0.75,
                     swayFreq: 0.008 + Math.random() * 0.014,
                     phase: Math.random() * Math.PI * 2,
-                    alpha: specs.alpha * (0.75 + Math.random() * 0.45),
-                    parallax: specs.parallax
+                    alpha: specs.alpha * (0.75 + Math.random() * 0.4)
                 };
             }
             loop() {
                 const { ctx, canvas } = this;
-                this.pointerX += (this.targetPointerX - this.pointerX) * 0.04;
-                this.pointerY += (this.targetPointerY - this.pointerY) * 0.04;
-
                 ctx.clearRect(0, 0, canvas.width, canvas.height);
-
-                for (const s of this.stars) {
-                    s.phase += s.speed;
-                    const a = 0.2 + ((Math.sin(s.phase) + 1) * 0.5) * 0.65;
-                    const sx = s.x - this.pointerX * 4;
-                    const sy = s.y - this.pointerY * 3;
-                    ctx.beginPath();
-                    ctx.arc(sx, sy, s.r, 0, Math.PI * 2);
-                    ctx.fillStyle = `${s.tint} ${a.toFixed(2)})`;
-                    ctx.fill();
-                }
 
                 for (const f of this.flakes) {
                     f.phase += f.swayFreq;
                     f.y += f.vy;
                     f.x += Math.sin(f.phase) * f.swayAmp;
 
-                    if (f.y > canvas.height + 20) {
+                    if (f.y > canvas.height + 16) {
                         Object.assign(f, this.createFlake(false, f.layer));
                     }
 
-                    const drawX = f.x - this.pointerX * f.parallax;
-                    const drawY = f.y - this.pointerY * (f.parallax * 0.6);
-
-                    if (f.layer === 2) {
-                        const grad = ctx.createRadialGradient(drawX, drawY, 0, drawX, drawY, f.r);
-                        grad.addColorStop(0, `rgba(244, 250, 246, ${f.alpha})`);
-                        grad.addColorStop(0.55, `rgba(214, 245, 229, ${(f.alpha * 0.45).toFixed(2)})`);
-                        grad.addColorStop(1, 'rgba(244, 250, 246, 0)');
-                        ctx.beginPath();
-                        ctx.arc(drawX, drawY, f.r, 0, Math.PI * 2);
-                        ctx.fillStyle = grad;
-                        ctx.fill();
-                    } else {
-                        ctx.beginPath();
-                        ctx.arc(drawX, drawY, f.r, 0, Math.PI * 2);
-                        ctx.fillStyle = `rgba(244, 250, 246, ${f.alpha.toFixed(2)})`;
-                        ctx.fill();
-                    }
+                    ctx.beginPath();
+                    ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+                    ctx.fillStyle = `rgba(244, 250, 246, ${f.alpha.toFixed(2)})`;
+                    ctx.fill();
                 }
                 requestAnimationFrame(() => this.loop());
             }
@@ -2582,21 +2543,6 @@
             const el = $('balance-display'), cap = $('balance-capsule');
             if (el) el.textContent = String(Math.round(Number(state.balance) || 0));
             if (animate && cap) { cap.classList.remove('bump'); void cap.offsetWidth; cap.classList.add('bump'); }
-        }
-
-        function applyRotorArrowAsset() {
-            const arrowEl = $('rotor-arrow-img');
-            const fallbackEl = $('rotor-needle-fallback');
-            if (!arrowEl || !state.arrowImg) return;
-            arrowEl.onload = () => {
-                arrowEl.style.display = 'block';
-                if (fallbackEl) fallbackEl.style.display = 'none';
-            };
-            arrowEl.onerror = () => {
-                arrowEl.style.display = 'none';
-                if (fallbackEl) fallbackEl.style.display = 'flex';
-            };
-            arrowEl.src = state.arrowImg;
         }
 
         async function refreshServerState() {
@@ -2676,7 +2622,6 @@
                 if (state.coinImg && $('header-coin-box')) {
                     $('header-coin-box').innerHTML = `<img src="${esc(state.coinImg)}" alt="Coin">`;
                 }
-                applyRotorArrowAsset();
 
                 await refreshServerState();
                 state.authorized = true;
@@ -2709,6 +2654,16 @@
             else { renderInventory(); syncArenaUI(); }
         }
 
+        function switchMobileDeckTab(tab) {
+            SoundFX.click(1.05);
+            Haptic.select();
+            document.querySelectorAll('[data-deck-tab]').forEach(btn => {
+                btn.classList.toggle('active', btn.dataset.deckTab === tab);
+            });
+            $('deck-panel-inv')?.classList.toggle('mobile-active', tab === 'inv');
+            $('deck-panel-targets')?.classList.toggle('mobile-active', tab === 'targets');
+        }
+
         const getSelectedEntry = () => state.inventory.find(i => i.uid === state.selectedUid) || null;
 
         function toggleSortMode() {
@@ -2735,6 +2690,9 @@
             state.targetBrainrotId = null;
             renderInventory();
             syncArenaUI();
+            if (state.selectedUid && window.innerWidth <= 900) {
+                switchMobileDeckTab('targets');
+            }
         }
 
         async function sellInventoryItem(uid) {
@@ -3741,6 +3699,9 @@
         document.addEventListener('click', async e => {
             const navBtn = e.target.closest('[data-nav]');
             if (navBtn) return switchMainSection(navBtn.dataset.nav);
+
+            const deckTabBtn = e.target.closest('[data-deck-tab]');
+            if (deckTabBtn) return switchMobileDeckTab(deckTabBtn.dataset.deckTab);
 
             const pOpt = e.target.closest('.p-opt');
             if (pOpt && !state.isSpinning && !state.isBusy) {
