@@ -49,7 +49,7 @@
             font-family: var(--font-ui);
         }
 
-        /* ================= ЭКРАН БЛОКИРОВКИ БРАУЗЕРА ================= */
+        /* ================= ЭКРАН БЛОКИРОВКИ БРАУЗЕРА / ДИАГНОСТИКА ТГ ================= */
         .tg-guard-screen {
             position: fixed;
             inset: 0;
@@ -62,7 +62,7 @@
             padding: 20px;
         }
         .tg-guard-box {
-            max-width: 390px;
+            max-width: 410px;
             width: 100%;
             border-radius: 22px;
             padding: 24px 20px;
@@ -70,6 +70,18 @@
             border: 1.5px solid rgba(239, 43, 68, 0.45);
             box-shadow: 0 24px 60px rgba(0, 0, 0, 0.75);
             text-align: center;
+        }
+        .tg-guard-diag {
+            margin-top: 10px;
+            margin-bottom: 14px;
+            padding: 8px 10px;
+            border-radius: 10px;
+            background: rgba(2, 10, 7, 0.9);
+            border: 1px solid rgba(34, 181, 115, 0.28);
+            font-size: 8.5px;
+            color: #98bfa9;
+            line-height: 1.5;
+            word-break: break-word;
         }
 
         /* ================= ЛОКАЛЬНЫЙ ФОН С RENDER (/Phon.png) ================= */
@@ -704,6 +716,13 @@
             object-fit: contain;
             display: block;
         }
+        .rotor-fallback-triangle {
+            width: 0;
+            height: 0;
+            border-left: 12px solid transparent;
+            border-right: 12px solid transparent;
+            border-top: 24px solid #ef2b44;
+        }
 
         .wheel-hub {
             position: relative;
@@ -1114,7 +1133,12 @@
             display: block;
         }
         .case-scene-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
             margin-bottom: 12px;
+            flex-wrap: wrap;
         }
         .back-cases-btn {
             padding: 8px 14px;
@@ -1125,6 +1149,28 @@
             font-size: 10px;
             font-weight: 600;
             cursor: pointer;
+        }
+        .case-scene-toast {
+            display: none;
+            padding: 8px 12px;
+            border-radius: 12px;
+            font-size: 9.5px;
+            font-weight: 600;
+            margin-bottom: 12px;
+            text-align: center;
+        }
+        .case-scene-toast.show {
+            display: block;
+        }
+        .case-scene-toast.win {
+            background: rgba(12, 62, 40, 0.94);
+            border: 1px solid rgba(74, 222, 128, 0.65);
+            color: #bbf7d0;
+        }
+        .case-scene-toast.lose {
+            background: rgba(92, 14, 26, 0.92);
+            border: 1px solid rgba(239, 43, 68, 0.65);
+            color: #fecdd3;
         }
         .case-hero-stage {
             position: relative;
@@ -1384,11 +1430,6 @@
             overflow: hidden;
             font-size: 22px;
             font-weight: 800;
-        }
-        .player-avatar-inner img {
-            width: 100%;
-            height: 100%;
-            object-fit: cover;
         }
         .player-username-title {
             font-size: 12px;
@@ -1875,7 +1916,8 @@
     <div class="tg-guard-screen" id="tg-guard-screen" style="display: none;">
         <div class="tg-guard-box">
             <div style="font-size: 14px; font-weight: 800; color: #ff8fa0; margin-bottom: 8px;">Доступ только через Telegram</div>
-            <div id="tg-guard-reason" style="font-size: 10px; color: #d6ede0; line-height: 1.6; margin-bottom: 16px;">Откройте мини-приложение внутри официального бота Telegram. Запуск в обычном браузере запрещён.</div>
+            <div id="tg-guard-reason" style="font-size: 10px; color: #d6ede0; line-height: 1.6;">Откройте мини-приложение внутри официального бота Telegram. Запуск в обычном браузере запрещён.</div>
+            <div class="tg-guard-diag" id="tg-guard-diag">Проверка параметров окружения Telegram...</div>
             <button class="upgrade-cta" id="guard-reload-btn" style="width: 100%; padding: 12px;">Повторить подключение</button>
         </div>
     </div>
@@ -1961,7 +2003,6 @@
                     </svg>
                 </div>
 
-                <!-- ЛЕВАЯ КАРТОЧКА: ВАШ ПРЕДМЕТ -->
                 <div class="pedestal-card" id="source-pedestal">
                     <div class="pedestal-header"><span class="pedestal-role-tag">ВАШ ПРЕДМЕТ</span></div>
                     <div class="orbit-stage">
@@ -1972,7 +2013,6 @@
                     <button class="pedestal-btn" id="sell-selected-btn" disabled>Продать предмет</button>
                 </div>
 
-                <!-- ЦЕНТР: КОЛЕСО И КНОПКИ -->
                 <div class="center-wheel-col">
                     <div class="wheel-wrap">
                         <div class="wheel-halo"></div>
@@ -1990,7 +2030,6 @@
                             </svg>
                             <div class="wheel-ticks" id="wheel-ticks"></div>
 
-                            <!-- ЛОКАЛЬНАЯ КАРТИНКА СТРЕЛКИ (/Strelka.png) -->
                             <div class="rotor-arm" id="rotor-arm">
                                 <div class="rotor-pointer-wrap" id="rotor-pointer-wrap">
                                     <img class="rotor-arrow-img" id="rotor-arrow-img" src="/Strelka.png" alt="Указатель">
@@ -2024,7 +2063,6 @@
                     </div>
                 </div>
 
-                <!-- ПРАВАЯ КАРТОЧКА: ЖЕЛАЕМЫЙ ДРОП -->
                 <div class="pedestal-card" id="target-pedestal">
                     <div class="pedestal-header">
                         <span class="pedestal-role-tag">ЖЕЛАЕМЫЙ ДРОП</span>
@@ -2043,13 +2081,11 @@
             </div>
         </section>
 
-        <!-- МОБИЛЬНЫЙ ПЕРЕКЛЮЧАТЕЛЬ ВКЛАДОК -->
         <div class="mobile-deck-tabs" id="mobile-deck-tabs">
             <button class="mobile-deck-tab-btn active" data-deck-tab="inv">Мои брейнроты</button>
             <button class="mobile-deck-tab-btn" data-deck-tab="targets">Желаемые</button>
         </div>
 
-        <!-- НИЖНЯЯ ЛЕВАЯ ПАНЕЛЬ: ИНВЕНТАРЬ -->
         <aside class="bottom-deck-panel prism-panel mobile-active" id="deck-panel-inv">
             <div class="inv-header">
                 <div class="inv-title-row">
@@ -2067,7 +2103,6 @@
             <div class="inventory-grid" id="inventory-grid"></div>
         </aside>
 
-        <!-- НИЖНЯЯ ПРАВАЯ ПАНЕЛЬ: ПРОКАЧАТЬ ДО -->
         <section class="bottom-deck-panel prism-panel" id="deck-panel-targets">
             <div class="inv-header">
                 <div class="inv-title-row">
@@ -2309,7 +2344,7 @@
 
         function coinBadge(amount) {
             const num = Math.round(Number(amount) || 0);
-            const img = state.coinImg ? `<img src="${esc(state.coinImg)}" alt="">` : '';
+            const img = state.coinImg ? `<img src="${esc(state.coinImg)}" alt="" onerror="this.style.display='none'">` : '';
             return `<span class="coin-inline"><span>${num}</span>${img}</span>`;
         }
 
@@ -2352,7 +2387,7 @@
 
         async function apiRequest(apiPath, { method = 'GET', body = null, requireAuth = true, retries = 3 } = {}) {
             const initData = getInitData();
-            if (requireAuth && !initData) throw new Error('Требуется сессия Telegram WebApp');
+            if (requireAuth && !initData) throw new Error('Telegram не передал initData (откройте игру через кнопку в боте)');
 
             let lastErr = null;
             for (let attempt = 0; attempt <= retries; attempt++) {
@@ -2406,7 +2441,7 @@
         function imgTag(b, cls = '', lazy = false) {
             const s = esc(safeLocalPath(b.img));
             const nm = esc(b.name);
-            return `<img ${cls ? `class="${cls}"` : ''} src="${s}" alt="${nm}" ${lazy ? 'loading="lazy"' : ''}>`;
+            return `<img ${cls ? `class="${cls}"` : ''} src="${s}" alt="${nm}" ${lazy ? 'loading="lazy"' : ''} onerror="this.style.opacity='0.25'">`;
         }
 
         function lockNonTelegramAccess(reason) {
@@ -2415,6 +2450,13 @@
             if (guard) {
                 guard.style.display = 'flex';
                 if ($('tg-guard-reason') && reason) $('tg-guard-reason').textContent = reason;
+                const diag = $('tg-guard-diag');
+                if (diag) {
+                    const hasSdk = Boolean(window.Telegram?.WebApp);
+                    const platform = window.Telegram?.WebApp?.platform || 'не определена';
+                    const len = (state.resolvedInitData || '').length;
+                    diag.textContent = `SDK: ${hasSdk ? 'да' : 'нет'} | Платформа: ${platform} | initData: ${len} симв.`;
+                }
             }
         }
 
@@ -2517,10 +2559,17 @@
 
         function setStatusToast(htmlOrMsg, type = '', isHtml = false) {
             const el = $('status-toast');
-            if (!el) return;
-            if (isHtml) el.innerHTML = htmlOrMsg;
-            else el.textContent = String(htmlOrMsg || '');
-            el.className = 'status-toast' + (type ? ` ${type}` : '');
+            if (el) {
+                if (isHtml) el.innerHTML = htmlOrMsg;
+                else el.textContent = String(htmlOrMsg || '');
+                el.className = 'status-toast' + (type ? ` ${type}` : '');
+            }
+            const caseToast = $('case-scene-toast');
+            if (caseToast && $('case-opener-view')?.classList.contains('active')) {
+                if (isHtml) caseToast.innerHTML = htmlOrMsg;
+                else caseToast.textContent = String(htmlOrMsg || '');
+                caseToast.className = 'case-scene-toast show' + (type ? ` ${type}` : '');
+            }
         }
 
         function renderBalance(animate = false) {
@@ -2539,7 +2588,7 @@
             syncArenaUI();
         }
 
-        async function waitForTelegramInitData(maxWaitMs = 4500) {
+        async function waitForTelegramInitData(maxWaitMs = 5500) {
             const deadline = Date.now() + maxWaitMs;
             while (Date.now() < deadline) {
                 if (window.Telegram?.WebApp) {
@@ -2565,11 +2614,11 @@
         }
 
         async function initTelegramAndState() {
-            const initData = await waitForTelegramInitData(4500);
+            const initData = await waitForTelegramInitData(5500);
             const tgUser = parseUserFromInitData(initData);
 
             if (!initData || !tgUser || !tgUser.id) {
-                lockNonTelegramAccess('Откройте приложение через кнопку запуска в Telegram-боте (/start). Запуск по прямой ссылке в браузере запрещён.');
+                lockNonTelegramAccess('Откройте приложение через кнопку запуска в Telegram-боте (/start или синюю кнопку меню «Играть»). Запуск по прямой ссылке в браузере запрещён.');
                 return;
             }
 
@@ -2596,15 +2645,23 @@
                 state.depositCatalog = Array.isArray(cfg.depositCatalog) ? cfg.depositCatalog : [];
                 state.withdrawableIds = new Set(Array.isArray(cfg.withdrawableIds) ? cfg.withdrawableIds : []);
 
-                if (state.logoImg && $('app-logo-img')) {
-                    $('app-logo-img').src = state.logoImg;
-                    $('app-logo-img').style.display = 'block';
+                const logoEl = $('app-logo-img');
+                if (state.logoImg && logoEl) {
+                    logoEl.onload = () => { logoEl.style.display = 'block'; };
+                    logoEl.onerror = () => { logoEl.style.display = 'none'; };
+                    logoEl.src = state.logoImg;
                 }
-                if (state.coinImg && $('header-coin-box')) {
-                    $('header-coin-box').innerHTML = `<img src="${esc(state.coinImg)}" alt="Coin">`;
+                const coinBox = $('header-coin-box');
+                if (state.coinImg && coinBox) {
+                    coinBox.innerHTML = `<img src="${esc(state.coinImg)}" alt="A" onerror="this.parentElement.textContent='A'">`;
                 }
-                if ($('rotor-arrow-img')) {
-                    $('rotor-arrow-img').src = state.arrowImg;
+                const arrowImgEl = $('rotor-arrow-img');
+                if (arrowImgEl) {
+                    arrowImgEl.onerror = () => {
+                        const wrap = $('rotor-pointer-wrap');
+                        if (wrap) wrap.innerHTML = '<div class="rotor-fallback-triangle"></div>';
+                    };
+                    arrowImgEl.src = state.arrowImg;
                 }
 
                 await refreshServerState();
@@ -2963,7 +3020,7 @@
 
         function getCasePool(c) {
             if (c.type === 'free_tg' || c.type === 'free_nick') {
-                return (c.rewards || [2, 3, 4, 5, 6]).map(val => ({
+                return (c.rewards || [3, 4, 5, 6, 7, 8, 9, 10]).map(val => ({
                     id: `coin_${val}`,
                     name: `${val}`,
                     price: val,
@@ -2993,7 +3050,7 @@
                 return `
                     <div class="case-tile ${isFree ? 'free-promo' : ''}" style="--case-bar-color:${esc(c.barColor)};" data-action="open-case" data-cid="${esc(c.id)}">
                         ${isFree ? `<span class="case-promo-badge">24Ч</span>` : ''}
-                        <div class="case-art-wrap"><div class="case-art-glow"></div><img class="case-art-img" src="${esc(safeLocalPath(c.img))}" alt="${esc(c.name)}" loading="lazy"></div>
+                        <div class="case-art-wrap"><div class="case-art-glow"></div><img class="case-art-img" src="${esc(safeLocalPath(c.img))}" alt="${esc(c.name)}" loading="lazy" onerror="this.style.opacity='0.25'"></div>
                         <div class="case-tile-title">${esc(c.name)}</div>
                         <div class="case-tile-sub">${subHtml}</div>
                         <div class="case-price-pill">${pillHtml}</div>
@@ -3062,9 +3119,10 @@
                 <div class="case-scene-header">
                     <button class="back-cases-btn" data-action="close-case">‹ Назад к кейсам</button>
                 </div>
+                <div class="case-scene-toast" id="case-scene-toast"></div>
                 <div class="case-hero-stage">
                     <div class="case-bg-parade">${pool.slice(0, 6).map(b => imgTag(b)).join('')}</div>
-                    <img class="case-hero-img" src="${esc(safeLocalPath(c.img))}" alt="${esc(c.name)}">
+                    <img class="case-hero-img" src="${esc(safeLocalPath(c.img))}" alt="${esc(c.name)}" onerror="this.style.opacity='0.25'">
                     <div class="case-hero-name">${esc(c.name)}</div>
                     ${reqBanner}
                 </div>
@@ -3199,6 +3257,13 @@
                 renderProfileView();
                 syncArenaUI();
 
+                state.isCaseOpening = false;
+                if (isFree) {
+                    renderCaseOpenerContent();
+                } else if ($('case-open-btn')) {
+                    $('case-open-btn').disabled = false;
+                }
+
                 if (srvRes.isFreeCoinDrop) {
                     const coins = Number(srvRes.rewardCoins) || mainWinner.price;
                     SoundFX.coin();
@@ -3222,13 +3287,6 @@
                         'win',
                         true
                     );
-                }
-
-                state.isCaseOpening = false;
-                if (isFree) {
-                    renderCaseOpenerContent();
-                } else if ($('case-open-btn')) {
-                    $('case-open-btn').disabled = false;
                 }
             }, durationMs + 140);
         }
@@ -3964,7 +4022,11 @@
         }
 
         if ($('aero-canvas')) new AeroParticleField($('aero-canvas'));
-        initTelegramAndState();
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', initTelegramAndState);
+        } else {
+            initTelegramAndState();
+        }
     })();
     </script>
 </body>
