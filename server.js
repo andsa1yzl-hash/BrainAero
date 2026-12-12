@@ -18,16 +18,17 @@ const ADMIN_TG_ID = String(process.env.ADMIN_TG_ID || '').trim();
 const ADMIN_CHAT_ID = String(process.env.ADMIN_CHAT_ID || ADMIN_TG_ID).trim();
 const WEBHOOK_SECRET = String(process.env.WEBHOOK_SECRET || '').trim();
 
-// Базовые URL ассетов передаются через ENV, чтобы не хранить пути репозиториев в коде
 const ASSETS_BASE_URL = String(process.env.ASSETS_BASE_URL || '/assets/main').trim().replace(/\/+$/, '');
 const EXTRA_ASSETS_BASE_URL = String(process.env.EXTRA_ASSETS_BASE_URL || '/assets/extra').trim().replace(/\/+$/, '');
 const BANNER_URL = String(process.env.BANNER_URL || `${ASSETS_BASE_URL}/bannner.png`).trim();
 
 const MIN_DEPOSIT_FOR_WITHDRAW = 41;
-const INIT_DATA_MAX_AGE_SEC = 43200; // 12 часов
+const INIT_DATA_MAX_AGE_SEC = 43200;
 const INIT_DATA_MAX_SKEW_SEC = 60;
 const RTP_FACTOR = 0.94;
 const CHANCE_CAP = 75;
+const CASE_MIN_DROP_RATIO = 0.48;
+const CASE_PROFIT_CHANCE = 0.42;
 const MAX_INVENTORY_SIZE = 100;
 const TRADE_WINDOW_MS = 5 * 60 * 1000;
 const MAX_ACTIVE_DEPOSITS_PER_USER = 2;
@@ -246,7 +247,6 @@ app.use((req, res, next) => {
     return next();
 });
 
-// Ограниченный по памяти rate limiter
 const rateBuckets = new Map();
 const MAX_RATE_BUCKETS = 10000;
 setInterval(() => {
@@ -285,7 +285,6 @@ function createRateLimiter(windowMs, maxRequests, scope = 'api') {
 app.use('/api/', createRateLimiter(10000, 45, 'api_general'));
 app.use('/telegram/webhook', createRateLimiter(10000, 40, 'tg_webhook'));
 
-// Раздача статики только из изолированной папки /public
 const PUBLIC_DIR = path.join(__dirname, 'public');
 if (fs.existsSync(PUBLIC_DIR)) {
     app.use(express.static(PUBLIC_DIR, { index: false, dotfiles: 'deny' }));
@@ -301,6 +300,8 @@ app.get('/api/public-config', (req, res) => {
         minDepositForWithdraw: MIN_DEPOSIT_FOR_WITHDRAW,
         rtpFactor: RTP_FACTOR,
         maxUpgradeChance: CHANCE_CAP,
+        caseMinDropRatio: CASE_MIN_DROP_RATIO,
+        caseProfitChance: CASE_PROFIT_CHANCE,
         coinImg: COIN_IMG,
         logoImg: LOGO_IMG,
         arrowImg: ARROW_IMG,
@@ -369,7 +370,6 @@ function resolveVerifiedUser(req) {
     };
 }
 
-// Строго по числовому ADMIN_TG_ID без фолбэков
 const isAdminIdentity = (identity) => Boolean(identity && identity.id === ADMIN_TG_ID);
 
 function sanitizeRobloxNick(nick) {
@@ -409,7 +409,6 @@ async function expireStaleTrades(client) {
          WHERE status = 'waiting_trade' AND trade_expires_at IS NOT NULL AND trade_expires_at < $1`,
         [now]
     );
-    // Очистка старых завершённых/отменённых записей старше 30 дней
     await client.query(`DELETE FROM withdraw_queue WHERE status IN ('completed', 'cancelled') AND created_at < NOW() - INTERVAL '30 days'`);
     await client.query(`DELETE FROM deposits WHERE status IN ('completed', 'expired') AND created_at < NOW() - INTERVAL '30 days'`);
 }
@@ -512,28 +511,43 @@ async function buildPlayerState(client, identity, userRow) {
 }
 
 // =========================================================================
-// СЕРВЕРНЫЙ RNG
+// СЕРВЕРНЫЙ RNG: МИН. ДРОП 48% ОТ ЦЕНЫ КЕЙСА, ШАНС ОКУПА 42%
 // =========================================================================
 function getValidCasePool(caseObj) {
+    const minDropPrice = Math.floor(caseObj.price * CASE_MIN_DROP_RATIO);
     return (caseObj.poolIds || [])
         .map(id => BRAINROT_MAP.get(id))
-        .filter(b => b && b.price >= Math.floor(caseObj.price * 0.35));
+        .filter(b => b && b.price >= minDropPrice);
+}
+
+function pickWeightedFromList(list, casePrice) {
+    const weights = list.map(b => {
+        const ratio = Math.max(0.2, b.price / Math.max(1, casePrice));
+        return Math.max(1, Math.round(10000 / Math.pow(ratio, 1.38)));
+    });
+    const totalWeight = weights.reduce((s, w) => s + w, 0);
+    let ticket = crypto.randomInt(0, totalWeight);
+    for (let i = 0; i < list.length; i++) {
+        if (ticket < weights[i]) return list[i];
+        ticket -= weights[i];
+    }
+    return list[0];
 }
 
 function rollCaseDrop(caseObj) {
     const pool = getValidCasePool(caseObj);
     if (!pool.length) return null;
-    const weights = pool.map(b => {
-        const ratio = Math.max(0.15, b.price / Math.max(1, caseObj.price));
-        return Math.max(1, Math.round(10000 / Math.pow(ratio, 1.38)));
-    });
-    const totalWeight = weights.reduce((s, w) => s + w, 0);
-    let ticket = crypto.randomInt(0, totalWeight);
-    for (let i = 0; i < pool.length; i++) {
-        if (ticket < weights[i]) return pool[i];
-        ticket -= weights[i];
+
+    const profitItems = pool.filter(b => b.price >= caseObj.price);
+    const nonProfitItems = pool.filter(b => b.price < caseObj.price);
+
+    if (profitItems.length && nonProfitItems.length) {
+        const profitRoll = crypto.randomInt(0, 10000) / 10000;
+        const targetGroup = profitRoll < CASE_PROFIT_CHANCE ? profitItems : nonProfitItems;
+        return pickWeightedFromList(targetGroup, caseObj.price);
     }
-    return pool[0];
+
+    return pickWeightedFromList(pool, caseObj.price);
 }
 
 function computeUpgradeChance(sourcePrice, targetPrice) {
@@ -543,7 +557,7 @@ function computeUpgradeChance(sourcePrice, targetPrice) {
 }
 
 // =========================================================================
-// TELEGRAM BOT API (С ЗАЩИТНЫМ ТАЙМАУТОМ)
+// TELEGRAM BOT API
 // =========================================================================
 async function setupTelegramWebhook() {
     if (!BOT_TOKEN || !WEBHOOK_SECRET || !WEBAPP_URL.startsWith('https://')) {
@@ -1160,7 +1174,6 @@ app.post('/api/withdrawals', createRateLimiter(60000, 5, 'withdraw_create'), asy
                 const invEntry = userRow.inventory.find(e => e.uid === uid);
                 if (!invEntry) return { status: 400, payload: { error: 'Предмет не найден в инвентаре' } };
 
-                // Защита от фарминга бесплатных твинков до первого депозита
                 if (!invEntry.withdrawableEligible && !isAdminIdentity(identity)) {
                     return { status: 400, payload: { error: 'Предмет получен до первого пополнения и не подлежит выводу' } };
                 }
