@@ -126,6 +126,7 @@
             transition: all 0.25s var(--ease-spring); white-space: nowrap;
         }
         .hud-btn:hover { transform: translateY(-1px); border-color: var(--xmas-red-bright); }
+        .hud-btn.muted { opacity: 0.62; border-color: rgba(239, 43, 68, 0.35); color: #98bfa9; }
         .hud-btn.deposit-btn { background: linear-gradient(135deg, rgba(16, 78, 50, 0.92) 0%, rgba(10, 48, 31, 0.96) 100%); border-color: rgba(34, 181, 115, 0.5); color: #b5e6cc; }
         .hud-btn.admin-btn { background: linear-gradient(135deg, #c91c32 0%, #7d0f1d 100%); color: #ffffff; border-color: rgba(239, 43, 68, 0.75); box-shadow: 0 5px 14px rgba(201, 28, 50, 0.42); }
         .balance-capsule {
@@ -158,7 +159,7 @@
             .logo-wrap { order: 1; padding: 3px 8px; border-radius: 10px; }
             .logo { height: 24px; }
             .header-controls { order: 2; margin-left: auto; gap: 5px; flex-wrap: nowrap; }
-            .hud-btn { padding: 6px 9px; font-size: 11px; border-radius: 10px; gap: 4px; }
+            .hud-btn { padding: 6px 8px; font-size: 11px; border-radius: 10px; gap: 4px; }
             .balance-capsule { padding: 4px 10px 4px 5px; gap: 5px; }
             .aero-coin { width: 20px; height: 20px; }
             .balance-val { font-size: 13px; }
@@ -396,9 +397,10 @@
             .stage-grid { grid-template-columns: 1fr 1fr; grid-template-areas: "reactor reactor" "source target"; justify-items: stretch; align-items: stretch; gap: 10px; }
             .stage-grid .reactor-wrap { grid-area: reactor; justify-self: center; width: 248px; height: 248px; margin: 2px 0 4px; }
             .stage-grid .reactor-chassis { width: 248px; height: 248px; }
-            .stage-grid .reactor-hub { width: 152px; height: 152px; }
-            .stage-grid .hub-chance { font-size: 24px; }
+            .stage-grid .reactor-hub { width: 144px; height: 144px; }
+            .stage-grid .hub-chance { font-size: 23px; }
             .stage-grid .reactor-tick { transform-origin: 50% 100px; }
+            .stage-grid .rotor-arrow-img { width: 42px; height: 42px; top: -4px; }
             .stage-grid #source-pedestal { grid-area: source; }
             .stage-grid #target-pedestal { grid-area: target; }
             .pedestal-card { padding: 10px 8px; border-radius: 18px; }
@@ -463,17 +465,28 @@
         .reactor-tick { position: absolute; top: 0; left: 50%; width: 2px; height: 7px; background: rgba(34, 181, 115, 0.35); transform-origin: 50% 126px; }
         .reactor-tick.major { height: 11px; width: 2.5px; background: rgba(239, 43, 68, 0.8); }
         .rotor-arm { position: absolute; inset: 0; pointer-events: none; z-index: 6; will-change: transform; }
+        .rotor-arrow-img {
+            position: absolute;
+            top: -6px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 52px;
+            height: 52px;
+            object-fit: contain;
+            filter: drop-shadow(0 4px 12px rgba(0, 0, 0, 0.78)) drop-shadow(0 0 10px rgba(239, 43, 68, 0.75));
+            user-select: none;
+        }
         .rotor-needle { position: absolute; top: 4px; left: 50%; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; }
         .rotor-needle-cap { width: 14px; height: 14px; border-radius: 50%; background: linear-gradient(180deg, #ef2b44, #9b1124); border: 2px solid #ffffff; }
         .rotor-needle-tip { width: 0; height: 0; border-left: 7px solid transparent; border-right: 7px solid transparent; border-top: 15px solid #ef2b44; margin-top: -2px; }
         .reactor-hub {
-            position: relative; z-index: 5; width: 186px; height: 186px; border-radius: 50%;
+            position: relative; z-index: 5; width: 176px; height: 176px; border-radius: 50%;
             background: radial-gradient(circle, rgba(10, 44, 30, 0.98) 0%, rgba(30, 7, 13, 0.98) 100%);
             border: 2px solid rgba(34, 181, 115, 0.52); display: flex; flex-direction: column; align-items: center; justify-content: center;
             text-align: center; padding: 12px;
         }
         .hub-kicker { font-size: 10px; font-weight: 900; letter-spacing: 0.08em; color: #98bfa9; margin-bottom: 4px; }
-        .hub-chance { font-family: 'JetBrains Mono', monospace; font-size: 30px; font-weight: 800; color: #f4faf6; line-height: 1.05; }
+        .hub-chance { font-family: 'JetBrains Mono', monospace; font-size: 29px; font-weight: 800; color: #f4faf6; line-height: 1.05; }
         .hub-mult { margin-top: 4px; font-family: 'JetBrains Mono', monospace; font-size: 13px; font-weight: 800; padding: 3px 10px; border-radius: 999px; background: rgba(201, 28, 50, 0.45); border: 1px solid rgba(239, 43, 68, 0.55); color: #ff9aa8; }
 
         .control-deck { border-radius: 20px; padding: 16px; background: rgba(4, 20, 14, 0.82); border: 1px solid rgba(34, 181, 115, 0.28); display: flex; flex-direction: column; gap: 12px; }
@@ -600,6 +613,7 @@
                 </nav>
             </div>
             <div class="header-controls">
+                <button class="hud-btn" id="sound-toggle-btn" title="Звук и щелчки">ЗВУК</button>
                 <button class="hud-btn deposit-btn" id="open-deposit-btn"><span>+ Пополнить</span></button>
                 <button class="hud-btn admin-btn" id="admin-open-btn" style="display: none;"><span>АДМИН</span></button>
                 <div class="balance-capsule" id="balance-capsule">
@@ -690,7 +704,8 @@
                         </svg>
                         <div class="reactor-ticks" id="reactor-ticks"></div>
                         <div class="rotor-arm" id="rotor-arm">
-                            <div class="rotor-needle"><div class="rotor-needle-cap"></div><div class="rotor-needle-tip"></div></div>
+                            <img id="rotor-arrow-img" class="rotor-arrow-img" alt="Указатель" style="display: none;">
+                            <div class="rotor-needle" id="rotor-needle-fallback"><div class="rotor-needle-cap"></div><div class="rotor-needle-tip"></div></div>
                         </div>
                         <div class="reactor-hub" id="reactor-hub">
                             <div class="hub-kicker" id="hub-kicker">ШАНС АПГРЕЙДА</div>
@@ -777,6 +792,230 @@
         const ROBLOX_NICK_RE = /^[A-Za-z0-9_]{3,20}$/;
         const sleep = ms => new Promise(r => setTimeout(r, ms));
 
+        // =====================================================================
+        // ВИБРООТКЛИК (TELEGRAM HAPTIC FEEDBACK + FALLBACK)
+        // =====================================================================
+        const Haptic = {
+            impact(style = 'light') {
+                try {
+                    const hf = window.Telegram?.WebApp?.HapticFeedback;
+                    if (hf?.impactOccurred) {
+                        hf.impactOccurred(style);
+                        return;
+                    }
+                    if (navigator.vibrate) {
+                        navigator.vibrate(style === 'heavy' ? 24 : style === 'medium' ? 14 : 7);
+                    }
+                } catch {}
+            },
+            notify(type = 'success') {
+                try {
+                    const hf = window.Telegram?.WebApp?.HapticFeedback;
+                    if (hf?.notificationOccurred) {
+                        hf.notificationOccurred(type);
+                        return;
+                    }
+                    if (navigator.vibrate) {
+                        navigator.vibrate(type === 'success' ? [18, 40, 26] : [45, 35, 45]);
+                    }
+                } catch {}
+            },
+            select() {
+                try {
+                    const hf = window.Telegram?.WebApp?.HapticFeedback;
+                    if (hf?.selectionChanged) {
+                        hf.selectionChanged();
+                        return;
+                    }
+                    if (navigator.vibrate) navigator.vibrate(5);
+                } catch {}
+            }
+        };
+
+        // =====================================================================
+        // СИНТЕЗАТОР ПРИЯТНЫХ ЗВУКОВ И ЩЕЛЧКОВ (WEB AUDIO API)
+        // =====================================================================
+        const SoundFX = (() => {
+            let ctx = null;
+            let enabled = true;
+            try {
+                if (localStorage.getItem('aero_sound_muted') === '1') enabled = false;
+            } catch {}
+
+            function getCtx() {
+                if (!enabled) return null;
+                if (!ctx) {
+                    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                    if (AudioCtx) ctx = new AudioCtx();
+                }
+                if (ctx && ctx.state === 'suspended') {
+                    ctx.resume().catch(() => {});
+                }
+                return ctx;
+            }
+
+            function unlock() {
+                getCtx();
+            }
+
+            function isEnabled() {
+                return enabled;
+            }
+
+            function toggle() {
+                enabled = !enabled;
+                try { localStorage.setItem('aero_sound_muted', enabled ? '0' : '1'); } catch {}
+                if (enabled) click(1.15);
+                return enabled;
+            }
+
+            // Мягкий тактильный клик интерфейса
+            function click(pitch = 1) {
+                const c = getCtx();
+                if (!c) return;
+                const now = c.currentTime;
+                const osc = c.createOscillator();
+                const gain = c.createGain();
+                osc.type = 'triangle';
+                osc.frequency.setValueAtTime(520 * pitch, now);
+                osc.frequency.exponentialRampToValueAtTime(210 * pitch, now + 0.032);
+                gain.gain.setValueAtTime(0.055, now);
+                gain.gain.exponentialRampToValueAtTime(0.0008, now + 0.035);
+                osc.connect(gain);
+                gain.connect(c.destination);
+                osc.start(now);
+                osc.stop(now + 0.038);
+            }
+
+            // Щелчок трещотки / делений при вращении колеса или рулетки
+            function tick(speedRatio = 1, variant = 0) {
+                const c = getCtx();
+                if (!c) return;
+                const now = c.currentTime;
+                const baseFreq = (variant === 1 ? 680 : 790) + Math.min(260, speedRatio * 180);
+
+                const osc = c.createOscillator();
+                const filter = c.createBiquadFilter();
+                const gain = c.createGain();
+
+                osc.type = 'triangle';
+                osc.frequency.setValueAtTime(baseFreq, now);
+                osc.frequency.exponentialRampToValueAtTime(290, now + 0.024);
+
+                filter.type = 'bandpass';
+                filter.frequency.setValueAtTime(1150, now);
+                filter.Q.setValueAtTime(1.6, now);
+
+                gain.gain.setValueAtTime(0.075, now);
+                gain.gain.exponentialRampToValueAtTime(0.0008, now + 0.026);
+
+                osc.connect(filter);
+                filter.connect(gain);
+                gain.connect(c.destination);
+
+                osc.start(now);
+                osc.stop(now + 0.028);
+            }
+
+            // Звон монет при продаже
+            function coin() {
+                const c = getCtx();
+                if (!c) return;
+                const now = c.currentTime;
+                [1046.5, 1396.9].forEach((freq, idx) => {
+                    const t = now + idx * 0.055;
+                    const osc = c.createOscillator();
+                    const gain = c.createGain();
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(freq, t);
+                    gain.gain.setValueAtTime(0.07, t);
+                    gain.gain.exponentialRampToValueAtTime(0.0008, t + 0.16);
+                    osc.connect(gain);
+                    gain.connect(c.destination);
+                    osc.start(t);
+                    osc.stop(t + 0.17);
+                });
+            }
+
+            // Приятный аккорд победы
+            function win() {
+                const c = getCtx();
+                if (!c) return;
+                const now = c.currentTime;
+                [523.25, 659.25, 783.99, 1046.5].forEach((freq, idx) => {
+                    const t = now + idx * 0.065;
+                    const osc = c.createOscillator();
+                    const gain = c.createGain();
+                    osc.type = 'triangle';
+                    osc.frequency.setValueAtTime(freq, t);
+                    gain.gain.setValueAtTime(0.085, t);
+                    gain.gain.exponentialRampToValueAtTime(0.0008, t + 0.34);
+                    osc.connect(gain);
+                    gain.connect(c.destination);
+                    osc.start(t);
+                    osc.stop(t + 0.36);
+                });
+            }
+
+            // Мягкий низкий сигнал неудачи
+            function lose() {
+                const c = getCtx();
+                if (!c) return;
+                const now = c.currentTime;
+                [290, 215].forEach((freq, idx) => {
+                    const t = now + idx * 0.11;
+                    const osc = c.createOscillator();
+                    const gain = c.createGain();
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(freq, t);
+                    osc.frequency.exponentialRampToValueAtTime(freq * 0.78, t + 0.18);
+                    gain.gain.setValueAtTime(0.08, t);
+                    gain.gain.exponentialRampToValueAtTime(0.0008, t + 0.2);
+                    osc.connect(gain);
+                    gain.connect(c.destination);
+                    osc.start(t);
+                    osc.stop(t + 0.22);
+                });
+            }
+
+            return { unlock, isEnabled, toggle, click, tick, coin, win, lose };
+        })();
+
+        // Имитация кривой cubic-bezier(0.12, 0.88, 0.22, 1) для синхронных щелчков по делениям
+        function easeWheelProgress(t) {
+            if (t <= 0) return 0;
+            if (t >= 1) return 1;
+            const inv = 1 - t;
+            return 1 - Math.pow(inv, 2.75);
+        }
+
+        function startSpinClickTrack({ durationMs, totalDegrees, stepDeg = 12, variant = 0 }) {
+            let cancelled = false;
+            const startTs = performance.now();
+            let lastStep = 0;
+
+            function frame(now) {
+                if (cancelled) return;
+                const elapsed = now - startTs;
+                const t = Math.min(1, elapsed / durationMs);
+                const eased = easeWheelProgress(t);
+                const currentDeg = totalDegrees * eased;
+                const currentStep = Math.floor(currentDeg / stepDeg);
+
+                if (currentStep > lastStep) {
+                    lastStep = currentStep;
+                    const speedRatio = Math.max(0.1, 1 - t);
+                    SoundFX.tick(speedRatio, variant);
+                    Haptic.impact('light');
+                }
+                if (t < 1) {
+                    requestAnimationFrame(frame);
+                }
+            }
+            requestAnimationFrame(frame);
+            return () => { cancelled = true; };
+        }
+
         const state = {
             authorized: false,
             resolvedInitData: '',
@@ -785,6 +1024,7 @@
             maxUpgradeChance: 75,
             coinImg: '',
             logoImg: '',
+            arrowImg: '',
             brainrots: [],
             cases: [],
             depositCatalog: [],
@@ -820,7 +1060,8 @@
             myWithdrawRequests: [],
             withdrawQueueLength: 0,
             adminWithdrawQueue: [],
-            selectedWithdrawUids: new Set()
+            selectedWithdrawUids: new Set(),
+            lastSliderStep: 50
         };
 
         function extractInitDataFromSources() {
@@ -997,6 +1238,29 @@
             if (animate && cap) { cap.classList.remove('bump'); void cap.offsetWidth; cap.classList.add('bump'); }
         }
 
+        function syncSoundToggleBtn() {
+            const btn = $('sound-toggle-btn');
+            if (!btn) return;
+            const on = SoundFX.isEnabled();
+            btn.textContent = on ? 'ЗВУК' : 'ТИХО';
+            btn.classList.toggle('muted', !on);
+        }
+
+        function applyRotorArrowAsset() {
+            const arrowEl = $('rotor-arrow-img');
+            const fallbackEl = $('rotor-needle-fallback');
+            if (!arrowEl || !state.arrowImg) return;
+            arrowEl.onload = () => {
+                arrowEl.style.display = 'block';
+                if (fallbackEl) fallbackEl.style.display = 'none';
+            };
+            arrowEl.onerror = () => {
+                arrowEl.style.display = 'none';
+                if (fallbackEl) fallbackEl.style.display = 'flex';
+            };
+            arrowEl.src = state.arrowImg;
+        }
+
         async function refreshServerState() {
             const srv = await apiRequest('/api/state');
             applyServerState(srv);
@@ -1055,6 +1319,7 @@
                 state.maxUpgradeChance = Number(cfg.maxUpgradeChance) || 75;
                 state.coinImg = safeUrl(cfg.coinImg);
                 state.logoImg = safeUrl(cfg.logoImg);
+                state.arrowImg = safeUrl(cfg.arrowImg);
                 state.brainrots = Array.isArray(cfg.brainrots) ? cfg.brainrots.sort((a, b) => a.price - b.price) : [];
                 state.cases = Array.isArray(cfg.cases) ? cfg.cases : [];
                 state.depositCatalog = Array.isArray(cfg.depositCatalog) ? cfg.depositCatalog : [];
@@ -1067,6 +1332,7 @@
                 if (state.coinImg && $('header-coin-box')) {
                     $('header-coin-box').innerHTML = `<img src="${esc(state.coinImg)}" alt="Coin">`;
                 }
+                applyRotorArrowAsset();
 
                 await refreshServerState();
                 state.authorized = true;
@@ -1088,6 +1354,8 @@
 
         function switchMainSection(sec) {
             if (!state.authorized) return;
+            SoundFX.click(1.05);
+            Haptic.select();
             ['cases', 'upgrader', 'profile'].forEach(k => {
                 const v = $(`section-${k}`), b = $(`tab-btn-${k}`);
                 if (v) k === 'upgrader' ? (v.style.display = k === sec ? 'grid' : 'none') : v.classList.toggle('active', k === sec);
@@ -1101,6 +1369,8 @@
         const getSelectedEntry = () => state.inventory.find(i => i.uid === state.selectedUid) || null;
 
         function toggleSortMode() {
+            SoundFX.click(1.1);
+            Haptic.impact('light');
             state.sortMode = state.sortMode === 'desc' ? 'asc' : 'desc';
             if ($('sort-btn')) $('sort-btn').textContent = state.sortMode === 'desc' ? 'Цена ↓' : 'Цена ↑';
             renderInventory();
@@ -1108,6 +1378,8 @@
 
         function selectInventoryItem(uid) {
             if (state.isSpinning || state.isBusy) return;
+            SoundFX.click(1.15);
+            Haptic.impact('light');
             state.selectedUid = state.selectedUid === uid ? null : uid;
             state.targetBrainrotId = null;
             renderInventory();
@@ -1116,13 +1388,19 @@
 
         async function sellInventoryItem(uid) {
             if (!state.authorized || state.isSpinning || state.isBusy) return;
-            if (getActiveWithdrawUidsSet().has(String(uid))) return setStatusToast('Предмет находится в очереди на вывод', 'lose');
+            if (getActiveWithdrawUidsSet().has(String(uid))) {
+                SoundFX.lose();
+                Haptic.notify('error');
+                return setStatusToast('Предмет находится в очереди на вывод', 'lose');
+            }
 
             state.isBusy = true;
             try {
                 const data = await apiRequest('/api/inventory/sell', { method: 'POST', body: { uid } });
                 applyServerState(data);
                 const gain = Number(data.gained) || 0;
+                SoundFX.coin();
+                Haptic.impact('medium');
                 addLog(`Продажа предмета (+${gain} м.)`);
                 setStatusToast(`Продано за +${gain} монет`, 'win');
                 renderBalance(true);
@@ -1130,6 +1408,8 @@
                 renderProfileView();
                 syncArenaUI();
             } catch (err) {
+                SoundFX.lose();
+                Haptic.notify('error');
                 setStatusToast(err.message || 'Ошибка продажи предмета', 'lose');
             } finally {
                 state.isBusy = false;
@@ -1140,6 +1420,8 @@
             if (!state.authorized || state.isSpinning || state.isBusy || !state.inventory.length) return;
             const btn = $('sell-all-btn');
             if (!state.sellAllArmed) {
+                SoundFX.click(0.95);
+                Haptic.impact('medium');
                 state.sellAllArmed = true;
                 if (btn) btn.textContent = 'Точно всё?';
                 clearTimeout(state.sellAllTimer);
@@ -1155,6 +1437,8 @@
                 const data = await apiRequest('/api/inventory/sell-all', { method: 'POST' });
                 applyServerState(data);
                 const total = Number(data.gained) || 0;
+                SoundFX.coin();
+                Haptic.notify('success');
                 addLog(`Проданы все свободные предметы (+${total} м.)`);
                 setStatusToast(`Инвентарь продан за +${total} монет`, 'win');
                 renderBalance(true);
@@ -1162,6 +1446,8 @@
                 renderProfileView();
                 syncArenaUI();
             } catch (err) {
+                SoundFX.lose();
+                Haptic.notify('error');
                 setStatusToast(err.message || 'Ошибка массовой продажи', 'lose');
             } finally {
                 state.isBusy = false;
@@ -1172,21 +1458,29 @@
             const entry = state.inventory.find(i => i.uid === uid), b = entry ? getBrainrotById(entry.brainrotId) : null;
             if (!entry || !isBrainrotWithdrawable(b)) return;
             if (!canUserWithdraw()) {
+                SoundFX.lose();
+                Haptic.notify('error');
                 setStatusToast(`Для вывода нужно пополнение от ${state.minDepositForWithdraw} монет.`, 'lose');
                 openWithdrawRequirementModal();
                 return;
             }
             if (!entry.withdrawableEligible && !state.isAdmin) {
+                SoundFX.lose();
+                Haptic.notify('error');
                 setStatusToast('Предмет получен до первого пополнения и не может быть выведен.', 'lose');
                 return;
             }
             if (getActiveWithdrawUidsSet().has(uid)) return;
+            SoundFX.click(1.1);
+            Haptic.select();
             state.selectedWithdrawUids.has(uid) ? state.selectedWithdrawUids.delete(uid) : state.selectedWithdrawUids.add(uid);
             renderProfileView();
         }
 
         function toggleSelectAllWithdrawable() {
             if (!canUserWithdraw()) {
+                SoundFX.lose();
+                Haptic.notify('error');
                 setStatusToast(`Для вывода нужно пополнение от ${state.minDepositForWithdraw} монет.`, 'lose');
                 openWithdrawRequirementModal();
                 return;
@@ -1196,6 +1490,8 @@
                 .filter(e => !activeUids.has(e.uid) && (e.withdrawableEligible || state.isAdmin) && isBrainrotWithdrawable(getBrainrotById(e.brainrotId)))
                 .map(e => e.uid);
             if (!eligible.length) return;
+            SoundFX.click(1.1);
+            Haptic.impact('light');
             const all = eligible.every(u => state.selectedWithdrawUids.has(u));
             eligible.forEach(u => all ? state.selectedWithdrawUids.delete(u) : state.selectedWithdrawUids.add(u));
             renderProfileView();
@@ -1345,6 +1641,8 @@
         function openCaseScene(caseId) {
             const c = state.cases.find(x => x.id === caseId);
             if (!c) return;
+            SoundFX.click(1.1);
+            Haptic.impact('light');
             if (c.locked) { setStatusToast(`«${c.name}» станет доступен в следующем обновлении!`); return; }
             state.activeCaseId = caseId;
             if ($('cases-showcase-grid')) $('cases-showcase-grid').style.display = 'none';
@@ -1411,9 +1709,19 @@
             const c = state.cases.find(x => x.id === state.activeCaseId);
             if (!c) return;
             const mult = state.caseOpenMult, totalCost = c.price * mult;
-            if (state.balance < totalCost) return setStatusToast(`Недостаточно монет! Нужно ${totalCost} м.`, 'lose');
-            if (state.inventory.length + mult > 100) return setStatusToast('В инвентаре недостаточно места (макс. 100)', 'lose');
+            if (state.balance < totalCost) {
+                SoundFX.lose();
+                Haptic.notify('error');
+                return setStatusToast(`Недостаточно монет! Нужно ${totalCost} м.`, 'lose');
+            }
+            if (state.inventory.length + mult > 100) {
+                SoundFX.lose();
+                Haptic.notify('error');
+                return setStatusToast('В инвентаре недостаточно места (макс. 100)', 'lose');
+            }
 
+            SoundFX.click(1.2);
+            Haptic.impact('medium');
             state.isCaseOpening = true;
             if ($('case-open-btn')) $('case-open-btn').disabled = true;
 
@@ -1423,6 +1731,8 @@
             } catch (err) {
                 state.isCaseOpening = false;
                 if ($('case-open-btn')) $('case-open-btn').disabled = false;
+                SoundFX.lose();
+                Haptic.notify('error');
                 setStatusToast(err.message || 'Ошибка открытия кейса', 'lose');
                 return;
             }
@@ -1450,6 +1760,14 @@
             const durationMs = state.caseSpinSpeed === 'fast' ? 1150 : 3800;
             const winSlots = [];
 
+            // Запускаем синхронные щелчки прохождения слотов рулетки
+            const stopClicks = startSpinClickTrack({
+                durationMs,
+                totalDegrees: winnerIndex * 14,
+                stepDeg: 14,
+                variant: 1
+            });
+
             for (let rowIdx = 0; rowIdx < mult; rowIdx++) {
                 const box = $(`case-roulette-box-${rowIdx}`);
                 const track = $(`case-roulette-track-${rowIdx}`);
@@ -1474,12 +1792,20 @@
             }
 
             setTimeout(() => {
+                stopClicks();
                 winSlots.forEach(s => s?.classList.add('winner'));
                 applyServerState(srvRes);
                 const totalWon = wonDrops.reduce((s, d) => s + d.price, 0);
                 const summary = mult === 1
                     ? `Выпал: ${mainWinner.name} (${mainWinner.price} м.)`
                     : `Открыто x${mult}: лучший дроп ${mainWinner.name} (всего на ${totalWon} м.)`;
+                if (totalWon >= totalCost) {
+                    SoundFX.win();
+                    Haptic.notify('success');
+                } else {
+                    SoundFX.coin();
+                    Haptic.impact('medium');
+                }
                 addLog(`Кейс «${c.name}» x${mult}: ${summary}`);
                 setStatusToast(summary, totalWon >= totalCost ? 'win' : '');
                 state.isCaseOpening = false;
@@ -1501,6 +1827,8 @@
             const src = getBrainrotById(getSelectedEntry()?.brainrotId);
             const targets = src ? getEligibleTargets(src.price) : [];
             if (!targets.length) return;
+            SoundFX.click(dir > 0 ? 1.15 : 0.95);
+            Haptic.select();
             const idx = targets.findIndex(t => t.id === state.targetBrainrotId);
             state.targetBrainrotId = targets[idx === -1 ? 0 : (idx + dir + targets.length) % targets.length].id;
             syncArenaUI();
@@ -1510,6 +1838,8 @@
             const src = getBrainrotById(getSelectedEntry()?.brainrotId);
             const targets = src ? getEligibleTargets(src.price) : [];
             if (!targets.length) return;
+            SoundFX.click(1.1);
+            Haptic.select();
             state.targetBrainrotId = mult >= 999 ? targets[targets.length - 1].id : targets.reduce((best, t) => Math.abs(t.price - src.price * mult) < Math.abs(best.price - src.price * mult) ? t : best, targets[0]).id;
             syncArenaUI();
         }
@@ -1520,6 +1850,11 @@
             const targets = src ? getEligibleTargets(src.price) : [];
             if (!targets.length) return;
             const desired = Math.min(state.maxUpgradeChance, Number(val));
+            if (Math.abs(desired - state.lastSliderStep) >= 2) {
+                state.lastSliderStep = desired;
+                SoundFX.tick(0.5, 0);
+                Haptic.select();
+            }
             if ($('slider-val-tag')) $('slider-val-tag').textContent = `${desired}%`;
             state.targetBrainrotId = targets.reduce((best, t) => Math.abs(calcChance(src.price, t.price) - desired) < Math.abs(calcChance(src.price, best.price) - desired) ? t : best, targets[0]).id;
             syncArenaUI();
@@ -1567,6 +1902,8 @@
             const entry = getSelectedEntry(), src = getBrainrotById(entry?.brainrotId), tgt = getBrainrotById(state.targetBrainrotId);
             if (!entry || !src || !tgt) return;
 
+            SoundFX.click(1.25);
+            Haptic.impact('medium');
             state.isSpinning = true;
             syncArenaUI();
 
@@ -1576,6 +1913,8 @@
             } catch (err) {
                 state.isSpinning = false;
                 syncArenaUI();
+                SoundFX.lose();
+                Haptic.notify('error');
                 setStatusToast(err.message || 'Ошибка выполнения апгрейда', 'lose');
                 return;
             }
@@ -1588,21 +1927,36 @@
                 : (isWin ? (2 + Math.random() * Math.max(1, winLimit - 4)) : (winLimit + 2 + Math.random() * Math.max(1, 360 - winLimit - 4)));
 
             const spins = state.turboMode ? 3 : 6, baseMod = ((state.currentRotation % 360) + 360) % 360;
-            state.currentRotation += (spins * 360) + ((stopDeg - baseMod + 360) % 360);
+            const deltaDeg = (spins * 360) + ((stopDeg - baseMod + 360) % 360);
+            state.currentRotation += deltaDeg;
 
             const rotor = $('rotor-arm'), duration = state.turboMode ? 750 : 2800;
+
+            // Запускаем щелчки трещотки при прохождении делений реактора (60 рисок = каждые 6°)
+            const stopClicks = startSpinClickTrack({
+                durationMs: duration,
+                totalDegrees: deltaDeg,
+                stepDeg: 12,
+                variant: 0
+            });
+
             if (rotor) {
                 rotor.style.transition = `transform ${duration}ms cubic-bezier(0.12, 0.88, 0.22, 1)`;
                 rotor.style.transform = `rotate(${state.currentRotation}deg)`;
             }
 
             setTimeout(() => {
+                stopClicks();
                 applyServerState(srvRes);
                 if (isWin) {
+                    SoundFX.win();
+                    Haptic.notify('success');
                     setStatusToast(`УСПЕХ! Получен ${tgt.name} (${tgt.price} м.)`, 'win');
                     addLog(`Апгрейд УСПЕХ: ${src.name} -> ${tgt.name} (${chance.toFixed(1)}%)`);
                     ['shockwave-ring', 'shockwave-ring-2'].forEach(id => { const el = $(id); if (el) { el.classList.remove('active'); void el.offsetWidth; el.classList.add('active'); } });
                 } else {
+                    SoundFX.lose();
+                    Haptic.notify('error');
                     state.selectedWithdrawUids.delete(entry.uid);
                     state.selectedUid = null;
                     state.targetBrainrotId = null;
@@ -1621,6 +1975,8 @@
 
         function openModal(mode) {
             if (!state.authorized) return;
+            SoundFX.click(1.05);
+            Haptic.impact('light');
             const overlay = $('hub-modal'), title = $('modal-title'), body = $('modal-body');
             if (!overlay || !title || !body) return;
             overlay.classList.add('open');
@@ -1659,6 +2015,8 @@
 
         function openDepositModal() {
             if (!state.authorized || !$('hub-modal')) return;
+            SoundFX.click(1.05);
+            Haptic.impact('light');
             $('modal-title').textContent = 'Пополнение баланса через трейд';
             $('hub-modal').classList.add('open');
             renderDepositModalBody();
@@ -1667,6 +2025,8 @@
         function changeDepositQty(id, delta) {
             const total = Object.values(state.depositCart).reduce((a, b) => a + b, 0), cur = state.depositCart[id] || 0;
             if (delta > 0 && total >= 10) return;
+            SoundFX.click(delta > 0 ? 1.15 : 0.95);
+            Haptic.select();
             const next = Math.max(0, cur + delta);
             next === 0 ? delete state.depositCart[id] : (state.depositCart[id] = next);
             renderDepositModalBody();
@@ -1700,6 +2060,8 @@
             if (state.isBusy) return;
             const nick = $('dep-roblox-nick')?.value.trim() || '', err = $('dep-err-msg');
             if (!ROBLOX_NICK_RE.test(nick)) {
+                SoundFX.lose();
+                Haptic.notify('error');
                 if (err) err.textContent = 'Ник в Roblox: 3–20 символов (латиница, цифры, нижнее подчёркивание _).';
                 return;
             }
@@ -1710,12 +2072,16 @@
             if ($('submit-dep-btn')) $('submit-dep-btn').disabled = true;
             try {
                 const data = await apiRequest('/api/deposits', { method: 'POST', body: { robloxNick: nick, items } });
+                SoundFX.win();
+                Haptic.notify('success');
                 state.depositCart = {};
                 state.activeDepositReq = data.deposit;
                 state.depositStep = 'active';
                 renderDepositModalBody();
                 pollActiveDeposit();
             } catch (e) {
+                SoundFX.lose();
+                Haptic.notify('error');
                 if (err) err.textContent = e.message || 'Ошибка отправки заявки';
             } finally {
                 state.isBusy = false;
@@ -1732,9 +2098,16 @@
                     if (deposit) {
                         const prevSt = state.activeDepositReq.status, prevNick = state.activeDepositReq.operatorTargetNick;
                         state.activeDepositReq = deposit;
-                        if (!prevNick && deposit.operatorTargetNick) { setStatusToast(`У вас есть 5 минут чтобы отправить трейд на аккаунт ${deposit.operatorTargetNick}`, 'win'); renderDepositModalBody(); }
+                        if (!prevNick && deposit.operatorTargetNick) {
+                            SoundFX.coin();
+                            Haptic.notify('success');
+                            setStatusToast(`У вас есть 5 минут чтобы отправить трейд на аккаунт ${deposit.operatorTargetNick}`, 'win');
+                            renderDepositModalBody();
+                        }
                         if (prevSt !== 'completed' && deposit.status === 'completed') {
                             await refreshServerState();
+                            SoundFX.win();
+                            Haptic.notify('success');
                             setStatusToast(`Пополнение успешно! +${Number(deposit.totalCoins) || 0} монет`, 'win');
                             renderDepositModalBody();
                             return;
@@ -1750,6 +2123,8 @@
         function openWithdrawModal(uid) {
             if (!state.authorized) return;
             if (!canUserWithdraw()) return openWithdrawRequirementModal();
+            SoundFX.click(1.05);
+            Haptic.impact('light');
             $('modal-title').textContent = 'Вывод предмета в Roblox';
             $('hub-modal').classList.add('open');
             if (!state.withdrawalsEnabled) { $('modal-body').innerHTML = closedWithdrawHtml; return; }
@@ -1765,6 +2140,8 @@
         function openMultiWithdrawModal() {
             if (!state.authorized) return;
             if (!canUserWithdraw()) return openWithdrawRequirementModal();
+            SoundFX.click(1.05);
+            Haptic.impact('light');
             $('modal-title').textContent = 'Вывод выбранных предметов';
             $('hub-modal').classList.add('open');
             if (!state.withdrawalsEnabled) { $('modal-body').innerHTML = closedWithdrawHtml; return; }
@@ -1799,6 +2176,8 @@
             if (!state.withdrawalsEnabled) return closeModal();
             const nick = $('withdraw-roblox-nick')?.value.trim() || '', err = $('withdraw-err-msg');
             if (!ROBLOX_NICK_RE.test(nick)) {
+                SoundFX.lose();
+                Haptic.notify('error');
                 if (err) err.textContent = 'Ник в Roblox: 3–20 символов (латиница, цифры, нижнее подчёркивание _).';
                 return;
             }
@@ -1807,6 +2186,8 @@
             if ($('submit-withdraw-btn')) $('submit-withdraw-btn').disabled = true;
             try {
                 const data = await apiRequest('/api/withdrawals', { method: 'POST', body: { robloxNick: nick, itemUids } });
+                SoundFX.win();
+                Haptic.notify('success');
                 itemUids.forEach(uid => state.selectedWithdrawUids.delete(uid));
                 await refreshServerState();
                 const pos = data.request?.position || 1;
@@ -1817,6 +2198,8 @@
                 renderProfileView();
                 syncArenaUI();
             } catch (e) {
+                SoundFX.lose();
+                Haptic.notify('error');
                 if (err) err.textContent = e.message || 'Не удалось оформить заявку на вывод.';
             } finally {
                 state.isBusy = false;
@@ -1871,6 +2254,7 @@
             if (!targetNick || !ROBLOX_NICK_RE.test(targetNick)) return setStatusToast('Укажите корректный ник (3–20 символов)', 'lose');
             try {
                 await apiRequest('/api/admin/deposits/assign', { method: 'POST', body: { depositId, targetNick } });
+                SoundFX.click(1.2);
                 loadAdminDeposits();
             } catch (e) { setStatusToast(e.message || 'Ошибка назначения ника', 'lose'); }
         }
@@ -1878,6 +2262,7 @@
         async function adminCompleteDeposit(depositId) {
             try {
                 await apiRequest('/api/admin/deposits/complete', { method: 'POST', body: { depositId } });
+                SoundFX.win();
                 await refreshServerState();
                 loadAdminDeposits();
             } catch (e) { setStatusToast(e.message || 'Ошибка подтверждения', 'lose'); }
@@ -1930,6 +2315,7 @@
             try {
                 const data = await apiRequest('/api/admin/withdrawals/toggle', { method: 'POST', body: { enabled } });
                 state.withdrawalsEnabled = Boolean(data.withdrawalsEnabled);
+                SoundFX.click(1.1);
                 addLog(`Админ ${state.withdrawalsEnabled ? 'ОТКРЫЛ' : 'ЗАКРЫЛ'} выводы`);
                 renderAdminWithdrawalsTab();
             } catch (e) { setStatusToast(e.message || 'Ошибка смены статуса выводов', 'lose'); }
@@ -1940,6 +2326,7 @@
             if (!targetNick || !ROBLOX_NICK_RE.test(targetNick)) return setStatusToast('Укажите корректный ник (3–20 символов)', 'lose');
             try {
                 await apiRequest('/api/admin/withdrawals/assign', { method: 'POST', body: { withdrawId, targetNick } });
+                SoundFX.click(1.2);
                 addLog(`Назначен ник ${targetNick} на вывод #${withdrawId}`);
                 setStatusToast(`Ник ${targetNick} отправлен игроку`, 'win');
                 renderAdminWithdrawalsTab();
@@ -1949,6 +2336,7 @@
         async function adminCompleteWithdrawal(withdrawId) {
             try {
                 await apiRequest('/api/admin/withdrawals/complete', { method: 'POST', body: { withdrawId } });
+                SoundFX.win();
                 addLog(`Вывод #${withdrawId} завершён (ГОТОВО)`);
                 setStatusToast(`Вывод #${withdrawId} завершён`, 'win');
                 await refreshServerState();
@@ -1959,6 +2347,7 @@
         async function adminCancelWithdrawal(withdrawId) {
             try {
                 await apiRequest('/api/admin/withdrawals/cancel', { method: 'POST', body: { withdrawId } });
+                SoundFX.lose();
                 addLog(`Вывод #${withdrawId} отменён`);
                 setStatusToast(`Вывод #${withdrawId} отменён`, 'lose');
                 await refreshServerState();
@@ -1970,6 +2359,7 @@
             try {
                 const srv = await apiRequest('/api/admin/grant-coins', { method: 'POST', body: { coins, countAsDeposit } });
                 applyServerState(srv);
+                SoundFX.coin();
                 renderBalance(true);
                 renderProfileView();
                 addLog(`Админ начислил +${coins} м.`);
@@ -1980,6 +2370,7 @@
             try {
                 const srv = await apiRequest('/api/admin/grant-item', { method: 'POST', body: { brainrotId: 'la_breakfast' } });
                 applyServerState(srv);
+                SoundFX.win();
                 renderInventory();
                 renderProfileView();
                 addLog('Админ выдал La Breakfast Combinasion');
@@ -2006,6 +2397,9 @@
             }, 7000);
         }
 
+        // Разблокировка Web Audio API при первом же касании экрана
+        document.addEventListener('pointerdown', () => SoundFX.unlock(), { once: true });
+
         // Единое безопасное делегирование кликов без глобальных функций и inline-обработчиков
         document.addEventListener('click', (e) => {
             const navBtn = e.target.closest('[data-nav]');
@@ -2031,28 +2425,29 @@
             if (act === 'sell-inv') { e.stopPropagation(); sellInventoryItem(el.dataset.uid); }
             else if (act === 'select-inv') { selectInventoryItem(el.dataset.uid); }
             else if (act === 'open-deposit') { openDepositModal(); }
-            else if (act === 'clear-withdraw') { state.selectedWithdrawUids.clear(); renderProfileView(); }
+            else if (act === 'clear-withdraw') { SoundFX.click(0.95); Haptic.select(); state.selectedWithdrawUids.clear(); renderProfileView(); }
             else if (act === 'open-multi-withdraw') { openMultiWithdrawModal(); }
             else if (act === 'toggle-withdraw') { toggleWithdrawSelection(el.dataset.uid); }
             else if (act === 'open-single-withdraw') { openWithdrawModal(el.dataset.uid); }
             else if (act === 'open-case') { openCaseScene(el.dataset.cid); }
-            else if (act === 'close-case') { closeCaseScene(); }
+            else if (act === 'close-case') { SoundFX.click(0.95); Haptic.impact('light'); closeCaseScene(); }
             else if (act === 'case-speed') {
-                if (!state.isCaseOpening) { state.caseSpinSpeed = el.dataset.speed; renderCaseOpenerContent(); }
+                if (!state.isCaseOpening) { SoundFX.click(1.1); Haptic.select(); state.caseSpinSpeed = el.dataset.speed; renderCaseOpenerContent(); }
             }
             else if (act === 'case-mult') {
-                if (!state.isCaseOpening) { state.caseOpenMult = Number(el.dataset.mult) || 1; renderCaseOpenerContent(); }
+                if (!state.isCaseOpening) { SoundFX.click(1.1); Haptic.select(); state.caseOpenMult = Number(el.dataset.mult) || 1; renderCaseOpenerContent(); }
             }
             else if (act === 'spin-case') { spinActiveCase(); }
-            else if (act === 'close-modal') { closeModal(); }
+            else if (act === 'close-modal') { SoundFX.click(0.95); closeModal(); }
             else if (act === 'pick-target') {
-                if (!state.isSpinning) { state.targetBrainrotId = el.dataset.tid; syncArenaUI(); closeModal(); }
+                if (!state.isSpinning) { SoundFX.click(1.2); Haptic.select(); state.targetBrainrotId = el.dataset.tid; syncArenaUI(); closeModal(); }
             }
-            else if (act === 'dep-reset') { state.activeDepositReq = null; state.depositStep = 'catalog'; renderDepositModalBody(); }
-            else if (act === 'dep-step') { state.depositStep = el.dataset.step; renderDepositModalBody(); }
+            else if (act === 'dep-reset') { SoundFX.click(1); state.activeDepositReq = null; state.depositStep = 'catalog'; renderDepositModalBody(); }
+            else if (act === 'dep-step') { SoundFX.click(1.05); state.depositStep = el.dataset.step; renderDepositModalBody(); }
             else if (act === 'dep-qty') { changeDepositQty(el.dataset.did, Number(el.dataset.delta)); }
             else if (act === 'submit-deposit') { submitDepositRequest(); }
             else if (act === 'admin-tab') {
+                SoundFX.click(1.05);
                 state.adminTab = el.dataset.tab;
                 renderAdminModalBody();
                 if (state.adminTab === 'deposits') loadAdminDeposits();
@@ -2082,8 +2477,14 @@
         function initApp() {
             buildFestiveLights();
             buildReactorTicks();
+            syncSoundToggleBtn();
             if ($('aero-canvas')) new AeroParticleField($('aero-canvas'));
 
+            $('sound-toggle-btn')?.addEventListener('click', () => {
+                SoundFX.toggle();
+                Haptic.impact('light');
+                syncSoundToggleBtn();
+            });
             $('guard-reload-btn')?.addEventListener('click', () => location.reload());
             $('open-deposit-btn')?.addEventListener('click', openDepositModal);
             $('admin-open-btn')?.addEventListener('click', () => openModal('admin'));
@@ -2097,9 +2498,14 @@
             $('target-orbit-stage')?.addEventListener('click', () => { if (!state.isSpinning && state.selectedUid) openModal('target'); });
             $('choose-target-btn')?.addEventListener('click', () => openModal('target'));
             $('chance-slider')?.addEventListener('input', e => handleSliderInput(e.target.value));
-            $('turbo-btn')?.addEventListener('click', function () { state.turboMode = !state.turboMode; this.classList.toggle('active', state.turboMode); });
+            $('turbo-btn')?.addEventListener('click', function () {
+                SoundFX.click(1.15);
+                Haptic.select();
+                state.turboMode = !state.turboMode;
+                this.classList.toggle('active', state.turboMode);
+            });
             $('upgrade-btn')?.addEventListener('click', launchUpgrade);
-            $('close-modal-btn')?.addEventListener('click', closeModal);
+            $('close-modal-btn')?.addEventListener('click', () => { SoundFX.click(0.95); closeModal(); });
             $('hub-modal')?.addEventListener('click', e => { if (e.target === $('hub-modal')) closeModal(); });
 
             initTelegramAndState();
