@@ -32,15 +32,18 @@ const CHANCE_CAP = 75;
 const CASE_MIN_DROP_RATIO = 0.48;
 const CASE_PROFIT_CHANCE = 0.42;
 const FREE_CASE_COOLDOWN_MS = 24 * 60 * 60 * 1000;
-const FREE_CASE_REWARDS = [2, 3, 4, 5, 6];
+const FREE_CASE_MIN_REWARD = 100;
+const FREE_CASE_MAX_REWARD = 1000;
+const FREE_CASE_PREVIEW_REWARDS = [100, 250, 500, 750, 1000];
 const REQUIRED_CHANNEL_USERNAME = '@BrainrotAero';
-const REQUIRED_NICK_TAG = '@BrainAeroBot';
+const REQUIRED_NICK_TAG = '@BrainrotAero';
 
 const MAX_INVENTORY_SIZE = 100;
 const TRADE_WINDOW_MS = 5 * 60 * 1000;
 const MAX_ACTIVE_DEPOSITS_PER_USER = 2;
 const MAX_ACTIVE_WITHDRAWS_PER_USER = 3;
-const STARTING_BALANCE = 0;
+const STARTING_BALANCE = 10000;
+const DEMO_UPDATE_BONUS = 10000;
 const ONLINE_WINDOW_MS = 45000;
 
 if (!DATABASE_URL) {
@@ -144,9 +147,8 @@ const CASES_DATA = [
     { id: 'autumn_case', name: 'Осенний кейс', price: 49, img: assetUrl(ASSETS_BASE_URL, 'cases/Autumn_case.png'), barColor: 'linear-gradient(90deg, #c91c32, #22b573)', type: 'paid', poolIds: ['ventoliero', 'orcaledon', 'yes_my_examen', 'money_puggy', 'lavadarito', 'la_jolly_grande', 'garama', 'gold_gold_gold', 'boppin_bunny', 'burguro'] },
     { id: 'money_case', name: 'Денежный кейс', price: 99, img: assetUrl(ASSETS_BASE_URL, 'cases/Money_case.png'), barColor: 'linear-gradient(90deg, #157a4c, #c91c32)', type: 'paid', poolIds: ['lavadarito', 'la_jolly_grande', 'garama', 'gold_gold_gold', 'boppin_bunny', 'burguro', 'celestial_pegasus', 'capitano_moby', 'los_amigos_new', 'noo_my_examen', 'cerberus'] },
     { id: 'king_case', name: 'Королевский кейс', price: 199, img: assetUrl(ASSETS_BASE_URL, 'cases/King_case.png'), barColor: 'linear-gradient(90deg, #ef2b44, #157a4c, #ef2b44)', type: 'paid', poolIds: ['burguro', 'celestial_pegasus', 'capitano_moby', 'los_amigos_new', 'noo_my_examen', 'cerberus', 'cooki_and_milki', 'jolly_jolly_sahur', 'los_amigos_orig', 'rico_dinero', 'quackini_snakini'] },
-    { id: 'newyear_case', name: 'Новогодний кейс', price: 499, img: assetUrl(ASSETS_BASE_URL, 'cases/NewYear_case.png'), barColor: 'linear-gradient(90deg, #c91c32, #22b573, #c91c32)', type: 'paid', poolIds: ['jolly_jolly_sahur', 'los_amigos_orig', 'rico_dinero', 'quackini_snakini', 'steakini_fattini', 'la_casa_boo', 'la_breakfast', 'dragon_cannelloni'] },
-    { id: 'telegram_case', name: 'ТГК кейс', price: 0, img: assetUrl(ASSETS_BASE_URL, 'cases/Telegram_case.png'), barColor: 'linear-gradient(90deg, #c91c32, #157a4c)', type: 'free_tg', rewards: FREE_CASE_REWARDS, poolIds: [] },
-    { id: 'user_case', name: 'Юзернейм кейс', price: 0, img: assetUrl(ASSETS_BASE_URL, 'cases/User_case.png'), barColor: 'linear-gradient(90deg, #157a4c, #c91c32)', type: 'free_nick', rewards: FREE_CASE_REWARDS, poolIds: [] }
+    { id: 'telegram_case', name: 'ТГК кейс', price: 0, img: assetUrl(ASSETS_BASE_URL, 'cases/Telegram_case.png'), barColor: 'linear-gradient(90deg, #c91c32, #157a4c)', type: 'free_tg', minReward: FREE_CASE_MIN_REWARD, maxReward: FREE_CASE_MAX_REWARD, rewards: FREE_CASE_PREVIEW_REWARDS, poolIds: [] },
+    { id: 'user_case', name: 'Юзернейм кейс', price: 0, img: assetUrl(ASSETS_BASE_URL, 'cases/User_case.png'), barColor: 'linear-gradient(90deg, #157a4c, #c91c32)', type: 'free_nick', minReward: FREE_CASE_MIN_REWARD, maxReward: FREE_CASE_MAX_REWARD, rewards: FREE_CASE_PREVIEW_REWARDS, poolIds: [] }
 ];
 const CASE_MAP = new Map(CASES_DATA.map(c => [c.id, c]));
 
@@ -170,24 +172,26 @@ async function initDatabase() {
             CREATE TABLE IF NOT EXISTS users (
                 tg_id TEXT PRIMARY KEY,
                 username TEXT NOT NULL DEFAULT '',
-                balance BIGINT NOT NULL DEFAULT 0,
+                balance BIGINT NOT NULL DEFAULT 10000,
                 total_deposited BIGINT NOT NULL DEFAULT 0,
                 first_deposit_at TIMESTAMPTZ NULL,
                 inventory JSONB NOT NULL DEFAULT '[]'::jsonb,
                 best_drop JSONB NULL,
                 last_tg_case_at BIGINT NULL,
                 last_nick_case_at BIGINT NULL,
+                demo_bonus_granted BOOLEAN NOT NULL DEFAULT FALSE,
                 updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
             );
 
             ALTER TABLE users ADD COLUMN IF NOT EXISTS username TEXT NOT NULL DEFAULT '';
-            ALTER TABLE users ADD COLUMN IF NOT EXISTS balance BIGINT NOT NULL DEFAULT 0;
+            ALTER TABLE users ADD COLUMN IF NOT EXISTS balance BIGINT NOT NULL DEFAULT 10000;
             ALTER TABLE users ADD COLUMN IF NOT EXISTS total_deposited BIGINT NOT NULL DEFAULT 0;
             ALTER TABLE users ADD COLUMN IF NOT EXISTS first_deposit_at TIMESTAMPTZ NULL;
             ALTER TABLE users ADD COLUMN IF NOT EXISTS inventory JSONB NOT NULL DEFAULT '[]'::jsonb;
             ALTER TABLE users ADD COLUMN IF NOT EXISTS best_drop JSONB NULL;
             ALTER TABLE users ADD COLUMN IF NOT EXISTS last_tg_case_at BIGINT NULL;
             ALTER TABLE users ADD COLUMN IF NOT EXISTS last_nick_case_at BIGINT NULL;
+            ALTER TABLE users ADD COLUMN IF NOT EXISTS demo_bonus_granted BOOLEAN NOT NULL DEFAULT FALSE;
             ALTER TABLE users ADD COLUMN IF NOT EXISTS updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW();
 
             ALTER TABLE users ALTER COLUMN balance TYPE BIGINT USING COALESCE(balance, 0)::BIGINT;
@@ -383,6 +387,8 @@ app.get('/api/public-config', (req, res) => {
         caseMinDropRatio: CASE_MIN_DROP_RATIO,
         caseProfitChance: CASE_PROFIT_CHANCE,
         freeCaseCooldownMs: FREE_CASE_COOLDOWN_MS,
+        freeCaseMinReward: FREE_CASE_MIN_REWARD,
+        freeCaseMaxReward: FREE_CASE_MAX_REWARD,
         requiredChannelUsername: REQUIRED_CHANNEL_USERNAME,
         requiredNickTag: REQUIRED_NICK_TAG,
         coinImg: COIN_IMG,
@@ -507,19 +513,31 @@ async function expireStaleTrades(client) {
 
 async function getOrLockUser(client, identity) {
     await client.query(
-        `INSERT INTO users (tg_id, username, balance, total_deposited, inventory)
-         VALUES ($1, $2, $3, 0, '[]'::jsonb)
+        `INSERT INTO users (tg_id, username, balance, total_deposited, inventory, demo_bonus_granted)
+         VALUES ($1, $2, $3, 0, '[]'::jsonb, TRUE)
          ON CONFLICT (tg_id) DO NOTHING`,
         [identity.id, identity.username || '', STARTING_BALANCE]
     );
     const res = await client.query('SELECT * FROM users WHERE tg_id = $1 FOR UPDATE', [identity.id]);
     const row = res.rows[0];
+    row.balance = Math.max(0, Number(row.balance) || 0);
+    row.total_deposited = Math.max(0, Number(row.total_deposited) || 0);
+
+    // Однократное начисление 10 000 монет существующим игрокам при первом заходе после обновы
+    if (!row.demo_bonus_granted) {
+        row.balance += DEMO_UPDATE_BONUS;
+        row.demo_bonus_granted = true;
+        await client.query(
+            `UPDATE users SET balance = $1, demo_bonus_granted = TRUE, updated_at = NOW() WHERE tg_id = $2`,
+            [row.balance, identity.id]
+        );
+    }
+
     if (identity.username && row.username !== identity.username) {
         await client.query('UPDATE users SET username = $1 WHERE tg_id = $2', [identity.username, identity.id]);
         row.username = identity.username;
     }
-    row.balance = Math.max(0, Number(row.balance) || 0);
-    row.total_deposited = Math.max(0, Number(row.total_deposited) || 0);
+
     row.inventory = Array.isArray(row.inventory) ? row.inventory : [];
     row.best_drop = (row.best_drop && typeof row.best_drop === 'object') ? row.best_drop : null;
     return row;
@@ -808,7 +826,8 @@ app.post('/api/cases/open', createRateLimiter(5000, 12, 'cases_open'), async (re
                     };
                 }
 
-                const rewardCoins = FREE_CASE_REWARDS[crypto.randomInt(0, FREE_CASE_REWARDS.length)];
+                // Случайный дроп от 100 до 1000 монет включительно
+                const rewardCoins = crypto.randomInt(FREE_CASE_MIN_REWARD, FREE_CASE_MAX_REWARD + 1);
                 userRow.balance += rewardCoins;
 
                 if (caseObj.type === 'free_tg') {
@@ -1053,7 +1072,7 @@ app.post('/api/inventory/sell-all', async (req, res) => {
 });
 
 // =========================================================================
-// АКТИВАЦИЯ ПРОМОКОДА ИГРОКОМ (БЕЗ RACE CONDITION И DEADLOCK)
+// АКТИВАЦИЯ ПРОМОКОДА ИГРОКОМ
 // =========================================================================
 app.post('/api/promos/redeem', createRateLimiter(10000, 6, 'promo_redeem'), async (req, res) => {
     const identity = resolveVerifiedUser(req);
@@ -1066,7 +1085,6 @@ app.post('/api/promos/redeem', createRateLimiter(10000, 6, 'promo_redeem'), asyn
 
     try {
         const result = await withTx(async (client) => {
-            // Строгий порядок блокировок: сначала users, затем promo_codes
             const userRow = await getOrLockUser(client, identity);
 
             const promoRes = await client.query('SELECT * FROM promo_codes WHERE code = $1 FOR UPDATE', [cleanCode]);
@@ -1662,7 +1680,6 @@ app.post('/api/admin/deposits/complete', async (req, res) => {
             const depMeta = qPre.rows[0];
             if (!depMeta) return { status: 404, payload: { error: 'Заявка не найдена' } };
 
-            // Строгий порядок блокировок: сначала users, затем deposits
             const userRow = await getOrLockUser(client, { id: depMeta.tg_id, username: depMeta.username });
 
             const q = await client.query('SELECT * FROM deposits WHERE id = $1 FOR UPDATE', [depositId]);
@@ -1789,7 +1806,6 @@ app.post('/api/admin/withdrawals/complete', async (req, res) => {
             const wMeta = qPre.rows[0];
             if (!wMeta) return { status: 404, payload: { error: 'Заявка недоступна' } };
 
-            // Строгий порядок блокировок: сначала users, затем withdraw_queue
             const userRow = await getOrLockUser(client, { id: wMeta.tg_id, username: wMeta.username });
 
             const q = await client.query('SELECT * FROM withdraw_queue WHERE id = $1 FOR UPDATE', [withdrawId]);
@@ -1885,7 +1901,7 @@ app.post('/telegram/webhook', async (req, res) => {
                 body: JSON.stringify({
                     chat_id: chatId,
                     photo: BANNER_URL,
-                    caption: 'Добро пожаловать в BrainAero — новогодний апгрейдер и кейсы с брейнротами!',
+                    caption: 'Добро пожаловать в BrainAero — демо-режим апгрейдера и кейсов с брейнротами!',
                     reply_markup: {
                         inline_keyboard: [[{ text: 'Запустить BrainAero', web_app: { url: WEBAPP_URL } }]]
                     }
