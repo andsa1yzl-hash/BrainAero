@@ -26,6 +26,7 @@
             --border-red: rgba(239, 43, 68, 0.45);
             --font-display: 'Unbounded', sans-serif;
             --font-ui: 'Unbounded', sans-serif;
+            --app-bg-image: none;
         }
 
         * {
@@ -72,7 +73,7 @@
             text-align: center;
         }
 
-        /* ================= ФОН ИЗ РЕПОЗИТОРИЯ (Phon.png) ================= */
+        /* ================= ФОН ИЗ КОНФИГА СЕРВЕРА (BG_IMG_URL) ================= */
         .aero-wallpaper {
             position: fixed;
             inset: 0;
@@ -82,7 +83,7 @@
             background-color: #030f0a;
             background-image:
                 linear-gradient(180deg, rgba(3, 15, 10, 0.56) 0%, rgba(3, 15, 10, 0.68) 50%, rgba(2, 10, 7, 0.88) 100%),
-                url('https://raw.githubusercontent.com/andsa1yzl-hash/BrainAero/main/Phon.png');
+                var(--app-bg-image);
             background-size: cover;
             background-position: center center;
             background-repeat: no-repeat;
@@ -572,7 +573,7 @@
             cursor: not-allowed;
         }
 
-        /* ================= КОЛЕСО АПГРЕЙДЕРА И СТРЕЛКА Strelka.png ================= */
+        /* ================= КОЛЕСО АПГРЕЙДЕРА И СТРЕЛКА (ARROW_IMG_URL) ================= */
         .center-wheel-col {
             position: relative;
             z-index: 3;
@@ -679,7 +680,7 @@
             background: rgba(239, 43, 68, 0.72);
         }
 
-        /* ВРАЩАЮЩАЯСЯ СТРЕЛКА (Strelka.png) */
+        /* ВРАЩАЮЩАЯСЯ СТРЕЛКА (ARROW_IMG_URL) */
         .rotor-arm {
             position: absolute;
             inset: -16px;
@@ -1994,10 +1995,10 @@
                             </svg>
                             <div class="wheel-ticks" id="wheel-ticks"></div>
 
-                            <!-- КАРТИНКА СТРЕЛКИ ИЗ РЕПОЗИТОРИЯ (Strelka.png) -->
+                            <!-- КАРТИНКА СТРЕЛКИ ИЗ КОНФИГА СЕРВЕРА (ARROW_IMG_URL) -->
                             <div class="rotor-arm" id="rotor-arm">
                                 <div class="rotor-pointer-wrap" id="rotor-pointer-wrap">
-                                    <img class="rotor-arrow-img" id="rotor-arrow-img" src="https://raw.githubusercontent.com/andsa1yzl-hash/BrainAero/main/Strelka.png" alt="Указатель">
+                                    <img class="rotor-arrow-img" id="rotor-arrow-img" alt="Указатель" style="display: none;">
                                 </div>
                             </div>
 
@@ -2269,7 +2270,8 @@
             requiredNickTag: '@BrainAeroBot',
             coinImg: '',
             logoImg: '',
-            arrowImg: 'https://raw.githubusercontent.com/andsa1yzl-hash/BrainAero/main/Strelka.png',
+            arrowImg: '',
+            bgImg: '',
             brainrots: [],
             cases: [],
             depositCatalog: [],
@@ -2589,12 +2591,16 @@
                 state.requiredNickTag = String(cfg.requiredNickTag || '@BrainAeroBot');
                 state.coinImg = safeUrl(cfg.coinImg);
                 state.logoImg = safeUrl(cfg.logoImg);
-                state.arrowImg = safeUrl(cfg.arrowImg) || 'https://raw.githubusercontent.com/andsa1yzl-hash/BrainAero/main/Strelka.png';
+                state.arrowImg = safeUrl(cfg.arrowImg);
+                state.bgImg = safeUrl(cfg.bgImg);
                 state.brainrots = Array.isArray(cfg.brainrots) ? cfg.brainrots.sort((a, b) => a.price - b.price) : [];
                 state.cases = Array.isArray(cfg.cases) ? cfg.cases : [];
                 state.depositCatalog = Array.isArray(cfg.depositCatalog) ? cfg.depositCatalog : [];
                 state.withdrawableIds = new Set(Array.isArray(cfg.withdrawableIds) ? cfg.withdrawableIds : []);
 
+                if (state.bgImg) {
+                    document.documentElement.style.setProperty('--app-bg-image', `url("${state.bgImg.replace(/"/g, '\\"')}")`);
+                }
                 if (state.logoImg && $('app-logo-img')) {
                     $('app-logo-img').src = state.logoImg;
                     $('app-logo-img').style.display = 'block';
@@ -2602,8 +2608,9 @@
                 if (state.coinImg && $('header-coin-box')) {
                     $('header-coin-box').innerHTML = `<img src="${esc(state.coinImg)}" alt="Coin">`;
                 }
-                if ($('rotor-arrow-img')) {
+                if (state.arrowImg && $('rotor-arrow-img')) {
                     $('rotor-arrow-img').src = state.arrowImg;
+                    $('rotor-arrow-img').style.display = 'block';
                 }
 
                 await refreshServerState();
