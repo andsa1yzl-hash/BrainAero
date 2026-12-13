@@ -1426,6 +1426,24 @@
             gap: 3px;
         }
 
+        .promo-trigger-btn {
+            width: 100%;
+            margin-top: 10px;
+            padding: 10px 12px;
+            border-radius: 12px;
+            border: 1px solid rgba(239, 43, 68, 0.45);
+            background: linear-gradient(135deg, rgba(201, 28, 50, 0.35), rgba(21, 122, 76, 0.35));
+            color: #f4faf6;
+            font-size: 9.5px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: transform 0.15s ease, border-color 0.2s ease;
+        }
+        .promo-trigger-btn:hover {
+            transform: translateY(-1px);
+            border-color: #ef2b44;
+        }
+
         .best-drop-badge {
             font-size: 8px;
             font-weight: 700;
@@ -1635,6 +1653,21 @@
             background: rgba(8, 34, 23, 0.9);
             border: 1px solid rgba(34, 181, 115, 0.28);
         }
+        .admin-input {
+            width: 100%;
+            padding: 9px 11px;
+            border-radius: 10px;
+            border: 1px solid rgba(34, 181, 115, 0.38);
+            background: #04140e;
+            color: #f4faf6;
+            font-size: 10px;
+            font-weight: 600;
+            outline: none;
+            margin-bottom: 8px;
+        }
+        .admin-input:focus {
+            border-color: #ef2b44;
+        }
         .cmd-console {
             padding: 10px;
             border-radius: 12px;
@@ -1727,7 +1760,7 @@
             margin-bottom: 10px;
         }
 
-        /* ================= МОБИЛЬНАЯ АДАПТАЦИЯ (КОМПАКТНЫЙ АПГРЕЙДЕР) ================= */
+        /* ================= МОБИЛЬНАЯ АДАПТАЦИЯ ================= */
         @media (max-width: 900px) {
             .energy-bridge {
                 display: none;
@@ -2292,10 +2325,14 @@
             currentRotation: 0,
             sellAllArmed: false,
             sellAllTimer: null,
+            globalResetArmed: false,
+            globalResetTimer: null,
             tgUserId: 0,
             tgUsername: '',
             tgPhotoUrl: '',
             isAdmin: false,
+            onlineCount: 1,
+            totalUsersCount: 1,
             consoleLogs: [],
             activeCaseId: null,
             caseSpinSpeed: 'normal',
@@ -2342,7 +2379,13 @@
 
         async function wakeServerIfNeeded() {
             try {
-                await fetch('/api/ping', { method: 'GET', signal: AbortSignal.timeout(8000), cache: 'no-store' });
+                const initData = getInitData();
+                await fetch('/api/ping', {
+                    method: 'GET',
+                    headers: initData ? { 'x-telegram-init-data': initData } : {},
+                    signal: AbortSignal.timeout(8000),
+                    cache: 'no-store'
+                });
             } catch {}
         }
 
@@ -2482,6 +2525,7 @@
             if (typeof srv.photoUrl === 'string' && srv.photoUrl) state.tgPhotoUrl = safeUrl(srv.photoUrl);
             if (typeof srv.nextTgCaseAt === 'number') state.nextTgCaseAt = srv.nextTgCaseAt;
             if (typeof srv.nextNickCaseAt === 'number') state.nextNickCaseAt = srv.nextNickCaseAt;
+            if (typeof srv.onlineCount === 'number') state.onlineCount = srv.onlineCount;
             if (Array.isArray(srv.inventory)) {
                 state.inventory = srv.inventory;
                 if (state.selectedUid && !state.inventory.some(i => i.uid === state.selectedUid)) {
@@ -2627,7 +2671,7 @@
             renderInventory();
             renderProfileView();
             syncArenaUI();
-            startWithdrawalTicker();
+            startBackgroundTickers();
         }
 
         function switchMainSection(sec) {
@@ -2884,7 +2928,8 @@
                             <div class="profile-stat-label">Баланс</div>
                             <div class="profile-stat-val">${coinBadge(state.balance)}</div>
                         </div>
-                    </div>`;
+                    </div>
+                    <button class="promo-trigger-btn" data-action="open-promo-modal">Нашли промокод?</button>`;
             }
 
             if ($('profile-best-drop-card')) {
@@ -2967,6 +3012,19 @@
                         </div>`;
                 }).join('') : `<div style="grid-column:1/-1;text-align:center;padding:24px;color:#98bfa9;font-size:9.5px;font-weight:500;">У вас пока нет предметов в инвентаре</div>`;
             }
+        }
+
+        function openPromoRedeemModal() {
+            SoundFX.click(1.1);
+            Haptic.impact('light');
+            openModal('Активация промокода', `
+                <div class="admin-box">
+                    <div style="font-size:10.5px;font-weight:700;color:#f4faf6;margin-bottom:4px;">Введите промокод</div>
+                    <div style="font-size:9px;color:#98bfa9;margin-bottom:4px;">Монеты начислятся на ваш игровой баланс сразу после проверки.</div>
+                    <input type="text" class="dep-input" id="player-promo-input" placeholder="Например: AERO2026" maxlength="32" style="text-transform:uppercase;">
+                    <div id="promo-redeem-feedback" style="font-size:9.5px;margin-bottom:10px;"></div>
+                    <button class="upgrade-cta" id="submit-promo-btn" style="width:100%;" data-action="redeem-promo">Активировать промокод</button>
+                </div>`);
         }
 
         function getCasePool(c) {
@@ -3264,93 +3322,100 @@
             const targets = getEligibleTargets(src.price);
             if (!targets.length) return;
             const desired = mult >= 900 ? targets[targets.length - 1].price : src.price * mult;
-            let best = targets[0], minDiff = Math.abs(best.price - desired);
-            for (const t of targets) {
-                const diff = Math.abs(t.price - desired);
-                if (diff < minDiff) { best = t; minDiff = diff; }
-            }
-            state.targetBrainrotId = best.id;
+            state.targetBrainrotId = targets.reduce((best, cur) => Math.abs(cur.price - desired) < Math.abs(best.price - desired) ? cur : best, targets[0]).id;
             syncArenaUI();
         }
 
-        function stepTarget(dir) {
+        function stepTargetBrainrot(delta) {
             const src = getBrainrotById(getSelectedEntry()?.brainrotId);
-            if (!src || state.isSpinning || state.isBusy) return;
+            if (!src) return;
             const targets = getEligibleTargets(src.price);
             if (!targets.length) return;
-            SoundFX.click(1.1);
+            SoundFX.click(1.08);
             Haptic.select();
             const idx = targets.findIndex(t => t.id === state.targetBrainrotId);
-            state.targetBrainrotId = targets[(idx === -1 ? 0 : idx + dir + targets.length) % targets.length].id;
+            const next = idx === -1 ? 0 : (idx + delta + targets.length) % targets.length;
+            state.targetBrainrotId = targets[next].id;
             syncArenaUI();
         }
 
         function syncArenaUI() {
-            const entry = getSelectedEntry(), src = entry ? getBrainrotById(entry.brainrotId) : null;
+            const src = getBrainrotById(getSelectedEntry()?.brainrotId);
             const targets = src ? getEligibleTargets(src.price) : [];
-            if (src && targets.length && !targets.some(t => t.id === state.targetBrainrotId)) {
-                state.targetBrainrotId = targets[0].id;
+
+            if (src) {
+                if ($('source-sprite')) $('source-sprite').innerHTML = imgTag(src);
+                if ($('source-name')) $('source-name').textContent = src.name;
+                if ($('source-price')) $('source-price').innerHTML = coinBadge(src.price);
+                if ($('sell-selected-btn')) $('sell-selected-btn').disabled = state.isSpinning || state.isBusy;
+            } else {
+                if ($('source-sprite')) $('source-sprite').innerHTML = '<span class="fallback-monogram">?</span>';
+                if ($('source-name')) $('source-name').textContent = 'Не выбран';
+                if ($('source-price')) $('source-price').textContent = '—';
+                if ($('sell-selected-btn')) $('sell-selected-btn').disabled = true;
             }
-            const target = getBrainrotById(state.targetBrainrotId);
 
-            if ($('source-sprite')) $('source-sprite').innerHTML = src ? imgTag(src) : `<span class="fallback-monogram">?</span>`;
-            if ($('source-name')) $('source-name').textContent = src ? src.name : 'Не выбран';
-            if ($('source-price')) $('source-price').innerHTML = src ? coinBadge(src.price) : '—';
-            if ($('sell-selected-btn')) $('sell-selected-btn').disabled = !src || state.isSpinning || state.isBusy;
+            if (src && targets.length && !targets.some(t => t.id === state.targetBrainrotId)) {
+                const preferred = targets.find(t => t.price >= src.price * 2) || targets[0];
+                state.targetBrainrotId = preferred.id;
+            } else if (!src || !targets.length) {
+                state.targetBrainrotId = null;
+            }
 
-            if ($('target-sprite')) $('target-sprite').innerHTML = target ? imgTag(target) : `<span class="fallback-monogram">✦</span>`;
-            if ($('target-name')) $('target-name').textContent = target ? target.name : (src ? 'Максимальный ранг!' : 'Ожидание выбора');
-            if ($('target-price')) $('target-price').innerHTML = target ? coinBadge(target.price) : '—';
+            const tgt = getBrainrotById(state.targetBrainrotId);
+            if (tgt) {
+                if ($('target-sprite')) $('target-sprite').innerHTML = imgTag(tgt);
+                if ($('target-name')) $('target-name').textContent = tgt.name;
+                if ($('target-price')) $('target-price').innerHTML = coinBadge(tgt.price);
+            } else {
+                if ($('target-sprite')) $('target-sprite').innerHTML = `<span class="fallback-monogram">${src && !targets.length ? 'MAX' : '✦'}</span>`;
+                if ($('target-name')) $('target-name').textContent = src && !targets.length ? 'Максимальный ранг' : 'Ожидание выбора';
+                if ($('target-price')) $('target-price').textContent = '—';
+            }
 
-            const noTargets = !targets.length || state.isSpinning || state.isBusy;
-            if ($('prev-target-btn')) $('prev-target-btn').disabled = noTargets;
-            if ($('next-target-btn')) $('next-target-btn').disabled = noTargets;
-            if ($('choose-target-btn')) $('choose-target-btn').disabled = noTargets;
+            if ($('choose-target-btn')) $('choose-target-btn').disabled = !src || !targets.length || state.isSpinning;
+            if ($('prev-target-btn')) $('prev-target-btn').disabled = !src || targets.length < 2 || state.isSpinning;
+            if ($('next-target-btn')) $('next-target-btn').disabled = !src || targets.length < 2 || state.isSpinning;
 
-            const chance = src && target ? computeChance(src.price, target.price) : 0;
-            const multVal = src && target ? (target.price / src.price).toFixed(2) : '0.00';
-            if ($('hub-chance')) $('hub-chance').textContent = `${chance.toFixed(1)}%`;
-            if ($('hub-mult')) $('hub-mult').textContent = `x${multVal}`;
+            const chance = src && tgt ? computeChance(src.price, tgt.price) : 0;
+            const mult = src && tgt ? tgt.price / src.price : 0;
             updateWheelArc(chance);
-            if ($('upgrade-btn')) $('upgrade-btn').disabled = !(src && target) || state.isSpinning || state.isBusy;
-
-            document.querySelectorAll('.p-opt').forEach(btn => {
-                const v = Number(btn.dataset.val);
-                const curMult = src && target ? target.price / src.price : 0;
-                const isActive = src && target && (v >= 900 ? target.id === targets[targets.length - 1]?.id : Math.abs(curMult - v) < 0.35);
-                btn.classList.toggle('active', Boolean(isActive));
-            });
+            if ($('hub-chance')) $('hub-chance').textContent = `${chance.toFixed(1)}%`;
+            if ($('hub-mult')) $('hub-mult').textContent = `x${mult.toFixed(2)}`;
+            if ($('upgrade-btn')) $('upgrade-btn').disabled = !(src && tgt) || state.isSpinning || state.isBusy;
 
             renderTargetsPanel();
         }
 
         function triggerShockwave() {
-            [$('shockwave-ring'), $('shockwave-ring-2')].forEach(r => {
-                if (r) { r.classList.remove('active'); void r.offsetWidth; r.classList.add('active'); }
+            ['shockwave-ring', 'shockwave-ring-2'].forEach(id => {
+                const el = $(id);
+                if (!el) return;
+                el.classList.remove('active');
+                void el.offsetWidth;
+                el.classList.add('active');
             });
         }
 
         async function runUpgrade() {
             if (!state.authorized || state.isSpinning || state.isBusy) return;
-            const entry = getSelectedEntry(), src = entry ? getBrainrotById(entry.brainrotId) : null, target = getBrainrotById(state.targetBrainrotId);
-            if (!entry || !src || !target) return;
+            const entry = getSelectedEntry(), src = getBrainrotById(entry?.brainrotId), tgt = getBrainrotById(state.targetBrainrotId);
+            if (!entry || !src || !tgt) return;
 
             SoundFX.click(1.25);
             Haptic.impact('medium');
             state.isSpinning = true;
-            state.isBusy = true;
             syncArenaUI();
-            setStatusToast('Прокрутка колеса...');
+            setStatusToast(`Апгрейд ${src.name} → ${tgt.name}...`);
 
             let srvRes;
             try {
                 srvRes = await apiRequest('/api/upgrade', {
                     method: 'POST',
-                    body: { sourceUid: entry.uid, targetBrainrotId: target.id }
+                    body: { sourceUid: entry.uid, targetBrainrotId: tgt.id }
                 });
             } catch (err) {
                 state.isSpinning = false;
-                state.isBusy = false;
                 syncArenaUI();
                 SoundFX.lose();
                 Haptic.notify('error');
@@ -3360,25 +3425,24 @@
 
             const win = Boolean(srvRes.win);
             const stopDeg = Number(srvRes.stopDeg) || 0;
-            const durationMs = state.turboMode ? 850 : 3400;
-            const spins = state.turboMode ? 3 : 7;
-            const currentMod = ((state.currentRotation % 360) + 360) % 360;
-            let delta = stopDeg - currentMod;
-            if (delta < 0) delta += 360;
-            const totalAddedDeg = spins * 360 + delta;
-            state.currentRotation += totalAddedDeg;
+            const curMod = ((state.currentRotation % 360) + 360) % 360;
+            let delta = (stopDeg - curMod + 360) % 360;
+            if (delta < 30) delta += 360;
+            const spins = state.turboMode ? 2 : 6;
+            const totalSpinDeg = spins * 360 + delta;
+            state.currentRotation += totalSpinDeg;
+            const dur = state.turboMode ? 900 : 3800;
 
             const stopClicks = startSpinClickTrack({
-                durationMs,
-                totalDegrees: totalAddedDeg,
+                durationMs: dur,
+                totalDegrees: totalSpinDeg,
                 stepDeg: 11,
                 variant: 0
             });
 
-            const arm = $('rotor-arm');
-            if (arm) {
-                arm.style.transition = `transform ${durationMs}ms cubic-bezier(0.08, 0.88, 0.14, 1)`;
-                arm.style.transform = `rotate(${state.currentRotation}deg)`;
+            if ($('rotor-arm')) {
+                $('rotor-arm').style.transition = `transform ${dur}ms cubic-bezier(0.08, 0.88, 0.14, 1)`;
+                $('rotor-arm').style.transform = `rotate(${state.currentRotation}deg)`;
             }
 
             setTimeout(() => {
@@ -3386,28 +3450,27 @@
                 triggerShockwave();
                 applyServerState(srvRes);
                 if (win) {
-                    const matched = state.inventory.find(i => i.brainrotId === target.id);
-                    state.selectedUid = matched ? matched.uid : null;
+                    const updatedItem = state.inventory.find(i => i.brainrotId === tgt.id);
+                    state.selectedUid = updatedItem ? updatedItem.uid : null;
                     state.targetBrainrotId = null;
                     SoundFX.win();
                     Haptic.notify('success');
-                    addLog(`Успешный апгрейд -> ${target.name}`);
-                    setStatusToast(`<span>Успех! Вы получили <b>${esc(target.name)}</b> (</span>${coinBadge(target.price)}<span>)</span>`, 'win', true);
+                    addLog(`Успешный апгрейд → ${tgt.name}`);
+                    setStatusToast(`<span>Успех! Получен <b>${esc(tgt.name)}</b> (</span>${coinBadge(tgt.price)}<span>)</span>`, 'win', true);
                 } else {
                     state.selectedUid = null;
                     state.targetBrainrotId = null;
                     SoundFX.lose();
                     Haptic.notify('error');
-                    addLog(`Неудачный апгрейд (${src.name} -> ${target.name})`);
-                    setStatusToast('Неудача! Стрелка не попала в зону выигрыша', 'lose');
+                    addLog(`Неудачный апгрейд (${src.name} → ${tgt.name})`);
+                    setStatusToast(`Неудача! ${src.name} сгорел`, 'lose');
                 }
                 state.isSpinning = false;
-                state.isBusy = false;
                 renderBalance(false);
                 renderInventory();
                 renderProfileView();
                 syncArenaUI();
-            }, durationMs + 80);
+            }, dur + 80);
         }
 
         function openModal(title, html) {
@@ -3415,524 +3478,621 @@
             if ($('modal-body')) $('modal-body').innerHTML = html;
             if ($('hub-modal')) $('hub-modal').classList.add('open');
         }
-
-        function closeHubModal() {
+        const closeModal = () => {
             if ($('hub-modal')) $('hub-modal').classList.remove('open');
-        }
+        };
 
         function openTargetPickerModal() {
             const src = getBrainrotById(getSelectedEntry()?.brainrotId);
-            if (!src || state.isSpinning || state.isBusy) return;
-            SoundFX.click(1.1);
+            if (!src) return;
             const targets = getEligibleTargets(src.price);
-            openModal('Выберите желаемого брейнрота', `
+            if (!targets.length) return;
+            SoundFX.click(1.05);
+            openModal(`Выберите цель выше ${src.price}`, `
                 <div class="target-picker-grid">${targets.map(t => `
                     <div class="target-pick-card" data-action="pick-target" data-tid="${esc(t.id)}">
-                        ${imgTag(t, '', true)}
-                        <div style="font-size:9px;font-weight:600;color:#f4faf6;margin-bottom:4px;">${esc(t.name)}</div>
-                        <div style="font-size:9px;font-weight:700;color:#4ade80;display:inline-flex;align-items:center;gap:5px;">${coinBadge(t.price)} • ${computeChance(src.price, t.price).toFixed(1)}%</div>
+                        ${imgTag(t)}
+                        <div class="inv-card-name">${esc(t.name)}</div>
+                        <div class="inv-card-price">${coinBadge(t.price)}</div>
+                        <div style="font-size:8.5px;color:#ff8fa0;margin-top:3px;">Шанс ${computeChance(src.price, t.price).toFixed(1)}%</div>
                     </div>`).join('')}</div>`);
         }
 
-        function getDepositCartTotalQty() { return Object.values(state.depositCart).reduce((s, q) => s + q, 0); }
-        function getDepositCartTotalCoins() {
-            return state.depositCatalog.reduce((sum, item) => sum + item.price * (state.depositCart[item.id] || 0), 0);
+        function openDepositModal() {
+            SoundFX.click(1.05);
+            state.depositStep = 'catalog';
+            renderDepositModalBody();
+            if ($('hub-modal')) $('hub-modal').classList.add('open');
         }
 
-        async function openDepositModal() {
-            SoundFX.click(1.1);
-            Haptic.impact('light');
-            if (state.activeDepositReq?.id) {
-                try {
-                    const data = await apiRequest(`/api/deposits/my?id=${encodeURIComponent(state.activeDepositReq.id)}`);
-                    if (data.deposit) {
-                        state.activeDepositReq = data.deposit;
-                        state.depositStep = 'waiting';
-                    }
-                } catch {}
-            } else {
-                state.depositStep = 'catalog';
-            }
-            openModal('Пополнение баланса', '');
-            renderDepositModalContent();
-        }
+        const getDepositCartTotal = () => Object.entries(state.depositCart).reduce((sum, [id, qty]) => sum + (state.depositCatalog.find(i => i.id === id)?.price || 0) * qty, 0);
+        const getDepositCartCount = () => Object.values(state.depositCart).reduce((sum, qty) => sum + qty, 0);
 
-        function renderDepositModalContent() {
+        function renderDepositModalBody() {
+            if ($('modal-title')) $('modal-title').textContent = 'Пополнение баланса';
             const body = $('modal-body');
             if (!body) return;
+
             if (state.depositStep === 'catalog') {
-                const totalCoins = getDepositCartTotalCoins(), totalQty = getDepositCartTotalQty();
+                const total = getDepositCartTotal(), cnt = getDepositCartCount();
                 body.innerHTML = `
-                    <div style="font-size:9.5px;color:#d6ede0;margin-bottom:12px;line-height:1.6;display:flex;align-items:center;gap:6px;flex-wrap:wrap;"><span>Выберите брейнротов для передачи (до 10 шт.). Пополнение от</span>${coinBadge(state.minDepositForWithdraw)}<span>открывает вывод.</span></div>
+                    <div style="font-size:9.5px;color:#d6ede0;margin-bottom:12px;line-height:1.5;display:flex;align-items:center;gap:6px;flex-wrap:wrap;"><span>Выберите брейнротов, которых готовы передать трейдом в Roblox. Вывод открывается после пополнения от</span>${coinBadge(state.minDepositForWithdraw)}</div>
                     <div class="dep-catalog-grid">${state.depositCatalog.map(item => {
-                        const qty = state.depositCart[item.id] || 0;
-                        return `<div class="dep-item-card ${qty > 0 ? 'selected' : ''}">
-                            ${imgTag(item)}
-                            <div style="font-size:10px;font-weight:700;color:#f4faf6;margin-bottom:4px;">${esc(item.name)}</div>
-                            <div style="font-size:10px;font-weight:700;color:#4ade80;">${coinBadge(item.price)}</div>
-                            <div class="dep-qty-row">
-                                <button class="dep-qty-btn" data-action="dep-qty" data-id="${esc(item.id)}" data-delta="-1" ${qty <= 0 ? 'disabled' : ''}>−</button>
-                                <span style="font-size:12px;font-weight:700;min-width:22px;">${qty}</span>
-                                <button class="dep-qty-btn" data-action="dep-qty" data-id="${esc(item.id)}" data-delta="1" ${totalQty >= 10 ? 'disabled' : ''}>+</button>
-                            </div>
-                        </div>`;
+                        const q = state.depositCart[item.id] || 0;
+                        return `
+                            <div class="dep-item-card ${q > 0 ? 'selected' : ''}">
+                                ${imgTag(item)}
+                                <div class="inv-card-name">${esc(item.name)}</div>
+                                <div class="inv-card-price">${coinBadge(item.price)}</div>
+                                <div class="dep-qty-row">
+                                    <button class="dep-qty-btn" data-action="dep-qty" data-id="${esc(item.id)}" data-delta="-1" ${q <= 0 ? 'disabled' : ''}>-</button>
+                                    <span style="font-size:11px;font-weight:700;">${q}</span>
+                                    <button class="dep-qty-btn" data-action="dep-qty" data-id="${esc(item.id)}" data-delta="1" ${cnt >= 10 ? 'disabled' : ''}>+</button>
+                                </div>
+                            </div>`;
                     }).join('')}</div>
                     <div class="dep-footer-bar">
-                        <div style="font-size:10px;font-weight:700;color:#f4faf6;display:flex;align-items:center;gap:6px;"><span>Выбрано: ${totalQty} шт. • Начисление:</span>${coinBadge(totalCoins)}</div>
-                        <button class="upgrade-cta" style="flex:0 0 auto;padding:12px 18px;" data-action="dep-to-nick" ${totalQty <= 0 ? 'disabled' : ''}>Продолжить</button>
+                        <div style="font-size:10px;font-weight:700;display:flex;align-items:center;gap:6px;"><span>Выбрано: ${cnt}/10 • Сумма:</span>${coinBadge(total)}</div>
+                        <button class="upgrade-cta" style="flex:0 0 auto;padding:11px 18px;" data-action="dep-to-nick" ${cnt <= 0 ? 'disabled' : ''}>Продолжить</button>
                     </div>`;
             } else if (state.depositStep === 'nick') {
-                const totalCoins = getDepositCartTotalCoins();
-                body.innerHTML = `
-                    <button class="back-cases-btn" data-action="dep-back-catalog" style="margin-bottom:14px;">‹ Назад к выбору</button>
-                    <div class="admin-box">
-                        <div style="font-size:11px;font-weight:700;color:#f4faf6;margin-bottom:4px;">Укажите ваш ник в Roblox</div>
-                        <div style="font-size:9.5px;color:#98bfa9;display:flex;align-items:center;gap:6px;"><span>Сумма пополнения:</span>${coinBadge(totalCoins)}</div>
-                        <input type="text" class="dep-input" id="roblox-nick-input" placeholder="Например: RobloxPlayer123" maxlength="20">
-                        <button class="upgrade-cta" id="submit-deposit-btn" style="width:100%;" data-action="dep-submit">Отправить заявку</button>
-                    </div>`;
-            } else if (state.depositStep === 'waiting' && state.activeDepositReq) {
-                const r = state.activeDepositReq, isDone = r.status === 'completed', hasTarget = Boolean(r.operatorTargetNick);
+                const total = getDepositCartTotal();
                 body.innerHTML = `
                     <div class="dep-req-card">
-                        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;flex-wrap:wrap;">
-                            <span style="font-size:10.5px;font-weight:700;color:#f4faf6;">Заявка #${esc(r.id)}</span>
-                            <span style="font-size:8.5px;font-weight:700;padding:4px 10px;border-radius:999px;background:${isDone ? '#157a4c' : '#c91c32'};color:#fff;">${isDone ? 'ВЫПОЛНЕНО' : (hasTarget ? 'ОТПРАВЬТЕ ТРЕЙД' : 'ОЖИДАНИЕ ОПЕРАТОРА')}</span>
-                        </div>
-                        <div style="font-size:9.5px;color:#d6ede0;line-height:1.6;margin-bottom:12px;">
-                            <div>Ваш ник в Roblox: <b>${esc(r.robloxNick)}</b></div>
-                            <div style="display:flex;align-items:center;gap:6px;"><span>К начислению:</span>${coinBadge(r.totalCoins)}</div>
-                        </div>
-                        ${isDone ? `<div style="padding:12px;border-radius:12px;background:rgba(21,122,76,0.3);border:1px solid #22b573;color:#b7f5d4;font-weight:600;font-size:9.5px;">Пополнение завершено! Монеты начислены на ваш баланс.</div>`
-                        : (hasTarget ? `<div style="padding:14px;border-radius:14px;background:rgba(201,28,50,0.28);border:1.5px solid #ef2b44;color:#fff;font-weight:700;font-size:10.5px;">У вас есть 5 минут чтобы отправить трейд на аккаунт <span style="color:#4ade80;text-decoration:underline;">${esc(r.operatorTargetNick)}</span></div>`
-                        : `<div style="padding:12px;border-radius:12px;background:rgba(10,44,30,0.8);border:1px solid rgba(34,181,115,0.3);color:#98bfa9;font-size:9.5px;font-weight:500;">Ожидайте: оператор скоро назначит аккаунт для трейда.</div>`)}
-                        <div style="display:flex;gap:8px;margin-top:14px;flex-wrap:wrap;">
-                            <button class="mini-btn" data-action="dep-refresh">Обновить статус</button>
-                            <button class="mini-btn sell-all" data-action="dep-new">Создать новую заявку</button>
+                        <div style="font-size:10px;font-weight:700;margin-bottom:4px;display:flex;align-items:center;gap:6px;"><span>Итого к начислению:</span>${coinBadge(total)}</div>
+                        <div style="font-size:9px;color:#98bfa9;margin-bottom:4px;">Укажите ваш точный никнейм в Roblox, с которого вы будете отправлять трейд:</div>
+                        <input type="text" class="dep-input" id="dep-roblox-nick" placeholder="Ваш ник в Roblox (3-20 символов)" maxlength="20">
+                        <div style="display:flex;gap:8px;">
+                            <button class="mini-btn" data-action="dep-back">‹ Назад</button>
+                            <button class="upgrade-cta" id="dep-submit-btn" style="flex:1;" data-action="dep-submit">Создать заявку на пополнение</button>
                         </div>
                     </div>`;
+            } else if (state.depositStep === 'waiting' && state.activeDepositReq) {
+                const req = state.activeDepositReq;
+                const exp = Number(req.tradeExpiresAt) || 0;
+                const statusBlock = req.status === 'completed'
+                    ? `<div style="font-size:11px;font-weight:700;color:#4ade80;">Пополнение подтверждено! Монеты зачислены на ваш баланс.</div>`
+                    : (req.operatorTargetNick
+                        ? `<div style="font-size:10.5px;font-weight:700;color:#fff;margin-bottom:6px;">Отправьте трейд в Roblox на аккаунт: <span style="color:#4ade80;text-decoration:underline;">${esc(req.operatorTargetNick)}</span></div>
+                           <div style="font-size:9.5px;color:#ff9aa8;">Осталось времени: <b class="dep-w-timer" data-expires="${exp}">${esc(formatExpiryTime(exp))}</b></div>`
+                        : `<div style="font-size:10px;color:#d6ede0;">Заявка <b>${esc(req.id)}</b> отправлена оператору. Не закрывайте окно — ник аккаунта для трейда появится здесь автоматически.</div>`);
+
+                body.innerHTML = `
+                    <div class="dep-req-card" style="border-color:#22b573;">
+                        <div style="font-size:9px;color:#98bfa9;margin-bottom:6px;">Заявка ${esc(req.id)} • Ваш ник: <b>${esc(req.robloxNick)}</b></div>
+                        ${statusBlock}
+                    </div>
+                    <button class="mini-btn" style="width:100%;" data-action="close-modal">Закрыть</button>`;
             }
         }
 
         function openWithdrawRequirementModal() {
-            const depSum = Math.round(Number(state.totalDeposited || 0));
-            const rem = Math.max(0, state.minDepositForWithdraw - depSum);
             openModal('Требуется пополнение', `
-                <div class="admin-box">
-                    <div style="font-size:11px;font-weight:700;color:#ff8fa0;margin-bottom:8px;">Вывод пока недоступен</div>
-                    <div style="font-size:9.5px;color:#d6ede0;line-height:1.65;margin-bottom:14px;">
-                        <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;"><span>Для вывода предметов необходимо пополнить баланс минимум на</span>${coinBadge(state.minDepositForWithdraw)}</div>
-                        <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:4px;"><span>Сейчас пополнено:</span>${coinBadge(depSum)}<span>• Осталось:</span>${coinBadge(rem)}</div>
-                    </div>
+                <div class="dep-req-card" style="border-color:#ef2b44;">
+                    <div style="font-size:10px;line-height:1.6;margin-bottom:12px;display:flex;align-items:center;gap:6px;flex-wrap:wrap;"><span>Для вывода предметов необходимо совершить пополнение минимум на</span>${coinBadge(state.minDepositForWithdraw)}<span>. Сейчас пополнено:</span>${coinBadge(state.totalDeposited)}</div>
                     <button class="upgrade-cta" style="width:100%;" data-action="open-deposit">Перейти к пополнению</button>
                 </div>`);
         }
 
-        function openWithdrawModal(uidsList) {
+        function openWithdrawRequestModal(uids) {
             if (!canUserWithdraw()) return openWithdrawRequirementModal();
-            const uids = Array.isArray(uidsList) ? uidsList : [uidsList];
-            const items = uids.map(u => {
-                const e = state.inventory.find(i => i.uid === u), b = e ? getBrainrotById(e.brainrotId) : null;
-                return e && b ? { uid: u, b, eligible: Boolean(e.withdrawableEligible) || state.isAdmin } : null;
-            }).filter(Boolean);
+            const list = Array.isArray(uids) ? uids : [uids];
+            const items = list.map(u => state.inventory.find(i => i.uid === u)).filter(Boolean);
+            if (!items.length) return;
+            const names = items.map(it => getBrainrotById(it.brainrotId)?.name || 'Предмет').join(', ');
+            const sum = items.reduce((s, it) => s + (getBrainrotById(it.brainrotId)?.price || 0), 0);
 
-            if (!items.length || !items.every(x => isBrainrotWithdrawable(x.b))) {
-                SoundFX.lose();
-                Haptic.notify('error');
-                return setStatusToast('Для вывода доступны только: Garama and Madundung, Burguro and Fryuro, Cerberus, Dragon Cannelloni', 'lose');
-            }
-            if (!items.every(x => x.eligible)) {
-                SoundFX.lose();
-                Haptic.notify('error');
-                return setStatusToast('Предмет получен до первого пополнения и не может быть выведен.', 'lose');
-            }
-            if (!state.withdrawalsEnabled) {
-                SoundFX.lose();
-                Haptic.notify('error');
-                return setStatusToast('Выводы сейчас закрыты администратором', 'lose');
-            }
-            const totalSum = items.reduce((s, x) => s + x.b.price, 0);
             openModal(`Вывод предметов (${items.length} шт.)`, `
-                <div class="admin-box">
-                    <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px;">
-                        ${items.map(x => `<div style="display:flex;align-items:center;gap:8px;padding:6px 10px;border-radius:12px;background:rgba(12,50,34,0.85);border:1px solid rgba(34,181,115,0.3);">
-                            ${imgTag(x.b, '', false).replace('<img ', '<img style="width:34px;height:34px;object-fit:contain;" ')}
-                            <div><div style="font-size:9px;font-weight:700;color:#f4faf6;">${esc(x.b.name)}</div><div style="font-size:9px;font-weight:700;color:#4ade80;">${coinBadge(x.b.price)}</div></div>
-                        </div>`).join('')}
-                    </div>
-                    <div style="font-size:10px;font-weight:700;color:#4ade80;margin-bottom:6px;display:flex;align-items:center;gap:6px;"><span>Общая сумма вывода:</span>${coinBadge(totalSum)}</div>
-                    <div style="font-size:9.5px;color:#98bfa9;margin-bottom:4px;">Укажите ваш ник в Roblox, на который придет трейд:</div>
-                    <input type="text" class="dep-input" id="withdraw-roblox-nick" placeholder="Ваш ник в Roblox (3-20 символов)" maxlength="20">
-                    <button class="upgrade-cta" id="submit-withdraw-btn" style="width:100%;" data-action="submit-withdraw" data-uids="${esc(items.map(x => x.uid).join(','))}">Встать в очередь на вывод (${items.length} шт.)</button>
+                <div class="dep-req-card">
+                    <div style="font-size:9.5px;margin-bottom:6px;">Предметы: <b>${esc(names)}</b></div>
+                    <div style="font-size:9.5px;color:#4ade80;margin-bottom:8px;display:flex;align-items:center;gap:6px;"><span>Общая стоимость:</span>${coinBadge(sum)}</div>
+                    <div style="font-size:9px;color:#98bfa9;margin-bottom:4px;">Укажите ваш точный никнейм в Roblox, на который оператор отправит трейд:</div>
+                    <input type="text" class="dep-input" id="withdraw-roblox-nick" placeholder="Ваш ник в Roblox (3-20 символов)" maxlength="20" data-uids="${esc(list.join(','))}">
+                    <button class="upgrade-cta" id="submit-withdraw-btn" style="width:100%;" data-action="submit-withdraw">Встать в очередь на вывод</button>
                 </div>`);
         }
 
-        function openAdminModal() {
+        async function openAdminModal() {
             if (!state.isAdmin) return;
-            SoundFX.click(1.1);
-            openModal('Панель администратора', '');
+            SoundFX.click(1.05);
+            state.adminTab = 'general';
+            if ($('hub-modal')) $('hub-modal').classList.add('open');
+            await refreshAdminData();
+        }
+
+        async function refreshAdminData() {
+            if (!state.isAdmin) return;
+            try {
+                const [depRes, wRes, statsRes, promoRes] = await Promise.all([
+                    apiRequest('/api/admin/deposits'),
+                    apiRequest('/api/admin/withdrawals'),
+                    apiRequest('/api/admin/stats'),
+                    apiRequest('/api/admin/promos')
+                ]);
+                state.adminDeposits = Array.isArray(depRes.deposits) ? depRes.deposits : [];
+                state.adminWithdrawQueue = Array.isArray(wRes.queue) ? wRes.queue : [];
+                state.withdrawalsEnabled = Boolean(wRes.withdrawalsEnabled);
+                state.onlineCount = Number(statsRes.onlineCount) || 1;
+                state.totalUsersCount = Number(statsRes.totalUsers) || 1;
+                state.adminPromos = Array.isArray(promoRes.promos) ? promoRes.promos : [];
+            } catch {}
             renderAdminModalBody();
         }
 
-        async function renderAdminModalBody() {
+        function renderAdminModalBody() {
+            if ($('modal-title')) $('modal-title').textContent = 'Панель администратора';
             const body = $('modal-body');
             if (!body) return;
-            const tabNav = `
-                <div style="display:flex;gap:6px;margin-bottom:14px;flex-wrap:wrap;">
-                    <button class="case-seg-btn ${state.adminTab === 'general' ? 'active' : ''}" data-action="admin-tab" data-tab="general">Управление</button>
-                    <button class="case-seg-btn ${state.adminTab === 'deposits' ? 'active' : ''}" data-action="admin-tab" data-tab="deposits">Пополнения</button>
-                    <button class="case-seg-btn ${state.adminTab === 'withdrawals' ? 'active' : ''}" data-action="admin-tab" data-tab="withdrawals">Выводы (${state.withdrawQueueLength})</button>
+
+            const tabsHtml = `
+                <div style="display:flex;gap:6px;margin-bottom:12px;flex-wrap:wrap;">
+                    <button class="mini-btn ${state.adminTab === 'general' ? 'sell-all' : ''}" data-action="admin-tab" data-tab="general">Управление и выдача</button>
+                    <button class="mini-btn ${state.adminTab === 'promos' ? 'sell-all' : ''}" data-action="admin-tab" data-tab="promos">Промокоды (${(state.adminPromos || []).length})</button>
+                    <button class="mini-btn ${state.adminTab === 'deposits' ? 'sell-all' : ''}" data-action="admin-tab" data-tab="deposits">Пополнения (${(state.adminDeposits || []).filter(d => d.status !== 'completed').length})</button>
+                    <button class="mini-btn ${state.adminTab === 'withdrawals' ? 'sell-all' : ''}" data-action="admin-tab" data-tab="withdrawals">Очередь выводов (${state.adminWithdrawQueue.length})</button>
                 </div>`;
+
             if (state.adminTab === 'general') {
-                body.innerHTML = `${tabNav}
+                body.innerHTML = `${tabsHtml}
+                    <div class="admin-box" style="margin-bottom:10px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;">
+                        <div>
+                            <div style="font-size:9px;color:#98bfa9;">Онлайн на сайте прямо сейчас</div>
+                            <div style="font-size:15px;font-weight:800;color:#4ade80;margin-top:2px;">${state.onlineCount} чел. <span style="font-size:9px;color:#98bfa9;font-weight:600;">(всего в базе: ${state.totalUsersCount})</span></div>
+                        </div>
+                        <button class="mini-btn" data-action="admin-refresh">Обновить</button>
+                    </div>
+
                     <div class="admin-grid">
                         <div class="admin-box">
-                            <div style="font-size:10px;font-weight:700;color:#4ade80;margin-bottom:8px;">Текущий баланс</div>
-                            <div style="font-size:15px;font-weight:800;margin-bottom:10px;">${coinBadge(state.balance)}</div>
-                            <div style="display:flex;gap:6px;flex-wrap:wrap;">
-                                <button class="mini-btn" data-action="admin-coins" data-coins="100" data-dep="0">+100</button>
-                                <button class="mini-btn" data-action="admin-coins" data-coins="1000" data-dep="0">+1000</button>
-                                <button class="mini-btn" style="border-color:#22b573;color:#4ade80;" data-action="admin-coins" data-coins="100" data-dep="1">+100 (как пополнение)</button>
-                            </div>
+                            <div style="font-size:10px;font-weight:700;margin-bottom:8px;">Выдать монеты себе</div>
+                            <input type="number" class="admin-input" id="admin-coins-input" value="1000" min="1" max="1000000">
+                            <label style="display:flex;align-items:center;gap:6px;font-size:8.5px;color:#d6ede0;margin-bottom:8px;cursor:pointer;">
+                                <input type="checkbox" id="admin-count-dep" checked> Засчитать как пополнение
+                            </label>
+                            <button class="upgrade-cta" style="width:100%;padding:9px;font-size:9px;" data-action="admin-grant-coins">Выдать себе</button>
                         </div>
+
                         <div class="admin-box">
-                            <div style="font-size:10px;font-weight:700;color:#ff8fa0;margin-bottom:8px;">Выдача брейнрота в инвентарь</div>
-                            <select id="admin-item-select" style="width:100%;padding:8px;border-radius:10px;background:#04140e;color:#fff;border:1px solid rgba(34,181,115,0.4);margin-bottom:8px;font-size:9.5px;">
+                            <div style="font-size:10px;font-weight:700;margin-bottom:8px;">Выдать предмет себе</div>
+                            <select class="admin-input" id="admin-item-select">
                                 ${state.brainrots.map(b => `<option value="${esc(b.id)}">${esc(b.name)} (${b.price})</option>`).join('')}
                             </select>
-                            <button class="mini-btn sell-all" style="width:100%;padding:8px;" data-action="admin-grant-item">Выдать предмет</button>
+                            <button class="upgrade-cta" style="width:100%;padding:9px;font-size:9px;margin-top:21px;" data-action="admin-grant-item">Добавить в инвентарь</button>
+                        </div>
+
+                        <div class="admin-box">
+                            <div style="font-size:10px;font-weight:700;color:#4ade80;margin-bottom:8px;">Глобальная выдача баланса</div>
+                            <input type="number" class="admin-input" id="admin-global-coins-input" value="100" min="1" max="1000000" placeholder="Сумма всем игрокам">
+                            <label style="display:flex;align-items:center;gap:6px;font-size:8.5px;color:#d6ede0;margin-bottom:8px;cursor:pointer;">
+                                <input type="checkbox" id="admin-global-count-dep"> Засчитать как пополнение
+                            </label>
+                            <button class="upgrade-cta" style="width:100%;padding:9px;font-size:9px;" data-action="admin-global-grant">Выдать всем игрокам</button>
+                        </div>
+
+                        <div class="admin-box" style="border-color:rgba(239,43,68,0.45);">
+                            <div style="font-size:10px;font-weight:700;color:#ff8fa0;margin-bottom:8px;">Глобальный сброс баланса</div>
+                            <div style="font-size:8.5px;color:#d6ede0;line-height:1.45;margin-bottom:12px;">Обнуляет баланс монет у абсолютно всех зарегистрированных игроков.</div>
+                            <button class="pedestal-btn" id="admin-global-reset-btn" style="width:100%;padding:10px;font-size:9px;" data-action="admin-global-reset">${state.globalResetArmed ? 'НАЖМИТЕ ЕЩЁ РАЗ ДЛЯ СБРОСА' : 'Сбросить баланс всем'}</button>
                         </div>
                     </div>
-                    <div class="cmd-console" id="admin-console-log">${state.consoleLogs.slice(-20).map(l => `<div>${esc(l)}</div>`).join('')}</div>`;
-            } else if (state.adminTab === 'deposits') {
-                body.innerHTML = `${tabNav}<div style="color:#98bfa9;font-size:10px;">Загрузка заявок...</div>`;
-                try {
-                    const data = await apiRequest('/api/admin/deposits');
-                    const list = data.deposits || [];
-                    body.innerHTML = `${tabNav}<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;"><span style="font-size:10px;font-weight:600;color:#98bfa9;">Заявки игроков: ${list.length}</span><button class="mini-btn" data-action="admin-tab" data-tab="deposits">Обновить</button></div>`
-                        + (list.length ? list.map(d => {
-                            const itemsText = (d.items || []).map(i => `x${i.qty} ${i.name}`).join(', ');
-                            const isDone = d.status === 'completed';
-                            return `<div class="dep-req-card">
-                                <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
-                                    <b style="color:#f4faf6;font-size:10px;">#${esc(d.id)} • @${esc(d.username)}</b>
-                                    <span style="font-size:8.5px;font-weight:700;padding:3px 8px;border-radius:999px;background:${isDone ? '#157a4c' : '#c91c32'};color:#fff;">${esc(d.status)}</span>
-                                </div>
-                                <div style="font-size:9.5px;color:#d6ede0;margin:6px 0;display:flex;align-items:center;gap:6px;flex-wrap:wrap;"><span>Roblox игрока: <b>${esc(d.robloxNick)}</b> • Сумма:</span>${coinBadge(d.totalCoins)}</div>
-                                <div style="font-size:9px;color:#98bfa9;margin-bottom:8px;">Предметы: ${esc(itemsText)}</div>
-                                ${isDone ? '' : `<div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
-                                    <input type="text" id="target-nick-${esc(d.id)}" value="${esc(d.operatorTargetNick || '')}" placeholder="Ник аккаунта для трейда" style="flex:1;min-width:150px;padding:7px 10px;border-radius:9px;border:1px solid rgba(34,181,115,0.4);background:#04140e;color:#fff;font-size:9.5px;">
-                                    <button class="mini-btn" data-action="admin-dep-assign" data-id="${esc(d.id)}">Назначить ник (5 мин)</button>
-                                    <button class="mini-btn sell-all" data-action="admin-dep-complete" data-id="${esc(d.id)}">Готово (начислить)</button>
-                                </div>`}
-                            </div>`;
-                        }).join('') : `<div style="text-align:center;padding:24px;color:#98bfa9;font-size:10px;">Заявок на пополнение пока нет</div>`);
-                } catch (e) {
-                    body.innerHTML = `${tabNav}<div style="color:#ff8fa0;font-size:10px;">${esc(e.message)}</div>`;
-                }
-            } else if (state.adminTab === 'withdrawals') {
-                body.innerHTML = `${tabNav}<div style="color:#98bfa9;font-size:10px;">Загрузка очереди выводов...</div>`;
-                try {
-                    const data = await apiRequest('/api/admin/withdrawals');
-                    state.withdrawalsEnabled = Boolean(data.withdrawalsEnabled);
-                    state.adminWithdrawQueue = data.queue || [];
-                    state.withdrawQueueLength = state.adminWithdrawQueue.length;
-                    body.innerHTML = `${tabNav}
-                        <div class="admin-box" style="margin-bottom:12px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
-                            <div><div style="font-size:10.5px;font-weight:700;color:#f4faf6;">Статус выводов: <span style="color:${state.withdrawalsEnabled ? '#4ade80' : '#ff8fa0'};">${state.withdrawalsEnabled ? 'ОТКРЫТЫ' : 'ЗАКРЫТЫ'}</span></div><div style="font-size:9px;color:#98bfa9;">В очереди сейчас: ${state.adminWithdrawQueue.length} чел.</div></div>
-                            <div style="display:flex;gap:8px;">
-                                <button class="mini-btn" data-action="admin-tab" data-tab="withdrawals">Обновить</button>
-                                <button class="mini-btn ${state.withdrawalsEnabled ? 'sell-all' : ''}" data-action="admin-toggle-withdraw">${state.withdrawalsEnabled ? 'Закрыть выводы' : 'Открыть выводы'}</button>
+
+                    <div class="admin-box" style="margin-bottom:10px;display:flex;align-items:center;justify-content:space-between;gap:10px;">
+                        <span style="font-size:10px;font-weight:700;">Выводы игроков: <b style="color:${state.withdrawalsEnabled ? '#4ade80' : '#ff8fa0'};">${state.withdrawalsEnabled ? 'ОТКРЫТЫ' : 'ЗАКРЫТЫ'}</b></span>
+                        <button class="mini-btn ${state.withdrawalsEnabled ? 'sell-all' : ''}" data-action="admin-toggle-w" data-val="${state.withdrawalsEnabled ? '0' : '1'}">${state.withdrawalsEnabled ? 'Закрыть выводы' : 'Открыть выводы'}</button>
+                    </div>
+                    <div class="cmd-console">${state.consoleLogs.slice(-20).map(l => `<div>${esc(l)}</div>`).join('') || 'Журнал событий пуст'}</div>`;
+            } else if (state.adminTab === 'promos') {
+                const promos = state.adminPromos || [];
+                body.innerHTML = `${tabsHtml}
+                    <div class="admin-box" style="margin-bottom:12px;">
+                        <div style="font-size:10.5px;font-weight:700;margin-bottom:8px;">Создать новый промокод</div>
+                        <input type="text" class="admin-input" id="admin-promo-code" placeholder="Название промокода (например: AERO2026)" maxlength="32" style="text-transform:uppercase;">
+                        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+                            <input type="number" class="admin-input" id="admin-promo-coins" placeholder="Сколько монет" min="1" max="1000000">
+                            <input type="number" class="admin-input" id="admin-promo-uses" placeholder="Сколько активаций" min="1" max="100000">
+                        </div>
+                        <button class="upgrade-cta" style="width:100%;padding:10px;font-size:9.5px;" data-action="admin-create-promo">Создать промокод</button>
+                    </div>
+                    <div style="font-size:10px;font-weight:700;margin-bottom:8px;">Активные промокоды</div>
+                    ${promos.length ? promos.map(p => `
+                        <div class="dep-req-card" style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+                            <div>
+                                <div style="font-size:10.5px;font-weight:800;color:#4ade80;">${esc(p.code)}</div>
+                                <div style="font-size:9px;color:#d6ede0;margin-top:3px;">Награда: <b>${p.rewardCoins} монет</b> • Использовано: <b>${p.usedCount} / ${p.maxUses}</b></div>
                             </div>
-                        </div>` + (state.adminWithdrawQueue.length ? state.adminWithdrawQueue.map(w => {
-                            const itemsText = Array.isArray(w.items) && w.items.length ? w.items.map(s => `${s.name} (${s.price})`).join(', ') : `${w.brainrotName} (${w.brainrotPrice})`;
-                            return `<div class="dep-req-card">
-                                <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
-                                    <b style="color:#f4faf6;font-size:10px;">#${Number(w.position)} • @${esc(w.username)} • ${esc(itemsText)}</b>
-                                    <span style="font-size:8.5px;font-weight:700;padding:3px 8px;border-radius:999px;background:#c91c32;color:#fff;">${esc(w.status)}</span>
-                                </div>
-                                <div style="font-size:9.5px;color:#d6ede0;margin:6px 0;">Roblox игрока: <b>${esc(w.robloxNick)}</b></div>
-                                <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
-                                    <input type="text" id="w-target-nick-${esc(w.id)}" value="${esc(w.operatorTargetNick || '')}" placeholder="Ник на вывод в Roblox" style="flex:1;min-width:150px;padding:7px 10px;border-radius:9px;border:1px solid rgba(34,181,115,0.4);background:#04140e;color:#fff;font-size:9.5px;">
-                                    <button class="mini-btn" data-action="admin-w-assign" data-id="${esc(w.id)}">Назначить ник</button>
-                                    <button class="mini-btn" style="background:#157a4c;border-color:#22b573;" data-action="admin-w-complete" data-id="${esc(w.id)}">Готово</button>
-                                    <button class="mini-btn sell-all" data-action="admin-w-cancel" data-id="${esc(w.id)}">Отмена</button>
-                                </div>
-                            </div>`;
-                        }).join('') : `<div style="text-align:center;padding:24px;color:#98bfa9;font-size:10px;">Очередь выводов пуста</div>`);
-                } catch (e) {
-                    body.innerHTML = `${tabNav}<div style="color:#ff8fa0;font-size:10px;">${esc(e.message)}</div>`;
-                }
+                            <button class="mini-btn sell-all" data-action="admin-delete-promo" data-code="${esc(p.code)}">Удалить</button>
+                        </div>`).join('')
+                    : `<div style="text-align:center;color:#98bfa9;font-size:9.5px;padding:16px;">Промокодов пока нет</div>`}`;
+            } else if (state.adminTab === 'deposits') {
+                const deps = state.adminDeposits || [];
+                body.innerHTML = `${tabsHtml}
+                    <div style="display:flex;justify-content:flex-end;margin-bottom:8px;"><button class="mini-btn" data-action="admin-refresh">Обновить</button></div>
+                    ${deps.length ? deps.map(d => `
+                        <div class="dep-req-card">
+                            <div style="font-size:9.5px;font-weight:700;">${esc(d.id)} • @${esc(d.username)} (Roblox: ${esc(d.robloxNick)})</div>
+                            <div style="font-size:9px;color:#4ade80;margin:4px 0;">Сумма: ${d.totalCoins} • Статус: ${esc(d.status)}</div>
+                            ${d.status !== 'completed' ? `
+                                <div style="display:flex;gap:6px;margin-top:6px;">
+                                    <input type="text" class="admin-input" style="margin:0;" id="dep-target-${esc(d.id)}" placeholder="Ник оператора в Roblox" value="${esc(d.operatorTargetNick)}">
+                                    <button class="mini-btn" data-action="admin-dep-assign" data-id="${esc(d.id)}">Назначить</button>
+                                    <button class="mini-btn sell-all" data-action="admin-dep-complete" data-id="${esc(d.id)}">Начислить</button>
+                                </div>` : ''}
+                        </div>`).join('') : '<div style="text-align:center;color:#98bfa9;font-size:9.5px;padding:16px;">Заявок на пополнение нет</div>'}`;
+            } else if (state.adminTab === 'withdrawals') {
+                const wq = state.adminWithdrawQueue || [];
+                body.innerHTML = `${tabsHtml}
+                    <div style="display:flex;justify-content:flex-end;margin-bottom:8px;"><button class="mini-btn" data-action="admin-refresh">Обновить</button></div>
+                    ${wq.length ? wq.map(w => `
+                        <div class="dep-req-card">
+                            <div style="font-size:9.5px;font-weight:700;">#${w.position} • ${esc(w.id)} • @${esc(w.username)} (Roblox: ${esc(w.robloxNick)})</div>
+                            <div style="font-size:9px;color:#4ade80;margin:4px 0;">${esc((w.items || []).map(i => i.name).join(', '))} • ${w.brainrotPrice}</div>
+                            <div style="display:flex;gap:6px;margin-top:6px;flex-wrap:wrap;">
+                                <input type="text" class="admin-input" style="margin:0;flex:1;" id="w-target-${esc(w.id)}" placeholder="Ник оператора в Roblox" value="${esc(w.operatorTargetNick)}">
+                                <button class="mini-btn" data-action="admin-w-assign" data-id="${esc(w.id)}">Вызвать</button>
+                                <button class="mini-btn" data-action="admin-w-complete" data-id="${esc(w.id)}">Выдано</button>
+                                <button class="mini-btn sell-all" data-action="admin-w-cancel" data-id="${esc(w.id)}">Отмена</button>
+                            </div>
+                        </div>`).join('') : '<div style="text-align:center;color:#98bfa9;font-size:9.5px;padding:16px;">Очередь выводов пуста</div>'}`;
             }
         }
 
-        function startWithdrawalTicker() {
+        function startBackgroundTickers() {
             setInterval(() => {
-                document.querySelectorAll('.player-w-timer').forEach(el => {
+                document.querySelectorAll('.player-w-timer, .dep-w-timer').forEach(el => {
                     const exp = Number(el.dataset.expires || 0);
-                    if (exp) el.textContent = formatExpiryTime(exp);
+                    if (exp > 0) el.textContent = formatExpiryTime(exp);
                 });
             }, 1000);
+
             setInterval(async () => {
-                if (!state.authorized || state.isSpinning || state.isCaseOpening || state.isBusy) return;
+                if (!state.authorized || state.isSpinning || state.isCaseOpening) return;
                 try {
-                    const data = await apiRequest('/api/withdrawals/status');
-                    applyServerState(data);
-                    if ($('section-profile')?.classList.contains('active')) renderProfileView();
-                    if ($('section-cases')?.classList.contains('active') && !state.activeCaseId) renderCasesShowcase();
+                    await refreshServerState();
+                    if (state.depositStep === 'waiting' && state.activeDepositReq) {
+                        const res = await apiRequest(`/api/deposits/my?id=${encodeURIComponent(state.activeDepositReq.id)}`);
+                        if (res.deposit) {
+                            state.activeDepositReq = res.deposit;
+                            renderDepositModalBody();
+                        }
+                    }
                 } catch {}
             }, 12000);
         }
 
+        function initGarlandsAndTicks() {
+            const colors = ['#ef2b44', '#22b573', '#ff5e73', '#4ade80'];
+            const bar = $('xmas-garland-bar');
+            if (bar) {
+                for (let i = 0; i < 24; i++) {
+                    const b = document.createElement('span');
+                    b.className = 'garland-bulb';
+                    b.style.setProperty('--bulb-color', colors[i % colors.length]);
+                    b.style.setProperty('--twinkle-dur', `${1.4 + (i % 4) * 0.35}s`);
+                    b.style.setProperty('--twinkle-delay', `${(i % 5) * 0.25}s`);
+                    bar.appendChild(b);
+                }
+            }
+            const fairy = $('topbar-fairy-lights');
+            if (fairy) {
+                for (let i = 0; i < 18; i++) {
+                    const d = document.createElement('span');
+                    d.className = 'mini-fairy-dot';
+                    d.style.setProperty('--dot-c', colors[i % colors.length]);
+                    d.style.setProperty('--dot-d', `${(i % 4) * 0.3}s`);
+                    fairy.appendChild(d);
+                }
+            }
+            const ticks = $('wheel-ticks');
+            if (ticks) {
+                for (let i = 0; i < 36; i++) {
+                    const t = document.createElement('span');
+                    t.className = 'wheel-tick' + (i % 3 === 0 ? ' major' : '');
+                    t.style.transform = `rotate(${i * 10}deg)`;
+                    ticks.appendChild(t);
+                }
+            }
+        }
+
         document.addEventListener('pointerdown', () => SoundFX.unlock(), { once: true });
 
-        document.addEventListener('click', async e => {
-            const navBtn = e.target.closest('[data-nav]');
+        document.addEventListener('click', async (ev) => {
+            const navBtn = ev.target.closest('[data-nav]');
             if (navBtn) return switchMainSection(navBtn.dataset.nav);
 
-            const deckTabBtn = e.target.closest('[data-deck-tab]');
+            const deckTabBtn = ev.target.closest('[data-deck-tab]');
             if (deckTabBtn) return switchMobileDeckTab(deckTabBtn.dataset.deckTab);
 
-            const pOpt = e.target.closest('.p-opt');
-            if (pOpt && !state.isSpinning && !state.isBusy) {
-                SoundFX.click(1.08);
+            const pillBtn = ev.target.closest('.p-opt');
+            if (pillBtn) {
+                SoundFX.click(1.1);
                 Haptic.select();
-                selectTargetByMultiplier(Number(pOpt.dataset.val));
-                return;
+                document.querySelectorAll('.p-opt').forEach(p => p.classList.remove('active'));
+                pillBtn.classList.add('active');
+                return selectTargetByMultiplier(Number(pillBtn.dataset.val));
             }
 
-            const actEl = e.target.closest('[data-action]');
+            const actEl = ev.target.closest('[data-action]');
             if (!actEl) return;
             const action = actEl.dataset.action;
 
             if (action === 'select-inv') return selectInventoryItem(actEl.dataset.uid);
-            if (action === 'sell-inv') { e.stopPropagation(); return sellInventoryItem(actEl.dataset.uid); }
+            if (action === 'sell-inv') { ev.stopPropagation(); return sellInventoryItem(actEl.dataset.uid); }
             if (action === 'toggle-withdraw') return toggleWithdrawSelection(actEl.dataset.uid);
-            if (action === 'clear-withdraw') { SoundFX.click(0.95); state.selectedWithdrawUids.clear(); return renderProfileView(); }
-            if (action === 'open-multi-withdraw') return openWithdrawModal(Array.from(state.selectedWithdrawUids));
-            if (action === 'open-single-withdraw') return openWithdrawModal([actEl.dataset.uid]);
-            if (action === 'open-deposit') { closeHubModal(); return openDepositModal(); }
+            if (action === 'clear-withdraw') { state.selectedWithdrawUids.clear(); return renderProfileView(); }
+            if (action === 'open-multi-withdraw') return openWithdrawRequestModal(Array.from(state.selectedWithdrawUids));
+            if (action === 'open-single-withdraw') return openWithdrawRequestModal([actEl.dataset.uid]);
+            if (action === 'open-deposit') return openDepositModal();
+            if (action === 'open-promo-modal') return openPromoRedeemModal();
+            if (action === 'close-modal') return closeModal();
+
+            if (action === 'redeem-promo') {
+                const inp = $('player-promo-input');
+                const fb = $('promo-redeem-feedback');
+                const btn = $('submit-promo-btn');
+                const code = String(inp?.value || '').trim().toUpperCase();
+                if (!code) {
+                    if (fb) { fb.style.color = '#ff8fa0'; fb.textContent = 'Введите название промокода'; }
+                    return;
+                }
+                if (btn) btn.disabled = true;
+                try {
+                    const res = await apiRequest('/api/promos/redeem', { method: 'POST', body: { code } });
+                    applyServerState(res);
+                    renderBalance(true);
+                    renderProfileView();
+                    SoundFX.win();
+                    Haptic.notify('success');
+                    closeModal();
+                    setStatusToast(`<span>Промокод <b>${esc(res.code)}</b> активирован: +</span>${coinBadge(res.rewardCoins)}`, 'win', true);
+                } catch (err) {
+                    SoundFX.lose();
+                    Haptic.notify('error');
+                    if (fb) { fb.style.color = '#ff8fa0'; fb.textContent = err.message || 'Не удалось активировать промокод'; }
+                } finally {
+                    if (btn) btn.disabled = false;
+                }
+                return;
+            }
+
             if (action === 'open-case') return openCaseScene(actEl.dataset.cid);
-            if (action === 'close-case') { SoundFX.click(0.95); return closeCaseScene(); }
-            if (action === 'case-speed' && !state.isCaseOpening) { SoundFX.click(1.05); Haptic.select(); state.caseSpinSpeed = actEl.dataset.speed; return renderCaseOpenerContent(); }
-            if (action === 'case-mult' && !state.isCaseOpening) { SoundFX.click(1.05); Haptic.select(); state.caseOpenMult = Number(actEl.dataset.mult) || 1; return renderCaseOpenerContent(); }
+            if (action === 'close-case') return closeCaseScene();
+            if (action === 'case-speed') {
+                if (state.isCaseOpening) return;
+                SoundFX.click(1.08);
+                state.caseSpinSpeed = actEl.dataset.speed;
+                return renderCaseOpenerContent();
+            }
+            if (action === 'case-mult') {
+                if (state.isCaseOpening) return;
+                SoundFX.click(1.08);
+                state.caseOpenMult = Number(actEl.dataset.mult) || 1;
+                return renderCaseOpenerContent();
+            }
             if (action === 'spin-case') return spinActiveCase();
 
-            if (action === 'pick-target' || action === 'pick-target-panel') {
-                if (state.isSpinning || state.isBusy) return;
-                if (!getSelectedEntry()) {
-                    SoundFX.lose();
-                    return setStatusToast('Сначала выберите свой предмет слева или в инвентаре', 'lose');
-                }
+            if (action === 'pick-target') {
                 SoundFX.click(1.15);
-                Haptic.impact('light');
                 state.targetBrainrotId = actEl.dataset.tid;
-                if (action === 'pick-target') closeHubModal();
+                closeModal();
+                return syncArenaUI();
+            }
+
+            if (action === 'pick-target-panel') {
+                const src = getBrainrotById(getSelectedEntry()?.brainrotId);
+                if (!src) {
+                    SoundFX.lose();
+                    Haptic.notify('error');
+                    return setStatusToast('Сначала выберите свой предмет из инвентаря', 'lose');
+                }
+                const picked = getBrainrotById(actEl.dataset.tid);
+                if (!picked || picked.price <= src.price) return;
+                SoundFX.click(1.15);
+                Haptic.select();
+                state.targetBrainrotId = picked.id;
                 return syncArenaUI();
             }
 
             if (action === 'dep-qty') {
-                SoundFX.click(1.1);
-                Haptic.select();
                 const id = actEl.dataset.id, delta = Number(actEl.dataset.delta) || 0;
-                const cur = state.depositCart[id] || 0, tot = getDepositCartTotalQty();
-                if (delta > 0 && tot < 10) state.depositCart[id] = cur + 1;
-                else if (delta < 0 && cur > 0) {
-                    if (cur - 1 <= 0) delete state.depositCart[id];
-                    else state.depositCart[id] = cur - 1;
-                }
-                return renderDepositModalContent();
+                const next = Math.max(0, (state.depositCart[id] || 0) + delta);
+                if (next === 0) delete state.depositCart[id];
+                else state.depositCart[id] = next;
+                SoundFX.click(1.08);
+                return renderDepositModalBody();
             }
-            if (action === 'dep-to-nick') { SoundFX.click(1.1); state.depositStep = 'nick'; return renderDepositModalContent(); }
-            if (action === 'dep-back-catalog') { SoundFX.click(0.95); state.depositStep = 'catalog'; return renderDepositModalContent(); }
-            if (action === 'dep-new') { SoundFX.click(1.0); state.activeDepositReq = null; state.depositCart = {}; state.depositStep = 'catalog'; return renderDepositModalContent(); }
+            if (action === 'dep-to-nick') { state.depositStep = 'nick'; return renderDepositModalBody(); }
+            if (action === 'dep-back') { state.depositStep = 'catalog'; return renderDepositModalBody(); }
             if (action === 'dep-submit') {
-                const nick = ($('roblox-nick-input')?.value || '').trim();
-                if (!ROBLOX_NICK_RE.test(nick)) {
-                    SoundFX.lose();
-                    return setStatusToast('Некорректный ник в Roblox (3–20 символов: A-Za-z0-9_)', 'lose');
-                }
+                const nick = ($('dep-roblox-nick')?.value || '').trim();
+                if (!ROBLOX_NICK_RE.test(nick)) return setStatusToast('Некорректный ник Roblox (3-20 символов)', 'lose');
                 const items = Object.entries(state.depositCart).map(([id, qty]) => ({ id, qty }));
-                actEl.disabled = true;
                 try {
-                    const data = await apiRequest('/api/deposits', { method: 'POST', body: { robloxNick: nick, items } });
-                    SoundFX.coin();
-                    Haptic.notify('success');
-                    state.activeDepositReq = data.deposit;
+                    if ($('dep-submit-btn')) $('dep-submit-btn').disabled = true;
+                    const res = await apiRequest('/api/deposits', { method: 'POST', body: { robloxNick: nick, items } });
+                    state.depositCart = {};
+                    state.activeDepositReq = res.deposit;
                     state.depositStep = 'waiting';
-                    renderDepositModalContent();
+                    SoundFX.coin();
+                    renderDepositModalBody();
                 } catch (err) {
-                    SoundFX.lose();
-                    setStatusToast(err.message || 'Ошибка отправки заявки', 'lose');
-                    actEl.disabled = false;
+                    if ($('dep-submit-btn')) $('dep-submit-btn').disabled = false;
+                    setStatusToast(err.message || 'Ошибка создания заявки', 'lose');
                 }
-                return;
-            }
-            if (action === 'dep-refresh' && state.activeDepositReq?.id) {
-                try {
-                    const data = await apiRequest(`/api/deposits/my?id=${encodeURIComponent(state.activeDepositReq.id)}`);
-                    if (data.deposit) {
-                        state.activeDepositReq = data.deposit;
-                        if (data.deposit.status === 'completed') await refreshServerState();
-                    }
-                    renderDepositModalContent();
-                } catch {}
                 return;
             }
 
             if (action === 'submit-withdraw') {
-                const nick = ($('withdraw-roblox-nick')?.value || '').trim();
-                const uids = String(actEl.dataset.uids || '').split(',').filter(Boolean);
-                if (!ROBLOX_NICK_RE.test(nick)) {
-                    SoundFX.lose();
-                    return setStatusToast('Некорректный ник в Roblox (3–20 символов: A-Za-z0-9_)', 'lose');
-                }
-                actEl.disabled = true;
+                const inp = $('withdraw-roblox-nick');
+                const nick = (inp?.value || '').trim();
+                const uids = (inp?.dataset.uids || '').split(',').filter(Boolean);
+                if (!ROBLOX_NICK_RE.test(nick)) return setStatusToast('Некорректный ник Roblox (3-20 символов)', 'lose');
                 try {
-                    const data = await apiRequest('/api/withdrawals', { method: 'POST', body: { robloxNick: nick, itemUids: uids } });
+                    if ($('submit-withdraw-btn')) $('submit-withdraw-btn').disabled = true;
+                    await apiRequest('/api/withdrawals', { method: 'POST', body: { robloxNick: nick, itemUids: uids } });
+                    state.selectedWithdrawUids.clear();
+                    closeModal();
                     SoundFX.win();
-                    Haptic.notify('success');
-                    uids.forEach(u => state.selectedWithdrawUids.delete(u));
-                    closeHubModal();
                     await refreshServerState();
-                    setStatusToast(`Заявка на вывод создана! Позиция в очереди: #${Number(data.request?.position) || 1}`, 'win');
+                    setStatusToast('Заявка на вывод создана!', 'win');
                 } catch (err) {
-                    SoundFX.lose();
-                    Haptic.notify('error');
-                    setStatusToast(err.message || 'Ошибка создания заявки', 'lose');
-                    actEl.disabled = false;
+                    if ($('submit-withdraw-btn')) $('submit-withdraw-btn').disabled = false;
+                    setStatusToast(err.message || 'Ошибка вывода', 'lose');
                 }
                 return;
             }
 
-            if (action === 'admin-tab') { SoundFX.click(1.05); state.adminTab = actEl.dataset.tab; return renderAdminModalBody(); }
-            if (action === 'admin-coins') {
+            if (action === 'admin-tab') { state.adminTab = actEl.dataset.tab; return refreshAdminData(); }
+            if (action === 'admin-refresh') return refreshAdminData();
+            if (action === 'admin-grant-coins') {
+                const coins = Number($('admin-coins-input')?.value || 0);
+                const countAsDeposit = Boolean($('admin-count-dep')?.checked);
                 try {
-                    const coins = Number(actEl.dataset.coins) || 100;
-                    const countAsDeposit = actEl.dataset.dep === '1';
-                    const data = await apiRequest('/api/admin/grant-coins', { method: 'POST', body: { coins, countAsDeposit } });
-                    applyServerState(data);
-                    SoundFX.coin();
-                    addLog(`Админ-начисление: +${coins}`);
+                    const srv = await apiRequest('/api/admin/grant-coins', { method: 'POST', body: { coins, countAsDeposit } });
+                    applyServerState(srv);
                     renderBalance(true);
                     renderProfileView();
-                    renderAdminModalBody();
+                    SoundFX.coin();
+                    addLog(`Админ начислил себе +${coins} монет`);
+                    setStatusToast(`<span>Себе начислено +</span>${coinBadge(coins)}`, 'win', true);
+                    return refreshAdminData();
                 } catch (err) {
                     SoundFX.lose();
-                    setStatusToast(err.message, 'lose');
+                    return setStatusToast(err.message || 'Ошибка выдачи монет', 'lose');
                 }
-                return;
+            }
+            if (action === 'admin-global-grant') {
+                const coins = Number($('admin-global-coins-input')?.value || 0);
+                const countAsDeposit = Boolean($('admin-global-count-dep')?.checked);
+                try {
+                    const srv = await apiRequest('/api/admin/global-grant', { method: 'POST', body: { coins, countAsDeposit } });
+                    applyServerState(srv);
+                    renderBalance(true);
+                    renderProfileView();
+                    SoundFX.win();
+                    addLog(`Глобальная выдача +${coins} монет (${srv.affectedUsers || 0} игроков)`);
+                    setStatusToast(`<span>Всем игрокам выдано по +</span>${coinBadge(coins)}`, 'win', true);
+                    return refreshAdminData();
+                } catch (err) {
+                    SoundFX.lose();
+                    return setStatusToast(err.message || 'Ошибка глобальной выдачи', 'lose');
+                }
+            }
+            if (action === 'admin-global-reset') {
+                if (!state.globalResetArmed) {
+                    state.globalResetArmed = true;
+                    SoundFX.click(0.9);
+                    Haptic.impact('medium');
+                    renderAdminModalBody();
+                    clearTimeout(state.globalResetTimer);
+                    state.globalResetTimer = setTimeout(() => {
+                        state.globalResetArmed = false;
+                        if ($('hub-modal')?.classList.contains('open') && state.adminTab === 'general') renderAdminModalBody();
+                    }, 4000);
+                    return;
+                }
+                clearTimeout(state.globalResetTimer);
+                state.globalResetArmed = false;
+                try {
+                    const srv = await apiRequest('/api/admin/global-reset', { method: 'POST' });
+                    applyServerState(srv);
+                    renderBalance(true);
+                    renderProfileView();
+                    SoundFX.coin();
+                    addLog(`Глобальный сброс баланса (${srv.affectedUsers || 0} игроков)`);
+                    setStatusToast('Баланс всех игроков обнулён', 'win');
+                    return refreshAdminData();
+                } catch (err) {
+                    SoundFX.lose();
+                    return setStatusToast(err.message || 'Ошибка сброса баланса', 'lose');
+                }
+            }
+            if (action === 'admin-create-promo') {
+                const code = String($('admin-promo-code')?.value || '').trim().toUpperCase();
+                const rewardCoins = Number($('admin-promo-coins')?.value || 0);
+                const maxUses = Number($('admin-promo-uses')?.value || 0);
+                try {
+                    await apiRequest('/api/admin/promos/create', { method: 'POST', body: { code, rewardCoins, maxUses } });
+                    SoundFX.win();
+                    addLog(`Создан промокод ${code} (${rewardCoins} монет, ${maxUses} акт.)`);
+                    setStatusToast(`Промокод ${code} создан!`, 'win');
+                    return refreshAdminData();
+                } catch (err) {
+                    SoundFX.lose();
+                    return setStatusToast(err.message || 'Ошибка создания промокода', 'lose');
+                }
+            }
+            if (action === 'admin-delete-promo') {
+                const code = actEl.dataset.code;
+                try {
+                    await apiRequest('/api/admin/promos/delete', { method: 'POST', body: { code } });
+                    SoundFX.click(1);
+                    return refreshAdminData();
+                } catch (err) {
+                    SoundFX.lose();
+                    return setStatusToast(err.message || 'Ошибка удаления промокода', 'lose');
+                }
             }
             if (action === 'admin-grant-item') {
-                const bId = $('admin-item-select')?.value;
+                const brainrotId = $('admin-item-select')?.value;
                 try {
-                    const data = await apiRequest('/api/admin/grant-item', { method: 'POST', body: { brainrotId: bId } });
-                    applyServerState(data);
-                    SoundFX.coin();
-                    addLog(`Админ выдал предмет: ${bId}`);
+                    const srv = await apiRequest('/api/admin/grant-item', { method: 'POST', body: { brainrotId } });
+                    applyServerState(srv);
                     renderInventory();
                     renderProfileView();
+                    syncArenaUI();
+                    SoundFX.coin();
+                    return refreshAdminData();
                 } catch (err) {
                     SoundFX.lose();
-                    setStatusToast(err.message, 'lose');
+                    return setStatusToast(err.message || 'Ошибка выдачи предмета', 'lose');
                 }
-                return;
+            }
+            if (action === 'admin-toggle-w') {
+                await apiRequest('/api/admin/withdrawals/toggle', { method: 'POST', body: { enabled: actEl.dataset.val === '1' } });
+                return refreshAdminData();
             }
             if (action === 'admin-dep-assign') {
-                const id = actEl.dataset.id, nick = ($(`target-nick-${id}`)?.value || '').trim();
-                try {
-                    await apiRequest('/api/admin/deposits/assign', { method: 'POST', body: { depositId: id, targetNick: nick } });
-                    SoundFX.click(1.1);
-                    renderAdminModalBody();
-                } catch (err) {
-                    SoundFX.lose();
-                    setStatusToast(err.message, 'lose');
-                }
-                return;
+                const id = actEl.dataset.id, targetNick = ($(`dep-target-${id}`)?.value || '').trim();
+                await apiRequest('/api/admin/deposits/assign', { method: 'POST', body: { depositId: id, targetNick } });
+                return refreshAdminData();
             }
             if (action === 'admin-dep-complete') {
-                const id = actEl.dataset.id;
-                try {
-                    await apiRequest('/api/admin/deposits/complete', { method: 'POST', body: { depositId: id } });
-                    SoundFX.win();
-                    await refreshServerState();
-                    renderAdminModalBody();
-                } catch (err) {
-                    SoundFX.lose();
-                    setStatusToast(err.message, 'lose');
-                }
-                return;
-            }
-            if (action === 'admin-toggle-withdraw') {
-                try {
-                    const data = await apiRequest('/api/admin/withdrawals/toggle', { method: 'POST', body: { enabled: !state.withdrawalsEnabled } });
-                    state.withdrawalsEnabled = Boolean(data.withdrawalsEnabled);
-                    SoundFX.click(1.1);
-                    renderAdminModalBody();
-                } catch (err) {
-                    SoundFX.lose();
-                    setStatusToast(err.message, 'lose');
-                }
-                return;
+                await apiRequest('/api/admin/deposits/complete', { method: 'POST', body: { depositId: actEl.dataset.id } });
+                return refreshAdminData();
             }
             if (action === 'admin-w-assign') {
-                const id = actEl.dataset.id, nick = ($(`w-target-nick-${id}`)?.value || '').trim();
-                try {
-                    await apiRequest('/api/admin/withdrawals/assign', { method: 'POST', body: { withdrawId: id, targetNick: nick } });
-                    SoundFX.click(1.1);
-                    renderAdminModalBody();
-                } catch (err) {
-                    SoundFX.lose();
-                    setStatusToast(err.message, 'lose');
-                }
-                return;
+                const id = actEl.dataset.id, targetNick = ($(`w-target-${id}`)?.value || '').trim();
+                await apiRequest('/api/admin/withdrawals/assign', { method: 'POST', body: { withdrawId: id, targetNick } });
+                return refreshAdminData();
             }
             if (action === 'admin-w-complete') {
-                const id = actEl.dataset.id;
-                try {
-                    await apiRequest('/api/admin/withdrawals/complete', { method: 'POST', body: { withdrawId: id } });
-                    SoundFX.win();
-                    await refreshServerState();
-                    renderAdminModalBody();
-                } catch (err) {
-                    SoundFX.lose();
-                    setStatusToast(err.message, 'lose');
-                }
-                return;
+                await apiRequest('/api/admin/withdrawals/complete', { method: 'POST', body: { withdrawId: actEl.dataset.id } });
+                return refreshAdminData();
             }
             if (action === 'admin-w-cancel') {
-                const id = actEl.dataset.id;
-                try {
-                    await apiRequest('/api/admin/withdrawals/cancel', { method: 'POST', body: { withdrawId: id } });
-                    SoundFX.click(0.95);
-                    await refreshServerState();
-                    renderAdminModalBody();
-                } catch (err) {
-                    SoundFX.lose();
-                    setStatusToast(err.message, 'lose');
-                }
-                return;
+                await apiRequest('/api/admin/withdrawals/cancel', { method: 'POST', body: { withdrawId: actEl.dataset.id } });
+                return refreshAdminData();
             }
         });
 
         $('guard-reload-btn')?.addEventListener('click', () => location.reload());
         $('open-deposit-btn')?.addEventListener('click', openDepositModal);
         $('admin-open-btn')?.addEventListener('click', openAdminModal);
-        $('close-modal-btn')?.addEventListener('click', () => { SoundFX.click(0.95); closeHubModal(); });
-        $('hub-modal')?.addEventListener('click', e => { if (e.target === $('hub-modal')) closeHubModal(); });
+        $('close-modal-btn')?.addEventListener('click', closeModal);
+        $('hub-modal')?.addEventListener('click', e => { if (e.target === $('hub-modal')) closeModal(); });
 
         $('turbo-btn')?.addEventListener('click', () => {
             SoundFX.click(1.12);
             Haptic.select();
             state.turboMode = !state.turboMode;
-            $('turbo-btn')?.classList.toggle('active', state.turboMode);
+            $('turbo-btn').classList.toggle('active', state.turboMode);
         });
         $('upgrade-btn')?.addEventListener('click', runUpgrade);
-        $('sell-selected-btn')?.addEventListener('click', () => state.selectedUid && sellInventoryItem(state.selectedUid));
-        $('prev-target-btn')?.addEventListener('click', () => stepTarget(-1));
-        $('next-target-btn')?.addEventListener('click', () => stepTarget(1));
+        $('sell-selected-btn')?.addEventListener('click', () => { if (state.selectedUid) sellInventoryItem(state.selectedUid); });
         $('choose-target-btn')?.addEventListener('click', openTargetPickerModal);
         $('target-orbit-stage')?.addEventListener('click', openTargetPickerModal);
+        $('prev-target-btn')?.addEventListener('click', () => stepTargetBrainrot(-1));
+        $('next-target-btn')?.addEventListener('click', () => stepTargetBrainrot(1));
         $('sort-btn')?.addEventListener('click', toggleSortMode);
         $('target-sort-btn')?.addEventListener('click', toggleTargetSortMode);
         $('sell-all-btn')?.addEventListener('click', handleSellAllClick);
@@ -3940,37 +4100,7 @@
         $('target-search')?.addEventListener('input', renderTargetsPanel);
         $('select-all-withdraw-btn')?.addEventListener('click', toggleSelectAllWithdrawable);
 
-        const gBar = $('xmas-garland-bar'), fBar = $('topbar-fairy-lights'), rTicks = $('wheel-ticks');
-        if (gBar) {
-            const cols = ['#ef2b44', '#22b573', '#c91c32', '#157a4c'];
-            for (let i = 0; i < 22; i++) {
-                const b = document.createElement('div');
-                b.className = 'garland-bulb';
-                b.style.setProperty('--bulb-color', cols[i % cols.length]);
-                b.style.setProperty('--twinkle-dur', `${1.6 + (i % 4) * 0.35}s`);
-                b.style.setProperty('--twinkle-delay', `${(i % 5) * 0.28}s`);
-                gBar.appendChild(b);
-            }
-        }
-        if (fBar) {
-            const cols = ['#ef2b44', '#22b573'];
-            for (let i = 0; i < 28; i++) {
-                const d = document.createElement('span');
-                d.className = 'mini-fairy-dot';
-                d.style.setProperty('--dot-c', cols[i % 2]);
-                d.style.setProperty('--dot-d', `${(i % 4) * 0.3}s`);
-                fBar.appendChild(d);
-            }
-        }
-        if (rTicks) {
-            for (let i = 0; i < 36; i++) {
-                const t = document.createElement('div');
-                t.className = 'wheel-tick' + (i % 3 === 0 ? ' major' : '');
-                t.style.transform = `rotate(${i * 10}deg)`;
-                rTicks.appendChild(t);
-            }
-        }
-
+        initGarlandsAndTicks();
         if ($('aero-canvas')) new AeroParticleField($('aero-canvas'));
         initTelegramAndState();
     })();
