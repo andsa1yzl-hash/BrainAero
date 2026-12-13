@@ -77,7 +77,6 @@ const BRAINROTS = [
     { id: 'cerberus', name: 'Cerberus', price: 131, img: asset('Cerberus.png') },
     { id: 'cooki_and_milki', name: 'Cooki and Milki', price: 159, img: asset('Cooki%20and%20Milki.png') },
     { id: 'jolly_jolly_sahur', name: 'Jolly Jolly Sahur', price: 201, img: asset('Jolly%20Jolly%20Sahur.png') },
-    { id: 'los_amigos', name: 'Los Amigos', price: 241, img: asset('Los%20Amigos.png') },
     { id: 'rico_dinero', name: 'Rico Dinero', price: 290, img: asset('Rico%20Dinero.png') },
     { id: 'steakini_fattini', name: 'Steakini Fattini', price: 340, img: asset('Steakini%20Fattini.png') },
     { id: 'la_casa_boo', name: 'La Casa Boo', price: 410, img: asset('La%20Casa%20Boo.png') },
