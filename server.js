@@ -189,6 +189,19 @@ async function initDatabase() {
             ALTER TABLE users ALTER COLUMN balance TYPE BIGINT USING COALESCE(balance, 0)::BIGINT;
             ALTER TABLE users ALTER COLUMN total_deposited TYPE BIGINT USING COALESCE(total_deposited, 0)::BIGINT;
 
+            DO $$
+            BEGIN
+                IF EXISTS (
+                    SELECT 1 FROM information_schema.columns
+                    WHERE table_name = 'users' AND column_name = 'updated_at' AND data_type = 'bigint'
+                ) THEN
+                    ALTER TABLE users ALTER COLUMN updated_at DROP DEFAULT;
+                    ALTER TABLE users ALTER COLUMN updated_at TYPE TIMESTAMPTZ
+                        USING CASE WHEN updated_at IS NOT NULL THEN to_timestamp(updated_at / 1000.0) ELSE NOW() END;
+                    ALTER TABLE users ALTER COLUMN updated_at SET DEFAULT NOW();
+                END IF;
+            END $$;
+
             CREATE TABLE IF NOT EXISTS bot_users (
                 tg_id TEXT PRIMARY KEY,
                 username TEXT NOT NULL DEFAULT '',
