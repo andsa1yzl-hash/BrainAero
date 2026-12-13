@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>BrainAero — Апгрейдер</title>
+    <title>BrainAero</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
@@ -71,6 +71,69 @@
             border: 1.5px solid rgba(239, 43, 68, 0.45);
             box-shadow: 0 24px 60px rgba(0, 0, 0, 0.75);
             text-align: center;
+        }
+
+        /* ================= БАННЕР ДЕМО-РЕЖИМА ПРИ КАЖДОМ ЗАХОДЕ ================= */
+        .demo-welcome-overlay {
+            position: fixed;
+            inset: 0;
+            z-index: 9500;
+            background: rgba(2, 10, 7, 0.88);
+            backdrop-filter: blur(14px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 18px;
+        }
+        .demo-welcome-card {
+            max-width: 420px;
+            width: 100%;
+            border-radius: 24px;
+            padding: 24px 20px;
+            background: linear-gradient(165deg, rgba(165, 20, 40, 0.34) 0%, rgba(5, 24, 16, 0.97) 58%, rgba(16, 94, 61, 0.35) 100%);
+            border: 1.5px solid rgba(239, 43, 68, 0.65);
+            box-shadow: 0 24px 64px rgba(0, 0, 0, 0.85), 0 0 36px rgba(239, 43, 68, 0.25);
+            text-align: center;
+        }
+        .demo-badge-pill {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 999px;
+            background: rgba(239, 43, 68, 0.25);
+            border: 1px solid rgba(239, 43, 68, 0.55);
+            color: #ff9aa8;
+            font-size: 8.5px;
+            font-weight: 800;
+            letter-spacing: 0.06em;
+            margin-bottom: 12px;
+        }
+        .demo-welcome-title {
+            font-size: 14px;
+            font-weight: 900;
+            color: #ffffff;
+            line-height: 1.4;
+            margin-bottom: 10px;
+            text-transform: uppercase;
+        }
+        .demo-welcome-sub {
+            font-size: 11px;
+            font-weight: 800;
+            color: #ff8fa0;
+            line-height: 1.45;
+            margin-bottom: 10px;
+            text-transform: uppercase;
+        }
+        .demo-welcome-release {
+            padding: 11px 12px;
+            border-radius: 14px;
+            background: rgba(16, 94, 61, 0.32);
+            border: 1px solid rgba(74, 222, 128, 0.45);
+            font-size: 10.5px;
+            font-weight: 800;
+            color: #4ade80;
+            line-height: 1.45;
+            margin-bottom: 16px;
+            text-transform: uppercase;
         }
 
         /* ================= ФОН ИЗ КОНФИГА СЕРВЕРА (BG_IMG_URL) ================= */
@@ -1918,6 +1981,16 @@
         </div>
     </div>
 
+    <div class="demo-welcome-overlay" id="demo-welcome-overlay">
+        <div class="demo-welcome-card">
+            <div class="demo-badge-pill">ДЕМО-ВЕРСИЯ</div>
+            <div class="demo-welcome-title">ЭТО ДЕМО РЕЖИМ BRAINROT AERO</div>
+            <div class="demo-welcome-sub">МЫ НЕ ВЫВОДИМ В ДЕМО РЕЖИМЕ</div>
+            <div class="demo-welcome-release">НОРМАЛЬНЫЙ БОТ БЕЗ ДЕМО ВЫЙДЕТ УЖЕ 16 ДЕКАБРЯ НЕ ПРОПУСТИТЕ</div>
+            <button class="upgrade-cta" id="close-demo-welcome-btn" style="width: 100%; padding: 13px;">ПОНЯТНО, НАЧАТЬ ИГРУ</button>
+        </div>
+    </div>
+
     <div class="xmas-garland-bar" id="xmas-garland-bar" aria-hidden="true">
         <div class="xmas-garland-wire"></div>
     </div>
@@ -2300,7 +2373,7 @@
             caseProfitChance: 0.42,
             freeCaseCooldownMs: 86400000,
             requiredChannelUsername: '@BrainrotAero',
-            requiredNickTag: '@BrainAeroBot',
+            requiredNickTag: '@BrainrotAero',
             coinImg: '',
             logoImg: '',
             arrowImg: '',
@@ -2447,6 +2520,8 @@
 
         function lockNonTelegramAccess(reason) {
             state.authorized = false;
+            const demoOverlay = $('demo-welcome-overlay');
+            if (demoOverlay) demoOverlay.style.display = 'none';
             const guard = $('tg-guard-screen');
             if (guard) {
                 guard.style.display = 'flex';
@@ -2629,7 +2704,7 @@
                 state.caseProfitChance = Number(cfg.caseProfitChance) || 0.42;
                 state.freeCaseCooldownMs = Number(cfg.freeCaseCooldownMs) || 86400000;
                 state.requiredChannelUsername = String(cfg.requiredChannelUsername || '@BrainrotAero');
-                state.requiredNickTag = String(cfg.requiredNickTag || '@BrainAeroBot');
+                state.requiredNickTag = String(cfg.requiredNickTag || '@BrainrotAero');
                 state.coinImg = safeUrl(cfg.coinImg);
                 state.logoImg = safeUrl(cfg.logoImg);
                 state.arrowImg = safeUrl(cfg.arrowImg);
@@ -3026,7 +3101,8 @@
 
         function getCasePool(c) {
             if (c.type === 'free_tg' || c.type === 'free_nick') {
-                return (c.rewards || [2, 3, 4, 5, 6]).map(val => ({
+                const defaultFreeRewards = [100, 200, 300, 400, 500, 600, 700, 800, 900, 1000];
+                return (c.rewards || defaultFreeRewards).map(val => ({
                     id: `coin_${val}`,
                     name: `${val}`,
                     price: val,
@@ -3046,9 +3122,9 @@
                 const maxDrop = getCasePool(c).reduce((m, b) => Math.max(m, b.price), 0);
                 const cdLeft = c.type === 'free_tg' ? formatCooldownLeft(state.nextTgCaseAt) : (c.type === 'free_nick' ? formatCooldownLeft(state.nextNickCaseAt) : '');
                 const subHtml = c.type === 'free_tg'
-                    ? `<span>Канал ${esc(state.requiredChannelUsername)}</span>`
+                    ? `<span>Канал ${esc(state.requiredChannelUsername)} • 100–1000</span>`
                     : (c.type === 'free_nick'
-                        ? `<span>Ник ${esc(state.requiredNickTag)}</span>`
+                        ? `<span>Ник ${esc(state.requiredNickTag)} • 100–1000</span>`
                         : `<span>Дроп до</span>${coinBadge(maxDrop)}`);
                 const pillHtml = isFree
                     ? `<span>${cdLeft ? `Через ${cdLeft}` : 'БЕСПЛАТНО (24Ч)'}</span>`
@@ -3112,9 +3188,9 @@
             const cdLeft = c.type === 'free_tg' ? formatCooldownLeft(state.nextTgCaseAt) : (c.type === 'free_nick' ? formatCooldownLeft(state.nextNickCaseAt) : '');
 
             const reqBanner = c.type === 'free_tg'
-                ? `<div class="case-promo-req-box">Условие: подписка на канал <b>${esc(state.requiredChannelUsername)}</b> • Доступно 1 раз в 24 часа</div>`
+                ? `<div class="case-promo-req-box">Условие: подписка на канал <b>${esc(state.requiredChannelUsername)}</b> • Награда: от 100 до 1000 монет • 1 раз в 24 часа</div>`
                 : (c.type === 'free_nick'
-                    ? `<div class="case-promo-req-box">Условие: приписка <b>${esc(state.requiredNickTag)}</b> в имени профиля Telegram • Доступно 1 раз в 24 часа</div>`
+                    ? `<div class="case-promo-req-box">Условие: приписка <b>${esc(state.requiredNickTag)}</b> в имени профиля Telegram • Награда: от 100 до 1000 монет • 1 раз в 24 часа</div>`
                     : '');
 
             const ctaHtml = isFree
@@ -3202,7 +3278,7 @@
             const wonDrops = Array.from({ length: mult }, (_, i) => {
                 const d = rawDrops[i];
                 if (d?.isCoin) {
-                    return { id: d.brainrotId, name: `${d.price}`, price: Number(d.price) || 2, img: state.coinImg, isCoin: true };
+                    return { id: d.brainrotId, name: `${d.price}`, price: Number(d.price) || 100, img: state.coinImg, isCoin: true };
                 }
                 return (d && getBrainrotById(d.brainrotId)) || pool[0];
             });
@@ -3937,6 +4013,13 @@
 
         function setupEventDelegation() {
             document.addEventListener('pointerdown', () => SoundFX.unlock(), { once: true });
+
+            $('close-demo-welcome-btn')?.addEventListener('click', () => {
+                SoundFX.click(1.1);
+                Haptic.impact('light');
+                const overlay = $('demo-welcome-overlay');
+                if (overlay) overlay.style.display = 'none';
+            });
 
             $('guard-reload-btn')?.addEventListener('click', () => location.reload());
             document.querySelectorAll('[data-nav]').forEach(btn => btn.addEventListener('click', () => switchMainSection(btn.dataset.nav)));
