@@ -25,7 +25,7 @@ const EXTRA_ASSETS_BASE_URL = String(process.env.EXTRA_ASSETS_BASE_URL || '/asse
 const BANNER_URL = String(process.env.BANNER_URL || `${ASSETS_BASE_URL}/bannner.png`).trim();
 
 const MIN_DEPOSIT_FOR_WITHDRAW = 41;
-const INIT_DATA_MAX_AGE_SEC = 43200;
+const INIT_DATA_MAX_AGE_SEC = 7200;
 const INIT_DATA_MAX_SKEW_SEC = 60;
 const RTP_FACTOR = 0.94;
 const CHANCE_CAP = 75;
@@ -45,6 +45,10 @@ const ONLINE_WINDOW_MS = 45000;
 
 if (!DATABASE_URL) {
     console.error('КРИТИЧЕСКАЯ ОШИБКА: DATABASE_URL не задан.');
+    process.exit(1);
+}
+if (!BOT_TOKEN) {
+    console.error('КРИТИЧЕСКАЯ ОШИБКА: BOT_TOKEN не задан.');
     process.exit(1);
 }
 if (!ADMIN_TG_ID || !/^\d+$/.test(ADMIN_TG_ID)) {
@@ -193,7 +197,8 @@ async function initDatabase() {
             BEGIN
                 IF EXISTS (
                     SELECT 1 FROM information_schema.columns
-                    WHERE table_name = 'users' AND column_name = 'updated_at' AND data_type = 'bigint'
+                    WHERE table_name = 'users' AND column_name = 'updated_at'
+                      AND data_type IN ('bigint', 'integer', 'numeric')
                 ) THEN
                     ALTER TABLE users ALTER COLUMN updated_at DROP DEFAULT;
                     ALTER TABLE users ALTER COLUMN updated_at TYPE TIMESTAMPTZ
@@ -250,6 +255,13 @@ async function initDatabase() {
                 used_count INTEGER NOT NULL DEFAULT 0,
                 used_by JSONB NOT NULL DEFAULT '[]'::jsonb,
                 created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+            );
+
+            CREATE TABLE IF NOT EXISTS promo_activations (
+                code TEXT NOT NULL REFERENCES promo_codes(code) ON DELETE CASCADE,
+                tg_id TEXT NOT NULL,
+                activated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+                PRIMARY KEY (code, tg_id)
             );
 
             CREATE TABLE IF NOT EXISTS app_settings (
@@ -1041,7 +1053,7 @@ app.post('/api/inventory/sell-all', async (req, res) => {
 });
 
 // =========================================================================
-// АКТИВАЦИЯ ПРОМОКОДА ИГРОКОМ
+// АКТИВАЦИЯ ПРОМОКОДА ИГРОКОМ (БЕЗ RACE CONDITION И DEADLOCK)
 // =========================================================================
 app.post('/api/promos/redeem', createRateLimiter(10000, 6, 'promo_redeem'), async (req, res) => {
     const identity = resolveVerifiedUser(req);
@@ -1054,28 +1066,36 @@ app.post('/api/promos/redeem', createRateLimiter(10000, 6, 'promo_redeem'), asyn
 
     try {
         const result = await withTx(async (client) => {
+            // Строгий порядок блокировок: сначала users, затем promo_codes
+            const userRow = await getOrLockUser(client, identity);
+
             const promoRes = await client.query('SELECT * FROM promo_codes WHERE code = $1 FOR UPDATE', [cleanCode]);
             const promo = promoRes.rows[0];
             if (!promo) {
                 return { status: 404, payload: { error: 'Промокод не найден' } };
             }
 
-            const usedBy = Array.isArray(promo.used_by) ? promo.used_by.map(String) : [];
-            if (usedBy.includes(String(identity.id))) {
-                return { status: 400, payload: { error: 'Вы уже активировали этот промокод' } };
-            }
             if (Number(promo.used_count) >= Number(promo.max_uses)) {
                 return { status: 400, payload: { error: 'Активации по этому промокоду закончились' } };
             }
 
-            const userRow = await getOrLockUser(client, identity);
+            const actIns = await client.query(
+                `INSERT INTO promo_activations (code, tg_id)
+                 VALUES ($1, $2)
+                 ON CONFLICT (code, tg_id) DO NOTHING
+                 RETURNING code`,
+                [cleanCode, String(identity.id)]
+            );
+            if (!actIns.rowCount) {
+                return { status: 400, payload: { error: 'Вы уже активировали этот промокод' } };
+            }
+
             const reward = Math.max(1, Number(promo.reward_coins) || 0);
             userRow.balance += reward;
-            usedBy.push(String(identity.id));
 
             await client.query(
-                `UPDATE promo_codes SET used_count = used_count + 1, used_by = $1::jsonb WHERE code = $2`,
-                [JSON.stringify(usedBy), cleanCode]
+                `UPDATE promo_codes SET used_count = used_count + 1 WHERE code = $1`,
+                [cleanCode]
             );
             await client.query(
                 `UPDATE users SET balance = $1, updated_at = NOW() WHERE tg_id = $2`,
@@ -1134,6 +1154,8 @@ app.post('/api/deposits', createRateLimiter(10000, 4, 'deposits_create'), async 
     try {
         const created = await withTx(async (client) => {
             await expireStaleTrades(client);
+            await getOrLockUser(client, identity);
+
             const activeCountRes = await client.query(
                 `SELECT COUNT(*)::int AS cnt FROM deposits WHERE tg_id = $1 AND status IN ('pending_operator', 'waiting_trade')`,
                 [identity.id]
@@ -1636,6 +1658,13 @@ app.post('/api/admin/deposits/complete', async (req, res) => {
     const depositId = String(req.body?.depositId || '');
     try {
         const result = await withTx(async (client) => {
+            const qPre = await client.query('SELECT tg_id, username FROM deposits WHERE id = $1', [depositId]);
+            const depMeta = qPre.rows[0];
+            if (!depMeta) return { status: 404, payload: { error: 'Заявка не найдена' } };
+
+            // Строгий порядок блокировок: сначала users, затем deposits
+            const userRow = await getOrLockUser(client, { id: depMeta.tg_id, username: depMeta.username });
+
             const q = await client.query('SELECT * FROM deposits WHERE id = $1 FOR UPDATE', [depositId]);
             const dep = q.rows[0];
             if (!dep) return { status: 404, payload: { error: 'Заявка не найдена' } };
@@ -1643,7 +1672,6 @@ app.post('/api/admin/deposits/complete', async (req, res) => {
 
             await client.query(`UPDATE deposits SET status = 'completed', completed_at = NOW() WHERE id = $1`, [depositId]);
 
-            const userRow = await getOrLockUser(client, { id: dep.tg_id, username: dep.username });
             const isFirstDeposit = !userRow.first_deposit_at;
             userRow.balance += Number(dep.total_coins) || 0;
             userRow.total_deposited += Number(dep.total_coins) || 0;
@@ -1757,6 +1785,13 @@ app.post('/api/admin/withdrawals/complete', async (req, res) => {
     const withdrawId = String(req.body?.withdrawId || '');
     try {
         const result = await withTx(async (client) => {
+            const qPre = await client.query('SELECT tg_id, username FROM withdraw_queue WHERE id = $1', [withdrawId]);
+            const wMeta = qPre.rows[0];
+            if (!wMeta) return { status: 404, payload: { error: 'Заявка недоступна' } };
+
+            // Строгий порядок блокировок: сначала users, затем withdraw_queue
+            const userRow = await getOrLockUser(client, { id: wMeta.tg_id, username: wMeta.username });
+
             const q = await client.query('SELECT * FROM withdraw_queue WHERE id = $1 FOR UPDATE', [withdrawId]);
             const w = q.rows[0];
             if (!w || w.status === 'completed' || w.status === 'cancelled') {
@@ -1766,7 +1801,6 @@ app.post('/api/admin/withdrawals/complete', async (req, res) => {
             await client.query(`UPDATE withdraw_queue SET status = 'completed', completed_at = NOW() WHERE id = $1`, [withdrawId]);
 
             const uidsToRemove = new Set((w.items || []).map(it => String(it.uid)));
-            const userRow = await getOrLockUser(client, { id: w.tg_id, username: w.username });
             userRow.inventory = userRow.inventory.filter(it => !uidsToRemove.has(String(it.uid)));
             await client.query(
                 `UPDATE users SET inventory = $1::jsonb, updated_at = NOW() WHERE tg_id = $2`,
