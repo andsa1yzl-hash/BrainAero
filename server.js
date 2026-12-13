@@ -147,8 +147,7 @@ const CASES = [
         img: extraAsset('cases/royal.png'),
         barColor: 'linear-gradient(90deg, #ef2b44, #22b573)',
         poolIds: [
-            'capitano_moby', 'cerberus', 'cooki_and_milki', 'jolly_jolly_sahur',
-            'los_amigos', 'rico_dinero', 'steakini_fattini', 'la_casa_boo'
+            'capitano_moby', 'cerberus', 'cooki_and_milki', 'jolly_jolly_sahur', 'rico_dinero', 'steakini_fattini', 'la_casa_boo'
         ]
     },
     {
