@@ -17,15 +17,25 @@ const WEBAPP_URL = String(process.env.WEBAPP_URL || '').trim().replace(/\/+$/, '
 const ADMIN_TG_ID = Number(process.env.ADMIN_TG_ID || 0);
 const ADMIN_CHAT_ID = String(process.env.ADMIN_CHAT_ID || ADMIN_TG_ID || '').trim();
 
-const ASSETS_BASE = String(process.env.ASSETS_BASE_URL || '').trim().replace(/\/+$/, '');
-const EXTRA_ASSETS_BASE = String(process.env.EXTRA_ASSETS_BASE_URL || ASSETS_BASE).trim().replace(/\/+$/, '');
+function normalizeGithubBaseUrl(rawUrl) {
+    let u = String(rawUrl || '').trim().replace(/\/+$/, '');
+    if (!u) return '';
+    const ghMatch = u.match(/^https?:\/\/github\.com\/([^/]+)\/([^/]+)\/(?:blob|tree)\/(.+)$/i);
+    if (ghMatch) {
+        u = `https://raw.githubusercontent.com/${ghMatch[1]}/${ghMatch[2]}/${ghMatch[3]}`;
+    }
+    return u.replace(/\/+$/, '');
+}
+
+const ASSETS_BASE = normalizeGithubBaseUrl(process.env.ASSETS_BASE_URL);
+const EXTRA_ASSETS_BASE = normalizeGithubBaseUrl(process.env.EXTRA_ASSETS_BASE_URL) || ASSETS_BASE;
+
 const BANNER_URL = String(process.env.BANNER_URL || '').trim();
 const ARROW_IMG_URL = String(process.env.ARROW_IMG_URL || (ASSETS_BASE ? `${ASSETS_BASE}/Strelka.png` : '')).trim();
 const BG_IMG_URL = String(process.env.BG_IMG_URL || (ASSETS_BASE ? `${ASSETS_BASE}/Phon.png` : '')).trim();
 
 const REQUIRED_CHANNEL_USERNAME = '@BrainrotAero';
 const REQUIRED_NICK_TAG = '@BrainrotAero';
-const DEMO_BONUS_COINS = 10000;
 const MIN_DEPOSIT_FOR_WITHDRAW = 41;
 const RTP_FACTOR = 0.94;
 const MAX_UPGRADE_CHANCE = 75;
@@ -37,12 +47,8 @@ const ONLINE_TTL_MS = 65 * 1000;
 
 const ROBLOX_NICK_RE = /^[A-Za-z0-9_]{3,20}$/;
 
-if (!BOT_TOKEN) {
-    console.error('CRITICAL: BOT_TOKEN is not set');
-}
-if (!DATABASE_URL) {
-    console.error('CRITICAL: DATABASE_URL is not set');
-}
+if (!BOT_TOKEN) console.error('CRITICAL: BOT_TOKEN is not set');
+if (!DATABASE_URL) console.error('CRITICAL: DATABASE_URL is not set');
 
 const pool = new Pool({
     connectionString: DATABASE_URL,
@@ -51,41 +57,55 @@ const pool = new Pool({
         : { rejectUnauthorized: false }
 });
 
-/* ================= КАТАЛОГ БРЕЙНРОТОВ И КЕЙСОВ ================= */
-const asset = (file) => (ASSETS_BASE ? `${ASSETS_BASE}/${file}` : '');
-const extraAsset = (file) => (EXTRA_ASSETS_BASE ? `${EXTRA_ASSETS_BASE}/${file}` : '');
+/* ================= КАТАЛОГ БРЕЙНРОТОВ И КЕЙСОВ ПО СТРУКТУРЕ РЕПОЗИТОРИЯ ================= */
+const rootAsset = (file) => (ASSETS_BASE ? `${ASSETS_BASE}/${encodeURIComponent(file)}` : '');
+const folderAsset = (folder, file) => {
+    const base = ASSETS_BASE || EXTRA_ASSETS_BASE;
+    return base ? `${base}/${encodeURIComponent(folder)}/${encodeURIComponent(file)}` : '';
+};
 
-const COIN_IMG = asset('Monetca.png');
-const LOGO_IMG = asset('BrainAero.png');
+const COIN_IMG = rootAsset('Monetca.png');
+const LOGO_IMG = rootAsset('BrainAero.png');
 
 const BRAINROTS = [
-    { id: 'la_grande_combination', name: 'La Grande Combination', price: 4, img: asset('La%20Grande%20Combination.png') },
-    { id: 'nuclearo_dinasauro', name: 'Nuclearo Dinasauro', price: 8, img: asset('Nuclearo%20Dinasauro.png') },
-    { id: 'tang_tang_keletang', name: 'Tang Tang Keletang', price: 12, img: asset('Tang%20Tang%20Keletang.png') },
-    { id: 'tictac_sahur', name: 'TicTac Sahur', price: 15, img: asset('TicTac%20Sahur.png') },
-    { id: 'ventoliero_pavonero', name: 'Ventoliero Pavonero', price: 21, img: asset('Ventoliero%20Pavonero.png') },
-    { id: 'orcaledon', name: 'Orcaledon', price: 25, img: asset('Orcaledon.png') },
-    { id: 'money_money_puggy', name: 'Money Money Puggy', price: 29, img: asset('Money%20Money%20Puggy.png') },
-    { id: 'lavadarito_spinito', name: 'Lavadarito Spinito', price: 34, img: asset('Lavadarito%20Spinito.png') },
-    { id: 'la_jolly_grande', name: 'La Jolly Grande', price: 41, img: asset('La%20Jolly%20Grande.png') },
-    { id: 'garama_and_madundung', name: 'Garama and Madundung', price: 46, img: asset('Garama%20and%20Madundung.png') },
-    { id: 'gold_gold_gold', name: 'Gold Gold Gold', price: 51, img: asset('Gold%20Gold%20Gold.png') },
-    { id: 'boppin_bunny', name: 'Boppin Bunny', price: 58, img: asset('Boppin%20Bunny.png') },
-    { id: 'burguro_and_fryuro', name: 'Burguro and Fryuro', price: 69, img: asset('Burguro%20and%20Fryuro.png') },
-    { id: 'celestial_pegasus', name: 'Celestial Pegasus', price: 81, img: asset('Celestial%20Pegasus.png') },
-    { id: 'capitano_moby', name: 'Capitano Moby', price: 102, img: asset('Capitano%20Moby.png') },
-    { id: 'cerberus', name: 'Cerberus', price: 131, img: asset('Cerberus.png') },
-    { id: 'cooki_and_milki', name: 'Cooki and Milki', price: 159, img: asset('Cooki%20and%20Milki.png') },
-    { id: 'jolly_jolly_sahur', name: 'Jolly Jolly Sahur', price: 201, img: asset('Jolly%20Jolly%20Sahur.png') },
-    { id: 'rico_dinero', name: 'Rico Dinero', price: 290, img: asset('Rico%20Dinero.png') },
-    { id: 'steakini_fattini', name: 'Steakini Fattini', price: 340, img: asset('Steakini%20Fattini.png') },
-    { id: 'la_casa_boo', name: 'La Casa Boo', price: 410, img: asset('La%20Casa%20Boo.png') },
-    { id: 'duggy_bros', name: 'Duggy Bros', price: 610, img: asset('Duggy%20Bros.png') },
-    { id: 'grabatron', name: 'Grabatron', price: 721, img: asset('Grabatron.png') },
-    { id: 'dragon_cannelloni', name: 'Dragon Cannelloni', price: 891, img: asset('Dragon%20Cannelloni.png') },
-    { id: 'ginger_gerat', name: 'Ginger Gerat', price: 1001, img: asset('Ginger%20Gerat.png') },
-    { id: 'jelly_moby', name: 'Jelly Moby', price: 1201, img: asset('Jelly%20Moby.png') },
-    { id: 'kraken', name: 'Kraken', price: 1541, img: asset('Kraken.png') }
+    // Из папки Brainrots/ (на фото)
+    { id: 'bunny_base', name: 'Bunny Base', price: 3, img: folderAsset('Brainrots', 'BunnyBase.webp') },
+    { id: 'la_grande_combination', name: 'La Grande Combination', price: 4, img: rootAsset('La Grande Combination.png') },
+    { id: 'taco_base', name: 'Taco Base', price: 6, img: folderAsset('Brainrots', 'TacoBase.webp') },
+    { id: 'nuclearo_dinasauro', name: 'Nuclearo Dinasauro', price: 8, img: rootAsset('Nuclearo Dinasauro.png') },
+    { id: 'summer_base', name: 'Summer Base', price: 10, img: folderAsset('Brainrots', 'SummerBase.webp') },
+    { id: 'tang_tang_keletang', name: 'Tang Tang Keletang', price: 12, img: rootAsset('Tang Tang Keletang.png') },
+    { id: 'rose_base', name: 'Rose Base', price: 14, img: folderAsset('Brainrots', 'RoseBase.webp') },
+    { id: 'tictac_sahur', name: 'TicTac Sahur', price: 15, img: rootAsset('TicTac Sahur.png') },
+    { id: 'la_breakfast', name: 'La Breakfast', price: 18, img: folderAsset('Brainrots', 'LaBreakfast.webp') },
+    { id: 'ventoliero_pavonero', name: 'Ventoliero Pavonero', price: 21, img: rootAsset('Ventoliero Pavonero.png') },
+    { id: 'orcaledon', name: 'Orcaledon', price: 25, img: rootAsset('Orcaledon.png') },
+    { id: 'quackini_snackini', name: 'Quackini Snackini', price: 27, img: folderAsset('Brainrots', 'QuackiniSnackini.webp') },
+    { id: 'money_money_puggy', name: 'Money Money Puggy', price: 29, img: rootAsset('Money Money Puggy.png') },
+    { id: 'lavadarito_spinito', name: 'Lavadarito Spinito', price: 34, img: rootAsset('Lavadarito Spinito.png') },
+    { id: 'los_amigos', name: 'Los Amigos', price: 38, img: folderAsset('Brainrots', 'LosAmigos.webp') },
+    { id: 'la_jolly_grande', name: 'La Jolly Grande', price: 41, img: rootAsset('La Jolly Grande.png') },
+    { id: 'garama_and_madundung', name: 'Garama and Madundung', price: 46, img: rootAsset('Garama and Madundung.png') },
+    { id: 'gold_gold_gold', name: 'Gold Gold Gold', price: 51, img: rootAsset('Gold Gold Gold.png') },
+    { id: 'boppin_bunny', name: 'Boppin Bunny', price: 58, img: rootAsset('Boppin Bunny.png') },
+    { id: 'pot_of_gold_base', name: 'Pot Of Gold Base', price: 63, img: folderAsset('Brainrots', 'PotOfGoldBase.webp') },
+    { id: 'burguro_and_fryuro', name: 'Burguro and Fryuro', price: 69, img: rootAsset('Burguro and Fryuro.png') },
+    { id: 'celestial_pegasus', name: 'Celestial Pegasus', price: 81, img: rootAsset('Celestial Pegasus.png') },
+    { id: 'noo_examen', name: 'Noo Examen', price: 92, img: folderAsset('Brainrots', 'NooExamen.webp') },
+    { id: 'capitano_moby', name: 'Capitano Moby', price: 102, img: rootAsset('Capitano Moby.png') },
+    { id: 'yes_examine', name: 'Yes Examine', price: 118, img: folderAsset('Brainrots', 'YesExamine.webp') },
+    { id: 'cerberus', name: 'Cerberus', price: 131, img: rootAsset('Cerberus.png') },
+    { id: 'cooki_and_milki', name: 'Cooki and Milki', price: 159, img: rootAsset('Cooki and Milki.png') },
+    { id: 'jolly_jolly_sahur', name: 'Jolly Jolly Sahur', price: 201, img: rootAsset('Jolly Jolly Sahur.png') },
+    { id: 'rico_dinero', name: 'Rico Dinero', price: 290, img: rootAsset('Rico Dinero.png') },
+    { id: 'steakini_fattini', name: 'Steakini Fattini', price: 340, img: rootAsset('Steakini Fattini.png') },
+    { id: 'la_casa_boo', name: 'La Casa Boo', price: 410, img: rootAsset('La Casa Boo.png') },
+    { id: 'duggy_bros', name: 'Duggy Bros', price: 610, img: rootAsset('Duggy Bros.png') },
+    { id: 'grabatron', name: 'Grabatron', price: 721, img: rootAsset('Grabatron.png') },
+    { id: 'dragon_cannelloni', name: 'Dragon Cannelloni', price: 891, img: rootAsset('Dragon Cannelloni.png') },
+    { id: 'ginger_gerat', name: 'Ginger Gerat', price: 1001, img: rootAsset('Ginger Gerat.png') },
+    { id: 'jelly_moby', name: 'Jelly Moby', price: 1201, img: rootAsset('Jelly Moby.png') },
+    { id: 'kraken', name: 'Kraken', price: 1541, img: rootAsset('Kraken.png') }
 ];
 
 const BRAINROT_MAP = new Map(BRAINROTS.map(b => [b.id, b]));
@@ -100,19 +120,21 @@ const WITHDRAWABLE_SET = new Set(WITHDRAWABLE_IDS);
 
 const DEPOSIT_CATALOG = WITHDRAWABLE_IDS.map(id => BRAINROT_MAP.get(id)).filter(Boolean);
 
-const FREE_CASE_REWARDS = [100, 200, 300, 400, 500, 600, 700, 800, 900, 1000];
+const FREE_CASE_REWARDS = [2, 3, 4, 5];
 
+// Кейсы с точными именами файлов из папки cases/ на фото
 const CASES = [
     {
         id: 'case_basic',
         name: 'Базовый',
         type: 'paid',
         price: 9,
-        img: extraAsset('cases/basic.png'),
+        img: folderAsset('cases', 'Base_case.png'),
         barColor: 'linear-gradient(90deg, #157a4c, #22b573)',
         poolIds: [
-            'la_grande_combination', 'nuclearo_dinasauro', 'tang_tang_keletang',
-            'tictac_sahur', 'ventoliero_pavonero', 'orcaledon', 'money_money_puggy'
+            'bunny_base', 'la_grande_combination', 'taco_base', 'nuclearo_dinasauro',
+            'summer_base', 'tang_tang_keletang', 'rose_base', 'tictac_sahur',
+            'la_breakfast', 'ventoliero_pavonero', 'orcaledon', 'quackini_snackini', 'money_money_puggy'
         ]
     },
     {
@@ -120,11 +142,12 @@ const CASES = [
         name: 'Осенний',
         type: 'paid',
         price: 49,
-        img: extraAsset('cases/autumn.png'),
+        img: folderAsset('cases', 'Autumn_case.png'),
         barColor: 'linear-gradient(90deg, #b8142a, #ef2b44)',
         poolIds: [
-            'orcaledon', 'money_money_puggy', 'lavadarito_spinito', 'la_jolly_grande',
-            'garama_and_madundung', 'gold_gold_gold', 'boppin_bunny', 'burguro_and_fryuro'
+            'orcaledon', 'quackini_snackini', 'money_money_puggy', 'lavadarito_spinito',
+            'los_amigos', 'la_jolly_grande', 'garama_and_madundung', 'gold_gold_gold',
+            'boppin_bunny', 'pot_of_gold_base', 'burguro_and_fryuro'
         ]
     },
     {
@@ -132,11 +155,12 @@ const CASES = [
         name: 'Денежный',
         type: 'paid',
         price: 99,
-        img: extraAsset('cases/money.png'),
+        img: folderAsset('cases', 'Money_case.png'),
         barColor: 'linear-gradient(90deg, #157a4c, #ef2b44)',
         poolIds: [
-            'gold_gold_gold', 'boppin_bunny', 'burguro_and_fryuro', 'celestial_pegasus',
-            'capitano_moby', 'cerberus', 'cooki_and_milki', 'jolly_jolly_sahur'
+            'gold_gold_gold', 'boppin_bunny', 'pot_of_gold_base', 'burguro_and_fryuro',
+            'celestial_pegasus', 'noo_examen', 'capitano_moby', 'yes_examine',
+            'cerberus', 'cooki_and_milki', 'jolly_jolly_sahur'
         ]
     },
     {
@@ -144,10 +168,11 @@ const CASES = [
         name: 'Королевский',
         type: 'paid',
         price: 199,
-        img: extraAsset('cases/royal.png'),
+        img: folderAsset('cases', 'King_case.png'),
         barColor: 'linear-gradient(90deg, #ef2b44, #22b573)',
         poolIds: [
-            'capitano_moby', 'cerberus', 'cooki_and_milki', 'jolly_jolly_sahur', 'rico_dinero', 'steakini_fattini', 'la_casa_boo'
+            'capitano_moby', 'yes_examine', 'cerberus', 'cooki_and_milki',
+            'jolly_jolly_sahur', 'rico_dinero', 'steakini_fattini', 'la_casa_boo'
         ]
     },
     {
@@ -155,10 +180,22 @@ const CASES = [
         name: 'Зимний',
         type: 'paid',
         price: 1999,
-        img: extraAsset('cases/winter.png'),
+        img: folderAsset('cases', 'Winter_case.png'),
         barColor: 'linear-gradient(90deg, #22b573, #ef2b44)',
         poolIds: [
             'ginger_gerat', 'jelly_moby', 'kraken', 'dragon_cannelloni'
+        ]
+    },
+    {
+        id: 'case_newyear',
+        name: 'Новогодний',
+        type: 'paid',
+        price: 499,
+        img: folderAsset('cases', 'NewYear_case.png'),
+        barColor: 'linear-gradient(90deg, #ef2b44, #4ade80)',
+        poolIds: [
+            'jolly_jolly_sahur', 'rico_dinero', 'steakini_fattini', 'la_casa_boo',
+            'duggy_bros', 'grabatron', 'dragon_cannelloni'
         ]
     },
     {
@@ -166,7 +203,7 @@ const CASES = [
         name: 'ТГК Кейс',
         type: 'free_tg',
         price: 0,
-        img: extraAsset('cases/tg.png'),
+        img: folderAsset('cases', 'Telegram_case.png'),
         barColor: 'linear-gradient(90deg, #157a4c, #4ade80)',
         rewards: FREE_CASE_REWARDS
     },
@@ -175,7 +212,7 @@ const CASES = [
         name: 'Юзернейм Кейс',
         type: 'free_nick',
         price: 0,
-        img: extraAsset('cases/nick.png'),
+        img: folderAsset('cases', 'User_case.png'),
         barColor: 'linear-gradient(90deg, #c91c32, #ff8fa0)',
         rewards: FREE_CASE_REWARDS
     }
@@ -198,14 +235,12 @@ async function initDatabase() {
             best_drop JSONB DEFAULT NULL,
             next_tg_case_at BIGINT NOT NULL DEFAULT 0,
             next_nick_case_at BIGINT NOT NULL DEFAULT 0,
-            demo_bonus_claimed BOOLEAN NOT NULL DEFAULT FALSE,
             last_seen BIGINT NOT NULL DEFAULT 0,
             created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
             updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
         );
     `);
 
-    await pool.query(`ALTER TABLE users ADD COLUMN IF NOT EXISTS demo_bonus_claimed BOOLEAN NOT NULL DEFAULT FALSE;`);
     await pool.query(`ALTER TABLE users ADD COLUMN IF NOT EXISTS last_seen BIGINT NOT NULL DEFAULT 0;`);
     await pool.query(`ALTER TABLE users ADD COLUMN IF NOT EXISTS first_name TEXT NOT NULL DEFAULT '';`);
     await pool.query(`ALTER TABLE users ADD COLUMN IF NOT EXISTS last_name TEXT NOT NULL DEFAULT '';`);
@@ -375,17 +410,13 @@ async function ensureAndTouchUser(tgUser, client = pool) {
         const inserted = await client.query(`
             INSERT INTO users (
                 tg_id, username, first_name, last_name, photo_url,
-                balance, total_deposited, inventory, demo_bonus_claimed, last_seen, updated_at
+                balance, total_deposited, inventory, last_seen, updated_at
             )
-            VALUES ($1, $2, $3, $4, $5, $6, 0, '[]'::jsonb, TRUE, $7, NOW())
+            VALUES ($1, $2, $3, $4, $5, 0, 0, '[]'::jsonb, $6, NOW())
             RETURNING *;
-        `, [tgId, username, firstName, lastName, photoUrl, DEMO_BONUS_COINS, nowMs]);
+        `, [tgId, username, firstName, lastName, photoUrl, nowMs]);
         return inserted.rows[0];
     }
-
-    const row = existing.rows[0];
-    const needBonus = !row.demo_bonus_claimed;
-    const newBalance = Number(row.balance || 0) + (needBonus ? DEMO_BONUS_COINS : 0);
 
     const updated = await client.query(`
         UPDATE users
@@ -393,13 +424,11 @@ async function ensureAndTouchUser(tgUser, client = pool) {
             first_name = $3,
             last_name = $4,
             photo_url = COALESCE(NULLIF($5, ''), photo_url),
-            balance = $6,
-            demo_bonus_claimed = TRUE,
-            last_seen = $7,
+            last_seen = $6,
             updated_at = NOW()
         WHERE tg_id = $1
         RETURNING *;
-    `, [tgId, username, firstName, lastName, photoUrl, newBalance, nowMs]);
+    `, [tgId, username, firstName, lastName, photoUrl, nowMs]);
 
     return updated.rows[0];
 }
@@ -435,6 +464,20 @@ async function getUserWithdrawalQueueView(tgId, client = pool) {
     };
 }
 
+function normalizeBestDrop(bestDrop) {
+    if (!bestDrop || typeof bestDrop !== 'object') return null;
+    const freshItem = bestDrop.id ? BRAINROT_MAP.get(bestDrop.id) : null;
+    if (freshItem) {
+        return {
+            id: freshItem.id,
+            name: freshItem.name,
+            price: freshItem.price,
+            img: freshItem.img
+        };
+    }
+    return bestDrop;
+}
+
 async function buildClientState(userRow, client = pool) {
     const tgId = Number(userRow.tg_id);
     const totalDeposited = Number(userRow.total_deposited) || 0;
@@ -450,7 +493,7 @@ async function buildClientState(userRow, client = pool) {
         totalDeposited,
         canWithdrawByDeposit: totalDeposited >= MIN_DEPOSIT_FOR_WITHDRAW || isAdminUser(tgId),
         inventory: Array.isArray(userRow.inventory) ? userRow.inventory : [],
-        bestDrop: userRow.best_drop || null,
+        bestDrop: normalizeBestDrop(userRow.best_drop),
         nextTgCaseAt: Number(userRow.next_tg_case_at) || 0,
         nextNickCaseAt: Number(userRow.next_nick_case_at) || 0,
         isAdmin: isAdminUser(tgId),
@@ -486,25 +529,7 @@ function rollPaidCaseDrop(c) {
 }
 
 function rollFreeCaseCoins() {
-    const weightedTable = [
-        { coins: 100, w: 26 },
-        { coins: 200, w: 22 },
-        { coins: 300, w: 17 },
-        { coins: 400, w: 12 },
-        { coins: 500, w: 8 },
-        { coins: 600, w: 6 },
-        { coins: 700, w: 4 },
-        { coins: 800, w: 2.5 },
-        { coins: 900, w: 1.5 },
-        { coins: 1000, w: 1 }
-    ];
-    const totalW = weightedTable.reduce((s, x) => s + x.w, 0);
-    let r = (crypto.randomInt(0, 10000) / 10000) * totalW;
-    for (const entry of weightedTable) {
-        r -= entry.w;
-        if (r <= 0) return entry.coins;
-    }
-    return 100;
+    return crypto.randomInt(2, 6); // 2, 3, 4 или 5 монет
 }
 
 /* ================= MIDDLEWARE АУТЕНТИФИКАЦИИ ================= */
@@ -534,33 +559,79 @@ function adminMiddleware(req, res, next) {
     next();
 }
 
-/* ================= ПРОКСИ ДЛЯ ИЗОБРАЖЕНИЙ (CORS, CSP, GitHub fix) ================= */
+/* ================= ПРОКСИ ДЛЯ ИЗОБРАЖЕНИЙ С АВТО-РЕЗОЛВЕРОМ ================= */
+const resolvedAssetUrlCache = new Map();
+
+function buildCandidateAssetUrls(rawUrl) {
+    let clean = String(rawUrl || '').trim();
+    const ghMatch = clean.match(/^https?:\/\/github\.com\/([^/]+)\/([^/]+)\/(?:blob|tree)\/(.+)$/i);
+    if (ghMatch) {
+        clean = `https://raw.githubusercontent.com/${ghMatch[1]}/${ghMatch[2]}/${ghMatch[3]}`;
+    }
+    clean = clean.split('?')[0];
+
+    const candidates = [clean];
+    const lastSlash = clean.lastIndexOf('/');
+    if (lastSlash !== -1) {
+        const prefix = clean.slice(0, lastSlash);
+        const fileEncoded = clean.slice(lastSlash + 1);
+        let fileDecoded = fileEncoded;
+        try { fileDecoded = decodeURIComponent(fileEncoded); } catch {}
+
+        const dotIdx = fileDecoded.lastIndexOf('.');
+        const baseName = dotIdx !== -1 ? fileDecoded.slice(0, dotIdx) : fileDecoded;
+        const ext = dotIdx !== -1 ? fileDecoded.slice(dotIdx) : '.png';
+        const altExt = ext.toLowerCase() === '.png' ? '.webp' : '.png';
+
+        const camelName = baseName.replace(/\s+/g, '');
+        const snakeName = baseName.replace(/\s+/g, '_');
+
+        const namesToTry = Array.from(new Set([baseName, camelName, snakeName]));
+        const extsToTry = [ext, altExt];
+        const basesToTry = Array.from(new Set([
+            ASSETS_BASE,
+            EXTRA_ASSETS_BASE
+        ].filter(Boolean)));
+
+        for (const base of basesToTry) {
+            for (const nm of namesToTry) {
+                for (const ex of extsToTry) {
+                    candidates.push(`${base}/${encodeURIComponent(nm + ex)}`);
+                    candidates.push(`${base}/Brainrots/${encodeURIComponent(nm + ex)}`);
+                    candidates.push(`${base}/cases/${encodeURIComponent(nm + ex)}`);
+                }
+            }
+        }
+        candidates.push(`${prefix}/${encodeURIComponent(baseName + altExt)}`);
+    }
+
+    return Array.from(new Set(candidates));
+}
+
 app.get('/api/assets-proxy', async (req, res) => {
-    let targetUrl = String(req.query.url || '').trim();
-    if (!targetUrl) return res.status(400).send('No URL specified');
+    const rawUrl = String(req.query.url || '').trim();
+    if (!rawUrl) return res.status(400).send('No URL specified');
 
-    // Исправление путей GitHub blob -> raw
-    if (targetUrl.includes('github.com') && targetUrl.includes('/blob/')) {
-        targetUrl = targetUrl.replace('github.com', 'raw.githubusercontent.com').replace('/blob/', '/');
-        if (targetUrl.includes('?raw=true')) {
-            targetUrl = targetUrl.split('?')[0];
-        }
+    const cachedUrl = resolvedAssetUrlCache.get(rawUrl);
+    const urlsToTry = cachedUrl ? [cachedUrl, ...buildCandidateAssetUrls(rawUrl)] : buildCandidateAssetUrls(rawUrl);
+
+    for (const candidateUrl of urlsToTry) {
+        try {
+            const response = await fetch(candidateUrl, { signal: AbortSignal.timeout(7000) });
+            if (!response.ok) continue;
+
+            const contentType = response.headers.get('content-type') || '';
+            if (contentType.includes('text/html')) continue;
+
+            resolvedAssetUrlCache.set(rawUrl, candidateUrl);
+            res.setHeader('Content-Type', contentType || 'image/png');
+            res.setHeader('Cache-Control', 'public, max-age=86400');
+            const buffer = await response.arrayBuffer();
+            return res.send(Buffer.from(buffer));
+        } catch {}
     }
 
-    try {
-        const response = await fetch(targetUrl, { signal: AbortSignal.timeout(10000) });
-        if (!response.ok) {
-            throw new Error(`Status ${response.status}`);
-        }
-        const contentType = response.headers.get('content-type') || 'image/png';
-        res.setHeader('Content-Type', contentType);
-        res.setHeader('Cache-Control', 'public, max-age=86400');
-        const buffer = await response.arrayBuffer();
-        res.send(Buffer.from(buffer));
-    } catch (err) {
-        console.error('Proxy failed for:', targetUrl, err.message);
-        res.status(404).send('Asset not found');
-    }
+    res.status(404).send('Asset not found');
 });
 
 /* ================= ПУБЛИЧНЫЕ И КЛИЕНТСКИЕ РОУТЫ ================= */
@@ -1656,12 +1727,9 @@ app.post('/telegram/webhook', async (req, res) => {
 
         if (text.startsWith('/start')) {
             const caption = [
-                '<b>BRAINROT AERO — ДЕМО-РЕЖИМ</b>',
+                '<b>BRAINROT AERO</b>',
                 '',
-                'Открывай кейсы, прокачивай брейнротов в апгрейдере и собирай топовую коллекцию!',
-                'На первый вход после обновления начислено <b>10 000 монет</b>.',
-                '',
-                '<i>Внимание: в демо-режиме вывод предметов закрыт. Полноценный бот без демо выйдет 16 декабря!</i>'
+                'Открывай кейсы, прокачивай брейнротов в апгрейдере и собирай топовую коллекцию!'
             ].join('\n');
 
             const replyMarkup = WEBAPP_URL
