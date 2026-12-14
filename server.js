@@ -1,4 +1,4 @@
-    'use strict';
+'use strict';
 
 const express = require('express');
 const crypto = require('crypto');
@@ -20,12 +20,12 @@ const ADMIN_CHAT_ID = String(process.env.ADMIN_CHAT_ID || ADMIN_TG_ID || '').tri
 const ASSETS_BASE = String(process.env.ASSETS_BASE_URL || '').trim().replace(/\/+$/, '');
 const EXTRA_ASSETS_BASE = String(process.env.EXTRA_ASSETS_BASE_URL || ASSETS_BASE).trim().replace(/\/+$/, '');
 const BANNER_URL = String(process.env.BANNER_URL || '').trim();
-const ARROW_IMG_URL = String(process.env.ARROW_IMG_URL || (ASSETS_BASE ? `${ASSETS_BASE}/Strelka.png` : '')).trim();
-const BG_IMG_URL = String(process.env.BG_IMG_URL || (ASSETS_BASE ? `${ASSETS_BASE}/Phon.png` : '')).trim();
+const ARROW_IMG_URL = String(process.env.ARROW_IMG_URL || (ASSETS_BASE ? `${ASSETS_BASE}/Strelka.png` : '/Strelka.png')).trim();
+const BG_IMG_URL = String(process.env.BG_IMG_URL || (ASSETS_BASE ? `${ASSETS_BASE}/Phon.png` : '/Phon.png')).trim();
 
 const REQUIRED_CHANNEL_USERNAME = '@BrainrotAero';
 const REQUIRED_NICK_TAG = '@BrainrotAero';
-const DEMO_BONUS_COINS = 10000;
+const DEMO_BONUS_COINS = 0;
 const MIN_DEPOSIT_FOR_WITHDRAW = 41;
 const RTP_FACTOR = 0.94;
 const MAX_UPGRADE_CHANCE = 75;
@@ -52,8 +52,8 @@ const pool = new Pool({
 });
 
 /* ================= КАТАЛОГ БРЕЙНРОТОВ И КЕЙСОВ ================= */
-const asset = (file) => (ASSETS_BASE ? `${ASSETS_BASE}/${file}` : '');
-const extraAsset = (file) => (EXTRA_ASSETS_BASE ? `${EXTRA_ASSETS_BASE}/${file}` : '');
+const asset = (file) => (ASSETS_BASE ? `${ASSETS_BASE}/${file}` : `/${file}`);
+const extraAsset = (file) => (EXTRA_ASSETS_BASE ? `${EXTRA_ASSETS_BASE}/${file}` : `/${file}`);
 
 const COIN_IMG = asset('Monetca.png');
 const LOGO_IMG = asset('BrainAero.png');
@@ -100,7 +100,7 @@ const WITHDRAWABLE_SET = new Set(WITHDRAWABLE_IDS);
 
 const DEPOSIT_CATALOG = WITHDRAWABLE_IDS.map(id => BRAINROT_MAP.get(id)).filter(Boolean);
 
-const FREE_CASE_REWARDS = [100, 200, 300, 400, 500, 600, 700, 800, 900, 1000];
+const FREE_CASE_REWARDS = [2, 3, 4, 5];
 
 const CASES = [
     {
@@ -377,15 +377,14 @@ async function ensureAndTouchUser(tgUser, client = pool) {
                 tg_id, username, first_name, last_name, photo_url,
                 balance, total_deposited, inventory, demo_bonus_claimed, last_seen, updated_at
             )
-            VALUES ($1, $2, $3, $4, $5, $6, 0, '[]'::jsonb, TRUE, $7, NOW())
+            VALUES ($1, $2, $3, $4, $5, 0, 0, '[]'::jsonb, TRUE, $6, NOW())
             RETURNING *;
-        `, [tgId, username, firstName, lastName, photoUrl, DEMO_BONUS_COINS, nowMs]);
+        `, [tgId, username, firstName, lastName, photoUrl, nowMs]);
         return inserted.rows[0];
     }
 
     const row = existing.rows[0];
-    const needBonus = !row.demo_bonus_claimed;
-    const newBalance = Number(row.balance || 0) + (needBonus ? DEMO_BONUS_COINS : 0);
+    const newBalance = Number(row.balance || 0);
 
     const updated = await client.query(`
         UPDATE users
@@ -486,26 +485,7 @@ function rollPaidCaseDrop(c) {
 }
 
 function rollFreeCaseCoins() {
-    // Награда от 100 до 1000 монет с весами в пользу средних значений
-    const weightedTable = [
-        { coins: 100, w: 26 },
-        { coins: 200, w: 22 },
-        { coins: 300, w: 17 },
-        { coins: 400, w: 12 },
-        { coins: 500, w: 8 },
-        { coins: 600, w: 6 },
-        { coins: 700, w: 4 },
-        { coins: 800, w: 2.5 },
-        { coins: 900, w: 1.5 },
-        { coins: 1000, w: 1 }
-    ];
-    const totalW = weightedTable.reduce((s, x) => s + x.w, 0);
-    let r = (crypto.randomInt(0, 100000) / 100000) * totalW;
-    for (const entry of weightedTable) {
-        r -= entry.w;
-        if (r <= 0) return entry.coins;
-    }
-    return 100;
+    return crypto.randomInt(2, 6); // 2, 3, 4 или 5 монет рандомно
 }
 
 /* ================= MIDDLEWARE АУТЕНТИФИКАЦИИ ================= */
@@ -1629,12 +1609,9 @@ app.post('/telegram/webhook', async (req, res) => {
 
         if (text.startsWith('/start')) {
             const caption = [
-                '<b>BRAINROT AERO — ДЕМО-РЕЖИМ</b>',
+                '<b>BRAINROT AERO</b>',
                 '',
-                'Открывай кейсы, прокачивай брейнротов в апгрейдере и собирай топовую коллекцию!',
-                'На первый вход после обновления начислено <b>10 000 монет</b>.',
-                '',
-                '<i>Внимание: в демо-режиме вывод предметов закрыт. Полноценный бот без демо выйдет 16 декабря!</i>'
+                'Открывай кейсы, прокачивай брейнротов в апгрейдере и собирай топовую коллекцию!'
             ].join('\n');
 
             const replyMarkup = WEBAPP_URL
@@ -1667,7 +1644,14 @@ app.post('/telegram/webhook', async (req, res) => {
     }
 });
 
-/* ================= ОТДАЧА ТОЛЬКО INDEX.HTML ================= */
+/* ================= ОТДАЧА СТАТИКИ И INDEX.HTML ================= */
+app.use(express.static(__dirname, {
+    index: false,
+    maxAge: '7d',
+    extensions: ['png', 'jpg', 'jpeg', 'webp', 'gif', 'svg', 'ico']
+}));
+app.use('/cases', express.static(path.join(__dirname, 'cases'), { maxAge: '7d' }));
+
 app.get('/', (req, res) => {
     res.sendFile(path.join(__dirname, 'index.html'));
 });
