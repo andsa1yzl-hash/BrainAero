@@ -10,7 +10,7 @@ app.set('trust proxy', 1);
 
 const PORT = Number(process.env.PORT) || 10000;
 const BOT_TOKEN = String(process.env.BOT_TOKEN || '').trim();
-const DATABASE_URL = String(process.env.DATABASE_URL || '').trim();
+const RAW_DATABASE_URL = String(process.env.DATABASE_URL || '').trim();
 const WEBHOOK_SECRET = String(process.env.WEBHOOK_SECRET || '').trim();
 const WEBAPP_URL = String(process.env.WEBAPP_URL || '').trim().replace(/\/+$/, '');
 
@@ -39,15 +39,32 @@ const ROBLOX_NICK_RE = /^[A-Za-z0-9_]{3,20}$/;
 if (!BOT_TOKEN) {
     console.error('CRITICAL: BOT_TOKEN is not set');
 }
-if (!DATABASE_URL) {
+if (!RAW_DATABASE_URL) {
     console.error('CRITICAL: DATABASE_URL is not set');
 }
 
+function buildPgConnectionString(rawUrl) {
+    if (!rawUrl) return '';
+    try {
+        const u = new URL(rawUrl);
+        if (u.searchParams.has('sslmode')) {
+            const mode = u.searchParams.get('sslmode');
+            if (['prefer', 'require', 'verify-ca'].includes(mode)) {
+                u.searchParams.set('sslmode', 'verify-full');
+            }
+        }
+        return u.toString();
+    } catch {
+        return rawUrl;
+    }
+}
+
+const DATABASE_URL = buildPgConnectionString(RAW_DATABASE_URL);
+const isLocalDb = DATABASE_URL.includes('localhost') || DATABASE_URL.includes('127.0.0.1');
+
 const pool = new Pool({
     connectionString: DATABASE_URL,
-    ssl: DATABASE_URL.includes('localhost') || DATABASE_URL.includes('127.0.0.1')
-        ? false
-        : { rejectUnauthorized: false }
+    ssl: isLocalDb ? false : { rejectUnauthorized: false }
 });
 
 /* ================= КАТАЛОГ БРЕЙНРОТОВ И КЕЙСОВ ================= */
@@ -207,6 +224,9 @@ async function initDatabase() {
     await pool.query(`ALTER TABLE users ADD COLUMN IF NOT EXISTS first_name TEXT NOT NULL DEFAULT '';`);
     await pool.query(`ALTER TABLE users ADD COLUMN IF NOT EXISTS last_name TEXT NOT NULL DEFAULT '';`);
     await pool.query(`ALTER TABLE users ADD COLUMN IF NOT EXISTS photo_url TEXT NOT NULL DEFAULT '';`);
+    await pool.query(`ALTER TABLE users ADD COLUMN IF NOT EXISTS next_tg_case_at BIGINT NOT NULL DEFAULT 0;`);
+    await pool.query(`ALTER TABLE users ADD COLUMN IF NOT EXISTS next_nick_case_at BIGINT NOT NULL DEFAULT 0;`);
+    await pool.query(`ALTER TABLE users ADD COLUMN IF NOT EXISTS best_drop JSONB DEFAULT NULL;`);
 
     await pool.query(`
         CREATE TABLE IF NOT EXISTS deposits (
@@ -222,6 +242,9 @@ async function initDatabase() {
             created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
         );
     `);
+
+    await pool.query(`ALTER TABLE deposits ADD COLUMN IF NOT EXISTS operator_target_nick TEXT NOT NULL DEFAULT '';`);
+    await pool.query(`ALTER TABLE deposits ADD COLUMN IF NOT EXISTS trade_expires_at BIGINT NOT NULL DEFAULT 0;`);
 
     await pool.query(`
         CREATE TABLE IF NOT EXISTS withdrawals (
@@ -240,6 +263,10 @@ async function initDatabase() {
             created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
         );
     `);
+
+    await pool.query(`ALTER TABLE withdrawals ADD COLUMN IF NOT EXISTS items JSONB NOT NULL DEFAULT '[]'::jsonb;`);
+    await pool.query(`ALTER TABLE withdrawals ADD COLUMN IF NOT EXISTS operator_target_nick TEXT NOT NULL DEFAULT '';`);
+    await pool.query(`ALTER TABLE withdrawals ADD COLUMN IF NOT EXISTS trade_expires_at BIGINT NOT NULL DEFAULT 0;`);
 
     await pool.query(`
         CREATE TABLE IF NOT EXISTS promo_codes (
@@ -260,18 +287,47 @@ async function initDatabase() {
         );
     `);
 
-    await pool.query(`
-        CREATE TABLE IF NOT EXISTS app_settings (
-            key TEXT PRIMARY KEY,
-            value TEXT NOT NULL
-        );
+    // Миграция таблицы app_settings, если она осталась от старой схемы без колонки "key"
+    const colCheck = await pool.query(`
+        SELECT column_name
+        FROM information_schema.columns
+        WHERE table_schema = 'public' AND table_name = 'app_settings'
     `);
+    const existingCols = new Set(colCheck.rows.map(r => r.column_name));
 
-    await pool.query(`
-        INSERT INTO app_settings (key, value)
-        VALUES ('withdrawals_enabled', 'true')
-        ON CONFLICT (key) DO NOTHING;
-    `);
+    if (existingCols.size > 0 && (!existingCols.has('key') || !existingCols.has('value'))) {
+        let prevEnabled = 'true';
+        if (existingCols.has('withdrawals_enabled')) {
+            const oldVal = await pool.query(`SELECT withdrawals_enabled FROM app_settings LIMIT 1`);
+            if (oldVal.rows[0] && oldVal.rows[0].withdrawals_enabled === false) {
+                prevEnabled = 'false';
+            }
+        }
+        await pool.query(`DROP TABLE app_settings`);
+        await pool.query(`
+            CREATE TABLE app_settings (
+                key TEXT PRIMARY KEY,
+                value TEXT NOT NULL
+            );
+        `);
+        await pool.query(`
+            INSERT INTO app_settings (key, value)
+            VALUES ('withdrawals_enabled', $1)
+            ON CONFLICT (key) DO NOTHING;
+        `, [prevEnabled]);
+    } else {
+        await pool.query(`
+            CREATE TABLE IF NOT EXISTS app_settings (
+                key TEXT PRIMARY KEY,
+                value TEXT NOT NULL
+            );
+        `);
+        await pool.query(`
+            INSERT INTO app_settings (key, value)
+            VALUES ('withdrawals_enabled', 'true')
+            ON CONFLICT (key) DO NOTHING;
+        `);
+    }
 }
 
 /* ================= ВСПОМОГАТЕЛЬНЫЕ ФУНКЦИИ ================= */
@@ -821,7 +877,7 @@ app.post('/api/inventory/sell', authMiddleware, async (req, res) => {
         const idx = inv.findIndex(item => item.uid === uid);
         if (idx === -1) {
             await client.query('ROLLBACK');
-            return res.status(400).json({ error: 'Предмет не найден' });
+            return res.status(400).json({ error: 'Предмет не найден в инвентаре' });
         }
 
         const b = BRAINROT_MAP.get(inv[idx].brainrotId);
