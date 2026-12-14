@@ -486,7 +486,6 @@ function rollPaidCaseDrop(c) {
 }
 
 function rollFreeCaseCoins() {
-    // Награда от 100 до 1000 монет с весами в пользу средних значений
     const weightedTable = [
         { coins: 100, w: 26 },
         { coins: 200, w: 22 },
@@ -500,7 +499,7 @@ function rollFreeCaseCoins() {
         { coins: 1000, w: 1 }
     ];
     const totalW = weightedTable.reduce((s, x) => s + x.w, 0);
-    let r = (crypto.randomInt(0, 100000) / 100000) * totalW;
+    let r = (crypto.randomInt(0, 10000) / 10000) * totalW;
     for (const entry of weightedTable) {
         r -= entry.w;
         if (r <= 0) return entry.coins;
@@ -534,6 +533,35 @@ function adminMiddleware(req, res, next) {
     }
     next();
 }
+
+/* ================= ПРОКСИ ДЛЯ ИЗОБРАЖЕНИЙ (CORS, CSP, GitHub fix) ================= */
+app.get('/api/assets-proxy', async (req, res) => {
+    let targetUrl = String(req.query.url || '').trim();
+    if (!targetUrl) return res.status(400).send('No URL specified');
+
+    // Исправление путей GitHub blob -> raw
+    if (targetUrl.includes('github.com') && targetUrl.includes('/blob/')) {
+        targetUrl = targetUrl.replace('github.com', 'raw.githubusercontent.com').replace('/blob/', '/');
+        if (targetUrl.includes('?raw=true')) {
+            targetUrl = targetUrl.split('?')[0];
+        }
+    }
+
+    try {
+        const response = await fetch(targetUrl, { signal: AbortSignal.timeout(10000) });
+        if (!response.ok) {
+            throw new Error(`Status ${response.status}`);
+        }
+        const contentType = response.headers.get('content-type') || 'image/png';
+        res.setHeader('Content-Type', contentType);
+        res.setHeader('Cache-Control', 'public, max-age=86400');
+        const buffer = await response.arrayBuffer();
+        res.send(Buffer.from(buffer));
+    } catch (err) {
+        console.error('Proxy failed for:', targetUrl, err.message);
+        res.status(404).send('Asset not found');
+    }
+});
 
 /* ================= ПУБЛИЧНЫЕ И КЛИЕНТСКИЕ РОУТЫ ================= */
 app.get('/api/ping', async (req, res) => {
@@ -656,7 +684,6 @@ app.post('/api/cases/open', authMiddleware, async (req, res) => {
         }
     }
 
-    // Платный кейс
     const totalCost = caseObj.price * mult;
     const client = await pool.connect();
     try {
@@ -768,7 +795,7 @@ app.post('/api/upgrade', authMiddleware, async (req, res) => {
         const rawChance = (sourceObj.price / targetObj.price) * RTP_FACTOR * 100;
         const chance = Math.max(1, Math.min(MAX_UPGRADE_CHANCE, Number(rawChance.toFixed(2))));
 
-        const rollPct = crypto.randomInt(0, 10000) / 100; // 0.00 .. 99.99
+        const rollPct = crypto.randomInt(0, 10000) / 100;
         const win = rollPct < chance;
 
         const winArcDeg = (chance / 100) * 360;
