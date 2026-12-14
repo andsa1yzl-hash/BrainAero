@@ -25,7 +25,6 @@ const BG_IMG_URL = String(process.env.BG_IMG_URL || (ASSETS_BASE ? `${ASSETS_BAS
 
 const REQUIRED_CHANNEL_USERNAME = '@BrainrotAero';
 const REQUIRED_NICK_TAG = '@BrainrotAero';
-const DEMO_BONUS_COINS = 10000;
 const MIN_DEPOSIT_FOR_WITHDRAW = 41;
 const RTP_FACTOR = 0.94;
 const MAX_UPGRADE_CHANCE = 75;
@@ -100,7 +99,7 @@ const WITHDRAWABLE_SET = new Set(WITHDRAWABLE_IDS);
 
 const DEPOSIT_CATALOG = WITHDRAWABLE_IDS.map(id => BRAINROT_MAP.get(id)).filter(Boolean);
 
-const FREE_CASE_REWARDS = [100, 200, 300, 400, 500, 600, 700, 800, 900, 1000];
+const FREE_CASE_REWARDS = [2, 3, 4, 5];
 
 const CASES = [
     {
@@ -198,14 +197,12 @@ async function initDatabase() {
             best_drop JSONB DEFAULT NULL,
             next_tg_case_at BIGINT NOT NULL DEFAULT 0,
             next_nick_case_at BIGINT NOT NULL DEFAULT 0,
-            demo_bonus_claimed BOOLEAN NOT NULL DEFAULT FALSE,
             last_seen BIGINT NOT NULL DEFAULT 0,
             created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
             updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
         );
     `);
 
-    await pool.query(`ALTER TABLE users ADD COLUMN IF NOT EXISTS demo_bonus_claimed BOOLEAN NOT NULL DEFAULT FALSE;`);
     await pool.query(`ALTER TABLE users ADD COLUMN IF NOT EXISTS last_seen BIGINT NOT NULL DEFAULT 0;`);
     await pool.query(`ALTER TABLE users ADD COLUMN IF NOT EXISTS first_name TEXT NOT NULL DEFAULT '';`);
     await pool.query(`ALTER TABLE users ADD COLUMN IF NOT EXISTS last_name TEXT NOT NULL DEFAULT '';`);
@@ -375,17 +372,13 @@ async function ensureAndTouchUser(tgUser, client = pool) {
         const inserted = await client.query(`
             INSERT INTO users (
                 tg_id, username, first_name, last_name, photo_url,
-                balance, total_deposited, inventory, demo_bonus_claimed, last_seen, updated_at
+                balance, total_deposited, inventory, last_seen, updated_at
             )
-            VALUES ($1, $2, $3, $4, $5, $6, 0, '[]'::jsonb, TRUE, $7, NOW())
+            VALUES ($1, $2, $3, $4, $5, 0, 0, '[]'::jsonb, $6, NOW())
             RETURNING *;
-        `, [tgId, username, firstName, lastName, photoUrl, DEMO_BONUS_COINS, nowMs]);
+        `, [tgId, username, firstName, lastName, photoUrl, nowMs]);
         return inserted.rows[0];
     }
-
-    const row = existing.rows[0];
-    const needBonus = !row.demo_bonus_claimed;
-    const newBalance = Number(row.balance || 0) + (needBonus ? DEMO_BONUS_COINS : 0);
 
     const updated = await client.query(`
         UPDATE users
@@ -393,13 +386,11 @@ async function ensureAndTouchUser(tgUser, client = pool) {
             first_name = $3,
             last_name = $4,
             photo_url = COALESCE(NULLIF($5, ''), photo_url),
-            balance = $6,
-            demo_bonus_claimed = TRUE,
-            last_seen = $7,
+            last_seen = $6,
             updated_at = NOW()
         WHERE tg_id = $1
         RETURNING *;
-    `, [tgId, username, firstName, lastName, photoUrl, newBalance, nowMs]);
+    `, [tgId, username, firstName, lastName, photoUrl, nowMs]);
 
     return updated.rows[0];
 }
@@ -486,26 +477,8 @@ function rollPaidCaseDrop(c) {
 }
 
 function rollFreeCaseCoins() {
-    // Награда от 100 до 1000 монет с весами в пользу средних значений
-    const weightedTable = [
-        { coins: 100, w: 26 },
-        { coins: 200, w: 22 },
-        { coins: 300, w: 17 },
-        { coins: 400, w: 12 },
-        { coins: 500, w: 8 },
-        { coins: 600, w: 6 },
-        { coins: 700, w: 4 },
-        { coins: 800, w: 2.5 },
-        { coins: 900, w: 1.5 },
-        { coins: 1000, w: 1 }
-    ];
-    const totalW = weightedTable.reduce((s, x) => s + x.w, 0);
-    let r = (crypto.randomInt(0, 100000) / 100000) * totalW;
-    for (const entry of weightedTable) {
-        r -= entry.w;
-        if (r <= 0) return entry.coins;
-    }
-    return 100;
+    // Случайная награда от 2 до 5 монет
+    return crypto.randomInt(2, 6);
 }
 
 /* ================= MIDDLEWARE АУТЕНТИФИКАЦИИ ================= */
@@ -768,7 +741,7 @@ app.post('/api/upgrade', authMiddleware, async (req, res) => {
         const rawChance = (sourceObj.price / targetObj.price) * RTP_FACTOR * 100;
         const chance = Math.max(1, Math.min(MAX_UPGRADE_CHANCE, Number(rawChance.toFixed(2))));
 
-        const rollPct = crypto.randomInt(0, 10000) / 100; // 0.00 .. 99.99
+        const rollPct = crypto.randomInt(0, 10000) / 100;
         const win = rollPct < chance;
 
         const winArcDeg = (chance / 100) * 360;
@@ -1629,12 +1602,9 @@ app.post('/telegram/webhook', async (req, res) => {
 
         if (text.startsWith('/start')) {
             const caption = [
-                '<b>BRAINROT AERO — ДЕМО-РЕЖИМ</b>',
+                '<b>BRAINROT AERO</b>',
                 '',
-                'Открывай кейсы, прокачивай брейнротов в апгрейдере и собирай топовую коллекцию!',
-                'На первый вход после обновления начислено <b>10 000 монет</b>.',
-                '',
-                '<i>Внимание: в демо-режиме вывод предметов закрыт. Полноценный бот без демо выйдет 16 декабря!</i>'
+                'Открывай кейсы, прокачивай брейнротов в апгрейдере и выводи лучшие дропы в Roblox!'
             ].join('\n');
 
             const replyMarkup = WEBAPP_URL
