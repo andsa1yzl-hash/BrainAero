@@ -17,11 +17,22 @@ const WEBAPP_URL = String(process.env.WEBAPP_URL || '').trim().replace(/\/+$/, '
 const ADMIN_TG_ID = Number(process.env.ADMIN_TG_ID || 0);
 const ADMIN_CHAT_ID = String(process.env.ADMIN_CHAT_ID || ADMIN_TG_ID || '').trim();
 
-const ASSETS_BASE = String(process.env.ASSETS_BASE_URL || '').trim().replace(/\/+$/, '');
-const EXTRA_ASSETS_BASE = String(process.env.EXTRA_ASSETS_BASE_URL || ASSETS_BASE).trim().replace(/\/+$/, '');
-const BANNER_URL = String(process.env.BANNER_URL || '').trim();
-const ARROW_IMG_URL = String(process.env.ARROW_IMG_URL || (ASSETS_BASE ? `${ASSETS_BASE}/Strelka.png` : '/Strelka.png')).trim();
-const BG_IMG_URL = String(process.env.BG_IMG_URL || (ASSETS_BASE ? `${ASSETS_BASE}/Phon.png` : '/Phon.png')).trim();
+function normalizeGithubRawUrl(rawUrl) {
+    const u = String(rawUrl || '').trim();
+    if (!u) return '';
+    // Convert https://github.com/user/repo/blob/branch/path?raw=true -> https://raw.githubusercontent.com/user/repo/branch/path
+    const m = u.match(/^https?:\/\/github\.com\/([^/]+)\/([^/]+)\/blob\/([^/]+)\/(.+?)(?:\?raw=true)?$/i);
+    if (m) {
+        return `https://raw.githubusercontent.com/${m[1]}/${m[2]}/${m[3]}/${m[4]}`;
+    }
+    return u;
+}
+
+const ASSETS_BASE = normalizeGithubRawUrl(process.env.ASSETS_BASE_URL || '').replace(/\/+$/, '');
+const EXTRA_ASSETS_BASE = normalizeGithubRawUrl(process.env.EXTRA_ASSETS_BASE_URL || ASSETS_BASE).replace(/\/+$/, '');
+const BANNER_URL = normalizeGithubRawUrl(process.env.BANNER_URL || '');
+const ARROW_IMG_URL = normalizeGithubRawUrl(process.env.ARROW_IMG_URL || (ASSETS_BASE ? `${ASSETS_BASE}/Strelka.png` : '/Strelka.png'));
+const BG_IMG_URL = normalizeGithubRawUrl(process.env.BG_IMG_URL || (ASSETS_BASE ? `${ASSETS_BASE}/Phon.png` : '/Phon.png'));
 
 const REQUIRED_CHANNEL_USERNAME = '@BrainrotAero';
 const REQUIRED_NICK_TAG = '@BrainrotAero';
@@ -55,37 +66,47 @@ const pool = new Pool({
 const asset = (file) => (ASSETS_BASE ? `${ASSETS_BASE}/${file}` : `/${file}`);
 const extraAsset = (file) => (EXTRA_ASSETS_BASE ? `${EXTRA_ASSETS_BASE}/${file}` : `/${file}`);
 
-const COIN_IMG = asset('Monetca.png');
-const LOGO_IMG = asset('BrainAero.png');
+const COIN_IMG = asset('Moneta.png');
+const LOGO_IMG = asset('BrainAeroLooogo.png');
 
 const BRAINROTS = [
-    { id: 'la_grande_combination', name: 'La Grande Combination', price: 4, img: asset('La%20Grande%20Combination.png') },
-    { id: 'nuclearo_dinasauro', name: 'Nuclearo Dinasauro', price: 8, img: asset('Nuclearo%20Dinasauro.png') },
-    { id: 'tang_tang_keletang', name: 'Tang Tang Keletang', price: 12, img: asset('Tang%20Tang%20Keletang.png') },
-    { id: 'tictac_sahur', name: 'TicTac Sahur', price: 15, img: asset('TicTac%20Sahur.png') },
-    { id: 'ventoliero_pavonero', name: 'Ventoliero Pavonero', price: 21, img: asset('Ventoliero%20Pavonero.png') },
-    { id: 'orcaledon', name: 'Orcaledon', price: 25, img: asset('Orcaledon.png') },
-    { id: 'money_money_puggy', name: 'Money Money Puggy', price: 29, img: asset('Money%20Money%20Puggy.png') },
-    { id: 'lavadarito_spinito', name: 'Lavadarito Spinito', price: 34, img: asset('Lavadarito%20Spinito.png') },
-    { id: 'la_jolly_grande', name: 'La Jolly Grande', price: 41, img: asset('La%20Jolly%20Grande.png') },
-    { id: 'garama_and_madundung', name: 'Garama and Madundung', price: 46, img: asset('Garama%20and%20Madundung.png') },
-    { id: 'gold_gold_gold', name: 'Gold Gold Gold', price: 51, img: asset('Gold%20Gold%20Gold.png') },
-    { id: 'boppin_bunny', name: 'Boppin Bunny', price: 58, img: asset('Boppin%20Bunny.png') },
-    { id: 'burguro_and_fryuro', name: 'Burguro and Fryuro', price: 69, img: asset('Burguro%20and%20Fryuro.png') },
-    { id: 'celestial_pegasus', name: 'Celestial Pegasus', price: 81, img: asset('Celestial%20Pegasus.png') },
-    { id: 'capitano_moby', name: 'Capitano Moby', price: 102, img: asset('Capitano%20Moby.png') },
-    { id: 'cerberus', name: 'Cerberus', price: 131, img: asset('Cerberus.png') },
-    { id: 'cooki_and_milki', name: 'Cooki and Milki', price: 159, img: asset('Cooki%20and%20Milki.png') },
-    { id: 'jolly_jolly_sahur', name: 'Jolly Jolly Sahur', price: 201, img: asset('Jolly%20Jolly%20Sahur.png') },
-    { id: 'rico_dinero', name: 'Rico Dinero', price: 290, img: asset('Rico%20Dinero.png') },
-    { id: 'steakini_fattini', name: 'Steakini Fattini', price: 340, img: asset('Steakini%20Fattini.png') },
-    { id: 'la_casa_boo', name: 'La Casa Boo', price: 410, img: asset('La%20Casa%20Boo.png') },
-    { id: 'duggy_bros', name: 'Duggy Bros', price: 610, img: asset('Duggy%20Bros.png') },
-    { id: 'grabatron', name: 'Grabatron', price: 721, img: asset('Grabatron.png') },
-    { id: 'dragon_cannelloni', name: 'Dragon Cannelloni', price: 891, img: asset('Dragon%20Cannelloni.png') },
-    { id: 'ginger_gerat', name: 'Ginger Gerat', price: 1001, img: asset('Ginger%20Gerat.png') },
-    { id: 'jelly_moby', name: 'Jelly Moby', price: 1201, img: asset('Jelly%20Moby.png') },
-    { id: 'kraken', name: 'Kraken', price: 1541, img: asset('Kraken.png') }
+    { id: 'la_grande_combination', name: 'La Grande Combination', price: 4, img: extraAsset('La%20Grande%20Combination.png') },
+    { id: 'quackini_snackini', name: 'Quackini Snackini', price: 6, img: asset('Brainrots/QuackiniSnackini.webp') },
+    { id: 'nuclearo_dinasauro', name: 'Nuclearo Dinasauro', price: 8, img: extraAsset('Nuclearo%20Dinasauro.png') },
+    { id: 'taco_base', name: 'Taco Base', price: 10, img: asset('Brainrots/TacoBase.webp') },
+    { id: 'tang_tang_keletang', name: 'Tang Tang Keletang', price: 12, img: extraAsset('Tang%20Tang%20Keletang.png') },
+    { id: 'tictac_sahur', name: 'TicTac Sahur', price: 15, img: extraAsset('TicTac%20Sahur.png') },
+    { id: 'la_breakfast', name: 'La Breakfast', price: 18, img: asset('Brainrots/LaBreakfast.webp') },
+    { id: 'ventoliero_pavonero', name: 'Ventoliero Pavonero', price: 21, img: extraAsset('Ventoliero%20Pavonero.png') },
+    { id: 'orcaledon', name: 'Orcaledon', price: 25, img: extraAsset('Orcaledon.png') },
+    { id: 'money_money_puggy', name: 'Money Money Puggy', price: 29, img: extraAsset('Money%20Money%20Puggy.png') },
+    { id: 'lavadarito_spinito', name: 'Lavadarito Spinito', price: 34, img: extraAsset('Lavadarito%20Spinito.png') },
+    { id: 'summer_base', name: 'Summer Base', price: 38, img: asset('Brainrots/SummerBase.webp') },
+    { id: 'la_jolly_grande', name: 'La Jolly Grande', price: 41, img: extraAsset('La%20Jolly%20Grande.png') },
+    { id: 'garama_and_madundung', name: 'Garama and Madundung', price: 46, img: extraAsset('Garama%20and%20Madundung.png') },
+    { id: 'gold_gold_gold', name: 'Gold Gold Gold', price: 51, img: extraAsset('Gold%20Gold%20Gold.png') },
+    { id: 'boppin_bunny', name: 'Boppin Bunny', price: 58, img: extraAsset('Boppin%20Bunny.png') },
+    { id: 'bunny_base', name: 'Bunny Base', price: 63, img: asset('Brainrots/BunnyBase.webp') },
+    { id: 'burguro_and_fryuro', name: 'Burguro and Fryuro', price: 69, img: extraAsset('Burguro%20and%20Fryuro.png') },
+    { id: 'rose_base', name: 'Rose Base', price: 75, img: asset('Brainrots/RoseBase.webp') },
+    { id: 'celestial_pegasus', name: 'Celestial Pegasus', price: 81, img: extraAsset('Celestial%20Pegasus.png') },
+    { id: 'capitano_moby', name: 'Capitano Moby', price: 102, img: extraAsset('Capitano%20Moby.png') },
+    { id: 'los_amigos', name: 'Los Amigos', price: 118, img: asset('Brainrots/LosAmigos.webp') },
+    { id: 'cerberus', name: 'Cerberus', price: 131, img: extraAsset('Cerberus.png') },
+    { id: 'cooki_and_milki', name: 'Cooki and Milki', price: 159, img: extraAsset('Cooki%20and%20Milki.png') },
+    { id: 'pot_of_gold_base', name: 'Pot Of Gold Base', price: 180, img: asset('Brainrots/PotOfGoldBase.webp') },
+    { id: 'jolly_jolly_sahur', name: 'Jolly Jolly Sahur', price: 201, img: extraAsset('Jolly%20Jolly%20Sahur.png') },
+    { id: 'noo_examen', name: 'Noo Examen', price: 245, img: asset('Brainrots/NooExamen.webp') },
+    { id: 'rico_dinero', name: 'Rico Dinero', price: 290, img: extraAsset('Rico%20Dinero.png') },
+    { id: 'steakini_fattini', name: 'Steakini Fattini', price: 340, img: extraAsset('Steakini%20Fattini.png') },
+    { id: 'la_casa_boo', name: 'La Casa Boo', price: 410, img: extraAsset('La%20Casa%20Boo.png') },
+    { id: 'yes_examine', name: 'Yes Examine', price: 510, img: asset('Brainrots/YesExamine.webp') },
+    { id: 'duggy_bros', name: 'Duggy Bros', price: 610, img: extraAsset('Duggy%20Bros.png') },
+    { id: 'grabatron', name: 'Grabatron', price: 721, img: extraAsset('Grabatron.png') },
+    { id: 'dragon_cannelloni', name: 'Dragon Cannelloni', price: 891, img: extraAsset('Dragon%20Cannelloni.png') },
+    { id: 'ginger_gerat', name: 'Ginger Gerat', price: 1001, img: extraAsset('Ginger%20Gerat.png') },
+    { id: 'jelly_moby', name: 'Jelly Moby', price: 1201, img: extraAsset('Jelly%20Moby.png') },
+    { id: 'kraken', name: 'Kraken', price: 1541, img: extraAsset('Kraken.png') }
 ];
 
 const BRAINROT_MAP = new Map(BRAINROTS.map(b => [b.id, b]));
@@ -108,11 +129,11 @@ const CASES = [
         name: 'Базовый',
         type: 'paid',
         price: 9,
-        img: extraAsset('cases/basic.png'),
+        img: asset('cases/Base_case.png'),
         barColor: 'linear-gradient(90deg, #157a4c, #22b573)',
         poolIds: [
-            'la_grande_combination', 'nuclearo_dinasauro', 'tang_tang_keletang',
-            'tictac_sahur', 'ventoliero_pavonero', 'orcaledon', 'money_money_puggy'
+            'la_grande_combination', 'quackini_snackini', 'nuclearo_dinasauro', 'taco_base',
+            'tang_tang_keletang', 'tictac_sahur', 'la_breakfast', 'ventoliero_pavonero', 'orcaledon', 'money_money_puggy'
         ]
     },
     {
@@ -120,11 +141,11 @@ const CASES = [
         name: 'Осенний',
         type: 'paid',
         price: 49,
-        img: extraAsset('cases/autumn.png'),
+        img: asset('cases/Autumn_case.png'),
         barColor: 'linear-gradient(90deg, #b8142a, #ef2b44)',
         poolIds: [
-            'orcaledon', 'money_money_puggy', 'lavadarito_spinito', 'la_jolly_grande',
-            'garama_and_madundung', 'gold_gold_gold', 'boppin_bunny', 'burguro_and_fryuro'
+            'orcaledon', 'money_money_puggy', 'lavadarito_spinito', 'summer_base', 'la_jolly_grande',
+            'garama_and_madundung', 'gold_gold_gold', 'boppin_bunny', 'bunny_base', 'burguro_and_fryuro'
         ]
     },
     {
@@ -132,11 +153,11 @@ const CASES = [
         name: 'Денежный',
         type: 'paid',
         price: 99,
-        img: extraAsset('cases/money.png'),
+        img: asset('cases/Money_case.png'),
         barColor: 'linear-gradient(90deg, #157a4c, #ef2b44)',
         poolIds: [
-            'gold_gold_gold', 'boppin_bunny', 'burguro_and_fryuro', 'celestial_pegasus',
-            'capitano_moby', 'cerberus', 'cooki_and_milki', 'jolly_jolly_sahur'
+            'gold_gold_gold', 'boppin_bunny', 'bunny_base', 'burguro_and_fryuro', 'rose_base',
+            'celestial_pegasus', 'capitano_moby', 'los_amigos', 'cerberus', 'cooki_and_milki', 'pot_of_gold_base', 'jolly_jolly_sahur'
         ]
     },
     {
@@ -144,10 +165,11 @@ const CASES = [
         name: 'Королевский',
         type: 'paid',
         price: 199,
-        img: extraAsset('cases/royal.png'),
+        img: asset('cases/King_case.png'),
         barColor: 'linear-gradient(90deg, #ef2b44, #22b573)',
         poolIds: [
-            'capitano_moby', 'cerberus', 'cooki_and_milki', 'jolly_jolly_sahur', 'rico_dinero', 'steakini_fattini', 'la_casa_boo'
+            'capitano_moby', 'los_amigos', 'cerberus', 'cooki_and_milki', 'pot_of_gold_base',
+            'jolly_jolly_sahur', 'noo_examen', 'rico_dinero', 'steakini_fattini', 'la_casa_boo', 'yes_examine'
         ]
     },
     {
@@ -155,7 +177,7 @@ const CASES = [
         name: 'Зимний',
         type: 'paid',
         price: 1999,
-        img: extraAsset('cases/winter.png'),
+        img: asset('cases/Winter_case.png'),
         barColor: 'linear-gradient(90deg, #22b573, #ef2b44)',
         poolIds: [
             'ginger_gerat', 'jelly_moby', 'kraken', 'dragon_cannelloni'
@@ -166,7 +188,7 @@ const CASES = [
         name: 'ТГК Кейс',
         type: 'free_tg',
         price: 0,
-        img: extraAsset('cases/tg.png'),
+        img: asset('cases/Telegram_case.png'),
         barColor: 'linear-gradient(90deg, #157a4c, #4ade80)',
         rewards: FREE_CASE_REWARDS
     },
@@ -175,7 +197,7 @@ const CASES = [
         name: 'Юзернейм Кейс',
         type: 'free_nick',
         price: 0,
-        img: extraAsset('cases/nick.png'),
+        img: asset('cases/User_case.png'),
         barColor: 'linear-gradient(90deg, #c91c32, #ff8fa0)',
         rewards: FREE_CASE_REWARDS
     }
@@ -210,6 +232,27 @@ async function initDatabase() {
     await pool.query(`ALTER TABLE users ADD COLUMN IF NOT EXISTS first_name TEXT NOT NULL DEFAULT '';`);
     await pool.query(`ALTER TABLE users ADD COLUMN IF NOT EXISTS last_name TEXT NOT NULL DEFAULT '';`);
     await pool.query(`ALTER TABLE users ADD COLUMN IF NOT EXISTS photo_url TEXT NOT NULL DEFAULT '';`);
+    await pool.query(`ALTER TABLE users ADD COLUMN IF NOT EXISTS total_deposited INTEGER NOT NULL DEFAULT 0;`);
+    await pool.query(`ALTER TABLE users ADD COLUMN IF NOT EXISTS inventory JSONB NOT NULL DEFAULT '[]'::jsonb;`);
+    await pool.query(`ALTER TABLE users ADD COLUMN IF NOT EXISTS best_drop JSONB DEFAULT NULL;`);
+    await pool.query(`ALTER TABLE users ADD COLUMN IF NOT EXISTS next_tg_case_at BIGINT NOT NULL DEFAULT 0;`);
+    await pool.query(`ALTER TABLE users ADD COLUMN IF NOT EXISTS next_nick_case_at BIGINT NOT NULL DEFAULT 0;`);
+
+    // Fix updated_at column if it was created as BIGINT instead of TIMESTAMPTZ
+    await pool.query(`
+        DO $$
+        BEGIN
+            IF EXISTS (
+                SELECT 1 FROM information_schema.columns
+                WHERE table_name = 'users' AND column_name = 'updated_at' AND data_type IN ('bigint', 'integer', 'numeric')
+            ) THEN
+                ALTER TABLE users
+                ALTER COLUMN updated_at TYPE TIMESTAMPTZ
+                USING CASE WHEN updated_at > 0 THEN to_timestamp(updated_at / 1000.0) ELSE NOW() END,
+                ALTER COLUMN updated_at SET DEFAULT NOW();
+            END IF;
+        END $$;
+    `);
 
     await pool.query(`
         CREATE TABLE IF NOT EXISTS deposits (
@@ -269,6 +312,14 @@ async function initDatabase() {
             value TEXT NOT NULL
         );
     `);
+
+    await pool.query(`ALTER TABLE deposits ADD COLUMN IF NOT EXISTS operator_target_nick TEXT NOT NULL DEFAULT '';`);
+    await pool.query(`ALTER TABLE deposits ADD COLUMN IF NOT EXISTS trade_expires_at BIGINT NOT NULL DEFAULT 0;`);
+
+    await pool.query(`ALTER TABLE withdrawals ADD COLUMN IF NOT EXISTS uid TEXT NOT NULL DEFAULT '';`);
+    await pool.query(`ALTER TABLE withdrawals ADD COLUMN IF NOT EXISTS items JSONB NOT NULL DEFAULT '[]'::jsonb;`);
+    await pool.query(`ALTER TABLE withdrawals ADD COLUMN IF NOT EXISTS operator_target_nick TEXT NOT NULL DEFAULT '';`);
+    await pool.query(`ALTER TABLE withdrawals ADD COLUMN IF NOT EXISTS trade_expires_at BIGINT NOT NULL DEFAULT 0;`);
 
     await pool.query(`
         INSERT INTO app_settings (key, value)
@@ -720,11 +771,17 @@ app.post('/api/upgrade', authMiddleware, async (req, res) => {
     try {
         await client.query('BEGIN');
         const activeW = await client.query(`
-            SELECT 1 FROM withdrawals
+            SELECT uid, items FROM withdrawals
             WHERE tg_id = $1 AND status IN ('queued', 'waiting_trade')
-              AND (uid = $2 OR items @> $3::jsonb)
-        `, [tgId, sourceUid, JSON.stringify([{ uid: sourceUid }])]);
-        if (activeW.rows.length) {
+        `, [tgId]);
+        const isLocked = activeW.rows.some(row => {
+            if (String(row.uid || '') === sourceUid) return true;
+            if (Array.isArray(row.items)) {
+                return row.items.some(s => String(s?.uid || '') === sourceUid);
+            }
+            return false;
+        });
+        if (isLocked) {
             await client.query('ROLLBACK');
             return res.status(400).json({ error: 'Этот предмет находится в очереди на вывод' });
         }
@@ -754,11 +811,11 @@ app.post('/api/upgrade', authMiddleware, async (req, res) => {
         const winArcDeg = (chance / 100) * 360;
         let stopDeg;
         if (win) {
-            const safeMax = Math.max(2, Math.floor(winArcDeg - 2));
+            const safeMax = Math.max(2, Math.min(358, Math.floor(winArcDeg - 2)));
             stopDeg = crypto.randomInt(1, safeMax + 1);
         } else {
-            const loseStart = Math.min(358, Math.ceil(winArcDeg + 3));
-            stopDeg = crypto.randomInt(loseStart, 360);
+            const loseStart = Math.max(2, Math.min(358, Math.ceil(winArcDeg + 3)));
+            stopDeg = loseStart < 360 ? crypto.randomInt(loseStart, 360) : 359;
         }
 
         inv.splice(idx, 1);
@@ -1651,6 +1708,7 @@ app.use(express.static(__dirname, {
     extensions: ['png', 'jpg', 'jpeg', 'webp', 'gif', 'svg', 'ico']
 }));
 app.use('/cases', express.static(path.join(__dirname, 'cases'), { maxAge: '7d' }));
+app.use('/Brainrots', express.static(path.join(__dirname, 'Brainrots'), { maxAge: '7d' }));
 
 app.get('/', (req, res) => {
     res.sendFile(path.join(__dirname, 'index.html'));
