@@ -3,7 +3,6 @@
 const express = require('express');
 const crypto = require('crypto');
 const path = require('path');
-const fs = require('fs');
 const { Pool } = require('pg');
 
 const app = express();
@@ -11,7 +10,7 @@ app.set('trust proxy', 1);
 
 const PORT = Number(process.env.PORT) || 10000;
 const BOT_TOKEN = String(process.env.BOT_TOKEN || '').trim();
-const RAW_DATABASE_URL = String(process.env.DATABASE_URL || '').trim();
+const DATABASE_URL = String(process.env.DATABASE_URL || '').trim();
 const WEBHOOK_SECRET = String(process.env.WEBHOOK_SECRET || '').trim();
 const WEBAPP_URL = String(process.env.WEBAPP_URL || '').trim().replace(/\/+$/, '');
 
@@ -21,11 +20,12 @@ const ADMIN_CHAT_ID = String(process.env.ADMIN_CHAT_ID || ADMIN_TG_ID || '').tri
 const ASSETS_BASE = String(process.env.ASSETS_BASE_URL || '').trim().replace(/\/+$/, '');
 const EXTRA_ASSETS_BASE = String(process.env.EXTRA_ASSETS_BASE_URL || ASSETS_BASE).trim().replace(/\/+$/, '');
 const BANNER_URL = String(process.env.BANNER_URL || '').trim();
-const RAW_ARROW_IMG_URL = String(process.env.ARROW_IMG_URL || '').trim();
-const RAW_BG_IMG_URL = String(process.env.BG_IMG_URL || '').trim();
+const ARROW_IMG_URL = String(process.env.ARROW_IMG_URL || (ASSETS_BASE ? `${ASSETS_BASE}/Strelka.png` : '')).trim();
+const BG_IMG_URL = String(process.env.BG_IMG_URL || (ASSETS_BASE ? `${ASSETS_BASE}/Phon.png` : '')).trim();
 
 const REQUIRED_CHANNEL_USERNAME = '@BrainrotAero';
 const REQUIRED_NICK_TAG = '@BrainrotAero';
+const DEMO_BONUS_COINS = 10000;
 const MIN_DEPOSIT_FOR_WITHDRAW = 41;
 const RTP_FACTOR = 0.94;
 const MAX_UPGRADE_CHANCE = 75;
@@ -40,137 +40,52 @@ const ROBLOX_NICK_RE = /^[A-Za-z0-9_]{3,20}$/;
 if (!BOT_TOKEN) {
     console.error('CRITICAL: BOT_TOKEN is not set');
 }
-if (!RAW_DATABASE_URL) {
+if (!DATABASE_URL) {
     console.error('CRITICAL: DATABASE_URL is not set');
 }
 
-function buildPgConnectionString(rawUrl) {
-    if (!rawUrl) return '';
-    try {
-        const u = new URL(rawUrl);
-        if (u.searchParams.has('sslmode')) {
-            const mode = u.searchParams.get('sslmode');
-            if (['prefer', 'require', 'verify-ca'].includes(mode)) {
-                u.searchParams.set('sslmode', 'verify-full');
-            }
-        }
-        return u.toString();
-    } catch {
-        return rawUrl;
-    }
-}
-
-const DATABASE_URL = buildPgConnectionString(RAW_DATABASE_URL);
-const isLocalDb = DATABASE_URL.includes('localhost') || DATABASE_URL.includes('127.0.0.1');
-
 const pool = new Pool({
     connectionString: DATABASE_URL,
-    ssl: isLocalDb ? false : { rejectUnauthorized: false }
+    ssl: DATABASE_URL.includes('localhost') || DATABASE_URL.includes('127.0.0.1')
+        ? false
+        : { rejectUnauthorized: false }
 });
 
-/* ================= ИНДЕКСАЦИЯ И РАЗДАЧА АССЕТОВ ================= */
-const ALLOWED_EXT = new Set(['.png', '.webp', '.jpg', '.jpeg', '.gif', '.svg']);
-const IGNORED_DIRS = new Set(['node_modules', '.git', '.render']);
-const LOCAL_ASSET_FILES = new Map(); // filename -> fullPath
-const NORMALIZED_ASSET_INDEX = new Map(); // normalized_name -> filename
-
-function normalizeAssetKey(name) {
-    return decodeURIComponent(String(name || ''))
-        .toLowerCase()
-        .replace(/\.[a-z0-9]+$/i, '')
-        .replace(/[^a-z0-9а-яё]/gi, '');
-}
-
-function indexLocalAssets(dir, depth = 0) {
-    if (depth > 3) return;
-    let entries;
-    try {
-        entries = fs.readdirSync(dir, { withFileTypes: true });
-    } catch {
-        return;
-    }
-    for (const entry of entries) {
-        if (entry.name.startsWith('.')) continue;
-        const fullPath = path.join(dir, entry.name);
-        if (entry.isDirectory()) {
-            if (!IGNORED_DIRS.has(entry.name)) {
-                indexLocalAssets(fullPath, depth + 1);
-            }
-        } else if (entry.isFile()) {
-            const ext = path.extname(entry.name).toLowerCase();
-            if (ALLOWED_EXT.has(ext)) {
-                LOCAL_ASSET_FILES.set(entry.name, fullPath);
-                NORMALIZED_ASSET_INDEX.set(normalizeAssetKey(entry.name), entry.name);
-            }
-        }
-    }
-}
-
-indexLocalAssets(__dirname);
-console.log(`Indexed ${LOCAL_ASSET_FILES.size} local image assets.`);
-
-function resolveImageUrl(candidates, externalBase = ASSETS_BASE) {
-    const list = Array.isArray(candidates) ? candidates : [candidates];
-
-    // 1. Сначала ищем в локальных файлах репозитория (с учётом синонимов имён)
-    for (const raw of list) {
-        if (!raw) continue;
-        const decoded = decodeURIComponent(String(raw));
-        const baseName = path.basename(decoded);
-        if (LOCAL_ASSET_FILES.has(baseName)) {
-            return `/asset/${encodeURIComponent(baseName)}`;
-        }
-        const norm = normalizeAssetKey(baseName);
-        if (norm && NORMALIZED_ASSET_INDEX.has(norm)) {
-            return `/asset/${encodeURIComponent(NORMALIZED_ASSET_INDEX.get(norm))}`;
-        }
-    }
-
-    // 2. Если в репозитории файла нет, используем внешний базовый URL из env (ASSETS_BASE_URL / EXTRA_ASSETS_BASE_URL)
-    const primary = list.find(Boolean);
-    if (!primary) return '';
-    if (/^https?:\/\//i.test(primary)) return primary;
-    if (externalBase) {
-        const cleanRel = String(primary).replace(/^\/+/, '');
-        return `${externalBase}/${cleanRel}`;
-    }
-    return '';
-}
-
-const COIN_IMG = resolveImageUrl(['Monetca.png', 'monetca.png', 'coin.png']);
-const LOGO_IMG = resolveImageUrl(['BrainAero.png', 'brainaero.png', 'logo.png']);
-const ARROW_IMG_URL = RAW_ARROW_IMG_URL || resolveImageUrl(['Strelka.png', 'strelka.png', 'arrow.png']);
-const BG_IMG_URL = RAW_BG_IMG_URL || resolveImageUrl(['Phon.png', 'phon.png', 'bg.png', 'background.png']);
-
 /* ================= КАТАЛОГ БРЕЙНРОТОВ И КЕЙСОВ ================= */
+const asset = (file) => (ASSETS_BASE ? `${ASSETS_BASE}/${file}` : '');
+const extraAsset = (file) => (EXTRA_ASSETS_BASE ? `${EXTRA_ASSETS_BASE}/${file}` : '');
+
+const COIN_IMG = asset('Monetca.png');
+const LOGO_IMG = asset('BrainAero.png');
+
 const BRAINROTS = [
-    { id: 'la_grande_combination', name: 'La Grande Combination', price: 4, img: resolveImageUrl(['La Grande Combination.png', 'la_grande_combination.png']) },
-    { id: 'nuclearo_dinasauro', name: 'Nuclearo Dinasauro', price: 8, img: resolveImageUrl(['Nuclearo Dinasauro.png', 'nuclearo_dinasauro.png']) },
-    { id: 'tang_tang_keletang', name: 'Tang Tang Keletang', price: 12, img: resolveImageUrl(['Tang Tang Keletang.png', 'tang_tang_keletang.png']) },
-    { id: 'tictac_sahur', name: 'TicTac Sahur', price: 15, img: resolveImageUrl(['TicTac Sahur.png', 'tictac_sahur.png']) },
-    { id: 'ventoliero_pavonero', name: 'Ventoliero Pavonero', price: 21, img: resolveImageUrl(['Ventoliero Pavonero.png', 'ventoliero_pavonero.png']) },
-    { id: 'orcaledon', name: 'Orcaledon', price: 25, img: resolveImageUrl(['Orcaledon.png', 'orcaledon.png']) },
-    { id: 'money_money_puggy', name: 'Money Money Puggy', price: 29, img: resolveImageUrl(['Money Money Puggy.png', 'money_money_puggy.png']) },
-    { id: 'lavadarito_spinito', name: 'Lavadarito Spinito', price: 34, img: resolveImageUrl(['Lavadarito Spinito.png', 'lavadarito_spinito.png']) },
-    { id: 'la_jolly_grande', name: 'La Jolly Grande', price: 41, img: resolveImageUrl(['La Jolly Grande.png', 'la_jolly_grande.png']) },
-    { id: 'garama_and_madundung', name: 'Garama and Madundung', price: 46, img: resolveImageUrl(['Garama and Madundung.png', 'garama_and_madundung.png']) },
-    { id: 'gold_gold_gold', name: 'Gold Gold Gold', price: 51, img: resolveImageUrl(['Gold Gold Gold.png', 'gold_gold_gold.png']) },
-    { id: 'boppin_bunny', name: 'Boppin Bunny', price: 58, img: resolveImageUrl(['Boppin Bunny.png', 'boppin_bunny.png']) },
-    { id: 'burguro_and_fryuro', name: 'Burguro and Fryuro', price: 69, img: resolveImageUrl(['Burguro and Fryuro.png', 'burguro_and_fryuro.png']) },
-    { id: 'celestial_pegasus', name: 'Celestial Pegasus', price: 81, img: resolveImageUrl(['Celestial Pegasus.png', 'celestial_pegasus.png']) },
-    { id: 'capitano_moby', name: 'Capitano Moby', price: 102, img: resolveImageUrl(['Capitano Moby.png', 'capitano_moby.png']) },
-    { id: 'cerberus', name: 'Cerberus', price: 131, img: resolveImageUrl(['Cerberus.png', 'cerberus.png']) },
-    { id: 'cooki_and_milki', name: 'Cooki and Milki', price: 159, img: resolveImageUrl(['Cooki and Milki.png', 'cooki_and_milki.png']) },
-    { id: 'jolly_jolly_sahur', name: 'Jolly Jolly Sahur', price: 201, img: resolveImageUrl(['Jolly Jolly Sahur.png', 'jolly_jolly_sahur.png']) },
-    { id: 'rico_dinero', name: 'Rico Dinero', price: 290, img: resolveImageUrl(['Rico Dinero.png', 'rico_dinero.png']) },
-    { id: 'steakini_fattini', name: 'Steakini Fattini', price: 340, img: resolveImageUrl(['Steakini Fattini.png', 'steakini_fattini.png']) },
-    { id: 'la_casa_boo', name: 'La Casa Boo', price: 410, img: resolveImageUrl(['La Casa Boo.png', 'la_casa_boo.png']) },
-    { id: 'duggy_bros', name: 'Duggy Bros', price: 610, img: resolveImageUrl(['Duggy Bros.png', 'duggy_bros.png']) },
-    { id: 'grabatron', name: 'Grabatron', price: 721, img: resolveImageUrl(['Grabatron.png', 'grabatron.png']) },
-    { id: 'dragon_cannelloni', name: 'Dragon Cannelloni', price: 891, img: resolveImageUrl(['Dragon Cannelloni.png', 'dragon_cannelloni.png']) },
-    { id: 'ginger_gerat', name: 'Ginger Gerat', price: 1001, img: resolveImageUrl(['Ginger Gerat.png', 'ginger_gerat.png']) },
-    { id: 'jelly_moby', name: 'Jelly Moby', price: 1201, img: resolveImageUrl(['Jelly Moby.png', 'jelly_moby.png']) },
-    { id: 'kraken', name: 'Kraken', price: 1541, img: resolveImageUrl(['Kraken.png', 'kraken.png']) }
+    { id: 'la_grande_combination', name: 'La Grande Combination', price: 4, img: asset('La%20Grande%20Combination.png') },
+    { id: 'nuclearo_dinasauro', name: 'Nuclearo Dinasauro', price: 8, img: asset('Nuclearo%20Dinasauro.png') },
+    { id: 'tang_tang_keletang', name: 'Tang Tang Keletang', price: 12, img: asset('Tang%20Tang%20Keletang.png') },
+    { id: 'tictac_sahur', name: 'TicTac Sahur', price: 15, img: asset('TicTac%20Sahur.png') },
+    { id: 'ventoliero_pavonero', name: 'Ventoliero Pavonero', price: 21, img: asset('Ventoliero%20Pavonero.png') },
+    { id: 'orcaledon', name: 'Orcaledon', price: 25, img: asset('Orcaledon.png') },
+    { id: 'money_money_puggy', name: 'Money Money Puggy', price: 29, img: asset('Money%20Money%20Puggy.png') },
+    { id: 'lavadarito_spinito', name: 'Lavadarito Spinito', price: 34, img: asset('Lavadarito%20Spinito.png') },
+    { id: 'la_jolly_grande', name: 'La Jolly Grande', price: 41, img: asset('La%20Jolly%20Grande.png') },
+    { id: 'garama_and_madundung', name: 'Garama and Madundung', price: 46, img: asset('Garama%20and%20Madundung.png') },
+    { id: 'gold_gold_gold', name: 'Gold Gold Gold', price: 51, img: asset('Gold%20Gold%20Gold.png') },
+    { id: 'boppin_bunny', name: 'Boppin Bunny', price: 58, img: asset('Boppin%20Bunny.png') },
+    { id: 'burguro_and_fryuro', name: 'Burguro and Fryuro', price: 69, img: asset('Burguro%20and%20Fryuro.png') },
+    { id: 'celestial_pegasus', name: 'Celestial Pegasus', price: 81, img: asset('Celestial%20Pegasus.png') },
+    { id: 'capitano_moby', name: 'Capitano Moby', price: 102, img: asset('Capitano%20Moby.png') },
+    { id: 'cerberus', name: 'Cerberus', price: 131, img: asset('Cerberus.png') },
+    { id: 'cooki_and_milki', name: 'Cooki and Milki', price: 159, img: asset('Cooki%20and%20Milki.png') },
+    { id: 'jolly_jolly_sahur', name: 'Jolly Jolly Sahur', price: 201, img: asset('Jolly%20Jolly%20Sahur.png') },
+    { id: 'rico_dinero', name: 'Rico Dinero', price: 290, img: asset('Rico%20Dinero.png') },
+    { id: 'steakini_fattini', name: 'Steakini Fattini', price: 340, img: asset('Steakini%20Fattini.png') },
+    { id: 'la_casa_boo', name: 'La Casa Boo', price: 410, img: asset('La%20Casa%20Boo.png') },
+    { id: 'duggy_bros', name: 'Duggy Bros', price: 610, img: asset('Duggy%20Bros.png') },
+    { id: 'grabatron', name: 'Grabatron', price: 721, img: asset('Grabatron.png') },
+    { id: 'dragon_cannelloni', name: 'Dragon Cannelloni', price: 891, img: asset('Dragon%20Cannelloni.png') },
+    { id: 'ginger_gerat', name: 'Ginger Gerat', price: 1001, img: asset('Ginger%20Gerat.png') },
+    { id: 'jelly_moby', name: 'Jelly Moby', price: 1201, img: asset('Jelly%20Moby.png') },
+    { id: 'kraken', name: 'Kraken', price: 1541, img: asset('Kraken.png') }
 ];
 
 const BRAINROT_MAP = new Map(BRAINROTS.map(b => [b.id, b]));
@@ -185,7 +100,7 @@ const WITHDRAWABLE_SET = new Set(WITHDRAWABLE_IDS);
 
 const DEPOSIT_CATALOG = WITHDRAWABLE_IDS.map(id => BRAINROT_MAP.get(id)).filter(Boolean);
 
-const FREE_CASE_REWARDS = [2, 3, 4, 5];
+const FREE_CASE_REWARDS = [100, 200, 300, 400, 500, 600, 700, 800, 900, 1000];
 
 const CASES = [
     {
@@ -193,7 +108,7 @@ const CASES = [
         name: 'Базовый',
         type: 'paid',
         price: 9,
-        img: resolveImageUrl(['cases/basic.png', 'basic_case.png', 'basic.png'], EXTRA_ASSETS_BASE),
+        img: extraAsset('cases/basic.png'),
         barColor: 'linear-gradient(90deg, #157a4c, #22b573)',
         poolIds: [
             'la_grande_combination', 'nuclearo_dinasauro', 'tang_tang_keletang',
@@ -205,7 +120,7 @@ const CASES = [
         name: 'Осенний',
         type: 'paid',
         price: 49,
-        img: resolveImageUrl(['cases/autumn.png', 'autumn_case.png', 'autumn.png'], EXTRA_ASSETS_BASE),
+        img: extraAsset('cases/autumn.png'),
         barColor: 'linear-gradient(90deg, #b8142a, #ef2b44)',
         poolIds: [
             'orcaledon', 'money_money_puggy', 'lavadarito_spinito', 'la_jolly_grande',
@@ -217,7 +132,7 @@ const CASES = [
         name: 'Денежный',
         type: 'paid',
         price: 99,
-        img: resolveImageUrl(['cases/money.png', 'money_case.png', 'money.png'], EXTRA_ASSETS_BASE),
+        img: extraAsset('cases/money.png'),
         barColor: 'linear-gradient(90deg, #157a4c, #ef2b44)',
         poolIds: [
             'gold_gold_gold', 'boppin_bunny', 'burguro_and_fryuro', 'celestial_pegasus',
@@ -229,7 +144,7 @@ const CASES = [
         name: 'Королевский',
         type: 'paid',
         price: 199,
-        img: resolveImageUrl(['cases/royal.png', 'royal_case.png', 'royal.png'], EXTRA_ASSETS_BASE),
+        img: extraAsset('cases/royal.png'),
         barColor: 'linear-gradient(90deg, #ef2b44, #22b573)',
         poolIds: [
             'capitano_moby', 'cerberus', 'cooki_and_milki', 'jolly_jolly_sahur', 'rico_dinero', 'steakini_fattini', 'la_casa_boo'
@@ -240,7 +155,7 @@ const CASES = [
         name: 'Зимний',
         type: 'paid',
         price: 1999,
-        img: resolveImageUrl(['cases/winter.png', 'winter_case.png', 'winter.png'], EXTRA_ASSETS_BASE),
+        img: extraAsset('cases/winter.png'),
         barColor: 'linear-gradient(90deg, #22b573, #ef2b44)',
         poolIds: [
             'ginger_gerat', 'jelly_moby', 'kraken', 'dragon_cannelloni'
@@ -251,7 +166,7 @@ const CASES = [
         name: 'ТГК Кейс',
         type: 'free_tg',
         price: 0,
-        img: resolveImageUrl(['cases/tg.png', 'tgk_case.png', 'tg_case.png', 'tg.png'], EXTRA_ASSETS_BASE),
+        img: extraAsset('cases/tg.png'),
         barColor: 'linear-gradient(90deg, #157a4c, #4ade80)',
         rewards: FREE_CASE_REWARDS
     },
@@ -260,7 +175,7 @@ const CASES = [
         name: 'Юзернейм Кейс',
         type: 'free_nick',
         price: 0,
-        img: resolveImageUrl(['cases/nick.png', 'username_case.png', 'nick_case.png', 'nick.png'], EXTRA_ASSETS_BASE),
+        img: extraAsset('cases/nick.png'),
         barColor: 'linear-gradient(90deg, #c91c32, #ff8fa0)',
         rewards: FREE_CASE_REWARDS
     }
@@ -283,19 +198,18 @@ async function initDatabase() {
             best_drop JSONB DEFAULT NULL,
             next_tg_case_at BIGINT NOT NULL DEFAULT 0,
             next_nick_case_at BIGINT NOT NULL DEFAULT 0,
+            demo_bonus_claimed BOOLEAN NOT NULL DEFAULT FALSE,
             last_seen BIGINT NOT NULL DEFAULT 0,
             created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
             updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
         );
     `);
 
+    await pool.query(`ALTER TABLE users ADD COLUMN IF NOT EXISTS demo_bonus_claimed BOOLEAN NOT NULL DEFAULT FALSE;`);
     await pool.query(`ALTER TABLE users ADD COLUMN IF NOT EXISTS last_seen BIGINT NOT NULL DEFAULT 0;`);
     await pool.query(`ALTER TABLE users ADD COLUMN IF NOT EXISTS first_name TEXT NOT NULL DEFAULT '';`);
     await pool.query(`ALTER TABLE users ADD COLUMN IF NOT EXISTS last_name TEXT NOT NULL DEFAULT '';`);
     await pool.query(`ALTER TABLE users ADD COLUMN IF NOT EXISTS photo_url TEXT NOT NULL DEFAULT '';`);
-    await pool.query(`ALTER TABLE users ADD COLUMN IF NOT EXISTS next_tg_case_at BIGINT NOT NULL DEFAULT 0;`);
-    await pool.query(`ALTER TABLE users ADD COLUMN IF NOT EXISTS next_nick_case_at BIGINT NOT NULL DEFAULT 0;`);
-    await pool.query(`ALTER TABLE users ADD COLUMN IF NOT EXISTS best_drop JSONB DEFAULT NULL;`);
 
     await pool.query(`
         CREATE TABLE IF NOT EXISTS deposits (
@@ -311,9 +225,6 @@ async function initDatabase() {
             created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
         );
     `);
-
-    await pool.query(`ALTER TABLE deposits ADD COLUMN IF NOT EXISTS operator_target_nick TEXT NOT NULL DEFAULT '';`);
-    await pool.query(`ALTER TABLE deposits ADD COLUMN IF NOT EXISTS trade_expires_at BIGINT NOT NULL DEFAULT 0;`);
 
     await pool.query(`
         CREATE TABLE IF NOT EXISTS withdrawals (
@@ -332,10 +243,6 @@ async function initDatabase() {
             created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
         );
     `);
-
-    await pool.query(`ALTER TABLE withdrawals ADD COLUMN IF NOT EXISTS items JSONB NOT NULL DEFAULT '[]'::jsonb;`);
-    await pool.query(`ALTER TABLE withdrawals ADD COLUMN IF NOT EXISTS operator_target_nick TEXT NOT NULL DEFAULT '';`);
-    await pool.query(`ALTER TABLE withdrawals ADD COLUMN IF NOT EXISTS trade_expires_at BIGINT NOT NULL DEFAULT 0;`);
 
     await pool.query(`
         CREATE TABLE IF NOT EXISTS promo_codes (
@@ -356,46 +263,18 @@ async function initDatabase() {
         );
     `);
 
-    const colCheck = await pool.query(`
-        SELECT column_name
-        FROM information_schema.columns
-        WHERE table_schema = 'public' AND table_name = 'app_settings'
+    await pool.query(`
+        CREATE TABLE IF NOT EXISTS app_settings (
+            key TEXT PRIMARY KEY,
+            value TEXT NOT NULL
+        );
     `);
-    const existingCols = new Set(colCheck.rows.map(r => r.column_name));
 
-    if (existingCols.size > 0 && (!existingCols.has('key') || !existingCols.has('value'))) {
-        let prevEnabled = 'true';
-        if (existingCols.has('withdrawals_enabled')) {
-            const oldVal = await pool.query(`SELECT withdrawals_enabled FROM app_settings LIMIT 1`);
-            if (oldVal.rows[0] && oldVal.rows[0].withdrawals_enabled === false) {
-                prevEnabled = 'false';
-            }
-        }
-        await pool.query(`DROP TABLE app_settings`);
-        await pool.query(`
-            CREATE TABLE app_settings (
-                key TEXT PRIMARY KEY,
-                value TEXT NOT NULL
-            );
-        `);
-        await pool.query(`
-            INSERT INTO app_settings (key, value)
-            VALUES ('withdrawals_enabled', $1)
-            ON CONFLICT (key) DO NOTHING;
-        `, [prevEnabled]);
-    } else {
-        await pool.query(`
-            CREATE TABLE IF NOT EXISTS app_settings (
-                key TEXT PRIMARY KEY,
-                value TEXT NOT NULL
-            );
-        `);
-        await pool.query(`
-            INSERT INTO app_settings (key, value)
-            VALUES ('withdrawals_enabled', 'true')
-            ON CONFLICT (key) DO NOTHING;
-        `);
-    }
+    await pool.query(`
+        INSERT INTO app_settings (key, value)
+        VALUES ('withdrawals_enabled', 'true')
+        ON CONFLICT (key) DO NOTHING;
+    `);
 }
 
 /* ================= ВСПОМОГАТЕЛЬНЫЕ ФУНКЦИИ ================= */
@@ -496,13 +375,17 @@ async function ensureAndTouchUser(tgUser, client = pool) {
         const inserted = await client.query(`
             INSERT INTO users (
                 tg_id, username, first_name, last_name, photo_url,
-                balance, total_deposited, inventory, last_seen, updated_at
+                balance, total_deposited, inventory, demo_bonus_claimed, last_seen, updated_at
             )
-            VALUES ($1, $2, $3, $4, $5, 0, 0, '[]'::jsonb, $6, NOW())
+            VALUES ($1, $2, $3, $4, $5, $6, 0, '[]'::jsonb, TRUE, $7, NOW())
             RETURNING *;
-        `, [tgId, username, firstName, lastName, photoUrl, nowMs]);
+        `, [tgId, username, firstName, lastName, photoUrl, DEMO_BONUS_COINS, nowMs]);
         return inserted.rows[0];
     }
+
+    const row = existing.rows[0];
+    const needBonus = !row.demo_bonus_claimed;
+    const newBalance = Number(row.balance || 0) + (needBonus ? DEMO_BONUS_COINS : 0);
 
     const updated = await client.query(`
         UPDATE users
@@ -510,11 +393,13 @@ async function ensureAndTouchUser(tgUser, client = pool) {
             first_name = $3,
             last_name = $4,
             photo_url = COALESCE(NULLIF($5, ''), photo_url),
-            last_seen = $6,
+            balance = $6,
+            demo_bonus_claimed = TRUE,
+            last_seen = $7,
             updated_at = NOW()
         WHERE tg_id = $1
         RETURNING *;
-    `, [tgId, username, firstName, lastName, photoUrl, nowMs]);
+    `, [tgId, username, firstName, lastName, photoUrl, newBalance, nowMs]);
 
     return updated.rows[0];
 }
@@ -601,7 +486,26 @@ function rollPaidCaseDrop(c) {
 }
 
 function rollFreeCaseCoins() {
-    return crypto.randomInt(2, 6);
+    // Награда от 100 до 1000 монет с весами в пользу средних значений
+    const weightedTable = [
+        { coins: 100, w: 26 },
+        { coins: 200, w: 22 },
+        { coins: 300, w: 17 },
+        { coins: 400, w: 12 },
+        { coins: 500, w: 8 },
+        { coins: 600, w: 6 },
+        { coins: 700, w: 4 },
+        { coins: 800, w: 2.5 },
+        { coins: 900, w: 1.5 },
+        { coins: 1000, w: 1 }
+    ];
+    const totalW = weightedTable.reduce((s, x) => s + x.w, 0);
+    let r = (crypto.randomInt(0, 100000) / 100000) * totalW;
+    for (const entry of weightedTable) {
+        r -= entry.w;
+        if (r <= 0) return entry.coins;
+    }
+    return 100;
 }
 
 /* ================= MIDDLEWARE АУТЕНТИФИКАЦИИ ================= */
@@ -632,16 +536,6 @@ function adminMiddleware(req, res, next) {
 }
 
 /* ================= ПУБЛИЧНЫЕ И КЛИЕНТСКИЕ РОУТЫ ================= */
-app.get('/asset/:file', (req, res) => {
-    const fileName = path.basename(String(req.params.file || ''));
-    const fullPath = LOCAL_ASSET_FILES.get(fileName);
-    if (!fullPath) {
-        return res.status(404).end();
-    }
-    res.setHeader('Cache-Control', 'public, max-age=86400');
-    res.sendFile(fullPath);
-});
-
 app.get('/api/ping', async (req, res) => {
     const initData = req.headers['x-telegram-init-data'];
     const tgUser = verifyTelegramInitData(initData);
@@ -762,6 +656,7 @@ app.post('/api/cases/open', authMiddleware, async (req, res) => {
         }
     }
 
+    // Платный кейс
     const totalCost = caseObj.price * mult;
     const client = await pool.connect();
     try {
@@ -873,7 +768,7 @@ app.post('/api/upgrade', authMiddleware, async (req, res) => {
         const rawChance = (sourceObj.price / targetObj.price) * RTP_FACTOR * 100;
         const chance = Math.max(1, Math.min(MAX_UPGRADE_CHANCE, Number(rawChance.toFixed(2))));
 
-        const rollPct = crypto.randomInt(0, 10000) / 100;
+        const rollPct = crypto.randomInt(0, 10000) / 100; // 0.00 .. 99.99
         const win = rollPct < chance;
 
         const winArcDeg = (chance / 100) * 360;
@@ -953,7 +848,7 @@ app.post('/api/inventory/sell', authMiddleware, async (req, res) => {
         const idx = inv.findIndex(item => item.uid === uid);
         if (idx === -1) {
             await client.query('ROLLBACK');
-            return res.status(400).json({ error: 'Предмет не найден в инвентаре' });
+            return res.status(400).json({ error: 'Предмет не найден' });
         }
 
         const b = BRAINROT_MAP.get(inv[idx].brainrotId);
@@ -1734,9 +1629,12 @@ app.post('/telegram/webhook', async (req, res) => {
 
         if (text.startsWith('/start')) {
             const caption = [
-                '<b>BRAINROT AERO</b>',
+                '<b>BRAINROT AERO — ДЕМО-РЕЖИМ</b>',
                 '',
-                'Открывай кейсы, прокачивай брейнротов в апгрейдере и выводи лучшие дропы в Roblox!'
+                'Открывай кейсы, прокачивай брейнротов в апгрейдере и собирай топовую коллекцию!',
+                'На первый вход после обновления начислено <b>10 000 монет</b>.',
+                '',
+                '<i>Внимание: в демо-режиме вывод предметов закрыт. Полноценный бот без демо выйдет 16 декабря!</i>'
             ].join('\n');
 
             const replyMarkup = WEBAPP_URL
