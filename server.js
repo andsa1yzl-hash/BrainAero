@@ -27,12 +27,9 @@ function normalizeGithubBaseUrl(rawUrl) {
     return u.replace(/\/+$/, '');
 }
 
-const ASSETS_BASE = normalizeGithubBaseUrl(process.env.ASSETS_BASE_URL);
-const EXTRA_ASSETS_BASE = normalizeGithubBaseUrl(process.env.EXTRA_ASSETS_BASE_URL) || ASSETS_BASE;
-
+const ASSETS_BASE_URL = normalizeGithubBaseUrl(process.env.ASSETS_BASE_URL);
+const EXTRA_ASSETS_BASE_URL = normalizeGithubBaseUrl(process.env.EXTRA_ASSETS_BASE_URL);
 const BANNER_URL = String(process.env.BANNER_URL || '').trim();
-const ARROW_IMG_URL = String(process.env.ARROW_IMG_URL || (ASSETS_BASE ? `${ASSETS_BASE}/Strelka.png` : '')).trim();
-const BG_IMG_URL = String(process.env.BG_IMG_URL || (ASSETS_BASE ? `${ASSETS_BASE}/Phon.png` : '')).trim();
 
 const REQUIRED_CHANNEL_USERNAME = '@BrainrotAero';
 const REQUIRED_NICK_TAG = '@BrainrotAero';
@@ -57,55 +54,51 @@ const pool = new Pool({
         : { rejectUnauthorized: false }
 });
 
-/* ================= КАТАЛОГ БРЕЙНРОТОВ И КЕЙСОВ ПО СТРУКТУРЕ РЕПОЗИТОРИЯ ================= */
-const rootAsset = (file) => (ASSETS_BASE ? `${ASSETS_BASE}/${encodeURIComponent(file)}` : '');
-const folderAsset = (folder, file) => {
-    const base = ASSETS_BASE || EXTRA_ASSETS_BASE;
-    return base ? `${base}/${encodeURIComponent(folder)}/${encodeURIComponent(file)}` : '';
-};
-
-const COIN_IMG = rootAsset('Monetca.png');
-const LOGO_IMG = rootAsset('BrainAero.png');
-
+/* ================= КАТАЛОГ ПРЕДМЕТОВ И КЕЙСОВ ================= */
 const BRAINROTS = [
-    // Из папки Brainrots/ (на фото)
-    { id: 'bunny_base', name: 'Bunny Base', price: 3, img: folderAsset('Brainrots', 'BunnyBase.webp') },
-    { id: 'la_grande_combination', name: 'La Grande Combination', price: 4, img: rootAsset('La Grande Combination.png') },
-    { id: 'taco_base', name: 'Taco Base', price: 6, img: folderAsset('Brainrots', 'TacoBase.webp') },
-    { id: 'nuclearo_dinasauro', name: 'Nuclearo Dinasauro', price: 8, img: rootAsset('Nuclearo Dinasauro.png') },
-    { id: 'summer_base', name: 'Summer Base', price: 10, img: folderAsset('Brainrots', 'SummerBase.webp') },
-    { id: 'tang_tang_keletang', name: 'Tang Tang Keletang', price: 12, img: rootAsset('Tang Tang Keletang.png') },
-    { id: 'rose_base', name: 'Rose Base', price: 14, img: folderAsset('Brainrots', 'RoseBase.webp') },
-    { id: 'tictac_sahur', name: 'TicTac Sahur', price: 15, img: rootAsset('TicTac Sahur.png') },
-    { id: 'la_breakfast', name: 'La Breakfast', price: 18, img: folderAsset('Brainrots', 'LaBreakfast.webp') },
-    { id: 'ventoliero_pavonero', name: 'Ventoliero Pavonero', price: 21, img: rootAsset('Ventoliero Pavonero.png') },
-    { id: 'orcaledon', name: 'Orcaledon', price: 25, img: rootAsset('Orcaledon.png') },
-    { id: 'quackini_snackini', name: 'Quackini Snackini', price: 27, img: folderAsset('Brainrots', 'QuackiniSnackini.webp') },
-    { id: 'money_money_puggy', name: 'Money Money Puggy', price: 29, img: rootAsset('Money Money Puggy.png') },
-    { id: 'lavadarito_spinito', name: 'Lavadarito Spinito', price: 34, img: rootAsset('Lavadarito Spinito.png') },
-    { id: 'los_amigos', name: 'Los Amigos', price: 38, img: folderAsset('Brainrots', 'LosAmigos.webp') },
-    { id: 'la_jolly_grande', name: 'La Jolly Grande', price: 41, img: rootAsset('La Jolly Grande.png') },
-    { id: 'garama_and_madundung', name: 'Garama and Madundung', price: 46, img: rootAsset('Garama and Madundung.png') },
-    { id: 'gold_gold_gold', name: 'Gold Gold Gold', price: 51, img: rootAsset('Gold Gold Gold.png') },
-    { id: 'boppin_bunny', name: 'Boppin Bunny', price: 58, img: rootAsset('Boppin Bunny.png') },
-    { id: 'pot_of_gold_base', name: 'Pot Of Gold Base', price: 63, img: folderAsset('Brainrots', 'PotOfGoldBase.webp') },
-    { id: 'burguro_and_fryuro', name: 'Burguro and Fryuro', price: 69, img: rootAsset('Burguro and Fryuro.png') },
-    { id: 'celestial_pegasus', name: 'Celestial Pegasus', price: 81, img: rootAsset('Celestial Pegasus.png') },
-    { id: 'noo_examen', name: 'Noo Examen', price: 92, img: folderAsset('Brainrots', 'NooExamen.webp') },
-    { id: 'capitano_moby', name: 'Capitano Moby', price: 102, img: rootAsset('Capitano Moby.png') },
-    { id: 'yes_examine', name: 'Yes Examine', price: 118, img: folderAsset('Brainrots', 'YesExamine.webp') },
-    { id: 'cerberus', name: 'Cerberus', price: 131, img: rootAsset('Cerberus.png') },
-    { id: 'cooki_and_milki', name: 'Cooki and Milki', price: 159, img: rootAsset('Cooki and Milki.png') },
-    { id: 'jolly_jolly_sahur', name: 'Jolly Jolly Sahur', price: 201, img: rootAsset('Jolly Jolly Sahur.png') },
-    { id: 'rico_dinero', name: 'Rico Dinero', price: 290, img: rootAsset('Rico Dinero.png') },
-    { id: 'steakini_fattini', name: 'Steakini Fattini', price: 340, img: rootAsset('Steakini Fattini.png') },
-    { id: 'la_casa_boo', name: 'La Casa Boo', price: 410, img: rootAsset('La Casa Boo.png') },
-    { id: 'duggy_bros', name: 'Duggy Bros', price: 610, img: rootAsset('Duggy Bros.png') },
-    { id: 'grabatron', name: 'Grabatron', price: 721, img: rootAsset('Grabatron.png') },
-    { id: 'dragon_cannelloni', name: 'Dragon Cannelloni', price: 891, img: rootAsset('Dragon Cannelloni.png') },
-    { id: 'ginger_gerat', name: 'Ginger Gerat', price: 1001, img: rootAsset('Ginger Gerat.png') },
-    { id: 'jelly_moby', name: 'Jelly Moby', price: 1201, img: rootAsset('Jelly Moby.png') },
-    { id: 'kraken', name: 'Kraken', price: 1541, img: rootAsset('Kraken.png') }
+    { id: 'bunny_base', name: 'Bunny Base', price: 3 },
+    { id: 'la_grande_combination', name: 'La Grande Combination', price: 4 },
+    { id: 'taco_base', name: 'Taco Base', price: 6 },
+    { id: 'nuclearo_dinasauro', name: 'Nuclearo Dinasauro', price: 8 },
+    { id: 'summer_base', name: 'Summer Base', price: 10 },
+    { id: 'tang_tang_keletang', name: 'Tang Tang Keletang', price: 12 },
+    { id: 'rose_base', name: 'Rose Base', price: 14 },
+    { id: 'tictac_sahur', name: 'TicTac Sahur', price: 15 },
+    { id: 'la_breakfast', name: 'La Breakfast', price: 18 },
+    { id: 'ventoliero_pavonero', name: 'Ventoliero Pavonero', price: 21 },
+    { id: 'orcaledon', name: 'Orcaledon', price: 25 },
+    { id: 'quackini_snackini', name: 'Quackini Snackini', price: 27 },
+    { id: 'money_money_puggy', name: 'Money Money Puggy', price: 29 },
+    { id: 'lavadarito_spinito', name: 'Lavadarito Spinito', price: 34 },
+    { id: 'los_amigos', name: 'Los Amigos', price: 38 },
+    { id: 'la_jolly_grande', name: 'La Jolly Grande', price: 41 },
+    { id: 'garama_and_madundung', name: 'Garama and Madundung', price: 46 },
+    { id: 'gold_gold_gold', name: 'Gold Gold Gold', price: 51 },
+    { id: 'boppin_bunny', name: 'Boppin Bunny', price: 58 },
+    { id: 'pot_of_gold_base', name: 'Pot Of Gold Base', price: 63 },
+    { id: 'burguro_and_fryuro', name: 'Burguro and Fryuro', price: 69 },
+    { id: 'celestial_pegasus', name: 'Celestial Pegasus', price: 81 },
+    { id: 'noo_examen', name: 'Noo Examen', price: 92 },
+    { id: 'capitano_moby', name: 'Capitano Moby', price: 102 },
+    { id: 'yes_examine', name: 'Yes Examine', price: 118 },
+    { id: 'cerberus', name: 'Cerberus', price: 131 },
+    { id: 'cooki_and_milki', name: 'Cooki and Milki', price: 159 },
+    { id: 'los_spaghettis', name: 'Los Spaghettis', price: 180 },
+    { id: 'jolly_jolly_sahur', name: 'Jolly Jolly Sahur', price: 201 },
+    { id: 'ketupat_bros', name: 'Ketupat Bros', price: 245 },
+    { id: 'rico_dinero', name: 'Rico Dinero', price: 290 },
+    { id: 'steakini_fattini', name: 'Steakini Fattini', price: 340 },
+    { id: 'la_casa_boo', name: 'La Casa Boo', price: 410 },
+    { id: 'eviledon', name: 'Eviledon', price: 490 },
+    { id: 'duggy_bros', name: 'Duggy Bros', price: 610 },
+    { id: 'grabatron', name: 'Grabatron', price: 721 },
+    { id: 'fragrama_and_chocrama', name: 'Fragrama and Chocrama', price: 810 },
+    { id: 'dragon_cannelloni', name: 'Dragon Cannelloni', price: 891 },
+    { id: 'ginger_gerat', name: 'Ginger Gerat', price: 1001 },
+    { id: 'hydra_dragon_cannelloni', name: 'Hydra Dragon Cannelloni', price: 1120 },
+    { id: 'jelly_moby', name: 'Jelly Moby', price: 1201 },
+    { id: 'la_supreme_combinasion', name: 'La Supreme Combinasion', price: 1380 },
+    { id: 'kraken', name: 'Kraken', price: 1541 }
 ];
 
 const BRAINROT_MAP = new Map(BRAINROTS.map(b => [b.id, b]));
@@ -119,17 +112,14 @@ const WITHDRAWABLE_IDS = [
 const WITHDRAWABLE_SET = new Set(WITHDRAWABLE_IDS);
 
 const DEPOSIT_CATALOG = WITHDRAWABLE_IDS.map(id => BRAINROT_MAP.get(id)).filter(Boolean);
-
 const FREE_CASE_REWARDS = [2, 3, 4, 5];
 
-// Кейсы с точными именами файлов из папки cases/ на фото
 const CASES = [
     {
         id: 'case_basic',
         name: 'Базовый',
         type: 'paid',
         price: 9,
-        img: folderAsset('cases', 'Base_case.png'),
         barColor: 'linear-gradient(90deg, #157a4c, #22b573)',
         poolIds: [
             'bunny_base', 'la_grande_combination', 'taco_base', 'nuclearo_dinasauro',
@@ -142,7 +132,6 @@ const CASES = [
         name: 'Осенний',
         type: 'paid',
         price: 49,
-        img: folderAsset('cases', 'Autumn_case.png'),
         barColor: 'linear-gradient(90deg, #b8142a, #ef2b44)',
         poolIds: [
             'orcaledon', 'quackini_snackini', 'money_money_puggy', 'lavadarito_spinito',
@@ -155,12 +144,11 @@ const CASES = [
         name: 'Денежный',
         type: 'paid',
         price: 99,
-        img: folderAsset('cases', 'Money_case.png'),
         barColor: 'linear-gradient(90deg, #157a4c, #ef2b44)',
         poolIds: [
             'gold_gold_gold', 'boppin_bunny', 'pot_of_gold_base', 'burguro_and_fryuro',
             'celestial_pegasus', 'noo_examen', 'capitano_moby', 'yes_examine',
-            'cerberus', 'cooki_and_milki', 'jolly_jolly_sahur'
+            'cerberus', 'cooki_and_milki', 'los_spaghettis', 'jolly_jolly_sahur'
         ]
     },
     {
@@ -168,22 +156,11 @@ const CASES = [
         name: 'Королевский',
         type: 'paid',
         price: 199,
-        img: folderAsset('cases', 'King_case.png'),
         barColor: 'linear-gradient(90deg, #ef2b44, #22b573)',
         poolIds: [
             'capitano_moby', 'yes_examine', 'cerberus', 'cooki_and_milki',
-            'jolly_jolly_sahur', 'rico_dinero', 'steakini_fattini', 'la_casa_boo'
-        ]
-    },
-    {
-        id: 'case_winter',
-        name: 'Зимний',
-        type: 'paid',
-        price: 1999,
-        img: folderAsset('cases', 'Winter_case.png'),
-        barColor: 'linear-gradient(90deg, #22b573, #ef2b44)',
-        poolIds: [
-            'ginger_gerat', 'jelly_moby', 'kraken', 'dragon_cannelloni'
+            'los_spaghettis', 'jolly_jolly_sahur', 'ketupat_bros', 'rico_dinero',
+            'steakini_fattini', 'la_casa_boo', 'eviledon'
         ]
     },
     {
@@ -191,11 +168,21 @@ const CASES = [
         name: 'Новогодний',
         type: 'paid',
         price: 499,
-        img: folderAsset('cases', 'NewYear_case.png'),
         barColor: 'linear-gradient(90deg, #ef2b44, #4ade80)',
         poolIds: [
-            'jolly_jolly_sahur', 'rico_dinero', 'steakini_fattini', 'la_casa_boo',
-            'duggy_bros', 'grabatron', 'dragon_cannelloni'
+            'ketupat_bros', 'rico_dinero', 'steakini_fattini', 'la_casa_boo',
+            'eviledon', 'duggy_bros', 'grabatron', 'fragrama_and_chocrama', 'dragon_cannelloni'
+        ]
+    },
+    {
+        id: 'case_winter',
+        name: 'Зимний',
+        type: 'paid',
+        price: 1999,
+        barColor: 'linear-gradient(90deg, #22b573, #ef2b44)',
+        poolIds: [
+            'fragrama_and_chocrama', 'dragon_cannelloni', 'ginger_gerat',
+            'hydra_dragon_cannelloni', 'jelly_moby', 'la_supreme_combinasion', 'kraken'
         ]
     },
     {
@@ -203,7 +190,6 @@ const CASES = [
         name: 'ТГК Кейс',
         type: 'free_tg',
         price: 0,
-        img: folderAsset('cases', 'Telegram_case.png'),
         barColor: 'linear-gradient(90deg, #157a4c, #4ade80)',
         rewards: FREE_CASE_REWARDS
     },
@@ -212,7 +198,6 @@ const CASES = [
         name: 'Юзернейм Кейс',
         type: 'free_nick',
         price: 0,
-        img: folderAsset('cases', 'User_case.png'),
         barColor: 'linear-gradient(90deg, #c91c32, #ff8fa0)',
         rewards: FREE_CASE_REWARDS
     }
@@ -220,7 +205,7 @@ const CASES = [
 
 const CASE_MAP = new Map(CASES.map(c => [c.id, c]));
 
-/* ================= ИНИЦИАЛИЗАЦИЯ И СХЕМА БАЗЫ ДАННЫХ ================= */
+/* ================= ИНИЦИАЛИЗАЦИЯ И БЕЗОПАСНАЯ МИГРАЦИЯ БАЗЫ ДАННЫХ ================= */
 async function initDatabase() {
     await pool.query(`
         CREATE TABLE IF NOT EXISTS users (
@@ -241,10 +226,23 @@ async function initDatabase() {
         );
     `);
 
-    await pool.query(`ALTER TABLE users ADD COLUMN IF NOT EXISTS last_seen BIGINT NOT NULL DEFAULT 0;`);
-    await pool.query(`ALTER TABLE users ADD COLUMN IF NOT EXISTS first_name TEXT NOT NULL DEFAULT '';`);
-    await pool.query(`ALTER TABLE users ADD COLUMN IF NOT EXISTS last_name TEXT NOT NULL DEFAULT '';`);
-    await pool.query(`ALTER TABLE users ADD COLUMN IF NOT EXISTS photo_url TEXT NOT NULL DEFAULT '';`);
+    const userAlterQueries = [
+        `ALTER TABLE users ADD COLUMN IF NOT EXISTS username TEXT NOT NULL DEFAULT ''`,
+        `ALTER TABLE users ADD COLUMN IF NOT EXISTS first_name TEXT NOT NULL DEFAULT ''`,
+        `ALTER TABLE users ADD COLUMN IF NOT EXISTS last_name TEXT NOT NULL DEFAULT ''`,
+        `ALTER TABLE users ADD COLUMN IF NOT EXISTS photo_url TEXT NOT NULL DEFAULT ''`,
+        `ALTER TABLE users ADD COLUMN IF NOT EXISTS balance INTEGER NOT NULL DEFAULT 0`,
+        `ALTER TABLE users ADD COLUMN IF NOT EXISTS total_deposited INTEGER NOT NULL DEFAULT 0`,
+        `ALTER TABLE users ADD COLUMN IF NOT EXISTS inventory JSONB NOT NULL DEFAULT '[]'::jsonb`,
+        `ALTER TABLE users ADD COLUMN IF NOT EXISTS best_drop JSONB DEFAULT NULL`,
+        `ALTER TABLE users ADD COLUMN IF NOT EXISTS next_tg_case_at BIGINT NOT NULL DEFAULT 0`,
+        `ALTER TABLE users ADD COLUMN IF NOT EXISTS next_nick_case_at BIGINT NOT NULL DEFAULT 0`,
+        `ALTER TABLE users ADD COLUMN IF NOT EXISTS last_seen BIGINT NOT NULL DEFAULT 0`,
+        `ALTER TABLE users ADD COLUMN IF NOT EXISTS updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()`
+    ];
+    for (const q of userAlterQueries) {
+        await pool.query(q).catch(() => {});
+    }
 
     await pool.query(`
         CREATE TABLE IF NOT EXISTS deposits (
@@ -304,6 +302,8 @@ async function initDatabase() {
             value TEXT NOT NULL
         );
     `);
+    await pool.query(`ALTER TABLE app_settings ADD COLUMN IF NOT EXISTS key TEXT`).catch(() => {});
+    await pool.query(`ALTER TABLE app_settings ADD COLUMN IF NOT EXISTS value TEXT NOT NULL DEFAULT 'true'`).catch(() => {});
 
     await pool.query(`
         INSERT INTO app_settings (key, value)
@@ -323,6 +323,19 @@ function makeUid() {
 
 function isAdminUser(tgId) {
     return ADMIN_TG_ID > 0 && Number(tgId) === ADMIN_TG_ID;
+}
+
+function safeParseArray(val) {
+    if (Array.isArray(val)) return val;
+    if (typeof val === 'string') {
+        try {
+            const parsed = JSON.parse(val);
+            return Array.isArray(parsed) ? parsed : [];
+        } catch {
+            return [];
+        }
+    }
+    return [];
 }
 
 function verifyTelegramInitData(initDataRaw) {
@@ -367,7 +380,8 @@ async function telegramBotApi(method, payload = {}) {
         const res = await fetch(`https://api.telegram.org/bot${BOT_TOKEN}/${method}`, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(payload)
+            body: JSON.stringify(payload),
+            signal: AbortSignal.timeout(8000)
         });
         return await res.json();
     } catch (err) {
@@ -387,14 +401,22 @@ async function notifyTelegramUser(chatId, text) {
 }
 
 async function getWithdrawalsEnabled(client = pool) {
-    const res = await client.query(`SELECT value FROM app_settings WHERE key = 'withdrawals_enabled'`);
-    return res.rows[0]?.value !== 'false';
+    try {
+        const res = await client.query(`SELECT value FROM app_settings WHERE key = 'withdrawals_enabled'`);
+        return res.rows[0]?.value !== 'false';
+    } catch {
+        return true;
+    }
 }
 
 async function getOnlineCount(client = pool) {
-    const cutoff = Date.now() - ONLINE_TTL_MS;
-    const res = await client.query(`SELECT COUNT(*)::int AS cnt FROM users WHERE last_seen >= $1`, [cutoff]);
-    return Math.max(1, Number(res.rows[0]?.cnt) || 1);
+    try {
+        const cutoff = Date.now() - ONLINE_TTL_MS;
+        const res = await client.query(`SELECT COUNT(*)::int AS cnt FROM users WHERE last_seen >= $1`, [cutoff]);
+        return Math.max(1, Number(res.rows[0]?.cnt) || 1);
+    } catch {
+        return 1;
+    }
 }
 
 async function ensureAndTouchUser(tgUser, client = pool) {
@@ -452,7 +474,7 @@ async function getUserWithdrawalQueueView(tgId, client = pool) {
                 brainrotId: row.brainrot_id,
                 brainrotName: row.brainrot_name,
                 brainrotPrice: Number(row.brainrot_price) || 0,
-                items: Array.isArray(row.items) ? row.items : [],
+                items: safeParseArray(row.items),
                 operatorTargetNick: row.operator_target_nick || '',
                 tradeExpiresAt: Number(row.trade_expires_at) || 0
             });
@@ -471,8 +493,7 @@ function normalizeBestDrop(bestDrop) {
         return {
             id: freshItem.id,
             name: freshItem.name,
-            price: freshItem.price,
-            img: freshItem.img
+            price: freshItem.price
         };
     }
     return bestDrop;
@@ -492,7 +513,7 @@ async function buildClientState(userRow, client = pool) {
         balance: Number(userRow.balance) || 0,
         totalDeposited,
         canWithdrawByDeposit: totalDeposited >= MIN_DEPOSIT_FOR_WITHDRAW || isAdminUser(tgId),
-        inventory: Array.isArray(userRow.inventory) ? userRow.inventory : [],
+        inventory: safeParseArray(userRow.inventory),
         bestDrop: normalizeBestDrop(userRow.best_drop),
         nextTgCaseAt: Number(userRow.next_tg_case_at) || 0,
         nextNickCaseAt: Number(userRow.next_nick_case_at) || 0,
@@ -529,7 +550,7 @@ function rollPaidCaseDrop(c) {
 }
 
 function rollFreeCaseCoins() {
-    return crypto.randomInt(2, 6); // 2, 3, 4 или 5 монет
+    return crypto.randomInt(2, 6);
 }
 
 /* ================= MIDDLEWARE АУТЕНТИФИКАЦИИ ================= */
@@ -559,81 +580,6 @@ function adminMiddleware(req, res, next) {
     next();
 }
 
-/* ================= ПРОКСИ ДЛЯ ИЗОБРАЖЕНИЙ С АВТО-РЕЗОЛВЕРОМ ================= */
-const resolvedAssetUrlCache = new Map();
-
-function buildCandidateAssetUrls(rawUrl) {
-    let clean = String(rawUrl || '').trim();
-    const ghMatch = clean.match(/^https?:\/\/github\.com\/([^/]+)\/([^/]+)\/(?:blob|tree)\/(.+)$/i);
-    if (ghMatch) {
-        clean = `https://raw.githubusercontent.com/${ghMatch[1]}/${ghMatch[2]}/${ghMatch[3]}`;
-    }
-    clean = clean.split('?')[0];
-
-    const candidates = [clean];
-    const lastSlash = clean.lastIndexOf('/');
-    if (lastSlash !== -1) {
-        const prefix = clean.slice(0, lastSlash);
-        const fileEncoded = clean.slice(lastSlash + 1);
-        let fileDecoded = fileEncoded;
-        try { fileDecoded = decodeURIComponent(fileEncoded); } catch {}
-
-        const dotIdx = fileDecoded.lastIndexOf('.');
-        const baseName = dotIdx !== -1 ? fileDecoded.slice(0, dotIdx) : fileDecoded;
-        const ext = dotIdx !== -1 ? fileDecoded.slice(dotIdx) : '.png';
-        const altExt = ext.toLowerCase() === '.png' ? '.webp' : '.png';
-
-        const camelName = baseName.replace(/\s+/g, '');
-        const snakeName = baseName.replace(/\s+/g, '_');
-
-        const namesToTry = Array.from(new Set([baseName, camelName, snakeName]));
-        const extsToTry = [ext, altExt];
-        const basesToTry = Array.from(new Set([
-            ASSETS_BASE,
-            EXTRA_ASSETS_BASE
-        ].filter(Boolean)));
-
-        for (const base of basesToTry) {
-            for (const nm of namesToTry) {
-                for (const ex of extsToTry) {
-                    candidates.push(`${base}/${encodeURIComponent(nm + ex)}`);
-                    candidates.push(`${base}/Brainrots/${encodeURIComponent(nm + ex)}`);
-                    candidates.push(`${base}/cases/${encodeURIComponent(nm + ex)}`);
-                }
-            }
-        }
-        candidates.push(`${prefix}/${encodeURIComponent(baseName + altExt)}`);
-    }
-
-    return Array.from(new Set(candidates));
-}
-
-app.get('/api/assets-proxy', async (req, res) => {
-    const rawUrl = String(req.query.url || '').trim();
-    if (!rawUrl) return res.status(400).send('No URL specified');
-
-    const cachedUrl = resolvedAssetUrlCache.get(rawUrl);
-    const urlsToTry = cachedUrl ? [cachedUrl, ...buildCandidateAssetUrls(rawUrl)] : buildCandidateAssetUrls(rawUrl);
-
-    for (const candidateUrl of urlsToTry) {
-        try {
-            const response = await fetch(candidateUrl, { signal: AbortSignal.timeout(7000) });
-            if (!response.ok) continue;
-
-            const contentType = response.headers.get('content-type') || '';
-            if (contentType.includes('text/html')) continue;
-
-            resolvedAssetUrlCache.set(rawUrl, candidateUrl);
-            res.setHeader('Content-Type', contentType || 'image/png');
-            res.setHeader('Cache-Control', 'public, max-age=86400');
-            const buffer = await response.arrayBuffer();
-            return res.send(Buffer.from(buffer));
-        } catch {}
-    }
-
-    res.status(404).send('Asset not found');
-});
-
 /* ================= ПУБЛИЧНЫЕ И КЛИЕНТСКИЕ РОУТЫ ================= */
 app.get('/api/ping', async (req, res) => {
     const initData = req.headers['x-telegram-init-data'];
@@ -646,6 +592,8 @@ app.get('/api/ping', async (req, res) => {
 
 app.get('/api/public-config', (req, res) => {
     res.json({
+        assetsBaseUrl: ASSETS_BASE_URL,
+        extraAssetsBaseUrl: EXTRA_ASSETS_BASE_URL,
         minDepositForWithdraw: MIN_DEPOSIT_FOR_WITHDRAW,
         rtpFactor: RTP_FACTOR,
         maxUpgradeChance: MAX_UPGRADE_CHANCE,
@@ -654,10 +602,6 @@ app.get('/api/public-config', (req, res) => {
         freeCaseCooldownMs: FREE_CASE_COOLDOWN_MS,
         requiredChannelUsername: REQUIRED_CHANNEL_USERNAME,
         requiredNickTag: REQUIRED_NICK_TAG,
-        coinImg: COIN_IMG,
-        logoImg: LOGO_IMG,
-        arrowImg: ARROW_IMG_URL,
-        bgImg: BG_IMG_URL,
         brainrots: BRAINROTS,
         cases: CASES,
         depositCatalog: DEPOSIT_CATALOG,
@@ -762,7 +706,7 @@ app.post('/api/cases/open', authMiddleware, async (req, res) => {
         const curRes = await client.query(`SELECT * FROM users WHERE tg_id = $1 FOR UPDATE`, [tgId]);
         const u = curRes.rows[0];
         const curBalance = Number(u.balance) || 0;
-        const curInv = Array.isArray(u.inventory) ? u.inventory : [];
+        const curInv = safeParseArray(u.inventory);
 
         if (curBalance < totalCost) {
             await client.query('ROLLBACK');
@@ -788,7 +732,7 @@ app.post('/api/cases/open', authMiddleware, async (req, res) => {
                 obtainedAt: nowMs
             });
             if (!bestDrop || dropped.price > (Number(bestDrop.price) || 0)) {
-                bestDrop = { id: dropped.id, name: dropped.name, price: dropped.price, img: dropped.img };
+                bestDrop = { id: dropped.id, name: dropped.name, price: dropped.price };
             }
         }
 
@@ -827,7 +771,7 @@ app.post('/api/upgrade', authMiddleware, async (req, res) => {
     const sourceUid = String(req.body?.sourceUid || '').trim();
     const targetBrainrotId = String(req.body?.targetBrainrotId || '').trim();
     const targetObj = BRAINROT_MAP.get(targetBrainrotId);
-    if (!sourceUid || !targetObj) {
+    if (!sourceUid || !targetObj || !Number(targetObj.price)) {
         return res.status(400).json({ error: 'Неверные параметры апгрейда' });
     }
 
@@ -849,8 +793,13 @@ app.post('/api/upgrade', authMiddleware, async (req, res) => {
 
         const curRes = await client.query(`SELECT * FROM users WHERE tg_id = $1 FOR UPDATE`, [tgId]);
         const u = curRes.rows[0];
-        const inv = Array.isArray(u.inventory) ? [...u.inventory] : [];
-        const idx = inv.findIndex(item => item.uid === sourceUid);
+        if (!u) {
+            await client.query('ROLLBACK');
+            return res.status(404).json({ error: 'Пользователь не найден' });
+        }
+
+        const inv = [...safeParseArray(u.inventory)];
+        const idx = inv.findIndex(item => item && String(item.uid) === sourceUid);
         if (idx === -1) {
             await client.query('ROLLBACK');
             return res.status(400).json({ error: 'Предмет не найден в инвентаре' });
@@ -869,13 +818,13 @@ app.post('/api/upgrade', authMiddleware, async (req, res) => {
         const rollPct = crypto.randomInt(0, 10000) / 100;
         const win = rollPct < chance;
 
-        const winArcDeg = (chance / 100) * 360;
+        const winArcDeg = Math.max(4, Math.min(350, (chance / 100) * 360));
         let stopDeg;
         if (win) {
             const safeMax = Math.max(2, Math.floor(winArcDeg - 2));
             stopDeg = crypto.randomInt(1, safeMax + 1);
         } else {
-            const loseStart = Math.min(358, Math.ceil(winArcDeg + 3));
+            const loseStart = Math.min(357, Math.ceil(winArcDeg + 2));
             stopDeg = crypto.randomInt(loseStart, 360);
         }
 
@@ -890,7 +839,7 @@ app.post('/api/upgrade', authMiddleware, async (req, res) => {
                 obtainedAt: nowMs
             });
             if (!bestDrop || targetObj.price > (Number(bestDrop.price) || 0)) {
-                bestDrop = { id: targetObj.id, name: targetObj.name, price: targetObj.price, img: targetObj.img };
+                bestDrop = { id: targetObj.id, name: targetObj.name, price: targetObj.price };
             }
         }
 
@@ -942,8 +891,8 @@ app.post('/api/inventory/sell', authMiddleware, async (req, res) => {
 
         const curRes = await client.query(`SELECT * FROM users WHERE tg_id = $1 FOR UPDATE`, [tgId]);
         const u = curRes.rows[0];
-        const inv = Array.isArray(u.inventory) ? [...u.inventory] : [];
-        const idx = inv.findIndex(item => item.uid === uid);
+        const inv = [...safeParseArray(u.inventory)];
+        const idx = inv.findIndex(item => item && String(item.uid) === uid);
         if (idx === -1) {
             await client.query('ROLLBACK');
             return res.status(400).json({ error: 'Предмет не найден' });
@@ -987,21 +936,19 @@ app.post('/api/inventory/sell-all', authMiddleware, async (req, res) => {
         const lockedUids = new Set();
         for (const row of activeW.rows) {
             if (row.uid) lockedUids.add(String(row.uid));
-            if (Array.isArray(row.items)) {
-                row.items.forEach(s => s.uid && lockedUids.add(String(s.uid)));
-            }
+            safeParseArray(row.items).forEach(s => s?.uid && lockedUids.add(String(s.uid)));
         }
 
         const curRes = await client.query(`SELECT * FROM users WHERE tg_id = $1 FOR UPDATE`, [tgId]);
         const u = curRes.rows[0];
-        const inv = Array.isArray(u.inventory) ? u.inventory : [];
+        const inv = safeParseArray(u.inventory);
 
         let gained = 0;
         const keptInv = [];
         for (const item of inv) {
-            if (lockedUids.has(String(item.uid))) {
+            if (item && lockedUids.has(String(item.uid))) {
                 keptInv.push(item);
-            } else {
+            } else if (item) {
                 const b = BRAINROT_MAP.get(item.brainrotId);
                 if (b) gained += b.price;
             }
@@ -1138,7 +1085,7 @@ app.post('/api/deposits', authMiddleware, async (req, res) => {
             deposit: {
                 id: row.id,
                 robloxNick: row.roblox_nick,
-                items: row.items,
+                items: safeParseArray(row.items),
                 totalCoins: Number(row.total_coins),
                 operatorTargetNick: row.operator_target_nick,
                 tradeExpiresAt: Number(row.trade_expires_at),
@@ -1164,14 +1111,14 @@ app.get('/api/deposits/my', authMiddleware, async (req, res) => {
             deposit: {
                 id: row.id,
                 robloxNick: row.roblox_nick,
-                items: row.items,
+                items: safeParseArray(row.items),
                 totalCoins: Number(row.total_coins),
                 operatorTargetNick: row.operator_target_nick,
                 tradeExpiresAt: Number(row.trade_expires_at),
                 status: row.status
             }
         });
-    } catch (err) {
+    } catch {
         return res.status(500).json({ error: 'Ошибка проверки заявки' });
     }
 });
@@ -1213,10 +1160,10 @@ app.post('/api/withdrawals', authMiddleware, async (req, res) => {
         const lockedUids = new Set();
         for (const row of activeW.rows) {
             if (row.uid) lockedUids.add(String(row.uid));
-            if (Array.isArray(row.items)) row.items.forEach(s => s.uid && lockedUids.add(String(s.uid)));
+            safeParseArray(row.items).forEach(s => s?.uid && lockedUids.add(String(s.uid)));
         }
 
-        const inv = Array.isArray(u.inventory) ? u.inventory : [];
+        const inv = safeParseArray(u.inventory);
         const uniqueUids = Array.from(new Set(itemUids));
         const selectedItems = [];
         let totalSum = 0;
@@ -1226,7 +1173,7 @@ app.post('/api/withdrawals', authMiddleware, async (req, res) => {
                 await client.query('ROLLBACK');
                 return res.status(400).json({ error: 'Один из предметов уже в очереди на вывод' });
             }
-            const entry = inv.find(i => i.uid === uid);
+            const entry = inv.find(i => i && String(i.uid) === uid);
             const b = entry ? BRAINROT_MAP.get(entry.brainrotId) : null;
             if (!entry || !b || !WITHDRAWABLE_SET.has(b.id) || (!entry.withdrawableEligible && !isAdminUser(tgId))) {
                 await client.query('ROLLBACK');
@@ -1291,7 +1238,7 @@ app.get('/api/admin/stats', authMiddleware, adminMiddleware, async (req, res) =>
             onlineCount,
             totalUsers: Number(totalRes.rows[0]?.cnt) || 1
         });
-    } catch (err) {
+    } catch {
         res.status(500).json({ error: 'Ошибка получения статистики' });
     }
 });
@@ -1397,7 +1344,7 @@ app.post('/api/admin/grant-item', authMiddleware, adminMiddleware, async (req, r
         await client.query('BEGIN');
         const curRes = await client.query(`SELECT * FROM users WHERE tg_id = $1 FOR UPDATE`, [tgId]);
         const u = curRes.rows[0];
-        const inv = Array.isArray(u.inventory) ? [...u.inventory] : [];
+        const inv = [...safeParseArray(u.inventory)];
         if (inv.length >= 100) {
             await client.query('ROLLBACK');
             return res.status(400).json({ error: 'Инвентарь переполнен (100/100)' });
@@ -1422,7 +1369,7 @@ app.post('/api/admin/grant-item', authMiddleware, adminMiddleware, async (req, r
         await client.query('COMMIT');
         const statePayload = await buildClientState(upd.rows[0]);
         return res.json(statePayload);
-    } catch (err) {
+    } catch {
         await client.query('ROLLBACK');
         return res.status(500).json({ error: 'Ошибка выдачи предмета' });
     } finally {
@@ -1441,7 +1388,7 @@ app.get('/api/admin/promos', authMiddleware, adminMiddleware, async (req, res) =
                 usedCount: Number(r.used_count)
             }))
         });
-    } catch (err) {
+    } catch {
         res.status(500).json({ error: 'Ошибка загрузки промокодов' });
     }
 });
@@ -1468,7 +1415,7 @@ app.post('/api/admin/promos/create', authMiddleware, adminMiddleware, async (req
                 used_count = 0;
         `, [code, rewardCoins, maxUses]);
         res.json({ ok: true });
-    } catch (err) {
+    } catch {
         res.status(500).json({ error: 'Ошибка создания промокода' });
     }
 });
@@ -1479,7 +1426,7 @@ app.post('/api/admin/promos/delete', authMiddleware, adminMiddleware, async (req
         await pool.query(`DELETE FROM promo_redemptions WHERE code = $1`, [code]);
         await pool.query(`DELETE FROM promo_codes WHERE code = $1`, [code]);
         res.json({ ok: true });
-    } catch (err) {
+    } catch {
         res.status(500).json({ error: 'Ошибка удаления промокода' });
     }
 });
@@ -1493,14 +1440,14 @@ app.get('/api/admin/deposits', authMiddleware, adminMiddleware, async (req, res)
                 tgId: Number(r.tg_id),
                 username: r.username,
                 robloxNick: r.roblox_nick,
-                items: r.items,
+                items: safeParseArray(r.items),
                 totalCoins: Number(r.total_coins),
                 operatorTargetNick: r.operator_target_nick,
                 tradeExpiresAt: Number(r.trade_expires_at),
                 status: r.status
             }))
         });
-    } catch (err) {
+    } catch {
         res.status(500).json({ error: 'Ошибка загрузки заявок на пополнение' });
     }
 });
@@ -1529,7 +1476,7 @@ app.post('/api/admin/deposits/assign', authMiddleware, adminMiddleware, async (r
             `<b>Заявка на пополнение #${row.id}</b>\nУ вас есть <b>5 минут</b>, чтобы отправить трейд в Roblox на аккаунт: <code>${targetNick}</code>`
         );
         res.json({ ok: true });
-    } catch (err) {
+    } catch {
         res.status(500).json({ error: 'Ошибка назначения ника' });
     }
 });
@@ -1562,7 +1509,7 @@ app.post('/api/admin/deposits/complete', authMiddleware, adminMiddleware, async 
             `<b>Пополнение #${dep.id} подтверждено!</b>\nНа ваш игровой баланс начислено <b>+${coins}</b> монет.`
         );
         res.json({ ok: true });
-    } catch (err) {
+    } catch {
         await client.query('ROLLBACK');
         res.status(500).json({ error: 'Ошибка подтверждения пополнения' });
     } finally {
@@ -1589,13 +1536,13 @@ app.get('/api/admin/withdrawals', authMiddleware, adminMiddleware, async (req, r
                 uid: r.uid,
                 brainrotName: r.brainrot_name,
                 brainrotPrice: Number(r.brainrot_price),
-                items: r.items,
+                items: safeParseArray(r.items),
                 operatorTargetNick: r.operator_target_nick,
                 tradeExpiresAt: Number(r.trade_expires_at),
                 status: r.status
             }))
         });
-    } catch (err) {
+    } catch {
         res.status(500).json({ error: 'Ошибка загрузки очереди выводов' });
     }
 });
@@ -1609,7 +1556,7 @@ app.post('/api/admin/withdrawals/toggle', authMiddleware, adminMiddleware, async
             ON CONFLICT (key) DO UPDATE SET value = EXCLUDED.value
         `, [enabled ? 'true' : 'false']);
         res.json({ ok: true, enabled });
-    } catch (err) {
+    } catch {
         res.status(500).json({ error: 'Ошибка переключения статуса выводов' });
     }
 });
@@ -1638,7 +1585,7 @@ app.post('/api/admin/withdrawals/assign', authMiddleware, adminMiddleware, async
             `<b>Заявка на вывод #${row.id}</b>\nНазначен ник на вывод: <code>${targetNick}</code>.\nКиньте заявку в друзья/трейд в течение 5 минут, чтобы забрать предметы в Roblox!`
         );
         res.json({ ok: true });
-    } catch (err) {
+    } catch {
         res.status(500).json({ error: 'Ошибка назначения ника' });
     }
 });
@@ -1660,8 +1607,8 @@ app.post('/api/admin/withdrawals/complete', authMiddleware, adminMiddleware, asy
         if (u) {
             const toRemove = new Set();
             if (w.uid) toRemove.add(String(w.uid));
-            if (Array.isArray(w.items)) w.items.forEach(s => s.uid && toRemove.add(String(s.uid)));
-            const nextInv = (Array.isArray(u.inventory) ? u.inventory : []).filter(it => !toRemove.has(String(it.uid)));
+            safeParseArray(w.items).forEach(s => s?.uid && toRemove.add(String(s.uid)));
+            const nextInv = safeParseArray(u.inventory).filter(it => it && !toRemove.has(String(it.uid)));
 
             await client.query(`
                 UPDATE users
@@ -1679,7 +1626,7 @@ app.post('/api/admin/withdrawals/complete', authMiddleware, adminMiddleware, asy
             `<b>Вывод #${w.id} завершён!</b>\nПредметы переданы в Roblox и списаны из инвентаря.`
         );
         res.json({ ok: true });
-    } catch (err) {
+    } catch {
         await client.query('ROLLBACK');
         res.status(500).json({ error: 'Ошибка завершения вывода' });
     } finally {
@@ -1704,7 +1651,7 @@ app.post('/api/admin/withdrawals/cancel', authMiddleware, adminMiddleware, async
             );
         }
         res.json({ ok: true });
-    } catch (err) {
+    } catch {
         res.status(500).json({ error: 'Ошибка отмены вывода' });
     }
 });
@@ -1713,7 +1660,9 @@ app.post('/api/admin/withdrawals/cancel', authMiddleware, adminMiddleware, async
 app.post('/telegram/webhook', async (req, res) => {
     if (WEBHOOK_SECRET) {
         const incomingSecret = String(req.headers['x-telegram-bot-api-secret-token'] || '');
-        if (incomingSecret !== WEBHOOK_SECRET) {
+        const a = Buffer.from(incomingSecret);
+        const b = Buffer.from(WEBHOOK_SECRET);
+        if (a.length !== b.length || !crypto.timingSafeEqual(a, b)) {
             return res.sendStatus(403);
         }
     }
@@ -1762,7 +1711,7 @@ app.post('/telegram/webhook', async (req, res) => {
     }
 });
 
-/* ================= ОТДАЧА ТОЛЬКО INDEX.HTML ================= */
+/* ================= ОТДАЧА INDEX.HTML ================= */
 app.get('/', (req, res) => {
     res.sendFile(path.join(__dirname, 'index.html'));
 });
