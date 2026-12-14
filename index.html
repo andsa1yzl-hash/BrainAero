@@ -2214,7 +2214,11 @@
         const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
         const safeUrl = (u) => {
             const s = String(u ?? '').trim();
-            return (/^https?:\/\//i.test(s) || s.startsWith('/')) ? s : '';
+            if (!s) return '';
+            if (/^https?:\/\//i.test(s)) {
+                return `/api/assets-proxy?url=${encodeURIComponent(s)}`;
+            }
+            return s;
         };
 
         const ROBLOX_NICK_RE = /^[A-Za-z0-9_]{3,20}$/;
