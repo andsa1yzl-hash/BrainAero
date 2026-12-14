@@ -1823,17 +1823,8 @@
             margin-bottom: 10px;
         }
 
-        /* ================= МОБИЛЬНАЯ АДАПТАЦИЯ И ОПТИМИЗАЦИЯ GPU ================= */
+        /* ================= МОБИЛЬНАЯ АДАПТАЦИЯ ================= */
         @media (max-width: 900px) {
-            .top-bar, .prism-panel, .tg-guard-screen, .modal-overlay, .mobile-deck-tabs {
-                backdrop-filter: none !important;
-                -webkit-backdrop-filter: none !important;
-            }
-            .top-bar { background: rgba(5, 22, 15, 0.96); }
-            .prism-panel { background: rgba(6, 25, 17, 0.95); box-shadow: 0 8px 20px rgba(0, 0, 0, 0.45); }
-            .modal-overlay { background: rgba(2, 10, 7, 0.94); }
-            .wheel-halo, .pedestal-glow, .case-art-glow { display: none; }
-            .garland-bulb, .mini-fairy-dot { animation: none !important; }
             .energy-bridge {
                 display: none;
             }
@@ -2223,11 +2214,7 @@
         const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
         const safeUrl = (u) => {
             const s = String(u ?? '').trim();
-            if (!s) return '';
-            if (/^(https?:\/\/|data:image\/)/i.test(s) || s.startsWith('/') || s.startsWith('./')) {
-                return s.replace(/ /g, '%20');
-            }
-            return '';
+            return (/^https?:\/\//i.test(s) || s.startsWith('/')) ? s : '';
         };
 
         const ROBLOX_NICK_RE = /^[A-Za-z0-9_]{3,20}$/;
@@ -2525,32 +2512,16 @@
             throw lastErr || new Error('Ошибка соединения с сервером');
         }
 
-        window.__imgFallback = function(el) {
-            if (!el.dataset.retried) {
-                el.dataset.retried = '1';
-                const src = el.getAttribute('src') || '';
-                if (src.includes('%20')) {
-                    el.src = decodeURIComponent(src);
-                    return;
-                }
-                const file = src.split('/').pop();
-                if (file && !src.startsWith('/' + file)) {
-                    el.src = '/' + file;
-                    return;
-                }
-            }
-            el.style.opacity = '0.25';
-            el.onerror = null;
-        };
-
         function imgTag(b, cls = '', lazy = false) {
             const s = esc(safeUrl(b.img));
             const nm = esc(b.name);
-            return `<img ${cls ? `class="${cls}"` : ''} src="${s}" alt="${nm}" decoding="async" onerror="window.__imgFallback(this)" ${lazy ? 'loading="lazy"' : ''}>`;
+            return `<img ${cls ? `class="${cls}"` : ''} src="${s}" alt="${nm}" ${lazy ? 'loading="lazy"' : ''}>`;
         }
 
         function lockNonTelegramAccess(reason) {
             state.authorized = false;
+            const demoOverlay = $('demo-welcome-overlay');
+            if (demoOverlay) demoOverlay.style.display = 'none';
             const guard = $('tg-guard-screen');
             if (guard) {
                 guard.style.display = 'flex';
@@ -2558,33 +2529,27 @@
             }
         }
 
-        /* ================= ОПТИМИЗИРОВАННЫЙ СНЕГОПАД ПОВЕРХ ФОНА ================= */
+        /* ================= ЛЁГКИЙ СНЕГОПАД ПОВЕРХ ФОНА ================= */
         class AeroParticleField {
             constructor(canvas) {
                 this.canvas = canvas;
-                this.ctx = canvas.getContext('2d', { alpha: true });
-                this.isMobile = innerWidth <= 900;
-                this.lastFrame = 0;
-                this.frameInterval = this.isMobile ? 33 : 16; // ~30 FPS на телефоне для плавности интерфейса
+                this.ctx = canvas.getContext('2d');
                 this.resize();
-                window.addEventListener('resize', () => this.resize(), { passive: true });
-                const count = this.isMobile ? 22 : 45;
-                this.flakes = Array.from({ length: count }, (_, idx) => {
-                    const layer = idx < Math.floor(count * 0.65) ? 0 : 1;
+                window.addEventListener('resize', () => this.resize());
+                this.flakes = Array.from({ length: 65 }, (_, idx) => {
+                    const layer = idx < 42 ? 0 : 1;
                     return this.createFlake(true, layer);
                 });
-                requestAnimationFrame((ts) => this.loop(ts));
+                this.loop();
             }
             resize() {
-                this.isMobile = innerWidth <= 900;
-                this.frameInterval = this.isMobile ? 33 : 16;
                 this.canvas.width = innerWidth;
                 this.canvas.height = innerHeight;
             }
             createFlake(rnd = false, layer = 0) {
                 const specs = [
-                    { rMin: 1.1, rMax: 2.2, vyMin: 0.4, vyMax: 0.85, alpha: 0.4 },
-                    { rMin: 2.2, rMax: 3.8, vyMin: 0.85, vyMax: 1.5, alpha: 0.6 }
+                    { rMin: 1.1, rMax: 2.2, vyMin: 0.3, vyMax: 0.7, alpha: 0.42 },
+                    { rMin: 2.3, rMax: 4.2, vyMin: 0.7, vyMax: 1.35, alpha: 0.65 }
                 ][layer];
                 return {
                     layer,
@@ -2592,23 +2557,17 @@
                     y: rnd ? Math.random() * this.canvas.height : -16,
                     r: specs.rMin + Math.random() * (specs.rMax - specs.rMin),
                     vy: specs.vyMin + Math.random() * (specs.vyMax - specs.vyMin),
-                    swayAmp: 0.3 + Math.random() * 0.65,
-                    swayFreq: 0.01 + Math.random() * 0.015,
+                    swayAmp: 0.3 + Math.random() * 0.75,
+                    swayFreq: 0.008 + Math.random() * 0.014,
                     phase: Math.random() * Math.PI * 2,
-                    color: `rgba(244, 250, 246, ${(specs.alpha * (0.75 + Math.random() * 0.35)).toFixed(2)})`
+                    alpha: specs.alpha * (0.75 + Math.random() * 0.4)
                 };
             }
-            loop(ts) {
-                requestAnimationFrame((nextTs) => this.loop(nextTs));
-                if (document.hidden || state.isSpinning || state.isCaseOpening) return;
-                if (ts - this.lastFrame < this.frameInterval) return;
-                this.lastFrame = ts;
-
+            loop() {
                 const { ctx, canvas } = this;
                 ctx.clearRect(0, 0, canvas.width, canvas.height);
 
-                for (let i = 0; i < this.flakes.length; i++) {
-                    const f = this.flakes[i];
+                for (const f of this.flakes) {
                     f.phase += f.swayFreq;
                     f.y += f.vy;
                     f.x += Math.sin(f.phase) * f.swayAmp;
@@ -2617,11 +2576,12 @@
                         Object.assign(f, this.createFlake(false, f.layer));
                     }
 
-                    ctx.fillStyle = f.color;
                     ctx.beginPath();
                     ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+                    ctx.fillStyle = `rgba(244, 250, 246, ${f.alpha.toFixed(2)})`;
                     ctx.fill();
                 }
+                requestAnimationFrame(() => this.loop());
             }
         }
 
@@ -3141,7 +3101,7 @@
 
         function getCasePool(c) {
             if (c.type === 'free_tg' || c.type === 'free_nick') {
-                const defaultFreeRewards = [2, 3, 4, 5];
+                const defaultFreeRewards = [100, 200, 300, 400, 500, 600, 700, 800, 900, 1000];
                 return (c.rewards || defaultFreeRewards).map(val => ({
                     id: `coin_${val}`,
                     name: `${val}`,
@@ -3162,9 +3122,9 @@
                 const maxDrop = getCasePool(c).reduce((m, b) => Math.max(m, b.price), 0);
                 const cdLeft = c.type === 'free_tg' ? formatCooldownLeft(state.nextTgCaseAt) : (c.type === 'free_nick' ? formatCooldownLeft(state.nextNickCaseAt) : '');
                 const subHtml = c.type === 'free_tg'
-                    ? `<span>Канал ${esc(state.requiredChannelUsername)} • 2–5</span>`
+                    ? `<span>Канал ${esc(state.requiredChannelUsername)} • 100–1000</span>`
                     : (c.type === 'free_nick'
-                        ? `<span>Ник ${esc(state.requiredNickTag)} • 2–5</span>`
+                        ? `<span>Ник ${esc(state.requiredNickTag)} • 100–1000</span>`
                         : `<span>Дроп до</span>${coinBadge(maxDrop)}`);
                 const pillHtml = isFree
                     ? `<span>${cdLeft ? `Через ${cdLeft}` : 'БЕСПЛАТНО (24Ч)'}</span>`
@@ -3172,7 +3132,7 @@
                 return `
                     <div class="case-tile ${isFree ? 'free-promo' : ''}" style="--case-bar-color:${esc(c.barColor)};" data-action="open-case" data-cid="${esc(c.id)}">
                         ${isFree ? `<span class="case-promo-badge">24Ч</span>` : ''}
-                        <div class="case-art-wrap"><div class="case-art-glow"></div><img class="case-art-img" src="${esc(safeUrl(c.img))}" alt="${esc(c.name)}" decoding="async" onerror="window.__imgFallback(this)" loading="lazy"></div>
+                        <div class="case-art-wrap"><div class="case-art-glow"></div><img class="case-art-img" src="${esc(safeUrl(c.img))}" alt="${esc(c.name)}" loading="lazy"></div>
                         <div class="case-tile-title">${esc(c.name)}</div>
                         <div class="case-tile-sub">${subHtml}</div>
                         <div class="case-price-pill">${pillHtml}</div>
@@ -3228,9 +3188,9 @@
             const cdLeft = c.type === 'free_tg' ? formatCooldownLeft(state.nextTgCaseAt) : (c.type === 'free_nick' ? formatCooldownLeft(state.nextNickCaseAt) : '');
 
             const reqBanner = c.type === 'free_tg'
-                ? `<div class="case-promo-req-box">Условие: подписка на канал <b>${esc(state.requiredChannelUsername)}</b> • Награда: от 2 до 5 монет • 1 раз в 24 часа</div>`
+                ? `<div class="case-promo-req-box">Условие: подписка на канал <b>${esc(state.requiredChannelUsername)}</b> • Награда: от 100 до 1000 монет • 1 раз в 24 часа</div>`
                 : (c.type === 'free_nick'
-                    ? `<div class="case-promo-req-box">Условие: приписка <b>${esc(state.requiredNickTag)}</b> в имени профиля Telegram • Награда: от 2 до 5 монет • 1 раз в 24 часа</div>`
+                    ? `<div class="case-promo-req-box">Условие: приписка <b>${esc(state.requiredNickTag)}</b> в имени профиля Telegram • Награда: от 100 до 1000 монет • 1 раз в 24 часа</div>`
                     : '');
 
             const ctaHtml = isFree
@@ -3243,7 +3203,7 @@
                 </div>
                 <div class="case-hero-stage">
                     <div class="case-bg-parade">${pool.slice(0, 6).map(b => imgTag(b)).join('')}</div>
-                    <img class="case-hero-img" src="${esc(safeUrl(c.img))}" alt="${esc(c.name)}" decoding="async" onerror="window.__imgFallback(this)">
+                    <img class="case-hero-img" src="${esc(safeUrl(c.img))}" alt="${esc(c.name)}">
                     <div class="case-hero-name">${esc(c.name)}</div>
                     ${reqBanner}
                 </div>
@@ -4030,8 +3990,7 @@
             const palette = ['#ef2b44', '#22b573', '#ff4d67', '#4ade80'];
             const topBar = $('xmas-garland-bar');
             if (topBar) {
-                const bulbCount = window.innerWidth <= 900 ? 14 : 28;
-                for (let i = 0; i < bulbCount; i++) {
+                for (let i = 0; i < 28; i++) {
                     const bulb = document.createElement('span');
                     bulb.className = 'garland-bulb';
                     bulb.style.setProperty('--bulb-color', palette[i % palette.length]);
@@ -4042,8 +4001,7 @@
             }
             const headerLights = $('topbar-fairy-lights');
             if (headerLights) {
-                const dotCount = window.innerWidth <= 900 ? 12 : 24;
-                for (let i = 0; i < dotCount; i++) {
+                for (let i = 0; i < 24; i++) {
                     const dot = document.createElement('span');
                     dot.className = 'mini-fairy-dot';
                     dot.style.setProperty('--dot-c', palette[(i + 1) % palette.length]);
@@ -4055,6 +4013,13 @@
 
         function setupEventDelegation() {
             document.addEventListener('pointerdown', () => SoundFX.unlock(), { once: true });
+
+            $('close-demo-welcome-btn')?.addEventListener('click', () => {
+                SoundFX.click(1.1);
+                Haptic.impact('light');
+                const overlay = $('demo-welcome-overlay');
+                if (overlay) overlay.style.display = 'none';
+            });
 
             $('guard-reload-btn')?.addEventListener('click', () => location.reload());
             document.querySelectorAll('[data-nav]').forEach(btn => btn.addEventListener('click', () => switchMainSection(btn.dataset.nav)));
