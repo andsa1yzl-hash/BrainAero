@@ -24,6 +24,8 @@
             --text-main: #f8fafc;
             --text-muted: #94b8a5;
             --app-bg-image: none;
+            --source-empty-bg-image: url("https://raw.githubusercontent.com/andsa1yzl-hash/BrainAero/main/GaramaBG.png");
+            --target-empty-bg-image: url("https://raw.githubusercontent.com/andsa1yzl-hash/BrainAero/main/DragonBG.png");
         }
         * {
             box-sizing: border-box;
@@ -441,10 +443,10 @@
             transition: opacity 0.25s ease;
         }
         #source-empty-bg {
-            background-image: url("https://raw.githubusercontent.com/andsa1yzl-hash/BrainAero/main/GaramaBG.png");
+            background-image: var(--source-empty-bg-image);
         }
         #target-empty-bg {
-            background-image: url("https://raw.githubusercontent.com/andsa1yzl-hash/BrainAero/main/DragonBG.png");
+            background-image: var(--target-empty-bg-image);
         }
         .pedestal-card.has-item .pedestal-empty-bg {
             opacity: 0;
@@ -506,7 +508,6 @@
             cursor: not-allowed;
         }
 
-        /* Компактные брейнроты в слотах апгрейдера */
         .orbit-stage {
             position: relative;
             width: 68px;
@@ -604,7 +605,7 @@
             cursor: not-allowed;
         }
 
-        /* ================= КОЛЕСО АПГРЕЙДЕРА И МИНИ-СТРЕЛКА ================= */
+        /* ================= КОЛЕСО АПГРЕЙДЕРА И СТРЕЛКА ================= */
         .center-wheel-col {
             display: flex;
             flex-direction: column;
@@ -700,7 +701,6 @@
             background: rgba(34, 197, 94, 0.8);
         }
 
-        /* Компактная точная стрелка на ободе колеса */
         .rotor-arm {
             position: absolute;
             inset: 0;
@@ -2089,10 +2089,9 @@
                             </svg>
                             <div class="wheel-ticks" id="wheel-ticks"></div>
 
-                            <!-- КОМПАКТНАЯ СТРЕЛКА УКАЗАТЕЛЯ -->
                             <div class="rotor-arm" id="rotor-arm">
                                 <div class="rotor-pointer-wrap" id="rotor-pointer-wrap">
-                                    <img class="rotor-arrow-img" id="rotor-arrow-img" src="https://raw.githubusercontent.com/andsa1yzl-hash/BrainAero/main/Strelka.png" alt="Указатель">
+                                    <img class="rotor-arrow-img" id="rotor-arrow-img" src="https://raw.githubusercontent.com/andsa1yzl-hash/BrainAero/main/Strelka.png" data-fallbacks="https://raw.githubusercontent.com/andsa1yzl-hash/BrainAero/main/Strelka.png|https://raw.githubusercontent.com/forerer-afk/brainroterX/main/Strelka.png|https://raw.githubusercontent.com/andsa1yzl-hash/BrainAero/main/Coin.png" data-fb-idx="0" alt="Указатель" onerror="window.__smartImgError(this)">
                                 </div>
                             </div>
 
@@ -2216,47 +2215,91 @@
         }
 
         const CASE_FILE_MAP = {
-            'базовый': 'Base.png',
-            'осенний': 'Autumn.png',
-            'денежный': 'Money.png',
-            'королевский': 'Royal.png',
-            'зимний': 'Winter.png',
-            'за подписку тгк': 'Telegram.png',
-            'за тег в нике': 'Username.png'
+            'базовый': ['basic.png', 'Base.png', 'basic.webp'],
+            'осенний': ['autumn.png', 'Autumn.png', 'autumn.webp'],
+            'денежный': ['money.png', 'Money.png', 'money.webp'],
+            'королевский': ['royal.png', 'Royal.png', 'royal.webp'],
+            'зимний': ['winter.png', 'Winter.png', 'winter.webp'],
+            'за подписку тгк': ['tgk.png', 'Telegram.png', 'tgk.webp'],
+            'за тег в нике': ['username.png', 'Username.png', 'username.webp']
         };
 
         function buildCandidateUrls(name, rawUrl, kind = 'brainrot') {
             const list = [];
             const cleanRaw = normalizeAssetUrl(rawUrl);
-            if (cleanRaw) list.push(cleanRaw);
+            if (cleanRaw) {
+                list.push(cleanRaw);
+                if (cleanRaw.endsWith('.webp')) list.push(cleanRaw.slice(0, -5) + '.png');
+                else if (cleanRaw.endsWith('.png')) list.push(cleanRaw.slice(0, -4) + '.webp');
+            }
 
             const cleanName = String(name || '').trim();
             const encodedName = encodeURIComponent(cleanName);
             const slug = cleanName.toLowerCase().replace(/[^a-z0-9а-яё]/gi, '');
 
             if (kind === 'case') {
-                const mapped = CASE_FILE_MAP[cleanName.toLowerCase()];
-                if (mapped) {
-                    list.push(`${PRIMARY_RAW}cases/${mapped}`);
-                    list.push(`${PRIMARY_RAW}${mapped}`);
+                const mapped = CASE_FILE_MAP[cleanName.toLowerCase()] || [];
+                for (const fname of mapped) {
+                    list.push(`${PRIMARY_RAW}cases/${fname}`);
+                    list.push(`${PRIMARY_RAW}${fname}`);
                 }
                 if (encodedName) {
                     list.push(`${PRIMARY_RAW}cases/${encodedName}.png`);
-                    list.push(`${EXTRA_RAW}${slug}.png`);
-                }
-            } else {
-                if (encodedName) {
-                    list.push(`${PRIMARY_RAW}Brainrots/${encodedName}.png`);
-                    list.push(`${PRIMARY_RAW}${encodedName}.png`);
+                    list.push(`${PRIMARY_RAW}cases/${encodedName}.webp`);
+                    list.push(`${EXTRA_RAW}${encodedName}.png`);
+                    list.push(`${EXTRA_RAW}${encodedName}.webp`);
                 }
                 if (slug) {
                     list.push(`${EXTRA_RAW}${slug}.png`);
+                    list.push(`${EXTRA_RAW}${slug}.webp`);
+                }
+            } else if (kind === 'coin') {
+                list.push(`${PRIMARY_RAW}Coin.png`);
+                list.push(`${PRIMARY_RAW}Coin.webp`);
+                list.push(`${EXTRA_RAW}Coin.png`);
+                list.push(`${EXTRA_RAW}Coin.webp`);
+            } else {
+                if (encodedName) {
+                    list.push(`${PRIMARY_RAW}Brainrots/${encodedName}.webp`);
+                    list.push(`${PRIMARY_RAW}Brainrots/${encodedName}.png`);
+                    list.push(`${PRIMARY_RAW}${encodedName}.webp`);
+                    list.push(`${PRIMARY_RAW}${encodedName}.png`);
+                    list.push(`${EXTRA_RAW}Brainrots/${encodedName}.webp`);
+                    list.push(`${EXTRA_RAW}Brainrots/${encodedName}.png`);
+                    list.push(`${EXTRA_RAW}${encodedName}.webp`);
+                    list.push(`${EXTRA_RAW}${encodedName}.png`);
+                }
+                if (slug) {
+                    list.push(`${EXTRA_RAW}${slug}.png`);
+                    list.push(`${EXTRA_RAW}${slug}.webp`);
                     list.push(`${PRIMARY_RAW}Brainrots/${slug}.png`);
+                    list.push(`${PRIMARY_RAW}Brainrots/${slug}.webp`);
                     list.push(`${PRIMARY_RAW}${slug}.png`);
+                    list.push(`${PRIMARY_RAW}${slug}.webp`);
                 }
             }
-            list.push(`${PRIMARY_RAW}Coin.png`);
+
+            if (kind !== 'coin') {
+                list.push(`${PRIMARY_RAW}Coin.png`);
+            }
             return [...new Set(list.filter(Boolean))];
+        }
+
+        function probeCssBackground(cssVarName, candidates) {
+            const list = [...new Set((candidates || []).map(normalizeAssetUrl).filter(Boolean))];
+            if (!list.length) return;
+            let idx = 0;
+            const tryNext = () => {
+                if (idx >= list.length) return;
+                const url = list[idx++];
+                const probe = new Image();
+                probe.onload = () => {
+                    document.documentElement.style.setProperty(cssVarName, `url("${url.replace(/"/g, '\\"')}")`);
+                };
+                probe.onerror = tryNext;
+                probe.src = url;
+            };
+            tryNext();
         }
 
         window.__smartImgError = function(img) {
@@ -2491,8 +2534,7 @@
 
         function coinBadge(amount) {
             const num = Math.round(Number(amount) || 0);
-            const imgUrl = esc(state.coinImg || `${PRIMARY_RAW}Coin.png`);
-            return `<span class="coin-inline"><span>${num}</span><img src="${imgUrl}" alt="" onerror="this.onerror=null;this.src='${PRIMARY_RAW}Coin.png'"></span>`;
+            return `<span class="coin-inline"><span>${num}</span>${renderSmartImg('Coin', state.coinImg, '', false, 'coin')}</span>`;
         }
 
         function extractInitDataFromSources() {
@@ -2566,8 +2608,7 @@
         function imgTag(b, cls = '', lazy = false) {
             if (!b) return '';
             if (b.isCoin) {
-                const cUrl = esc(state.coinImg || `${PRIMARY_RAW}Coin.png`);
-                return `<img ${cls ? `class="${cls}"` : ''} src="${cUrl}" alt="Coin" onerror="this.onerror=null;this.src='${PRIMARY_RAW}Coin.png'">`;
+                return renderSmartImg('Coin', b.img || state.coinImg, cls, lazy, 'coin');
             }
             return renderSmartImg(b.name, b.img, cls, lazy, 'brainrot');
         }
@@ -2768,30 +2809,59 @@
                 state.depositCatalog = Array.isArray(cfg.depositCatalog) ? cfg.depositCatalog : [];
                 state.withdrawableIds = new Set(Array.isArray(cfg.withdrawableIds) ? cfg.withdrawableIds : []);
 
-                if (state.bgImg) {
-                    document.documentElement.style.setProperty('--app-bg-image', `url("${state.bgImg.replace(/"/g, '\\"')}")`);
-                }
+                probeCssBackground('--app-bg-image', [
+                    state.bgImg,
+                    `${PRIMARY_RAW}Phon.png`,
+                    `${PRIMARY_RAW}Phon.webp`,
+                    `${EXTRA_RAW}Phon.png`,
+                    `${EXTRA_RAW}Phon.webp`
+                ]);
+                probeCssBackground('--source-empty-bg-image', [
+                    `${PRIMARY_RAW}GaramaBG.png`,
+                    `${PRIMARY_RAW}GaramaBG.webp`,
+                    `${EXTRA_RAW}GaramaBG.png`,
+                    `${EXTRA_RAW}GaramaBG.webp`
+                ]);
+                probeCssBackground('--target-empty-bg-image', [
+                    `${PRIMARY_RAW}DragonBG.png`,
+                    `${PRIMARY_RAW}DragonBG.webp`,
+                    `${EXTRA_RAW}DragonBG.png`,
+                    `${EXTRA_RAW}DragonBG.webp`
+                ]);
+
                 if ($('app-logo-img')) {
-                    $('app-logo-img').src = state.logoImg;
+                    const logoUrls = buildCandidateUrls('Logo', state.logoImg, 'coin');
+                    $('app-logo-img').src = logoUrls[0] || `${PRIMARY_RAW}Logo.png`;
+                    $('app-logo-img').dataset.fallbacks = logoUrls.join('|');
+                    $('app-logo-img').dataset.fbIdx = '0';
                     $('app-logo-img').style.display = 'block';
                     $('app-logo-img').onerror = function() {
-                        if (this.src !== `${PRIMARY_RAW}Logo.png`) {
-                            this.src = `${PRIMARY_RAW}Logo.png`;
+                        const list = (this.dataset.fallbacks || '').split('|').filter(Boolean);
+                        const nextIdx = Number(this.dataset.fbIdx || 0) + 1;
+                        if (nextIdx < list.length) {
+                            this.dataset.fbIdx = String(nextIdx);
+                            this.src = list[nextIdx];
                         } else {
                             this.style.display = 'none';
                         }
                     };
                 }
                 if ($('header-coin-box')) {
-                    $('header-coin-box').innerHTML = `<img src="${esc(state.coinImg)}" alt="Coin" onerror="this.onerror=null;this.src='${PRIMARY_RAW}Coin.png'">`;
+                    $('header-coin-box').innerHTML = renderSmartImg('Coin', state.coinImg, '', false, 'coin');
                 }
                 if ($('rotor-arrow-img')) {
-                    $('rotor-arrow-img').src = state.arrowImg;
-                    $('rotor-arrow-img').onerror = function() {
-                        if (this.src !== `${PRIMARY_RAW}Strelka.png`) {
-                            this.src = `${PRIMARY_RAW}Strelka.png`;
-                        }
-                    };
+                    const arrowUrls = [
+                        state.arrowImg,
+                        `${PRIMARY_RAW}Strelka.png`,
+                        `${PRIMARY_RAW}Strelka.webp`,
+                        `${EXTRA_RAW}Strelka.png`,
+                        `${EXTRA_RAW}Strelka.webp`,
+                        state.coinImg
+                    ];
+                    const uniqueArrow = [...new Set(arrowUrls.map(normalizeAssetUrl).filter(Boolean))];
+                    $('rotor-arrow-img').dataset.fallbacks = uniqueArrow.join('|');
+                    $('rotor-arrow-img').dataset.fbIdx = '0';
+                    $('rotor-arrow-img').src = uniqueArrow[0] || `${PRIMARY_RAW}Strelka.png`;
                 }
 
                 applyServerState(srv);
