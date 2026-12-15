@@ -33,6 +33,10 @@
             overflow-x: hidden;
             position: relative;
         }
+        img {
+            display: block;
+            max-width: 100%;
+        }
         .aero-wallpaper {
             position: fixed;
             inset: 0;
@@ -156,7 +160,8 @@
             flex-wrap: wrap;
         }
         .logo-wrap .logo {
-            height: 34px;
+            height: 32px;
+            width: auto;
             object-fit: contain;
         }
         .section-nav {
@@ -185,6 +190,7 @@
         .nav-tab-btn svg {
             width: 14px;
             height: 14px;
+            flex-shrink: 0;
         }
         .nav-tab-btn.active {
             color: #fff;
@@ -233,8 +239,8 @@
             50% { transform: scale(1.08); border-color: #ef2b44; }
         }
         .aero-coin {
-            width: 24px;
-            height: 24px;
+            width: 22px;
+            height: 22px;
             border-radius: 50%;
             background: linear-gradient(135deg, #ef2b44, #22b573);
             display: flex;
@@ -243,6 +249,7 @@
             font-size: 11px;
             font-weight: 800;
             overflow: hidden;
+            flex-shrink: 0;
         }
         .aero-coin img {
             width: 100%;
@@ -261,9 +268,10 @@
             vertical-align: middle;
         }
         .coin-inline img {
-            width: 15px;
-            height: 15px;
+            width: 14px;
+            height: 14px;
             object-fit: contain;
+            flex-shrink: 0;
         }
 
         /* ================= ПАНЕЛИ И АРЕНА АПГРЕЙДЕРА ================= */
@@ -320,7 +328,7 @@
         .stage-grid {
             position: relative;
             display: grid;
-            grid-template-columns: 1fr 340px 1fr;
+            grid-template-columns: 1fr 330px 1fr;
             gap: 16px;
             align-items: center;
         }
@@ -357,12 +365,12 @@
             100% { transform: translateX(400px); opacity: 0; }
         }
 
-        /* ================= ПЬЕДЕСТАЛЫ ПРЕДМЕТОВ И ФОНОВЫЕ КАРТИНКИ ================= */
+        /* ================= ПЬЕДЕСТАЛЫ ПРЕДМЕТОВ И ВЫРОВНЕННЫЕ ФОНЫ ================= */
         .pedestal-card {
             position: relative;
             z-index: 2;
             border-radius: 20px;
-            padding: 14px;
+            padding: 12px 14px;
             background: rgba(4, 19, 13, 0.92);
             border: 1.5px solid rgba(34, 181, 115, 0.28);
             display: flex;
@@ -373,15 +381,15 @@
         }
         .pedestal-empty-bg {
             position: absolute;
-            inset: 8px;
-            border-radius: 14px;
-            background-size: contain;
+            inset: 0;
+            border-radius: 18px;
+            background-size: cover;
             background-position: center;
             background-repeat: no-repeat;
-            opacity: 0.72;
+            opacity: 0.68;
             pointer-events: none;
             z-index: 0;
-            transition: opacity 0.22s ease, transform 0.22s ease;
+            transition: opacity 0.22s ease;
         }
         #source-empty-bg {
             background-image: url("https://github.com/andsa1yzl-hash/BrainAero/blob/main/GaramaBG.png?raw=true");
@@ -407,7 +415,7 @@
             align-items: center;
             justify-content: space-between;
             gap: 6px;
-            margin-bottom: 6px;
+            margin-bottom: 4px;
         }
         .pedestal-role-tag {
             font-size: 8px;
@@ -439,25 +447,26 @@
             cursor: not-allowed;
         }
 
+        /* Уменьшенная сцена брейнротов в «Ваш предмет» и «Желаемый дроп» */
         .orbit-stage {
             position: relative;
-            width: 112px;
-            height: 112px;
-            margin: 6px 0 10px;
+            width: 68px;
+            height: 68px;
+            margin: 4px 0 8px;
             display: flex;
             align-items: center;
             justify-content: center;
         }
         .orbit-ring {
             position: absolute;
-            inset: 4px;
+            inset: 2px;
             border-radius: 50%;
             border: 1.5px dashed rgba(34, 181, 115, 0.34);
             opacity: 0;
             transition: opacity 0.2s ease;
         }
         .orbit-ring.inner {
-            inset: 16px;
+            inset: 10px;
             border-style: solid;
             border-color: rgba(239, 43, 68, 0.3);
         }
@@ -465,8 +474,8 @@
             opacity: 1;
         }
         .pedestal-sprite {
-            width: 88px;
-            height: 88px;
+            width: 52px;
+            height: 52px;
             display: flex;
             align-items: center;
             justify-content: center;
@@ -475,40 +484,40 @@
             width: 100%;
             height: 100%;
             object-fit: contain;
-            filter: drop-shadow(0 8px 16px rgba(0, 0, 0, 0.65));
+            filter: drop-shadow(0 6px 12px rgba(0, 0, 0, 0.65));
         }
         .fallback-monogram {
-            font-size: 26px;
+            font-size: 20px;
             font-weight: 800;
             color: rgba(244, 250, 246, 0.88);
             text-shadow: 0 2px 10px rgba(0, 0, 0, 0.9);
         }
         .pedestal-meta {
-            margin-bottom: 10px;
+            margin-bottom: 8px;
             padding: 3px 8px;
             border-radius: 10px;
-            background: rgba(3, 15, 10, 0.62);
+            background: rgba(3, 15, 10, 0.65);
             backdrop-filter: blur(4px);
         }
         .pedestal-name {
-            font-size: 10.5px;
+            font-size: 10px;
             font-weight: 700;
             color: #f4faf6;
-            margin-bottom: 4px;
+            margin-bottom: 3px;
         }
         .pedestal-price {
-            font-size: 11px;
+            font-size: 10.5px;
             font-weight: 800;
             color: var(--green-bright);
         }
         .pedestal-btn {
             width: 100%;
-            padding: 9px 10px;
+            padding: 8px 10px;
             border-radius: 12px;
             border: 1px solid rgba(239, 43, 68, 0.48);
             background: rgba(165, 20, 40, 0.38);
             color: #ffb3be;
-            font-size: 9.5px;
+            font-size: 9px;
             font-weight: 700;
             cursor: pointer;
             backdrop-filter: blur(4px);
@@ -523,7 +532,7 @@
             cursor: not-allowed;
         }
 
-        /* ================= КОЛЕСО АПГРЕЙДЕРА И УВЕЛИЧЕННАЯ СТРЕЛКА ================= */
+        /* ================= КОЛЕСО АПГРЕЙДЕРА И КОМПАКТНАЯ СТРЕЛКА ================= */
         .center-wheel-col {
             display: flex;
             flex-direction: column;
@@ -531,8 +540,8 @@
         }
         .wheel-wrap {
             position: relative;
-            width: 304px;
-            height: 304px;
+            width: 296px;
+            height: 296px;
             display: flex;
             align-items: center;
             justify-content: center;
@@ -568,8 +577,8 @@
         }
         .wheel-chassis {
             position: relative;
-            width: 280px;
-            height: 280px;
+            width: 272px;
+            height: 272px;
             border-radius: 50%;
             background: radial-gradient(circle, #062116 0%, #03130c 100%);
             border: 2px solid rgba(34, 181, 115, 0.4);
@@ -611,44 +620,44 @@
             height: 6px;
             margin-left: -1px;
             background: rgba(244, 250, 246, 0.22);
-            transform-origin: 50% 118px;
+            transform-origin: 50% 114px;
         }
         .wheel-tick.major {
             height: 10px;
             background: rgba(34, 181, 115, 0.72);
         }
 
-        /* Увеличенная стрелка-указатель */
+        /* Аккуратная маленькая стрелка по центру обода колеса */
         .rotor-arm {
             position: absolute;
-            inset: -44px;
+            inset: 0;
             z-index: 6;
             pointer-events: none;
             will-change: transform;
         }
         .rotor-pointer-wrap {
             position: absolute;
-            top: -12px;
+            top: -19px;
             left: 50%;
             transform: translateX(-50%);
-            width: 116px;
-            height: 116px;
+            width: 42px;
+            height: 42px;
             display: flex;
             align-items: center;
             justify-content: center;
-            filter: drop-shadow(0 6px 16px rgba(0, 0, 0, 0.85));
+            filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.9));
         }
         .rotor-arrow-img {
-            width: 112px;
-            height: 112px;
+            width: 100%;
+            height: 100%;
             object-fit: contain;
         }
 
         .wheel-hub {
             position: relative;
             z-index: 4;
-            width: 146px;
-            height: 146px;
+            width: 142px;
+            height: 142px;
             border-radius: 50%;
             background: radial-gradient(circle at 35% 30%, #0b3624 0%, #03140d 100%);
             border: 2px solid rgba(34, 181, 115, 0.45);
@@ -874,10 +883,11 @@
             box-shadow: 0 0 16px rgba(239, 43, 68, 0.32);
         }
         .inv-card-img {
-            width: 56px;
-            height: 56px;
+            width: 54px;
+            height: 54px;
             object-fit: contain;
             margin-bottom: 5px;
+            flex-shrink: 0;
         }
         .inv-card-name {
             font-size: 8.5px;
@@ -974,16 +984,16 @@
         }
         .case-art-wrap {
             position: relative;
-            width: 104px;
-            height: 104px;
+            width: 96px;
+            height: 96px;
             display: flex;
             align-items: center;
             justify-content: center;
             margin-bottom: 8px;
         }
         .case-art-img {
-            width: 96px;
-            height: 96px;
+            width: 90px;
+            height: 90px;
             object-fit: contain;
         }
         .case-tile-title {
@@ -1056,15 +1066,15 @@
             pointer-events: none;
         }
         .case-bg-parade img {
-            width: 72px;
-            height: 72px;
+            width: 68px;
+            height: 68px;
             object-fit: contain;
         }
         .case-hero-img {
             position: relative;
             z-index: 2;
-            width: 116px;
-            height: 116px;
+            width: 108px;
+            height: 108px;
             object-fit: contain;
             margin-bottom: 6px;
         }
@@ -1238,6 +1248,9 @@
             padding: 10px 8px;
             background: rgba(7, 30, 20, 0.88);
             border: 1px solid rgba(34, 181, 115, 0.24);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
             text-align: center;
         }
         .loot-preview-card img {
@@ -1257,8 +1270,7 @@
             color: var(--green-bright);
         }
         .loot-preview-card.coin-card {
-            display: flex;
-            align-items: center;
+            flex-direction: row;
             justify-content: center;
             gap: 6px;
             padding: 14px 8px;
@@ -1393,8 +1405,8 @@
             margin-bottom: 10px;
         }
         .best-drop-stage {
-            width: 94px;
-            height: 94px;
+            width: 84px;
+            height: 84px;
             display: flex;
             align-items: center;
             justify-content: center;
@@ -1468,8 +1480,8 @@
             background: rgba(16, 94, 61, 0.38);
         }
         .profile-item-card > img {
-            width: 62px;
-            height: 62px;
+            width: 58px;
+            height: 58px;
             object-fit: contain;
             margin-bottom: 6px;
         }
@@ -1566,6 +1578,9 @@
             padding: 10px 8px;
             background: rgba(9, 36, 25, 0.9);
             border: 1px solid rgba(34, 181, 115, 0.28);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
             text-align: center;
             cursor: pointer;
         }
@@ -1573,8 +1588,8 @@
             border-color: #ef2b44;
         }
         .target-pick-card img {
-            width: 58px;
-            height: 58px;
+            width: 54px;
+            height: 54px;
             object-fit: contain;
             margin-bottom: 4px;
         }
@@ -1640,8 +1655,8 @@
             background: rgba(165, 20, 40, 0.3);
         }
         .dep-item-card > img {
-            width: 64px;
-            height: 64px;
+            width: 60px;
+            height: 60px;
             object-fit: contain;
             margin-bottom: 6px;
         }
@@ -1725,35 +1740,35 @@
             }
             .wheel-wrap {
                 grid-area: wheel;
-                width: 244px;
-                height: 244px;
+                width: 238px;
+                height: 238px;
                 margin: 4px auto 8px;
             }
             .wheel-chassis {
-                width: 214px;
-                height: 214px;
+                width: 210px;
+                height: 210px;
             }
             .wheel-ticks {
                 inset: 17px;
             }
             .wheel-tick {
-                transform-origin: 50% 90px;
+                transform-origin: 50% 88px;
             }
             .rotor-arm {
-                inset: -34px;
+                inset: 0;
             }
             .rotor-pointer-wrap {
-                top: -10px;
-                width: 92px;
-                height: 92px;
+                top: -15px;
+                width: 32px;
+                height: 32px;
             }
             .rotor-arrow-img {
-                width: 88px;
-                height: 88px;
+                width: 100%;
+                height: 100%;
             }
             .wheel-hub {
-                width: 120px;
-                height: 120px;
+                width: 116px;
+                height: 116px;
             }
             .hub-chance {
                 font-size: 16.5px;
@@ -1768,11 +1783,8 @@
                 grid-area: target;
             }
             .pedestal-card {
-                padding: 9px 8px;
+                padding: 8px 8px;
                 border-radius: 16px;
-            }
-            .pedestal-empty-bg {
-                inset: 6px;
             }
             .pedestal-role-tag {
                 font-size: 7px;
@@ -1784,29 +1796,29 @@
                 font-size: 11px;
             }
             .orbit-stage {
-                width: 82px;
-                height: 82px;
-                margin: 2px 0 6px;
+                width: 52px;
+                height: 52px;
+                margin: 2px 0 5px;
             }
             .orbit-ring {
-                inset: 3px;
+                inset: 2px;
             }
             .orbit-ring.inner {
-                inset: 12px;
+                inset: 8px;
             }
             .pedestal-sprite {
-                width: 64px;
-                height: 64px;
+                width: 38px;
+                height: 38px;
             }
             .pedestal-name {
-                font-size: 9px;
+                font-size: 8.5px;
             }
             .pedestal-price {
-                font-size: 9.5px;
+                font-size: 9px;
             }
             .pedestal-btn {
-                padding: 7px 6px;
-                font-size: 8.5px;
+                padding: 6px 6px;
+                font-size: 8px;
                 border-radius: 9px;
             }
             .center-controls-wrapper {
@@ -1837,8 +1849,8 @@
                 padding: 7px 5px;
             }
             .inv-card-img {
-                width: 46px;
-                height: 46px;
+                width: 44px;
+                height: 44px;
             }
             .profile-layout {
                 grid-template-columns: 1fr;
@@ -1946,7 +1958,7 @@
                     <div class="pedestal-empty-bg" id="source-empty-bg"></div>
                     <div class="pedestal-header"><span class="pedestal-role-tag">ВАШ ПРЕДМЕТ</span></div>
                     <div class="orbit-stage">
-                        <div class="orbit-ring"></div><div class="orbit-ring inner"></div><div class="pedestal-glow"></div>
+                        <div class="orbit-ring"></div><div class="orbit-ring inner"></div>
                         <div class="pedestal-sprite" id="source-sprite"><span class="fallback-monogram">?</span></div>
                     </div>
                     <div class="pedestal-meta"><div class="pedestal-name" id="source-name">Не выбран</div><div class="pedestal-price" id="source-price">—</div></div>
@@ -1971,7 +1983,7 @@
                             </svg>
                             <div class="wheel-ticks" id="wheel-ticks"></div>
 
-                            <!-- КАРТИНКА СТРЕЛКИ ИЗ КОНФИГА СЕРВЕРА (ARROW_IMG_URL) -->
+                            <!-- КОМПАКТНАЯ СТРЕЛКА УКАЗАТЕЛЯ -->
                             <div class="rotor-arm" id="rotor-arm">
                                 <div class="rotor-pointer-wrap" id="rotor-pointer-wrap">
                                     <img class="rotor-arrow-img" id="rotor-arrow-img" alt="Указатель" style="display: none;">
@@ -2016,7 +2028,7 @@
                         </div>
                     </div>
                     <div class="orbit-stage" id="target-orbit-stage" title="Выбрать целевого брейнрота">
-                        <div class="orbit-ring"></div><div class="orbit-ring inner"></div><div class="pedestal-glow"></div>
+                        <div class="orbit-ring"></div><div class="orbit-ring inner"></div>
                         <div class="pedestal-sprite" id="target-sprite"><span class="fallback-monogram">✦</span></div>
                     </div>
                     <div class="pedestal-meta"><div class="pedestal-name" id="target-name">Ожидание выбора</div><div class="pedestal-price" id="target-price">—</div></div>
@@ -2090,6 +2102,48 @@
 
         const ROBLOX_NICK_RE = /^[A-Za-z0-9_]{3,20}$/;
         const sleep = ms => new Promise(r => setTimeout(r, ms));
+        window.__fixImgFallback = function(img) {
+            if (!img) return;
+            const step = Number(img.dataset.fbStep || 0);
+            const src = img.getAttribute('src') || '';
+            const primaryBase = 'https://raw.githubusercontent.com/andsa1yzl-hash/BrainAero/main/';
+            const extraBase = 'https://raw.githubusercontent.com/forerer-afk/brainroterX/main/';
+
+            if (step === 0 && src) {
+                img.dataset.fbStep = '1';
+                let alt = '';
+                if (src.includes('github.com') && src.includes('/blob/main/')) {
+                    alt = src.replace('https://github.com/', 'https://raw.githubusercontent.com/').replace('/blob/main/', '/main/').replace(/\?raw=true$/, '');
+                } else if (src.includes('andsa1yzl-hash/BrainAero')) {
+                    const file = src.split('/').pop().split('?')[0];
+                    alt = extraBase + file;
+                } else if (src.includes('forerer-afk/brainroterX')) {
+                    const file = src.split('/').pop().split('?')[0];
+                    alt = primaryBase + 'Brainrots/' + file;
+                }
+                if (alt && alt !== src) {
+                    img.src = alt;
+                    return;
+                }
+            }
+
+            if (step <= 1 && src) {
+                img.dataset.fbStep = '2';
+                const file = src.split('/').pop().split('?')[0];
+                const alt2 = primaryBase + file;
+                if (file && alt2 !== src) {
+                    img.src = alt2;
+                    return;
+                }
+            }
+
+            img.onerror = null;
+            const badge = document.createElement('span');
+            badge.className = 'fallback-monogram';
+            badge.style.fontSize = '15px';
+            badge.textContent = (img.alt || 'B').trim().slice(0, 2).toUpperCase();
+            if (img.parentNode) img.parentNode.replaceChild(badge, img);
+        };
 
         const Haptic = {
             impact(style = 'light') {
@@ -2297,7 +2351,7 @@
 
         function coinBadge(amount) {
             const num = Math.round(Number(amount) || 0);
-            const img = state.coinImg ? `<img src="${esc(state.coinImg)}" alt="">` : '';
+            const img = state.coinImg ? `<img src="${esc(state.coinImg)}" alt="" onerror="this.style.display='none'">` : '';
             return `<span class="coin-inline"><span>${num}</span>${img}</span>`;
         }
 
@@ -2372,7 +2426,7 @@
         function imgTag(b, cls = '', lazy = false) {
             const s = esc(safeUrl(b.img));
             const nm = esc(b.name);
-            return `<img ${cls ? `class="${cls}"` : ''} src="${s}" alt="${nm}" ${lazy ? 'loading="lazy"' : ''}>`;
+            return `<img ${cls ? `class="${cls}"` : ''} src="${s}" alt="${nm}" ${lazy ? 'loading="lazy"' : ''} onerror="window.__fixImgFallback(this)">`;
         }
 
         function lockNonTelegramAccess(reason) {
@@ -2577,13 +2631,18 @@
                 if (state.logoImg && $('app-logo-img')) {
                     $('app-logo-img').src = state.logoImg;
                     $('app-logo-img').style.display = 'block';
+                    $('app-logo-img').onerror = function() { this.style.display = 'none'; };
                 }
                 if (state.coinImg && $('header-coin-box')) {
-                    $('header-coin-box').innerHTML = `<img src="${esc(state.coinImg)}" alt="Coin">`;
+                    $('header-coin-box').innerHTML = `<img src="${esc(state.coinImg)}" alt="Coin" onerror="this.parentNode.textContent='A'">`;
                 }
                 if (state.arrowImg && $('rotor-arrow-img')) {
                     $('rotor-arrow-img').src = state.arrowImg;
                     $('rotor-arrow-img').style.display = 'block';
+                    $('rotor-arrow-img').onerror = function() {
+                        this.onerror = null;
+                        this.src = 'https://raw.githubusercontent.com/andsa1yzl-hash/BrainAero/main/Strelka.png';
+                    };
                 }
 
                 applyServerState(srv);
@@ -2841,7 +2900,7 @@
             if ($('profile-identity-card')) {
                 const letter = esc((state.tgUsername || 'P').charAt(0).toUpperCase());
                 const avatarHtml = state.tgPhotoUrl
-                    ? `<img src="${esc(state.tgPhotoUrl)}" alt="@${esc(state.tgUsername)}">`
+                    ? `<img src="${esc(state.tgPhotoUrl)}" alt="@${esc(state.tgUsername)}" onerror="this.parentNode.textContent='${letter}'">`
                     : `<span>${letter}</span>`;
                 $('profile-identity-card').innerHTML = `
                     <div class="player-avatar-ring">
@@ -2988,7 +3047,7 @@
                 return `
                     <div class="case-tile ${isFree ? 'free-promo' : ''}" style="--case-bar-color:${esc(c.barColor)};" data-action="open-case" data-cid="${esc(c.id)}">
                         ${isFree ? `<span class="case-promo-badge">24Ч</span>` : ''}
-                        <div class="case-art-wrap"><div class="case-art-glow"></div><img class="case-art-img" src="${esc(safeUrl(c.img))}" alt="${esc(c.name)}" loading="lazy"></div>
+                        <div class="case-art-wrap"><img class="case-art-img" src="${esc(safeUrl(c.img))}" alt="${esc(c.name)}" loading="lazy" onerror="window.__fixImgFallback(this)"></div>
                         <div class="case-tile-title">${esc(c.name)}</div>
                         <div class="case-tile-sub">${subHtml}</div>
                         <div class="case-price-pill">${pillHtml}</div>
@@ -3071,7 +3130,7 @@
                 </div>
                 <div class="case-hero-stage">
                     <div class="case-bg-parade">${pool.slice(0, 6).map(b => imgTag(b)).join('')}</div>
-                    <img class="case-hero-img" src="${esc(safeUrl(c.img))}" alt="${esc(c.name)}">
+                    <img class="case-hero-img" src="${esc(safeUrl(c.img))}" alt="${esc(c.name)}" onerror="window.__fixImgFallback(this)">
                     <div class="case-hero-name">${esc(c.name)}</div>
                     ${reqBanner}
                 </div>
