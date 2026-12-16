@@ -2,81 +2,43 @@
 <html lang="ru">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-    <title>BrainAero</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>BrainAero — Апгрейдер и Кейсы</title>
     <script src="https://telegram.org/js/telegram-web-app.js"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <style>
         :root {
-            --bg-deep: #04120c;
-            --bg-card: rgba(8, 28, 20, 0.84);
-            --border-green: rgba(34, 181, 115, 0.32);
-            --border-red: rgba(239, 43, 68, 0.45);
-            --red-main: #ef2b44;
-            --red-dark: #c91c32;
-            --green-main: #22b573;
-            --green-bright: #4ade80;
+            --bg-deep: #04120b;
+            --bg-panel: rgba(7, 29, 19, 0.92);
+            --bg-card: rgba(11, 42, 28, 0.94);
+            --red-main: #c91c32;
+            --red-bright: #ef2b44;
+            --green-main: #157a4c;
+            --green-bright: #22b573;
+            --green-neon: #4ade80;
             --text-main: #f4faf6;
             --text-muted: #98bfa9;
+            --border-subtle: rgba(34, 181, 115, 0.28);
+            --border-red: rgba(239, 43, 68, 0.42);
         }
 
         * {
             box-sizing: border-box;
             margin: 0;
             padding: 0;
-            font-family: 'Unbounded', sans-serif;
             -webkit-tap-highlight-color: transparent;
+            user-select: none;
         }
 
         html, body {
             width: 100%;
             min-height: 100vh;
-            background-color: #030e09;
-            background-image:
-                linear-gradient(180deg, rgba(3, 14, 9, 0.72) 0%, rgba(4, 18, 12, 0.84) 55%, rgba(3, 12, 8, 0.94) 100%),
-                url('https://github.com/andsa1yzl-hash/BrainAero/blob/main/Phon.png?raw=true');
-            background-size: cover;
-            background-position: center top;
-            background-repeat: no-repeat;
-            background-attachment: fixed;
+            background: radial-gradient(circle at 50% 0%, #0d3a24 0%, #04120b 65%, #020a06 100%);
             color: var(--text-main);
+            font-family: 'Unbounded', sans-serif;
             overflow-x: hidden;
-            -webkit-font-smoothing: antialiased;
-        }
-
-        button, input {
-            font-family: inherit;
-        }
-
-        .xmas-garland-bar {
-            position: fixed;
-            top: 0;
-            left: 0;
-            right: 0;
-            height: 12px;
-            display: flex;
-            justify-content: space-around;
-            align-items: flex-start;
-            pointer-events: none;
-            z-index: 60;
-            padding: 0 8px;
-        }
-
-        .garland-bulb {
-            width: 7px;
-            height: 10px;
-            border-radius: 50% 50% 50% 50% / 35% 35% 65% 65%;
-            background: var(--bulb-color, #ef2b44);
-            box-shadow: 0 0 8px var(--bulb-color, #ef2b44);
-            will-change: opacity, transform;
-            animation: bulbTwinkle var(--twinkle-dur, 1.8s) ease-in-out var(--twinkle-delay, 0s) infinite alternate;
-        }
-
-        @keyframes bulbTwinkle {
-            from { opacity: 0.45; transform: scale(0.9); }
-            to { opacity: 1; transform: scale(1.1); }
         }
 
         #aero-canvas {
@@ -85,171 +47,173 @@
             width: 100%;
             height: 100%;
             pointer-events: none;
-            z-index: 1;
+            z-index: 0;
         }
 
-        .top-wrapper {
-            position: sticky;
+        .xmas-garland-bar {
+            position: fixed;
             top: 0;
-            z-index: 40;
-            max-width: 1200px;
-            margin: 0 auto;
-            padding: 12px 12px 6px;
+            left: 0;
+            right: 0;
+            height: 18px;
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            pointer-events: none;
+            z-index: 50;
+            padding: 0 12px;
         }
 
-        .top-bar {
+        .garland-bulb {
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: var(--bulb-color, #4ade80);
+            box-shadow: 0 0 8px var(--bulb-color, #4ade80);
+            animation: twinkle var(--twinkle-dur, 2s) ease-in-out var(--twinkle-delay, 0s) infinite alternate;
+        }
+
+        @keyframes twinkle {
+            0% { opacity: 0.35; transform: scale(0.85); }
+            100% { opacity: 1; transform: scale(1.15); }
+        }
+
+        .app-shell {
+            position: relative;
+            z-index: 1;
+            max-width: 1120px;
+            margin: 0 auto;
+            padding: 16px 12px 92px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .topbar {
             position: relative;
             display: flex;
             align-items: center;
             justify-content: space-between;
             gap: 8px;
-            flex-wrap: wrap;
-            padding: 9px 12px;
+            padding: 10px 12px;
             border-radius: 18px;
-            background: rgba(7, 26, 18, 0.88);
-            border: 1px solid var(--border-green);
-            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
-            backdrop-filter: blur(10px);
-            -webkit-backdrop-filter: blur(10px);
+            background: linear-gradient(135deg, rgba(165, 20, 40, 0.34) 0%, rgba(7, 34, 22, 0.94) 55%, rgba(21, 122, 76, 0.36) 100%);
+            border: 1px solid var(--border-subtle);
+            backdrop-filter: blur(12px);
+            overflow: hidden;
         }
 
-        .top-left-cluster {
+        .topbar-fairy-lights {
+            position: absolute;
+            bottom: 2px;
+            left: 8px;
+            right: 8px;
+            display: flex;
+            justify-content: space-between;
+            pointer-events: none;
+            opacity: 0.65;
+        }
+
+        .mini-fairy-dot {
+            width: 3px;
+            height: 3px;
+            border-radius: 50%;
+            background: var(--dot-c, #ef2b44);
+            animation: twinkle 1.8s ease-in-out var(--dot-d, 0s) infinite alternate;
+        }
+
+        .brand-box {
             display: flex;
             align-items: center;
-            gap: 10px;
-            flex-wrap: wrap;
+            gap: 8px;
+            min-width: 0;
         }
 
-        .logo-wrap {
-            display: flex;
-            align-items: center;
-            height: 30px;
-        }
-
-        .logo {
-            height: 28px;
-            width: auto;
-            max-width: 130px;
-            object-fit: contain;
-        }
-
-        .section-nav {
-            display: flex;
-            align-items: center;
-            gap: 4px;
-            background: rgba(3, 13, 9, 0.82);
-            padding: 3px;
-            border-radius: 13px;
-            border: 1px solid rgba(34, 181, 115, 0.24);
-        }
-
-        .nav-tab-btn {
-            display: inline-flex;
-            align-items: center;
-            gap: 5px;
-            padding: 7px 10px;
+        .brand-badge {
+            width: 32px;
+            height: 32px;
             border-radius: 10px;
-            border: 1px solid transparent;
-            background: transparent;
-            color: var(--text-muted);
-            font-size: 10.5px;
-            font-weight: 700;
-            cursor: pointer;
-            transition: background-color 0.16s ease, color 0.16s ease;
-        }
-
-        .nav-tab-btn svg {
-            width: 13px;
-            height: 13px;
+            background: linear-gradient(135deg, var(--red-main), var(--green-main));
+            border: 1px solid rgba(255, 255, 255, 0.22);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 13px;
+            font-weight: 800;
+            color: #fff;
             flex-shrink: 0;
         }
 
-        .nav-tab-btn.active {
-            background: linear-gradient(135deg, var(--red-dark) 0%, #167c4e 100%);
-            border-color: rgba(255, 255, 255, 0.22);
-            color: #ffffff;
-            box-shadow: 0 3px 10px rgba(201, 28, 50, 0.35);
+        .brand-title {
+            font-size: 13px;
+            font-weight: 800;
+            letter-spacing: 0.03em;
+            background: linear-gradient(90deg, #ffffff 0%, #9df5c4 55%, #ff9aa8 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            white-space: nowrap;
         }
 
-        .header-controls {
+        .topbar-right {
             display: flex;
             align-items: center;
-            gap: 7px;
-            margin-left: auto;
+            gap: 6px;
+            flex-shrink: 0;
         }
 
-        .hud-btn {
+        .online-capsule {
             display: inline-flex;
             align-items: center;
-            justify-content: center;
-            padding: 7px 11px;
-            border-radius: 11px;
-            border: 1px solid rgba(255, 255, 255, 0.18);
+            gap: 5px;
+            padding: 6px 9px;
+            border-radius: 999px;
+            background: rgba(4, 18, 11, 0.86);
+            border: 1px solid rgba(74, 222, 128, 0.35);
             font-size: 10px;
-            font-weight: 800;
-            color: #ffffff;
-            cursor: pointer;
-            transition: transform 0.12s ease;
+            font-weight: 700;
+            color: #b7f5d4;
         }
 
-        .hud-btn:active {
-            transform: scale(0.96);
+        .online-dot {
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: #4ade80;
+            box-shadow: 0 0 8px #4ade80;
+            animation: onlinePulse 1.6s ease-in-out infinite;
         }
 
-        .deposit-btn {
-            background: linear-gradient(135deg, var(--red-dark) 0%, var(--red-main) 100%);
-            box-shadow: 0 3px 12px rgba(239, 43, 68, 0.35);
-        }
-
-        .admin-btn {
-            background: linear-gradient(135deg, #167c4e 0%, #22b573 100%);
-        }
-
-        .sound-btn {
-            padding: 7px 8px;
-            background: rgba(6, 24, 17, 0.9);
-            border-color: rgba(34, 181, 115, 0.35);
-            color: #4ade80;
-        }
-
-        .sound-btn.muted {
-            color: #98bfa9;
-            opacity: 0.6;
+        @keyframes onlinePulse {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.45; transform: scale(0.8); }
         }
 
         .balance-capsule {
             display: inline-flex;
             align-items: center;
             gap: 6px;
-            padding: 5px 11px 5px 7px;
-            border-radius: 12px;
-            background: rgba(3, 14, 10, 0.9);
-            border: 1px solid rgba(74, 222, 128, 0.42);
-            will-change: transform;
+            padding: 6px 10px;
+            border-radius: 999px;
+            background: rgba(4, 18, 11, 0.9);
+            border: 1px solid rgba(34, 181, 115, 0.45);
+            font-size: 11px;
+            font-weight: 800;
+            color: #ffffff;
+            transition: transform 0.2s ease;
         }
 
         .balance-capsule.bump {
-            animation: balBump 0.32s ease;
-        }
-
-        @keyframes balBump {
-            0% { transform: scale(1); }
-            50% { transform: scale(1.09); }
-            100% { transform: scale(1); }
+            transform: scale(1.08);
+            border-color: #4ade80;
         }
 
         .aero-coin {
-            width: 19px;
-            height: 19px;
-            border-radius: 50%;
             display: inline-flex;
             align-items: center;
             justify-content: center;
+            width: 15px;
+            height: 15px;
             flex-shrink: 0;
-            overflow: hidden;
-            font-size: 10px;
-            font-weight: 800;
-            color: #4ade80;
         }
 
         .aero-coin img {
@@ -258,766 +222,78 @@
             object-fit: contain;
         }
 
-        .balance-val {
-            font-size: 11.5px;
-            font-weight: 800;
-            color: var(--green-bright);
-        }
-
-        .topbar-fairy-lights {
-            position: absolute;
-            left: 14px;
-            right: 14px;
-            bottom: -2px;
-            display: flex;
-            justify-content: space-between;
-            pointer-events: none;
-        }
-
-        .mini-fairy-dot {
-            width: 3.5px;
-            height: 3.5px;
+        .deposit-plus-btn {
+            width: 20px;
+            height: 20px;
             border-radius: 50%;
-            background: var(--dot-c, #ef2b44);
-            box-shadow: 0 0 5px var(--dot-c, #ef2b44);
-            animation: bulbTwinkle 1.6s ease-in-out var(--dot-d, 0s) infinite alternate;
+            border: none;
+            background: linear-gradient(135deg, var(--red-bright), var(--red-main));
+            color: #fff;
+            font-family: inherit;
+            font-size: 13px;
+            font-weight: 800;
+            line-height: 1;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
         }
 
-        .prism-panel {
-            background: var(--bg-card);
-            border: 1px solid var(--border-green);
-            border-radius: 20px;
-            padding: 13px;
-            backdrop-filter: blur(8px);
-            -webkit-backdrop-filter: blur(8px);
-            box-shadow: 0 10px 26px rgba(0, 0, 0, 0.45);
-        }
-
-        /* Апгрейдер */
-        .upgrader-layout {
-            position: relative;
-            z-index: 5;
-            max-width: 1200px;
-            margin: 0 auto;
-            padding: 6px 12px 36px;
-            display: flex;
-            flex-direction: column;
-            gap: 12px;
+        .admin-pill-btn {
+            padding: 6px 9px;
+            border-radius: 999px;
+            border: 1px solid var(--border-red);
+            background: rgba(201, 28, 50, 0.28);
+            color: #ffb3be;
+            font-family: inherit;
+            font-size: 9.5px;
+            font-weight: 700;
+            cursor: pointer;
         }
 
         .status-toast {
+            min-height: 18px;
             text-align: center;
-            padding: 9px 12px;
-            border-radius: 13px;
-            background: rgba(6, 24, 17, 0.88);
-            border: 1px solid rgba(34, 181, 115, 0.34);
             font-size: 10.5px;
             font-weight: 700;
-            color: #d6ede0;
+            color: #b7dcc7;
+            transition: color 0.2s ease;
         }
 
-        .status-toast.win {
-            border-color: #4ade80;
-            background: rgba(16, 72, 46, 0.92);
-            color: #b7f5d4;
-        }
+        .status-toast.win { color: #4ade80; }
+        .status-toast.lose { color: #ff8fa0; }
 
-        .status-toast.lose {
-            border-color: #ef2b44;
-            background: rgba(115, 18, 32, 0.92);
-            color: #ffb3be;
-        }
-
-        .upg-top-stage {
-            display: grid;
-            grid-template-columns: 1fr 330px 1fr;
-            gap: 12px;
-            align-items: stretch;
-        }
-
-        .pedestal-card {
-            background: linear-gradient(160deg, rgba(10, 36, 25, 0.88) 0%, rgba(5, 18, 12, 0.92) 100%);
-            border: 1px solid var(--border-green);
-            border-radius: 20px;
-            padding: 13px;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: space-between;
-            text-align: center;
-            gap: 8px;
-        }
-
-        .pedestal-top-pill {
-            font-size: 9.5px;
-            font-weight: 800;
-            letter-spacing: 0.04em;
-            text-transform: uppercase;
-            padding: 4px 11px;
-            border-radius: 999px;
-            background: rgba(201, 28, 50, 0.26);
-            border: 1px solid rgba(239, 43, 68, 0.42);
-            color: #ff9aa8;
-        }
-
-        .orbit-stage {
-            position: relative;
-            width: 140px;
-            height: 140px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-        }
-
-        .orbit-ring {
-            position: absolute;
-            inset: 6px;
-            border-radius: 50%;
-            border: 1px dashed rgba(34, 181, 115, 0.32);
-            will-change: transform;
-            animation: spinSlow 28s linear infinite;
-        }
-
-        .orbit-ring.inner {
-            inset: 20px;
-            border-color: rgba(239, 43, 68, 0.32);
-            animation-direction: reverse;
-        }
-
-        @keyframes spinSlow {
-            from { transform: rotate(0deg); }
-            to { transform: rotate(360deg); }
-        }
-
-        .pedestal-glow {
-            position: absolute;
-            width: 102px;
-            height: 102px;
-            border-radius: 50%;
-            background: radial-gradient(circle, rgba(34, 181, 115, 0.24) 0%, transparent 72%);
-        }
-
-        .pedestal-sprite {
-            position: relative;
-            z-index: 2;
-            width: 108px;
-            height: 108px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-        }
-
-        .pedestal-sprite img {
-            width: 100%;
-            height: 100%;
-            object-fit: contain;
-            filter: drop-shadow(0 6px 12px rgba(0, 0, 0, 0.6));
-        }
-
-        .pedestal-sprite img.placeholder-art {
-            opacity: 0.92;
-        }
-
-        .multi-source-stack {
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 4px;
-            width: 100%;
-            height: 100%;
-        }
-
-        .multi-source-item {
-            position: relative;
-            flex: 1;
-            max-width: 54px;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            background: rgba(6, 26, 18, 0.9);
-            border: 1px solid rgba(74, 222, 128, 0.38);
-            border-radius: 10px;
-            padding: 3px;
-        }
-
-        .multi-source-item img {
-            width: 42px;
-            height: 42px;
-            object-fit: contain;
-        }
-
-        .multi-source-item span {
-            font-size: 7.5px;
-            font-weight: 800;
-            color: #4ade80;
-            margin-top: 1px;
-        }
-
-        .pedestal-meta {
-            width: 100%;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            gap: 5px;
-        }
-
-        .pedestal-name {
-            font-size: 11px;
-            font-weight: 800;
-            color: #ffffff;
-            line-height: 1.3;
-            min-height: 16px;
-        }
-
-        .pedestal-price {
-            font-size: 10.5px;
-            font-weight: 700;
-            color: var(--green-bright);
-        }
-
-        .pedestal-btn {
-            padding: 7px 11px;
-            border-radius: 10px;
-            border: 1px solid rgba(34, 181, 115, 0.35);
-            background: rgba(7, 29, 20, 0.92);
-            color: #d6ede0;
-            font-size: 9.5px;
-            font-weight: 700;
-            cursor: pointer;
-            transition: transform 0.12s ease;
-        }
-
-        .pedestal-btn:active:not(:disabled) {
-            transform: scale(0.96);
-        }
-
-        .pedestal-btn:disabled {
-            opacity: 0.4;
-            cursor: not-allowed;
-        }
-
-        .upg-center-col {
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            gap: 11px;
-        }
-
-        .wheel-wrap {
-            position: relative;
-            width: 296px;
-            height: 296px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-        }
-
-        .wheel-halo {
-            position: absolute;
-            inset: 6px;
-            border-radius: 50%;
-            background: radial-gradient(circle, rgba(239, 43, 68, 0.18) 0%, rgba(34, 181, 115, 0.16) 55%, transparent 74%);
-            pointer-events: none;
-        }
-
-        .shockwave-ring {
-            position: absolute;
-            inset: 22px;
-            border-radius: 50%;
-            border: 3px solid #4ade80;
-            opacity: 0;
-            pointer-events: none;
-        }
-
-        .shockwave-ring.active {
-            animation: shockBlast 0.8s ease-out forwards;
-        }
-
-        .shockwave-ring.second.active {
-            animation-delay: 0.14s;
-            border-color: #ef2b44;
-        }
-
-        @keyframes shockBlast {
-            0% { transform: scale(0.86); opacity: 0.95; }
-            100% { transform: scale(1.22); opacity: 0; }
-        }
-
-        .wheel-chassis {
-            position: relative;
-            width: 296px;
-            height: 296px;
-            border-radius: 50%;
-            background: radial-gradient(circle, #0c3122 0%, #05160f 76%);
-            border: 2px solid rgba(34, 181, 115, 0.45);
-            box-shadow: 0 12px 32px rgba(0, 0, 0, 0.65), inset 0 0 24px rgba(0, 0, 0, 0.55);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-        }
-
-        .wheel-svg {
-            position: absolute;
-            inset: 0;
-            width: 296px;
-            height: 296px;
-            transform: rotate(-90deg);
-        }
-
-        .wheel-track {
-            fill: none;
-            stroke: rgba(255, 255, 255, 0.08);
-            stroke-width: 22;
-        }
-
-        .wheel-arc {
-            fill: none;
-            stroke: url(#aeroSectorGrad);
-            stroke-width: 22;
-            stroke-linecap: round;
-            stroke-dasharray: 791.7;
-            stroke-dashoffset: 791.7;
-            transition: stroke-dashoffset 0.35s ease;
-        }
-
-        .wheel-ticks {
-            position: absolute;
-            inset: 27px;
-            border-radius: 50%;
-            pointer-events: none;
-        }
-
-        .wheel-tick {
-            position: absolute;
-            top: 0;
-            left: 50%;
-            width: 1px;
-            height: 6px;
-            margin-left: -0.5px;
-            background: rgba(255, 255, 255, 0.24);
-            transform-origin: 50% 121px;
-        }
-
-        .wheel-tick.major {
-            width: 2px;
-            height: 10px;
-            margin-left: -1px;
-            background: rgba(74, 222, 128, 0.72);
-        }
-
-        .rotor-arm {
-            position: absolute;
-            inset: 0;
-            pointer-events: none;
-            z-index: 5;
-            will-change: transform;
-        }
-
-        .rotor-pointer-img {
-            position: absolute;
-            top: -15px;
-            left: 50%;
-            transform: translateX(-50%);
-            width: 54px;
-            height: 54px;
-            object-fit: contain;
-            filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.78)) drop-shadow(0 0 8px rgba(239, 43, 68, 0.45));
-        }
-
-        .wheel-hub {
-            position: relative;
-            z-index: 3;
-            width: 156px;
-            height: 156px;
-            border-radius: 50%;
-            background: radial-gradient(circle, #103b29 0%, #05160f 100%);
-            border: 2px solid rgba(239, 43, 68, 0.48);
-            box-shadow: inset 0 0 18px rgba(0, 0, 0, 0.65);
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            text-align: center;
-            gap: 3px;
-        }
-
-        .hub-chance {
-            font-size: 23px;
-            font-weight: 800;
-            color: #ffffff;
-        }
-
-        .hub-kicker {
-            font-size: 8.5px;
-            font-weight: 800;
-            letter-spacing: 0.14em;
-            color: var(--text-muted);
-        }
-
-        .hub-mult {
-            font-size: 11px;
-            font-weight: 800;
-            color: var(--green-bright);
-        }
-
-        .center-action-row {
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            width: 100%;
-            max-width: 310px;
-        }
-
-        .turbo-icon-btn {
-            width: 44px;
-            height: 44px;
-            border-radius: 13px;
-            border: 1px solid rgba(34, 181, 115, 0.38);
-            background: rgba(8, 32, 22, 0.92);
-            color: var(--text-muted);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            cursor: pointer;
-            flex-shrink: 0;
-            transition: transform 0.12s ease, background-color 0.15s ease;
-        }
-
-        .turbo-icon-btn:active {
-            transform: scale(0.95);
-        }
-
-        .turbo-icon-btn.active {
-            background: linear-gradient(135deg, #167c4e 0%, #22b573 100%);
-            color: #ffffff;
-            border-color: #4ade80;
-            box-shadow: 0 0 12px rgba(34, 181, 115, 0.4);
-        }
-
-        .upgrade-cta {
-            flex: 1;
-            padding: 13px 16px;
-            border-radius: 14px;
-            border: 1px solid rgba(255, 255, 255, 0.22);
-            background: linear-gradient(135deg, var(--red-dark) 0%, var(--red-main) 50%, #167c4e 100%);
-            color: #ffffff;
-            font-size: 12px;
-            font-weight: 800;
-            cursor: pointer;
-            box-shadow: 0 6px 20px rgba(201, 28, 50, 0.38);
-            transition: transform 0.12s ease, opacity 0.15s ease;
-        }
-
-        .upgrade-cta:active:not(:disabled) {
-            transform: scale(0.98);
-        }
-
-        .upgrade-cta:disabled {
-            opacity: 0.42;
-            cursor: not-allowed;
-            box-shadow: none;
-        }
-
-        .preset-strip {
-            display: flex;
-            flex-wrap: wrap;
-            justify-content: center;
-            gap: 5px;
-            width: 100%;
-            max-width: 340px;
-        }
-
-        .p-opt {
-            padding: 6px 9px;
-            border-radius: 9px;
-            border: 1px solid rgba(34, 181, 115, 0.3);
-            background: rgba(6, 24, 17, 0.9);
-            color: var(--text-muted);
-            font-size: 9.5px;
-            font-weight: 800;
-            cursor: pointer;
-            transition: transform 0.1s ease, background-color 0.15s ease;
-        }
-
-        .p-opt:active {
-            transform: scale(0.95);
-        }
-
-        .p-opt.active {
-            background: rgba(201, 28, 50, 0.42);
-            border-color: var(--red-main);
-            color: #ffffff;
-        }
-
-        .mobile-subtabs {
+        /* Секции */
+        .view-section {
             display: none;
-            grid-template-columns: 1fr 1fr;
-            background: rgba(5, 19, 13, 0.92);
-            border: 1px solid var(--border-green);
-            border-radius: 14px;
-            padding: 4px;
-            gap: 4px;
-        }
-
-        .mobile-subtab-btn {
-            padding: 9px 8px;
-            border-radius: 10px;
-            border: none;
-            background: transparent;
-            color: var(--text-muted);
-            font-size: 10.5px;
-            font-weight: 800;
-            cursor: pointer;
-            transition: 0.15s ease;
-        }
-
-        .mobile-subtab-btn.active {
-            background: linear-gradient(135deg, rgba(201, 28, 50, 0.45) 0%, rgba(22, 124, 78, 0.45) 100%);
-            color: #ffffff;
-            border: 1px solid rgba(255, 255, 255, 0.18);
-        }
-
-        .upg-bottom-grid {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
+            flex-direction: column;
             gap: 12px;
-            align-items: start;
         }
 
-        .bottom-box {
+        .view-section.active {
             display: flex;
-            flex-direction: column;
-            gap: 9px;
-        }
-
-        .box-toolbar {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 6px;
-            flex-wrap: wrap;
-        }
-
-        .box-title-badge {
-            display: inline-flex;
-            align-items: center;
-            gap: 7px;
-            font-size: 11.5px;
-            font-weight: 800;
-            color: #ffffff;
-        }
-
-        .box-icon-sq {
-            width: 26px;
-            height: 26px;
-            border-radius: 8px;
-            background: rgba(201, 28, 50, 0.28);
-            border: 1px solid rgba(239, 43, 68, 0.45);
-            color: #ff9aa8;
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-        }
-
-        .box-controls-right {
-            display: flex;
-            align-items: center;
-            gap: 5px;
-            flex-wrap: wrap;
-        }
-
-        .mini-btn {
-            padding: 6px 9px;
-            border-radius: 9px;
-            border: 1px solid rgba(34, 181, 115, 0.35);
-            background: rgba(7, 27, 19, 0.92);
-            color: #d6ede0;
-            font-size: 9.5px;
-            font-weight: 700;
-            cursor: pointer;
-        }
-
-        .mini-btn.sell-all {
-            background: rgba(201, 28, 50, 0.34);
-            border-color: rgba(239, 43, 68, 0.55);
-            color: #ffb3be;
-        }
-
-        .total-pill {
-            display: inline-flex;
-            align-items: center;
-            gap: 4px;
-            padding: 5px 8px;
-            border-radius: 9px;
-            background: rgba(4, 16, 11, 0.9);
-            border: 1px solid rgba(34, 181, 115, 0.28);
-            font-size: 9.5px;
-            font-weight: 700;
-        }
-
-        .filter-row {
-            display: flex;
-            align-items: center;
-            gap: 6px;
-        }
-
-        .price-range-input {
-            width: 66px;
-            padding: 7px 8px;
-            border-radius: 10px;
-            border: 1px solid rgba(34, 181, 115, 0.32);
-            background: rgba(4, 16, 11, 0.9);
-            color: #ffffff;
-            font-size: 10px;
-            outline: none;
-        }
-
-        .search-box {
-            position: relative;
-            flex: 1;
-        }
-
-        .search-icon {
-            position: absolute;
-            left: 9px;
-            top: 50%;
-            transform: translateY(-50%);
-            width: 13px;
-            height: 13px;
-            color: var(--text-muted);
-            pointer-events: none;
-        }
-
-        .search-input {
-            width: 100%;
-            padding: 7px 9px 7px 27px;
-            border-radius: 10px;
-            border: 1px solid rgba(34, 181, 115, 0.32);
-            background: rgba(4, 16, 11, 0.9);
-            color: #ffffff;
-            font-size: 10px;
-            outline: none;
-        }
-
-        .items-five-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(98px, 1fr));
-            gap: 7px;
-            max-height: 390px;
-            overflow-y: auto;
-            -webkit-overflow-scrolling: touch;
-            padding-right: 2px;
-        }
-
-        .slot-card {
-            background: linear-gradient(160deg, rgba(11, 41, 29, 0.92) 0%, rgba(5, 20, 14, 0.96) 100%);
-            border: 1px solid rgba(34, 181, 115, 0.28);
-            border-radius: 13px;
-            padding: 7px 5px;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            text-align: center;
-            gap: 4px;
-            cursor: pointer;
-            transition: transform 0.12s ease, border-color 0.15s ease;
-        }
-
-        .slot-card:active {
-            transform: scale(0.97);
-        }
-
-        .slot-card.selected {
-            border-color: var(--red-main);
-            box-shadow: 0 0 12px rgba(239, 43, 68, 0.42);
-            background: linear-gradient(160deg, rgba(95, 18, 32, 0.65) 0%, rgba(7, 27, 19, 0.96) 100%);
-        }
-
-        .slot-card-price-top {
-            display: inline-flex;
-            align-items: center;
-            gap: 3px;
-            font-size: 9.5px;
-            font-weight: 800;
-            color: var(--green-bright);
-        }
-
-        .slot-card-img {
-            width: 54px;
-            height: 54px;
-            object-fit: contain;
-        }
-
-        .slot-card-bottom {
-            width: 100%;
-            display: flex;
-            flex-direction: column;
-            gap: 4px;
-        }
-
-        .slot-card-name {
-            font-size: 8.5px;
-            font-weight: 700;
-            color: #ffffff;
-            white-space: nowrap;
-            overflow: hidden;
-            text-overflow: ellipsis;
-        }
-
-        .slot-sell-btn, .slot-card-tag {
-            width: 100%;
-            padding: 4px 3px;
-            border-radius: 7px;
-            border: 1px solid rgba(239, 43, 68, 0.45);
-            background: rgba(201, 28, 50, 0.28);
-            color: #ffb3be;
-            font-size: 8px;
-            font-weight: 800;
-            cursor: pointer;
-        }
-
-        .slot-card-tag {
-            border-color: rgba(34, 181, 115, 0.4);
-            background: rgba(22, 124, 78, 0.28);
-            color: #b7f5d4;
-            cursor: default;
         }
 
         /* Кейсы */
-        .cases-empty-view {
-            display: none;
-            position: relative;
-            z-index: 5;
-            max-width: 1200px;
-            margin: 0 auto;
-            padding: 8px 12px 36px;
-        }
-
-        .cases-empty-view.active {
-            display: block;
-        }
-
-        .cases-showcase-grid {
+        .cases-grid {
             display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(165px, 1fr));
-            gap: 11px;
+            grid-template-columns: repeat(auto-fill, minmax(156px, 1fr));
+            gap: 10px;
         }
 
         .case-tile {
             position: relative;
-            overflow: hidden;
-            border-radius: 20px;
-            background: linear-gradient(160deg, rgba(11, 41, 29, 0.92) 0%, rgba(5, 19, 13, 0.96) 100%);
-            border: 1px solid var(--border-green);
-            padding: 14px 10px;
+            border-radius: 18px;
+            padding: 12px 10px;
+            background: var(--bg-card);
+            border: 1px solid var(--border-subtle);
             display: flex;
             flex-direction: column;
             align-items: center;
-            text-align: center;
-            gap: 6px;
+            gap: 8px;
             cursor: pointer;
-            transition: transform 0.15s ease, border-color 0.15s ease;
+            overflow: hidden;
+            transition: transform 0.16s ease, border-color 0.16s ease;
         }
 
         .case-tile::before {
@@ -1030,18 +306,13 @@
             background: var(--case-bar-color, linear-gradient(90deg, #c91c32, #157a4c));
         }
 
-        .case-tile:active {
-            transform: scale(0.98);
-        }
-
-        .case-tile.bonus-case {
-            border-color: rgba(239, 43, 68, 0.48);
-        }
+        .case-tile:active { transform: scale(0.97); }
+        .case-tile.bonus-case { border-color: var(--border-red); }
 
         .case-art-wrap {
             position: relative;
-            width: 112px;
-            height: 112px;
+            width: 96px;
+            height: 96px;
             display: flex;
             align-items: center;
             justify-content: center;
@@ -1049,117 +320,112 @@
 
         .case-art-glow {
             position: absolute;
-            width: 90px;
-            height: 90px;
+            inset: 12px;
             border-radius: 50%;
-            background: radial-gradient(circle, rgba(239, 43, 68, 0.24) 0%, rgba(34, 181, 115, 0.2) 55%, transparent 74%);
+            background: radial-gradient(circle, rgba(34, 181, 115, 0.35) 0%, transparent 72%);
         }
 
         .case-art-img {
             position: relative;
-            z-index: 2;
-            width: 102px;
-            height: 102px;
+            width: 88px;
+            height: 88px;
             object-fit: contain;
         }
 
         .case-tile-title {
-            font-size: 11.5px;
+            font-size: 11px;
             font-weight: 800;
+            text-align: center;
             color: #ffffff;
         }
 
         .case-tile-sub {
-            font-size: 9px;
-            font-weight: 700;
-            color: var(--text-muted);
-            line-height: 1.35;
+            font-size: 8.5px;
+            font-weight: 600;
+            color: #98bfa9;
+            text-align: center;
         }
 
         .case-price-pill {
-            margin-top: 3px;
             display: inline-flex;
             align-items: center;
             gap: 5px;
-            padding: 6px 12px;
-            border-radius: 11px;
-            background: rgba(4, 16, 11, 0.92);
-            border: 1px solid rgba(74, 222, 128, 0.42);
-            font-size: 10px;
+            padding: 5px 11px;
+            border-radius: 999px;
+            background: rgba(4, 18, 11, 0.85);
+            border: 1px solid rgba(34, 181, 115, 0.4);
+            font-size: 10.5px;
             font-weight: 800;
-            color: var(--green-bright);
+            color: #4ade80;
         }
 
+        /* Сцена открытия кейса */
         .case-opener-view {
             display: none;
             flex-direction: column;
             gap: 12px;
         }
 
-        .case-opener-view.active {
-            display: flex;
-        }
+        .case-opener-view.active { display: flex; }
 
         .case-scene-header {
             display: flex;
             align-items: center;
             justify-content: space-between;
             gap: 8px;
-            flex-wrap: wrap;
         }
 
         .back-cases-btn {
             padding: 8px 12px;
-            border-radius: 11px;
-            border: 1px solid rgba(34, 181, 115, 0.38);
-            background: rgba(7, 27, 19, 0.94);
-            color: #ffffff;
+            border-radius: 12px;
+            border: 1px solid var(--border-subtle);
+            background: var(--bg-panel);
+            color: #f4faf6;
+            font-family: inherit;
             font-size: 10.5px;
-            font-weight: 800;
+            font-weight: 700;
             cursor: pointer;
         }
 
         .case-hero-stage {
             position: relative;
-            overflow: hidden;
-            border-radius: 20px;
-            background: linear-gradient(160deg, rgba(13, 46, 32, 0.92) 0%, rgba(5, 19, 13, 0.96) 100%);
-            border: 1px solid var(--border-green);
-            padding: 14px 12px;
+            border-radius: 18px;
+            padding: 14px;
+            background: var(--bg-card);
+            border: 1px solid var(--border-subtle);
             display: flex;
             flex-direction: column;
             align-items: center;
             gap: 6px;
+            overflow: hidden;
         }
 
         .case-bg-parade {
             position: absolute;
             inset: 0;
             display: flex;
-            align-items: center;
             justify-content: space-around;
+            align-items: center;
             opacity: 0.14;
             pointer-events: none;
         }
 
         .case-bg-parade img {
-            width: 64px;
-            height: 64px;
+            width: 54px;
+            height: 54px;
             object-fit: contain;
         }
 
         .case-hero-img {
             position: relative;
-            z-index: 2;
-            width: 112px;
-            height: 112px;
+            width: 92px;
+            height: 92px;
             object-fit: contain;
         }
 
         .case-hero-name {
             position: relative;
-            z-index: 2;
-            font-size: 14px;
+            font-size: 13px;
             font-weight: 800;
             color: #ffffff;
         }
@@ -1168,35 +434,31 @@
             display: flex;
             flex-direction: column;
             gap: 8px;
-            width: 100%;
         }
 
         .case-roulette-box {
             position: relative;
-            width: 100%;
-            height: 120px;
-            overflow: hidden;
+            height: 112px;
             border-radius: 16px;
-            background: rgba(4, 15, 11, 0.95);
-            border: 2px solid rgba(239, 43, 68, 0.45);
+            background: rgba(3, 14, 9, 0.95);
+            border: 1px solid rgba(34, 181, 115, 0.38);
+            overflow: hidden;
             display: flex;
             align-items: center;
         }
 
-        .case-roulette-box.compact {
-            height: 96px;
-        }
+        .case-roulette-box.compact { height: 96px; }
 
         .case-roulette-pointer {
             position: absolute;
             top: 0;
             bottom: 0;
             left: 50%;
-            width: 3px;
-            margin-left: -1.5px;
-            background: linear-gradient(180deg, #ef2b44 0%, #4ade80 100%);
+            width: 2px;
+            transform: translateX(-50%);
+            background: linear-gradient(180deg, #ef2b44, #4ade80, #ef2b44);
             box-shadow: 0 0 10px #ef2b44;
-            z-index: 5;
+            z-index: 4;
             pointer-events: none;
         }
 
@@ -1204,39 +466,38 @@
             display: flex;
             align-items: center;
             gap: 8px;
-            padding: 0 12px;
+            padding-left: 12px;
             will-change: transform;
         }
 
         .roulette-slot {
             width: 102px;
-            height: 100px;
-            flex-shrink: 0;
-            border-radius: 13px;
-            background: linear-gradient(160deg, rgba(12, 44, 31, 0.95) 0%, rgba(5, 20, 14, 0.98) 100%);
-            border: 1px solid rgba(34, 181, 115, 0.3);
-            padding: 6px 5px;
+            height: 94px;
+            border-radius: 12px;
+            background: rgba(11, 42, 28, 0.9);
+            border: 1px solid rgba(34, 181, 115, 0.25);
+            padding: 6px;
             display: flex;
             flex-direction: column;
             align-items: center;
-            justify-content: center;
-            text-align: center;
-            gap: 3px;
+            justify-content: space-between;
+            flex-shrink: 0;
         }
 
         .case-roulette-box.compact .roulette-slot {
             width: 90px;
-            height: 80px;
+            height: 82px;
         }
 
         .roulette-slot.winner {
             border-color: #4ade80;
-            box-shadow: 0 0 18px rgba(74, 222, 128, 0.55);
+            background: rgba(21, 122, 76, 0.42);
+            box-shadow: 0 0 14px rgba(74, 222, 128, 0.45);
         }
 
         .roulette-slot img {
-            width: 48px;
-            height: 48px;
+            width: 46px;
+            height: 46px;
             object-fit: contain;
         }
 
@@ -1249,10 +510,11 @@
             font-size: 8px;
             font-weight: 700;
             color: #ffffff;
+            text-align: center;
             white-space: nowrap;
             overflow: hidden;
             text-overflow: ellipsis;
-            max-width: 90px;
+            width: 100%;
         }
 
         .roulette-slot-price {
@@ -1264,16 +526,13 @@
         .case-controls-stack {
             display: flex;
             flex-direction: column;
-            gap: 7px;
-            max-width: 440px;
-            width: 100%;
-            margin: 0 auto;
+            gap: 8px;
         }
 
         .case-seg-row {
             display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 7px;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 6px;
         }
 
         .case-seg-row.five-cols {
@@ -1281,44 +540,46 @@
         }
 
         .case-seg-btn {
-            padding: 8px 6px;
-            border-radius: 11px;
-            border: 1px solid rgba(34, 181, 115, 0.34);
-            background: rgba(7, 27, 19, 0.92);
-            color: #b7dcc7;
+            padding: 9px 6px;
+            border-radius: 12px;
+            border: 1px solid var(--border-subtle);
+            background: var(--bg-panel);
+            color: #98bfa9;
+            font-family: inherit;
             font-size: 10px;
-            font-weight: 800;
+            font-weight: 700;
             cursor: pointer;
         }
 
         .case-seg-btn.active {
-            background: linear-gradient(135deg, #c91c32 0%, #167c4e 100%);
-            border-color: rgba(255, 255, 255, 0.35);
+            border-color: var(--red-bright);
+            background: linear-gradient(135deg, rgba(201, 28, 50, 0.42), rgba(21, 122, 76, 0.42));
             color: #ffffff;
         }
 
-        .case-open-cta {
-            max-width: 440px;
+        .case-open-cta, .upgrade-cta {
             width: 100%;
-            margin: 0 auto;
-            padding: 14px 18px;
+            padding: 13px 16px;
             border-radius: 14px;
-            border: 1px solid rgba(255, 255, 255, 0.2);
-            background: linear-gradient(135deg, #c91c32 0%, #ef2b44 48%, #167c4e 100%);
+            border: 1px solid rgba(255, 255, 255, 0.22);
+            background: linear-gradient(135deg, var(--red-bright) 0%, var(--red-main) 48%, var(--green-main) 100%);
             color: #ffffff;
-            font-size: 12px;
+            font-family: inherit;
+            font-size: 11.5px;
             font-weight: 800;
             cursor: pointer;
-            box-shadow: 0 8px 22px rgba(201, 28, 50, 0.4);
+            box-shadow: 0 6px 20px rgba(201, 28, 50, 0.35);
+            transition: transform 0.14s ease, opacity 0.14s ease;
         }
 
-        .case-open-cta:disabled {
+        .case-open-cta:disabled, .upgrade-cta:disabled {
             opacity: 0.45;
             cursor: not-allowed;
+            box-shadow: none;
         }
 
         .case-loot-list-title {
-            font-size: 11.5px;
+            font-size: 11px;
             font-weight: 800;
             color: #d6ede0;
             margin-top: 4px;
@@ -1326,96 +587,501 @@
 
         .case-loot-grid {
             display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(102px, 1fr));
+            grid-template-columns: repeat(auto-fill, minmax(98px, 1fr));
             gap: 8px;
         }
 
         .loot-preview-card {
-            background: rgba(7, 27, 19, 0.9);
-            border: 1px solid rgba(34, 181, 115, 0.28);
-            border-radius: 13px;
-            padding: 8px;
+            border-radius: 14px;
+            padding: 8px 6px;
+            background: var(--bg-panel);
+            border: 1px solid var(--border-subtle);
             display: flex;
             flex-direction: column;
             align-items: center;
-            text-align: center;
             gap: 4px;
         }
 
         .loot-preview-card img {
-            width: 56px;
-            height: 56px;
+            width: 48px;
+            height: 48px;
             object-fit: contain;
         }
 
         .loot-preview-name {
-            font-size: 9px;
+            font-size: 8px;
             font-weight: 700;
+            text-align: center;
             color: #ffffff;
+            line-height: 1.2;
         }
 
         .loot-preview-price {
-            font-size: 9.5px;
+            font-size: 8.5px;
             font-weight: 800;
             color: #4ade80;
         }
 
-        /* Профиль */
-        .profile-view {
+        /* Апгрейдер */
+        #section-upgrader {
             display: none;
-            position: relative;
-            z-index: 5;
-            max-width: 1200px;
-            margin: 0 auto;
-            padding: 8px 12px 36px;
-        }
-
-        .profile-view.active {
-            display: block;
-        }
-
-        .profile-layout {
-            display: grid;
-            grid-template-columns: 280px 1fr;
-            gap: 12px;
-            align-items: start;
-        }
-
-        .profile-left-stack {
-            display: flex;
             flex-direction: column;
-            gap: 10px;
+            gap: 12px;
         }
 
-        .user-identity-card {
+        .arena-stage {
+            display: grid;
+            grid-template-columns: 1fr auto 1fr;
+            align-items: center;
+            gap: 10px;
+            padding: 14px 10px;
+            border-radius: 20px;
+            background: var(--bg-card);
+            border: 1px solid var(--border-subtle);
+        }
+
+        .pedestal-card {
             display: flex;
             flex-direction: column;
             align-items: center;
+            gap: 6px;
+            padding: 10px 8px;
+            border-radius: 16px;
+            background: rgba(4, 18, 11, 0.72);
+            border: 1px solid rgba(34, 181, 115, 0.25);
             text-align: center;
+        }
+
+        .pedestal-pill {
+            font-size: 8.5px;
+            font-weight: 800;
+            padding: 4px 8px;
+            border-radius: 999px;
+            background: rgba(201, 28, 50, 0.26);
+            border: 1px solid var(--border-red);
+            color: #ffb3be;
+        }
+
+        .pedestal-sprite {
+            width: 84px;
+            height: 84px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .pedestal-sprite img {
+            width: 78px;
+            height: 78px;
+            object-fit: contain;
+        }
+
+        .pedestal-sprite img.placeholder-art {
+            opacity: 0.45;
+        }
+
+        .multi-source-stack {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 4px;
+            flex-wrap: wrap;
+        }
+
+        .multi-source-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            background: rgba(11, 42, 28, 0.9);
+            border: 1px solid rgba(74, 222, 128, 0.35);
+            border-radius: 8px;
+            padding: 3px;
+        }
+
+        .multi-source-item img {
+            width: 30px;
+            height: 30px;
+            object-fit: contain;
+        }
+
+        .multi-source-item span {
+            font-size: 7.5px;
+            font-weight: 800;
+            color: #4ade80;
+        }
+
+        .pedestal-name {
+            font-size: 9.5px;
+            font-weight: 800;
+            color: #ffffff;
+            line-height: 1.25;
+            min-height: 24px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .pedestal-price {
+            font-size: 10px;
+            font-weight: 800;
+            color: #4ade80;
+        }
+
+        .pedestal-actions {
+            display: flex;
+            gap: 5px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .mini-btn {
+            padding: 6px 9px;
+            border-radius: 10px;
+            border: 1px solid var(--border-subtle);
+            background: rgba(7, 29, 19, 0.95);
+            color: #f4faf6;
+            font-family: inherit;
+            font-size: 9px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .mini-btn:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+        }
+
+        .mini-btn.sell-all {
+            border-color: var(--border-red);
+            background: rgba(201, 28, 50, 0.25);
+            color: #ffb3be;
+        }
+
+        /* Реактор / Колесо шанса */
+        .reactor-wrap {
+            position: relative;
+            width: 240px;
+            height: 240px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .reactor-svg {
+            width: 100%;
+            height: 100%;
+            transform: rotate(-90deg);
+        }
+
+        .reactor-track-bg {
+            fill: none;
+            stroke: rgba(255, 255, 255, 0.08);
+            stroke-width: 18;
+        }
+
+        .reactor-sector-arc {
+            fill: none;
+            stroke: url(#aeroChanceGrad);
+            stroke-width: 18;
+            stroke-linecap: round;
+            stroke-dasharray: 791.7;
+            stroke-dashoffset: 791.7;
+            transition: stroke-dashoffset 0.28s ease;
+        }
+
+        .reactor-ticks {
+            position: absolute;
+            inset: 14px;
+            pointer-events: none;
+        }
+
+        .wheel-tick {
+            position: absolute;
+            top: 0;
+            left: 50%;
+            width: 1.5px;
+            height: 6px;
+            margin-left: -0.75px;
+            background: rgba(255, 255, 255, 0.2);
+            transform-origin: 50% 106px;
+        }
+
+        .wheel-tick.major {
+            height: 10px;
+            background: rgba(74, 222, 128, 0.55);
+        }
+
+        .rotor-arm {
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+        }
+
+        .rotor-needle {
+            position: absolute;
+            top: 2px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 0;
+            height: 0;
+            border-left: 8px solid transparent;
+            border-right: 8px solid transparent;
+            border-top: 16px solid #ef2b44;
+            filter: drop-shadow(0 0 6px #ef2b44);
+        }
+
+        .reactor-hub {
+            position: absolute;
+            width: 138px;
+            height: 138px;
+            border-radius: 50%;
+            background: radial-gradient(circle, #0d3a24 0%, #04120b 100%);
+            border: 2px solid rgba(34, 181, 115, 0.45);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 3px;
+            text-align: center;
+        }
+
+        .hub-chance {
+            font-size: 18px;
+            font-weight: 800;
+            color: #ffffff;
+        }
+
+        .hub-mult {
+            font-size: 10px;
+            font-weight: 700;
+            color: #4ade80;
+        }
+
+        .shockwave-ring {
+            position: absolute;
+            inset: 12px;
+            border-radius: 50%;
+            border: 2px solid #4ade80;
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .shockwave-ring.active {
+            animation: shockPulse 0.65s ease-out forwards;
+        }
+
+        @keyframes shockPulse {
+            0% { transform: scale(0.75); opacity: 0.95; }
+            100% { transform: scale(1.18); opacity: 0; }
+        }
+
+        .preset-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 6px;
+            flex-wrap: wrap;
+        }
+
+        .preset-group {
+            display: flex;
+            gap: 5px;
+            flex-wrap: wrap;
+        }
+
+        .p-opt, .turbo-btn {
+            padding: 7px 10px;
+            border-radius: 10px;
+            border: 1px solid var(--border-subtle);
+            background: var(--bg-panel);
+            color: #98bfa9;
+            font-family: inherit;
+            font-size: 9.5px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .p-opt.active, .turbo-btn.active {
+            border-color: var(--red-bright);
+            background: rgba(201, 28, 50, 0.32);
+            color: #ffffff;
+        }
+
+        .mobile-list-switcher {
+            display: none;
+            grid-template-columns: 1fr 1fr;
+            gap: 6px;
+        }
+
+        .mob-list-tab {
+            padding: 9px;
+            border-radius: 12px;
+            border: 1px solid var(--border-subtle);
+            background: var(--bg-panel);
+            color: #98bfa9;
+            font-family: inherit;
+            font-size: 10px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .mob-list-tab.active {
+            border-color: var(--green-bright);
+            background: rgba(21, 122, 76, 0.35);
+            color: #ffffff;
+        }
+
+        .dual-lists-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+
+        .list-panel {
+            border-radius: 18px;
+            padding: 12px;
+            background: var(--bg-panel);
+            border: 1px solid var(--border-subtle);
+            display: flex;
+            flex-direction: column;
             gap: 8px;
         }
 
+        .list-panel-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 6px;
+            flex-wrap: wrap;
+        }
+
+        .list-panel-title {
+            font-size: 11px;
+            font-weight: 800;
+            color: #ffffff;
+        }
+
+        .filter-row {
+            display: flex;
+            gap: 6px;
+        }
+
+        .filter-input {
+            width: 100%;
+            padding: 7px 9px;
+            border-radius: 10px;
+            border: 1px solid rgba(34, 181, 115, 0.3);
+            background: rgba(3, 14, 9, 0.9);
+            color: #ffffff;
+            font-family: inherit;
+            font-size: 9.5px;
+        }
+
+        .slots-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
+            gap: 8px;
+            max-height: 360px;
+            overflow-y: auto;
+        }
+
+        .slot-card {
+            border-radius: 14px;
+            padding: 8px 6px;
+            background: rgba(11, 42, 28, 0.85);
+            border: 1px solid rgba(34, 181, 115, 0.25);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+            cursor: pointer;
+            transition: border-color 0.14s ease, transform 0.14s ease;
+        }
+
+        .slot-card.selected {
+            border-color: #ef2b44;
+            background: linear-gradient(135deg, rgba(201, 28, 50, 0.34), rgba(21, 122, 76, 0.34));
+            box-shadow: 0 0 12px rgba(239, 43, 68, 0.35);
+        }
+
+        .slot-card-price-top {
+            align-self: flex-end;
+            display: inline-flex;
+            align-items: center;
+            gap: 3px;
+            font-size: 9px;
+            font-weight: 800;
+            color: #4ade80;
+        }
+
+        .slot-card-img {
+            width: 52px;
+            height: 52px;
+            object-fit: contain;
+        }
+
+        .slot-card-bottom {
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .slot-card-name {
+            font-size: 8px;
+            font-weight: 700;
+            color: #ffffff;
+            text-align: center;
+            line-height: 1.2;
+        }
+
+        .slot-sell-btn, .slot-card-tag {
+            width: 100%;
+            padding: 4px 6px;
+            border-radius: 8px;
+            border: 1px solid rgba(34, 181, 115, 0.35);
+            background: rgba(4, 18, 11, 0.85);
+            color: #b7f5d4;
+            font-family: inherit;
+            font-size: 8px;
+            font-weight: 700;
+            text-align: center;
+            cursor: pointer;
+        }
+
+        /* Профиль */
+        .profile-identity-card {
+            border-radius: 20px;
+            padding: 16px;
+            background: var(--bg-card);
+            border: 1px solid var(--border-subtle);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 6px;
+        }
+
         .user-avatar-ring {
-            width: 86px;
-            height: 86px;
+            width: 64px;
+            height: 64px;
             border-radius: 50%;
             padding: 3px;
-            background: linear-gradient(135deg, #ef2b44 0%, #22b573 100%);
-            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.55);
+            background: linear-gradient(135deg, var(--red-bright), var(--green-bright));
         }
 
         .user-avatar-inner {
             width: 100%;
             height: 100%;
             border-radius: 50%;
-            overflow: hidden;
-            background: #061c13;
+            background: #04120b;
             display: flex;
             align-items: center;
             justify-content: center;
-            font-size: 26px;
+            font-size: 20px;
             font-weight: 800;
-            color: #4ade80;
+            color: #ffffff;
+            overflow: hidden;
         }
 
         .user-avatar-inner img {
@@ -1425,251 +1091,235 @@
         }
 
         .user-tg-fullname {
-            font-size: 13.5px;
+            font-size: 13px;
             font-weight: 800;
             color: #ffffff;
-            line-height: 1.25;
-            word-break: break-word;
         }
 
         .user-tg-handle {
-            font-size: 10.5px;
-            font-weight: 700;
-            color: #4ade80;
-            padding: 3px 10px;
-            border-radius: 999px;
-            background: rgba(34, 181, 115, 0.14);
-            border: 1px solid rgba(34, 181, 115, 0.3);
-        }
-
-        .promo-trigger-card {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 10px;
-            padding: 12px 14px;
-            border-radius: 18px;
-            background: linear-gradient(135deg, rgba(160, 22, 42, 0.42) 0%, rgba(12, 48, 33, 0.88) 100%);
-            border: 1px solid rgba(239, 43, 68, 0.48);
-            cursor: pointer;
-            transition: transform 0.14s ease, border-color 0.15s ease;
-        }
-
-        .promo-trigger-card:active {
-            transform: scale(0.98);
+            font-size: 10px;
+            font-weight: 600;
+            color: #98bfa9;
         }
 
         .profile-stats-row {
             width: 100%;
             display: grid;
             grid-template-columns: 1fr 1fr;
-            gap: 7px;
-            margin-top: 4px;
+            gap: 8px;
+            margin-top: 6px;
         }
 
         .profile-stat-box {
-            padding: 8px;
-            border-radius: 11px;
-            background: rgba(4, 16, 11, 0.86);
-            border: 1px solid rgba(34, 181, 115, 0.25);
+            padding: 9px;
+            border-radius: 12px;
+            background: rgba(4, 18, 11, 0.78);
+            border: 1px solid rgba(34, 181, 115, 0.24);
+            text-align: center;
         }
 
         .profile-stat-label {
             font-size: 8.5px;
-            color: var(--text-muted);
+            color: #98bfa9;
             margin-bottom: 3px;
         }
 
         .profile-stat-val {
-            font-size: 11px;
+            font-size: 12px;
             font-weight: 800;
-            color: #ffffff;
+            color: #4ade80;
         }
 
-        .profile-inv-panel {
-            display: flex;
-            flex-direction: column;
-            gap: 10px;
-        }
-
-        .deposit-rule-banner {
+        .deposit-rule-banner, .multi-withdraw-bar {
             display: flex;
             align-items: center;
             justify-content: space-between;
             gap: 8px;
             flex-wrap: wrap;
-            padding: 9px 11px;
-            border-radius: 13px;
-            border: 1px solid rgba(34, 181, 115, 0.4);
-            background: rgba(12, 48, 33, 0.72);
+            padding: 11px 12px;
+            border-radius: 14px;
+            background: var(--bg-panel);
+            border: 1px solid var(--border-subtle);
         }
 
         .deposit-rule-banner.locked {
-            border-color: rgba(239, 43, 68, 0.5);
-            background: rgba(110, 18, 32, 0.45);
-        }
-
-        .multi-withdraw-bar {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 8px;
-            flex-wrap: wrap;
-            padding: 9px 11px;
-            border-radius: 13px;
-            background: rgba(15, 58, 40, 0.85);
-            border: 1px solid #4ade80;
+            border-color: var(--border-red);
+            background: rgba(110, 18, 32, 0.28);
         }
 
         .profile-inv-grid {
             display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(118px, 1fr));
+            grid-template-columns: repeat(auto-fill, minmax(112px, 1fr));
             gap: 8px;
         }
 
         .profile-item-card {
-            background: linear-gradient(160deg, rgba(11, 41, 29, 0.92) 0%, rgba(5, 20, 14, 0.96) 100%);
-            border: 1px solid rgba(34, 181, 115, 0.3);
             border-radius: 14px;
             padding: 9px 7px;
+            background: var(--bg-card);
+            border: 1px solid var(--border-subtle);
             display: flex;
             flex-direction: column;
             align-items: center;
             text-align: center;
+            cursor: pointer;
         }
 
         .profile-item-card.withdraw-picked {
             border-color: #4ade80;
-            box-shadow: 0 0 14px rgba(74, 222, 128, 0.35);
+            box-shadow: 0 0 12px rgba(74, 222, 128, 0.35);
         }
 
         .profile-item-card img {
-            width: 60px;
-            height: 60px;
+            width: 56px;
+            height: 56px;
             object-fit: contain;
             margin-bottom: 5px;
         }
 
         .profile-item-actions {
-            margin-top: 7px;
             width: 100%;
             display: grid;
             grid-template-columns: 1fr 1fr;
             gap: 4px;
+            margin-top: 6px;
         }
 
         .prof-act-btn {
-            padding: 6px 3px;
+            padding: 5px 4px;
             border-radius: 8px;
-            border: 1px solid transparent;
-            font-size: 8.5px;
-            font-weight: 800;
+            border: 1px solid var(--border-subtle);
+            background: rgba(4, 18, 11, 0.85);
+            color: #f4faf6;
+            font-family: inherit;
+            font-size: 8px;
+            font-weight: 700;
             cursor: pointer;
         }
 
-        .prof-act-btn.sell {
-            background: rgba(201, 28, 50, 0.3);
-            border-color: rgba(239, 43, 68, 0.5);
-            color: #ffb3be;
-        }
-
-        .prof-act-btn.withdraw {
-            background: rgba(22, 124, 78, 0.35);
-            border-color: rgba(74, 222, 128, 0.45);
-            color: #b7f5d4;
-        }
-
         .prof-act-btn.withdraw.picked {
-            background: #22b573;
-            color: #03150d;
+            border-color: #4ade80;
+            background: rgba(21, 122, 76, 0.45);
+            color: #ffffff;
         }
 
-        /* Модальные окна */
-        .modal-overlay {
+        /* Нижняя навигация */
+        .bottom-nav {
+            position: fixed;
+            bottom: 10px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: calc(100% - 24px);
+            max-width: 520px;
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 6px;
+            padding: 6px;
+            border-radius: 18px;
+            background: rgba(4, 18, 11, 0.94);
+            border: 1px solid rgba(34, 181, 115, 0.38);
+            backdrop-filter: blur(14px);
+            z-index: 40;
+        }
+
+        .nav-tab-btn {
+            padding: 10px 6px;
+            border-radius: 13px;
+            border: none;
+            background: transparent;
+            color: #98bfa9;
+            font-family: inherit;
+            font-size: 10px;
+            font-weight: 800;
+            cursor: pointer;
+            transition: background 0.16s ease, color 0.16s ease;
+        }
+
+        .nav-tab-btn.active {
+            background: linear-gradient(135deg, var(--red-main), var(--green-main));
+            color: #ffffff;
+        }
+
+        /* Модальное окно */
+        .hub-modal {
             position: fixed;
             inset: 0;
-            background: rgba(2, 10, 7, 0.82);
+            background: rgba(2, 8, 5, 0.82);
             backdrop-filter: blur(8px);
-            -webkit-backdrop-filter: blur(8px);
-            z-index: 100;
             display: none;
             align-items: center;
             justify-content: center;
-            padding: 12px;
+            padding: 14px;
+            z-index: 100;
         }
 
-        .modal-overlay.open {
-            display: flex;
-        }
+        .hub-modal.open { display: flex; }
 
-        .hub-modal {
+        .hub-modal-card {
             width: 100%;
-            max-width: 540px;
+            max-width: 480px;
             max-height: 86vh;
             overflow-y: auto;
-            -webkit-overflow-scrolling: touch;
-            border-radius: 22px;
-            background: linear-gradient(160deg, #0b2d1f 0%, #05160f 100%);
-            border: 1px solid rgba(34, 181, 115, 0.45);
-            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.75);
+            border-radius: 20px;
             padding: 16px;
+            background: #061c12;
+            border: 1px solid rgba(34, 181, 115, 0.42);
+            box-shadow: 0 18px 48px rgba(0, 0, 0, 0.75);
         }
 
-        .modal-top {
+        .hub-modal-head {
             display: flex;
             align-items: center;
             justify-content: space-between;
-            gap: 10px;
-            padding-bottom: 10px;
+            gap: 8px;
             margin-bottom: 12px;
-            border-bottom: 1px solid rgba(34, 181, 115, 0.25);
         }
 
-        .modal-title {
-            font-size: 13px;
+        .hub-modal-title {
+            font-size: 12.5px;
             font-weight: 800;
             color: #ffffff;
         }
 
-        .close-modal-btn {
-            width: 30px;
-            height: 30px;
-            border-radius: 9px;
-            border: 1px solid rgba(239, 43, 68, 0.45);
+        .modal-close-btn {
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            border: 1px solid var(--border-red);
             background: rgba(201, 28, 50, 0.28);
-            color: #ffffff;
-            font-size: 17px;
-            line-height: 1;
+            color: #ffb3be;
+            font-family: inherit;
+            font-size: 13px;
+            font-weight: 800;
             cursor: pointer;
         }
 
         .dep-catalog-grid {
             display: grid;
             grid-template-columns: repeat(2, 1fr);
-            gap: 9px;
-            margin-bottom: 12px;
+            gap: 8px;
         }
 
         .dep-item-card {
-            background: rgba(5, 20, 14, 0.9);
-            border: 1px solid rgba(34, 181, 115, 0.3);
-            border-radius: 15px;
-            padding: 9px;
+            border-radius: 14px;
+            padding: 10px 8px;
+            background: rgba(11, 42, 28, 0.85);
+            border: 1px solid var(--border-subtle);
             display: flex;
             flex-direction: column;
             align-items: center;
+            gap: 5px;
             text-align: center;
-            gap: 4px;
         }
 
         .dep-item-card.selected {
-            border-color: #ef2b44;
-            box-shadow: 0 0 12px rgba(239, 43, 68, 0.35);
+            border-color: #4ade80;
+            background: rgba(21, 122, 76, 0.34);
         }
 
         .dep-item-card img {
-            width: 58px;
-            height: 58px;
+            width: 56px;
+            height: 56px;
             object-fit: contain;
         }
 
@@ -1677,646 +1327,274 @@
             display: flex;
             align-items: center;
             gap: 10px;
-            margin-top: 4px;
+            margin-top: 3px;
         }
 
         .dep-qty-btn {
-            width: 26px;
-            height: 26px;
+            width: 24px;
+            height: 24px;
             border-radius: 8px;
-            border: 1px solid rgba(34, 181, 115, 0.45);
-            background: rgba(12, 45, 31, 0.95);
+            border: 1px solid var(--border-subtle);
+            background: #04120b;
             color: #ffffff;
-            font-size: 13px;
+            font-family: inherit;
             font-weight: 800;
             cursor: pointer;
         }
 
-        .dep-qty-btn:disabled {
-            opacity: 0.35;
-            cursor: not-allowed;
-        }
+        .dep-qty-btn:disabled { opacity: 0.35; cursor: not-allowed; }
 
         .dep-footer-bar {
             display: flex;
             align-items: center;
             justify-content: space-between;
             gap: 8px;
-            flex-wrap: wrap;
+            margin-top: 12px;
             padding-top: 10px;
-            border-top: 1px solid rgba(34, 181, 115, 0.25);
+            border-top: 1px solid var(--border-subtle);
+        }
+
+        .dep-req-card {
+            border-radius: 14px;
+            padding: 11px;
+            background: rgba(11, 42, 28, 0.72);
+            border: 1px solid var(--border-subtle);
+            margin-bottom: 8px;
         }
 
         .dep-input {
             width: 100%;
-            margin: 8px 0;
-            padding: 10px 12px;
+            margin-top: 6px;
+            padding: 10px 11px;
             border-radius: 11px;
-            border: 1px solid rgba(34, 181, 115, 0.42);
-            background: rgba(4, 16, 11, 0.92);
+            border: 1px solid rgba(34, 181, 115, 0.4);
+            background: #030e09;
             color: #ffffff;
-            font-size: 11.5px;
-            outline: none;
-        }
-
-        .dep-req-card {
-            padding: 11px;
-            border-radius: 14px;
-            background: rgba(5, 20, 14, 0.9);
-            border: 1px solid rgba(34, 181, 115, 0.35);
-            margin-bottom: 9px;
+            font-family: inherit;
+            font-size: 11px;
         }
 
         .admin-grid {
             display: grid;
             grid-template-columns: 1fr 1fr;
-            gap: 9px;
-            margin-bottom: 10px;
+            gap: 8px;
+            margin-bottom: 8px;
         }
 
         .admin-box {
-            padding: 9px;
-            border-radius: 13px;
-            background: rgba(5, 20, 14, 0.88);
-            border: 1px solid rgba(34, 181, 115, 0.28);
+            padding: 10px;
+            border-radius: 14px;
+            background: rgba(11, 42, 28, 0.72);
+            border: 1px solid var(--border-subtle);
         }
 
         .cmd-console {
             margin-top: 6px;
-            max-height: 160px;
+            max-height: 180px;
             overflow-y: auto;
             padding: 9px;
-            border-radius: 11px;
-            background: #020b07;
+            border-radius: 12px;
+            background: #020a06;
             border: 1px solid rgba(34, 181, 115, 0.25);
-            font-size: 9.5px;
-            line-height: 1.5;
+            font-family: monospace;
+            font-size: 10px;
             color: #98bfa9;
+            line-height: 1.45;
         }
 
         @media (max-width: 860px) {
-            body {
-                background-attachment: scroll;
-            }
-
-            .upg-top-stage {
+            .arena-stage {
                 grid-template-columns: 1fr 1fr;
-                grid-template-areas:
-                    "wheel wheel"
-                    "source target";
-                gap: 10px;
             }
-
-            .upg-center-col {
-                grid-area: wheel;
-                gap: 10px;
+            .reactor-wrap {
+                grid-column: 1 / -1;
+                justify-self: center;
+                order: -1;
+                width: 216px;
+                height: 216px;
             }
-
-            #source-pedestal {
-                grid-area: source;
-            }
-
-            #target-pedestal {
-                grid-area: target;
-            }
-
-            .wheel-wrap, .wheel-chassis, .wheel-svg {
-                width: 268px;
-                height: 268px;
-            }
-
-            .wheel-tick {
-                transform-origin: 50% 107px;
-            }
-
-            .rotor-pointer-img {
-                top: -14px;
-                width: 48px;
-                height: 48px;
-            }
-
-            .wheel-hub {
-                width: 140px;
-                height: 140px;
-            }
-
-            .hub-chance {
-                font-size: 20px;
-            }
-
-            .pedestal-card {
-                padding: 11px 8px;
-                border-radius: 18px;
-                gap: 6px;
-            }
-
-            .orbit-stage {
-                width: 98px;
-                height: 98px;
-            }
-
-            .pedestal-sprite {
-                width: 82px;
-                height: 82px;
-            }
-
-            .multi-source-item img {
-                width: 30px;
-                height: 30px;
-            }
-
-            .pedestal-name {
-                font-size: 10px;
-                min-height: 26px;
-                display: flex;
-                align-items: center;
-                justify-content: center;
-            }
-
-            .center-action-row {
-                max-width: 100%;
-            }
-
-            .preset-strip {
-                max-width: 100%;
-                display: grid;
-                grid-template-columns: repeat(7, 1fr);
-                gap: 4px;
-            }
-
-            .p-opt {
-                padding: 7px 2px;
-                font-size: 9px;
-                text-align: center;
-            }
-
-            .mobile-subtabs {
-                display: grid;
-            }
-
-            .upg-bottom-grid {
-                grid-template-columns: 1fr;
-            }
-
-            .bottom-box.mobile-hidden {
-                display: none;
-            }
-
-            .profile-layout {
-                grid-template-columns: 1fr;
-            }
-        }
-
-        @media (max-width: 480px) {
-            .top-wrapper {
-                padding: 10px 8px 4px;
-            }
-            .top-bar {
-                padding: 8px 9px;
-                border-radius: 16px;
-            }
-            .logo {
-                height: 24px;
-            }
-            .nav-tab-btn {
-                padding: 6px 8px;
-                font-size: 9.5px;
-            }
-            .hud-btn {
-                padding: 6px 9px;
-                font-size: 9.5px;
-            }
-            .balance-capsule {
-                padding: 4px 9px 4px 6px;
-            }
-            .balance-val {
-                font-size: 11px;
-            }
-            .upgrader-layout, .cases-empty-view, .profile-view {
-                padding-left: 8px;
-                padding-right: 8px;
-            }
-            .admin-grid {
-                grid-template-columns: 1fr;
-            }
+            .mobile-list-switcher { display: grid; }
+            .dual-lists-grid { grid-template-columns: 1fr; }
+            .list-panel.mobile-hidden { display: none; }
+            .admin-grid { grid-template-columns: 1fr; }
         }
     </style>
 </head>
 <body>
-    <div class="xmas-garland-bar" id="xmas-garland-bar" aria-hidden="true"></div>
     <canvas id="aero-canvas"></canvas>
+    <div class="xmas-garland-bar" id="xmas-garland-bar"></div>
 
-    <div class="top-wrapper">
-        <header class="top-bar">
-            <div class="top-left-cluster">
-                <div class="logo-wrap">
-                    <img src="https://github.com/andsa1yzl-hash/BrainAero/blob/main/BrainAeroLooogo.png?raw=true" alt="BrainAero" class="logo" onerror="this.style.display='none'">
-                </div>
-
-                <nav class="section-nav" aria-label="Разделы">
-                    <button class="nav-tab-btn" id="tab-btn-cases" onclick="switchMainSection('cases')">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                            <rect x="3" y="3" width="7" height="7" rx="1.5"></rect>
-                            <rect x="14" y="3" width="7" height="7" rx="1.5"></rect>
-                            <rect x="3" y="14" width="7" height="7" rx="1.5"></rect>
-                            <rect x="14" y="14" width="7" height="7" rx="1.5"></rect>
-                        </svg>
-                        <span>Кейсы</span>
-                    </button>
-
-                    <button class="nav-tab-btn active" id="tab-btn-upgrader" onclick="switchMainSection('upgrader')">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                            <line x1="12" y1="19" x2="12" y2="5"></line>
-                            <polyline points="5 12 12 5 19 12"></polyline>
-                        </svg>
-                        <span>Апгрейдер</span>
-                    </button>
-
-                    <button class="nav-tab-btn" id="tab-btn-profile" onclick="switchMainSection('profile')">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
-                            <circle cx="12" cy="7" r="4"></circle>
-                        </svg>
-                        <span>Профиль</span>
-                    </button>
-                </nav>
+    <div class="app-shell">
+        <header class="topbar">
+            <div class="topbar-fairy-lights" id="topbar-fairy-lights"></div>
+            <div class="brand-box">
+                <div class="brand-badge">BA</div>
+                <div class="brand-title">BrainAero</div>
             </div>
-
-            <div class="header-controls">
-                <button class="hud-btn sound-btn" id="sound-toggle-btn" onclick="toggleSoundMute()" title="Звуки">
-                    <svg id="sound-icon-svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                        <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
-                        <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
-                    </svg>
-                </button>
-
-                <button class="hud-btn deposit-btn" onclick="openDepositModal()">
-                    <span>+ Пополнить</span>
-                </button>
-
-                <button class="hud-btn admin-btn" id="admin-open-btn" style="display: none;" onclick="openModal('admin')">
-                    <span>АДМИН</span>
-                </button>
-
+            <div class="topbar-right">
+                <div class="online-capsule" title="Игроков онлайн">
+                    <span class="online-dot"></span>
+                    <span id="online-count-display">1</span>
+                </div>
                 <div class="balance-capsule" id="balance-capsule">
-                    <div class="aero-coin">
-                        <img src="https://github.com/andsa1yzl-hash/BrainAero/blob/main/Moneta.png?raw=true" alt="Coin" onerror="this.parentElement.textContent='A'">
-                    </div>
-                    <span class="balance-val" id="balance-display">0</span>
+                    <span class="aero-coin"><img src="https://github.com/andsa1yzl-hash/BrainAero/blob/main/Coin.png?raw=true" alt="C"></span>
+                    <span id="balance-display">0</span>
+                    <button class="deposit-plus-btn" onclick="openDepositModal()" title="Пополнить баланс">+</button>
                 </div>
+                <button class="admin-pill-btn" id="admin-open-btn" style="display: none;" onclick="openModal('admin')">Админ</button>
             </div>
-
-            <div class="topbar-fairy-lights" id="topbar-fairy-lights" aria-hidden="true"></div>
         </header>
-    </div>
 
-    <section class="cases-empty-view" id="section-cases">
-        <div class="cases-showcase-grid" id="cases-showcase-grid"></div>
-        <div class="case-opener-view" id="case-opener-view"></div>
-    </section>
+        <div class="status-toast" id="status-toast"></div>
 
-    <section class="profile-view" id="section-profile">
-        <div class="profile-layout">
-            <div class="profile-left-stack">
-                <div class="user-identity-card prism-panel" id="profile-identity-card"></div>
+        <!-- Раздел Кейсы -->
+        <section class="view-section active" id="section-cases">
+            <div class="cases-grid" id="cases-showcase-grid"></div>
+            <div class="case-opener-view" id="case-opener-view"></div>
+        </section>
 
-                <div class="promo-trigger-card" onclick="openPromoModal()">
-                    <div>
-                        <div style="font-size: 11.5px; font-weight: 800; color: #ffffff;">Нашли промокод?</div>
-                        <div style="font-size: 9.5px; font-weight: 600; color: #b7f5d4; margin-top: 2px;">Нажмите, чтобы ввести код и забрать монеты</div>
-                    </div>
-                    <div style="width: 34px; height: 34px; border-radius: 10px; background: rgba(239, 43, 68, 0.35); border: 1px solid rgba(255, 255, 255, 0.25); display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
-                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
-                            <polyline points="9 18 15 12 9 6"></polyline>
-                        </svg>
-                    </div>
-                </div>
-            </div>
-
-            <div class="profile-inv-panel prism-panel">
-                <div id="profile-deposit-rule-banner"></div>
-                <div id="profile-withdrawal-banner"></div>
-                <div class="inv-title-row" style="display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap;">
-                    <div style="display: flex; align-items: center; gap: 8px; font-size: 12.5px; font-weight: 800;">
-                        <span>Ваш инвентарь</span>
-                        <span style="font-size: 10px; padding: 3px 9px; border-radius: 999px; background: rgba(201, 28, 50, 0.35); border: 1px solid rgba(239, 43, 68, 0.45); color: #ff9aa8;" id="profile-inv-count">0/100</span>
-                    </div>
-                    <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
-                        <button class="mini-btn" onclick="toggleSelectAllWithdrawable()">Выбрать все для вывода</button>
-                    </div>
-                </div>
-                <div id="profile-multi-withdraw-bar"></div>
-                <div class="profile-inv-grid" id="profile-inv-grid"></div>
-            </div>
-        </div>
-    </section>
-
-    <main class="upgrader-layout" id="section-upgrader">
-        <div class="status-toast" id="status-toast">Выберите до 3 предметов из инвентаря и цель для прокачки</div>
-
-        <div class="upg-top-stage">
-            <div class="pedestal-card" id="source-pedestal">
-                <div class="pedestal-top-pill" id="source-pill">Твой вклад (0/3)</div>
-
-                <div class="orbit-stage">
-                    <div class="orbit-ring"></div>
-                    <div class="orbit-ring inner"></div>
-                    <div class="pedestal-glow"></div>
+        <!-- Раздел Апгрейдер -->
+        <section id="section-upgrader">
+            <div class="arena-stage">
+                <div class="pedestal-card">
+                    <span class="pedestal-pill" id="source-pill">Твой вклад (0/3)</span>
                     <div class="pedestal-sprite" id="source-sprite">
                         <img class="placeholder-art" src="https://github.com/andsa1yzl-hash/BrainAero/blob/main/GaramaBG.png?raw=true" alt="Твой вклад">
                     </div>
-                </div>
-
-                <div class="pedestal-meta">
                     <div class="pedestal-name" id="source-name">Выбрать из инвентаря</div>
                     <div class="pedestal-price" id="source-price">—</div>
-                    <div style="display: flex; gap: 5px; justify-content: center; flex-wrap: wrap;">
-                        <button class="pedestal-btn" id="sell-selected-btn" onclick="sellSelectedBrainrot()" disabled>
-                            Продать
-                        </button>
-                        <button class="pedestal-btn" id="clear-selected-btn" onclick="clearSelectedItems()" style="display: none;">
-                            Сбросить
-                        </button>
+                    <div class="pedestal-actions">
+                        <button class="mini-btn" id="sell-selected-btn" disabled onclick="sellSelectedBrainrot()">Продать</button>
+                        <button class="mini-btn sell-all" id="clear-selected-btn" style="display: none;" onclick="clearSelectedItems()">Сброс</button>
                     </div>
                 </div>
-            </div>
 
-            <div class="upg-center-col">
-                <div class="wheel-wrap">
-                    <div class="wheel-halo"></div>
+                <div class="reactor-wrap">
+                    <svg class="reactor-svg" viewBox="0 0 280 280">
+                        <defs>
+                            <linearGradient id="aeroChanceGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                                <stop offset="0%" stop-color="#ef2b44" />
+                                <stop offset="50%" stop-color="#4ade80" />
+                                <stop offset="100%" stop-color="#157a4c" />
+                            </linearGradient>
+                        </defs>
+                        <circle class="reactor-track-bg" cx="140" cy="140" r="126"></circle>
+                        <circle class="reactor-sector-arc" id="sector-arc" cx="140" cy="140" r="126"></circle>
+                    </svg>
+                    <div class="reactor-ticks" id="reactor-ticks"></div>
                     <div class="shockwave-ring" id="shockwave-ring"></div>
-                    <div class="shockwave-ring second" id="shockwave-ring-2"></div>
-
-                    <div class="wheel-chassis">
-                        <svg class="wheel-svg" viewBox="0 0 296 296">
-                            <defs>
-                                <linearGradient id="aeroSectorGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-                                    <stop offset="0%" stop-color="#c91c32"/>
-                                    <stop offset="52%" stop-color="#ef2b44"/>
-                                    <stop offset="100%" stop-color="#22b573"/>
-                                </linearGradient>
-                            </defs>
-                            <circle class="wheel-track" cx="148" cy="148" r="126"></circle>
-                            <circle class="wheel-arc" id="sector-arc" cx="148" cy="148" r="126"></circle>
-                        </svg>
-
-                        <div class="wheel-ticks" id="reactor-ticks"></div>
-
-                        <div class="rotor-arm" id="rotor-arm">
-                            <img class="rotor-pointer-img" src="https://github.com/andsa1yzl-hash/BrainAero/blob/main/strelkaa.png?raw=true" alt="Указатель">
-                        </div>
-
-                        <div class="wheel-hub">
-                            <div class="hub-chance" id="hub-chance">—</div>
-                            <div class="hub-kicker">ШАНС</div>
-                            <div class="hub-mult" id="hub-mult">x1.00</div>
-                        </div>
+                    <div class="shockwave-ring" id="shockwave-ring-2" style="animation-delay: 0.12s;"></div>
+                    <div class="rotor-arm" id="rotor-arm">
+                        <div class="rotor-needle"></div>
+                    </div>
+                    <div class="reactor-hub">
+                        <div class="hub-chance" id="hub-chance">—</div>
+                        <div class="hub-mult" id="hub-mult">x1.00</div>
                     </div>
                 </div>
 
-                <div class="center-action-row">
-                    <button class="turbo-icon-btn" id="turbo-btn" onclick="toggleTurbo()" title="Быстрая прокрутка">
-                        <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
-                            <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
-                        </svg>
-                    </button>
-
-                    <button class="upgrade-cta" id="upgrade-btn" onclick="launchUpgrade()" disabled>
-                        ПРОКАЧАТЬ
-                    </button>
-                </div>
-
-                <div class="preset-strip">
-                    <button class="p-opt" data-mode="mult" data-val="1.5">x1.5</button>
-                    <button class="p-opt" data-mode="mult" data-val="2">x2</button>
-                    <button class="p-opt" data-mode="mult" data-val="5">x5</button>
-                    <button class="p-opt" data-mode="mult" data-val="10">x10</button>
-                    <button class="p-opt" data-mode="chance" data-val="30">30%</button>
-                    <button class="p-opt active" data-mode="chance" data-val="50">50%</button>
-                    <button class="p-opt" data-mode="chance" data-val="75">75%</button>
-                </div>
-            </div>
-
-            <div class="pedestal-card" id="target-pedestal">
-                <div class="pedestal-top-pill">Цель</div>
-
-                <div class="orbit-stage">
-                    <div class="orbit-ring"></div>
-                    <div class="orbit-ring inner"></div>
-                    <div class="pedestal-glow"></div>
+                <div class="pedestal-card">
+                    <span class="pedestal-pill">Цель прокачки</span>
                     <div class="pedestal-sprite" id="target-sprite">
                         <img class="placeholder-art" src="https://github.com/andsa1yzl-hash/BrainAero/blob/main/DragonBG.png?raw=true" alt="Цель">
                     </div>
-                </div>
-
-                <div class="pedestal-meta">
                     <div class="pedestal-name" id="target-name">Выбрать цель</div>
                     <div class="pedestal-price" id="target-price">—</div>
-                    <div style="display: flex; gap: 5px; justify-content: center;">
-                        <button class="pedestal-btn" id="prev-target-btn" onclick="stepTargetBrainrot(-1)" disabled>‹</button>
-                        <button class="pedestal-btn" id="next-target-btn" onclick="stepTargetBrainrot(1)" disabled>›</button>
+                    <div class="pedestal-actions">
+                        <button class="mini-btn" id="prev-target-btn" disabled onclick="stepTargetBrainrot(-1)">‹ Пред.</button>
+                        <button class="mini-btn" id="next-target-btn" disabled onclick="stepTargetBrainrot(1)">След. ›</button>
                     </div>
                 </div>
             </div>
-        </div>
 
-        <div class="mobile-subtabs" id="mobile-subtabs">
-            <button class="mobile-subtab-btn active" id="mob-tab-inv" onclick="switchMobileListTab('inv')">Мои брейнроты</button>
-            <button class="mobile-subtab-btn" id="mob-tab-targets" onclick="switchMobileListTab('targets')">Желаемые</button>
-        </div>
+            <div class="preset-bar">
+                <div class="preset-group">
+                    <button class="p-opt" data-mode="mult" data-val="1.5">1.5x</button>
+                    <button class="p-opt" data-mode="mult" data-val="2">2x</button>
+                    <button class="p-opt" data-mode="mult" data-val="3">3x</button>
+                    <button class="p-opt" data-mode="chance" data-val="75">75%</button>
+                    <button class="p-opt" data-mode="chance" data-val="50">50%</button>
+                </div>
+                <button class="turbo-btn" id="turbo-btn" onclick="toggleTurbo()">Турбо</button>
+            </div>
 
-        <div class="upg-bottom-grid">
-            <div class="bottom-box prism-panel" id="box-my-inventory">
-                <div class="box-toolbar">
-                    <div class="box-title-badge">
-                        <span class="box-icon-sq">
-                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
-                                <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"></path>
-                                <line x1="3" y1="6" x2="21" y2="6"></line>
-                                <path d="M16 10a4 4 0 0 1-8 0"></path>
-                            </svg>
-                        </span>
-                        <span>Мои брейнроты (до 3)</span>
-                    </div>
+            <button class="upgrade-cta" id="upgrade-btn" disabled onclick="launchUpgrade()">Прокачать</button>
 
-                    <div class="box-controls-right">
-                        <button class="mini-btn" id="sort-btn" onclick="toggleSortMode()">Цена ↓</button>
-                        <div class="total-pill">
-                            <span>Всего</span>
-                            <span class="aero-coin" style="width: 14px; height: 14px;">
-                                <img src="https://github.com/andsa1yzl-hash/BrainAero/blob/main/Moneta.png?raw=true" alt="C">
-                            </span>
-                            <span id="inv-total-price" style="color: #4ade80;">0</span>
+            <div class="mobile-list-switcher">
+                <button class="mob-list-tab active" id="mob-tab-inv" onclick="switchMobileListTab('inv')">Мой инвентарь</button>
+                <button class="mob-list-tab" id="mob-tab-targets" onclick="switchMobileListTab('targets')">Выбор цели</button>
+            </div>
+
+            <div class="dual-lists-grid">
+                <div class="list-panel" id="box-my-inventory">
+                    <div class="list-panel-head">
+                        <div class="list-panel-title">Инвентарь (<span id="inv-total-price">0</span> м.)</div>
+                        <div style="display: flex; gap: 5px;">
+                            <button class="mini-btn" id="sort-btn" onclick="toggleSortMode()">Цена ↓</button>
+                            <button class="mini-btn sell-all" id="sell-all-btn" onclick="handleSellAllClick()">Продать всё</button>
                         </div>
-                        <button class="mini-btn sell-all" id="sell-all-btn" onclick="handleSellAllClick()">Продать всё</button>
                     </div>
+                    <input type="text" class="filter-input" id="inv-search" placeholder="Поиск в инвентаре..." oninput="renderInventory()">
+                    <div class="slots-grid" id="inventory-grid"></div>
                 </div>
 
-                <div class="filter-row">
-                    <div class="search-box">
-                        <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
-                            <circle cx="11" cy="11" r="8"></circle>
-                            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
-                        </svg>
-                        <input type="text" class="search-input" id="inv-search" placeholder="Поиск по инвентарю..." oninput="renderInventory()">
-                    </div>
-                </div>
-
-                <div class="items-five-grid" id="inventory-grid"></div>
-            </div>
-
-            <div class="bottom-box prism-panel mobile-hidden" id="box-target-catalog">
-                <div class="box-toolbar">
-                    <div class="box-title-badge">
-                        <span class="box-icon-sq">
-                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
-                                <line x1="12" y1="19" x2="12" y2="5"></line>
-                                <polyline points="5 12 12 5 19 12"></polyline>
-                            </svg>
-                        </span>
-                        <span>Желаемые</span>
-                    </div>
-
-                    <div class="box-controls-right">
+                <div class="list-panel mobile-hidden" id="box-target-catalog">
+                    <div class="list-panel-head">
+                        <div class="list-panel-title">Каталог целей</div>
                         <button class="mini-btn" id="target-sort-btn" onclick="toggleTargetSortMode()">Цена ↑</button>
                     </div>
-                </div>
-
-                <div class="filter-row">
-                    <input type="number" class="price-range-input" id="target-min-price" placeholder="От" min="0" oninput="renderTargetCatalog()">
-                    <input type="number" class="price-range-input" id="target-max-price" placeholder="До" min="0" oninput="renderTargetCatalog()">
-                    <div class="search-box">
-                        <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
-                            <circle cx="11" cy="11" r="8"></circle>
-                            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
-                        </svg>
-                        <input type="text" class="search-input" id="target-search" placeholder="Поиск..." oninput="renderTargetCatalog()">
+                    <div class="filter-row">
+                        <input type="text" class="filter-input" id="target-search" placeholder="Название..." oninput="renderTargetCatalog()">
+                        <input type="number" class="filter-input" id="target-min-price" placeholder="От" style="max-width: 68px;" oninput="renderTargetCatalog()">
+                        <input type="number" class="filter-input" id="target-max-price" placeholder="До" style="max-width: 68px;" oninput="renderTargetCatalog()">
                     </div>
+                    <div class="slots-grid" id="target-catalog-grid"></div>
                 </div>
-
-                <div class="items-five-grid" id="target-catalog-grid"></div>
             </div>
-        </div>
-    </main>
+        </section>
 
-    <div class="modal-overlay" id="hub-modal" onclick="if(event.target === this) closeModal()">
-        <div class="hub-modal">
-            <div class="modal-top">
-                <div class="modal-title" id="modal-title">Панель</div>
-                <button class="close-modal-btn" onclick="closeModal()">×</button>
+        <!-- Раздел Профиль -->
+        <section class="view-section" id="section-profile">
+            <div class="profile-identity-card" id="profile-identity-card"></div>
+
+            <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+                <button class="upgrade-cta" style="flex: 1; padding: 11px;" onclick="openDepositModal()">+ Пополнить баланс</button>
+                <button class="mini-btn" style="flex: 1; padding: 11px; font-size: 10px;" onclick="openPromoModal()">Ввести промокод</button>
             </div>
-            <div class="modal-body" id="modal-body"></div>
+
+            <div id="profile-deposit-rule-banner"></div>
+            <div id="profile-withdrawal-banner"></div>
+            <div id="profile-multi-withdraw-bar"></div>
+
+            <div class="list-panel">
+                <div class="list-panel-head">
+                    <div class="list-panel-title">Мои брейнроты (<span id="profile-inv-count">0/100</span>)</div>
+                    <button class="mini-btn" onclick="toggleSelectAllWithdrawable()">Выбрать доступные</button>
+                </div>
+                <div class="profile-inv-grid" id="profile-inv-grid"></div>
+            </div>
+        </section>
+    </div>
+
+    <nav class="bottom-nav">
+        <button class="nav-tab-btn active" id="tab-btn-cases" onclick="switchMainSection('cases')">Кейсы</button>
+        <button class="nav-tab-btn" id="tab-btn-upgrader" onclick="switchMainSection('upgrader')">Апгрейдер</button>
+        <button class="nav-tab-btn" id="tab-btn-profile" onclick="switchMainSection('profile')">Профиль</button>
+    </nav>
+
+    <div class="hub-modal" id="hub-modal" onclick="if(event.target === this) closeModal()">
+        <div class="hub-modal-card">
+            <div class="hub-modal-head">
+                <div class="hub-modal-title" id="modal-title">Окно</div>
+                <button class="modal-close-btn" onclick="closeModal()">×</button>
+            </div>
+            <div id="modal-body"></div>
         </div>
     </div>
 
     <script>
-        /* Синтезатор тактильных щелчков Web Audio API */
-        const SoundFX = (() => {
-            let ctx = null;
-            let muted = false;
-
-            function getCtx() {
-                if (muted) return null;
-                if (!ctx) {
-                    const AudioCtx = window.AudioContext || window.webkitAudioContext;
-                    if (AudioCtx) ctx = new AudioCtx();
-                }
-                if (ctx && ctx.state === 'suspended') ctx.resume().catch(() => {});
-                return ctx;
-            }
-
-            function click(pitch = 680, duration = 0.026, gainVal = 0.065) {
-                const c = getCtx();
-                if (!c) return;
-                const now = c.currentTime;
-                const osc = c.createOscillator();
-                const gain = c.createGain();
-                osc.type = 'triangle';
-                osc.frequency.setValueAtTime(pitch, now);
-                osc.frequency.exponentialRampToValueAtTime(Math.max(120, pitch * 0.42), now + duration);
-
-                gain.gain.setValueAtTime(0.0001, now);
-                gain.gain.linearRampToValueAtTime(gainVal, now + 0.003);
-                gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
-
-                osc.connect(gain);
-                gain.connect(c.destination);
-                osc.start(now);
-                osc.stop(now + duration + 0.005);
-            }
-
-            function reelTick(idx = 0) {
-                const pitch = 780 + (idx % 3) * 55;
-                click(pitch, 0.024, 0.075);
-            }
-
-            function wheelTick() {
-                click(620, 0.022, 0.06);
-            }
-
-            function win() {
-                const c = getCtx();
-                if (!c) return;
-                [523.25, 659.25, 783.99, 1046.5].forEach((freq, i) => {
-                    const now = c.currentTime + i * 0.065;
-                    const osc = c.createOscillator();
-                    const gain = c.createGain();
-                    osc.type = 'sine';
-                    osc.frequency.setValueAtTime(freq, now);
-                    gain.gain.setValueAtTime(0.0001, now);
-                    gain.gain.linearRampToValueAtTime(0.08, now + 0.01);
-                    gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.24);
-                    osc.connect(gain);
-                    gain.connect(c.destination);
-                    osc.start(now);
-                    osc.stop(now + 0.25);
-                });
-            }
-
-            function lose() {
-                const c = getCtx();
-                if (!c) return;
-                [310, 235].forEach((freq, i) => {
-                    const now = c.currentTime + i * 0.09;
-                    const osc = c.createOscillator();
-                    const gain = c.createGain();
-                    osc.type = 'sawtooth';
-                    osc.frequency.setValueAtTime(freq, now);
-                    gain.gain.setValueAtTime(0.0001, now);
-                    gain.gain.linearRampToValueAtTime(0.045, now + 0.01);
-                    gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.22);
-                    osc.connect(gain);
-                    gain.connect(c.destination);
-                    osc.start(now);
-                    osc.stop(now + 0.23);
-                });
-            }
-
-            return {
-                click,
-                reelTick,
-                wheelTick,
-                win,
-                lose,
-                toggleMute() {
-                    muted = !muted;
-                    return muted;
-                },
-                isMuted() {
-                    return muted;
-                }
-            };
-        })();
-
-        function toggleSoundMute() {
-            const muted = SoundFX.toggleMute();
-            const btn = document.getElementById('sound-toggle-btn');
-            if (btn) btn.classList.toggle('muted', muted);
-            if (!muted) SoundFX.click(820, 0.03, 0.07);
-        }
-
-        function escapeHtml(value) {
-            return String(value ?? '')
+        function escapeHtml(str) {
+            return String(str ?? '')
                 .replace(/&/g, '&amp;')
                 .replace(/</g, '&lt;')
                 .replace(/>/g, '&gt;')
@@ -2324,15 +1602,67 @@
                 .replace(/'/g, '&#39;');
         }
 
-        function sanitizeUrl(url, fallback = '') {
+        function sanitizeUrl(url) {
             const raw = String(url ?? '').trim();
-            if (!raw) return fallback;
-            if (/^https:\/\//i.test(raw) || /^http:\/\//i.test(raw)) return raw;
-            return fallback;
+            if (!raw) return '';
+            if (raw.startsWith('https://') || raw.startsWith('http://') || raw.startsWith('/')) return raw;
+            return '';
         }
 
-        const DRAGON_CANNELLONI_IMG = 'https://github.com/forerer-afk/brainroterX/blob/main/dragoncannelloni.png?raw=true';
-        const COIN_IMG = 'https://github.com/andsa1yzl-hash/BrainAero/blob/main/Moneta.png?raw=true';
+        const SoundFX = (() => {
+            let ctx = null;
+            function getCtx() {
+                if (!ctx) {
+                    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                    if (AudioCtx) ctx = new AudioCtx();
+                }
+                if (ctx && ctx.state === 'suspended') {
+                    ctx.resume().catch(() => {});
+                }
+                return ctx;
+            }
+
+            function tone(freq, dur = 0.06, gainVal = 0.04, type = 'sine') {
+                try {
+                    const ac = getCtx();
+                    if (!ac) return;
+                    const osc = ac.createOscillator();
+                    const g = ac.createGain();
+                    osc.type = type;
+                    osc.frequency.setValueAtTime(freq, ac.currentTime);
+                    g.gain.setValueAtTime(gainVal, ac.currentTime);
+                    g.gain.exponentialRampToValueAtTime(0.0001, ac.currentTime + dur);
+                    osc.connect(g);
+                    g.connect(ac.destination);
+                    osc.start();
+                    osc.stop(ac.currentTime + dur);
+                } catch (e) {}
+            }
+
+            return {
+                click(freq = 740, dur = 0.025, vol = 0.05) {
+                    tone(freq, dur, vol, 'triangle');
+                },
+                wheelTick() {
+                    tone(520, 0.018, 0.025, 'sine');
+                },
+                reelTick(idx = 0) {
+                    tone(480 + (idx % 6) * 25, 0.018, 0.025, 'triangle');
+                },
+                win() {
+                    tone(523.25, 0.11, 0.06, 'triangle');
+                    setTimeout(() => tone(659.25, 0.12, 0.06, 'triangle'), 75);
+                    setTimeout(() => tone(783.99, 0.18, 0.07, 'triangle'), 150);
+                },
+                lose() {
+                    tone(310, 0.14, 0.05, 'sawtooth');
+                    setTimeout(() => tone(220, 0.2, 0.05, 'sawtooth'), 100);
+                }
+            };
+        })();
+
+        const COIN_IMG = 'https://github.com/andsa1yzl-hash/BrainAero/blob/main/Coin.png?raw=true';
+        const DRAGON_CANNELLONI_IMG = 'https://github.com/andsa1yzl-hash/BrainAero/blob/main/Brainrots/DragonCannelloni.webp?raw=true';
         const SOURCE_BG_IMG = 'https://github.com/andsa1yzl-hash/BrainAero/blob/main/GaramaBG.png?raw=true';
         const TARGET_BG_IMG = 'https://github.com/andsa1yzl-hash/BrainAero/blob/main/DragonBG.png?raw=true';
         const MIN_DEPOSIT_FOR_WITHDRAW = 41;
@@ -2369,7 +1699,7 @@
             { id: 'los_amigos_new', name: 'Los Amigos', price: 121, img: 'https://github.com/andsa1yzl-hash/BrainAero/blob/main/Brainrots/LosAmigos.webp?raw=true' },
             { id: 'noo_my_examen', name: 'Noo my Examen', price: 123, img: 'https://github.com/andsa1yzl-hash/BrainAero/blob/main/Brainrots/NooExamen.webp?raw=true' },
             { id: 'quackini_snakini', name: 'Quackini Snakini', price: 291, img: 'https://github.com/andsa1yzl-hash/BrainAero/blob/main/Brainrots/QuackiniSnakini.webp?raw=true' },
-            { id: 'dragon_cannelloni', name: 'Dragon Cannelloni', price: 640, img: DRAGON_CANNELLONI_IMG, fallbackImg: 'https://github.com/forerer-afk/brainroterX/blob/main/ricodinero2.png?raw=true' },
+            { id: 'dragon_cannelloni', name: 'Dragon Cannelloni', price: 950, img: DRAGON_CANNELLONI_IMG, fallbackImg: 'https://github.com/forerer-afk/brainroterX/blob/main/ricodinero2.png?raw=true' },
             { id: 'la_breakfast', name: 'La Breakfast Combinasion', price: 921, img: 'https://github.com/andsa1yzl-hash/BrainAero/blob/main/Brainrots/LaBreakfast.webp?raw=true' }
         ].sort((a, b) => a.price - b.price);
 
@@ -2468,6 +1798,7 @@
             tgBonusLastAt: 0,
             nickBonusLastAt: 0,
             bonusCooldownMs: 20 * 60 * 60 * 1000,
+            onlineCount: 1,
             selectedUids: [],
             targetBrainrotId: null,
             sortMode: 'desc',
@@ -2612,6 +1943,11 @@
             el.className = 'status-toast' + (type ? ` ${type}` : '');
         }
 
+        function renderOnlineCount() {
+            const el = document.getElementById('online-count-display');
+            if (el) el.textContent = String(Math.max(1, Number(appState.onlineCount) || 1));
+        }
+
         function renderBalance(animate = false) {
             const el = document.getElementById('balance-display');
             const cap = document.getElementById('balance-capsule');
@@ -2651,6 +1987,10 @@
             if (typeof srv.bonusCooldownMs === 'number') appState.bonusCooldownMs = srv.bonusCooldownMs;
             if (typeof srv.isAdmin === 'boolean') appState.isAdmin = srv.isAdmin;
             if (typeof srv.withdrawalsEnabled === 'boolean') appState.withdrawalsEnabled = srv.withdrawalsEnabled;
+            if (typeof srv.onlineCount === 'number') {
+                appState.onlineCount = srv.onlineCount;
+                renderOnlineCount();
+            }
             if (Array.isArray(srv.consoleLogs)) appState.consoleLogs = srv.consoleLogs;
 
             const validInvUids = new Set(appState.inventory.map(i => i.uid));
@@ -2696,6 +2036,7 @@
             const adminBtn = document.getElementById('admin-open-btn');
             if (adminBtn) adminBtn.style.display = appState.isAdmin ? 'inline-flex' : 'none';
 
+            renderOnlineCount();
             renderBalance(false);
             renderInventory();
             renderTargetCatalog();
@@ -4126,8 +3467,6 @@
                     return { id, name: spec.name, price: spec.price, qty };
                 });
 
-            const totalCoins = items.reduce((sum, x) => sum + x.price * x.qty, 0);
-
             try {
                 const res = await fetch(`${API_BASE}/api/deposits`, {
                     method: 'POST',
@@ -4170,6 +3509,11 @@
                             renderBalance(true);
                             renderProfileView();
                             setStatusToast(`Баланс пополнен на +${data.deposit.totalCoins} монет!`, 'win');
+                            return;
+                        }
+                        if (data.deposit.status === 'cancelled') {
+                            SoundFX.lose();
+                            setStatusToast('Заявка на пополнение была отклонена', 'lose');
                             return;
                         }
                     }
@@ -4259,6 +3603,7 @@
             const safeReqId = escapeHtml(req.id);
             const safeRobloxNick = escapeHtml(req.robloxNick);
             const safeTargetNick = escapeHtml(req.operatorTargetNick);
+            const safeCancelReason = escapeHtml(req.cancelReason || '');
 
             if (req.status === 'completed') {
                 body.innerHTML = `
@@ -4266,6 +3611,20 @@
                         <div style="font-size: 14px; font-weight: 800; color: #4ade80; margin-bottom: 6px;">Пополнение подтверждено!</div>
                         <div style="font-size: 11px; color: #f4faf6; margin-bottom: 14px;">На ваш баланс начислено <b>+${Number(req.totalCoins) || 0} монет</b>.</div>
                         <button class="upgrade-cta" style="width: 100%;" onclick="closeModal()">Отлично</button>
+                    </div>
+                `;
+                return;
+            }
+
+            if (req.status === 'cancelled') {
+                body.innerHTML = `
+                    <div class="dep-req-card" style="text-align: center; padding: 20px; border-color: #ef2b44; background: rgba(110, 18, 32, 0.35);">
+                        <div style="font-size: 14px; font-weight: 800; color: #ff9aa8; margin-bottom: 6px;">Заявка #${safeReqId} отклонена</div>
+                        ${safeCancelReason
+                            ? `<div style="font-size: 11px; color: #f4faf6; margin-bottom: 12px;">Причина: <b>${safeCancelReason}</b></div>`
+                            : `<div style="font-size: 11px; color: #d6ede0; margin-bottom: 12px;">Администратор отменил данную заявку на пополнение.</div>`
+                        }
+                        <button class="upgrade-cta" style="width: 100%;" onclick="openDepositModal()">Создать новую заявку</button>
                     </div>
                 `;
                 return;
@@ -4435,6 +3794,10 @@
                 appState.withdrawalsEnabled = Boolean(data.withdrawalsEnabled);
                 if (typeof data.totalDeposited === 'number') appState.totalDeposited = data.totalDeposited;
                 if (typeof data.canWithdrawByDeposit === 'boolean') appState.hasQualifyingDeposit = data.canWithdrawByDeposit;
+                if (typeof data.onlineCount === 'number') {
+                    appState.onlineCount = data.onlineCount;
+                    renderOnlineCount();
+                }
                 appState.myWithdrawRequests = Array.isArray(data.myRequests) ? data.myRequests : [];
                 appState.withdrawQueueLength = Number(data.queueLength) || 0;
             } catch (e) {}
@@ -4519,7 +3882,7 @@
                             <button class="mini-btn" style="width: 100%; margin-top: 6px; border-color: #ef2b44; color: #ff9aa8;" onclick="adminGiveItem()">Выдать</button>
                         </div>
                     </div>
-                    <div style="font-size: 10px; font-weight: 700; color: #b7dcc7; margin-top: 6px;">Консоль событий сервера</div>
+                    <div style="font-size: 10px; font-weight: 700; color: #b7dcc7; margin-top: 6px;">Консоль событий сервера (Онлайн: ${Number(appState.onlineCount) || 1})</div>
                     <div class="cmd-console">${logsHtml || '<div>Ожидание событий...</div>'}</div>
                 `;
                 return;
@@ -4583,22 +3946,44 @@
                         const safeUsername = escapeHtml(d.username);
                         const safeRobloxNick = escapeHtml(d.robloxNick);
                         const safeTargetNick = escapeHtml(d.operatorTargetNick);
+                        const safeReason = escapeHtml(d.cancelReason || '');
+
+                        let statusLabel = 'Ожидает';
+                        let statusColor = '#fbbf24';
+                        if (d.status === 'completed') {
+                            statusLabel = 'Выполнено';
+                            statusColor = '#4ade80';
+                        } else if (d.status === 'cancelled') {
+                            statusLabel = 'Отменено';
+                            statusColor = '#ff9aa8';
+                        }
+
                         return `
                             <div class="dep-req-card">
                                 <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 5px;">
                                     <span style="font-size: 11px; font-weight: 800; color: #ffffff;">#${safeId} • @${safeUsername}</span>
-                                    <span style="font-size: 10px; font-weight: 800; color: ${d.status === 'completed' ? '#4ade80' : '#ff9aa8'};">${d.status === 'completed' ? 'Выполнено' : 'Ожидает'}</span>
+                                    <span style="font-size: 10px; font-weight: 800; color: ${statusColor};">${statusLabel}</span>
                                 </div>
                                 <div style="font-size: 10px; color: #d6ede0; margin-bottom: 4px;">Ник игрока Roblox: <b>${safeRobloxNick}</b> • Сумма: <b>+${Number(d.totalCoins) || 0} м.</b></div>
                                 <div style="font-size: 9.5px; color: #98bfa9; margin-bottom: 7px;">
                                     ${(d.items || []).map(it => `${escapeHtml(it.name)} ×${Number(it.qty) || 0}`).join(', ')}
                                 </div>
-                                ${d.status !== 'completed' ? `
+                                ${d.status === 'cancelled' && safeReason
+                                    ? `<div style="font-size: 9.5px; color: #ffb3be;">Причина отмены: ${safeReason}</div>`
+                                    : ''
+                                }
+                                ${d.status === 'pending' ? `
                                     <div style="display: flex; gap: 6px; margin-bottom: 6px;">
                                         <input type="text" id="assign-nick-${safeId}" value="${safeTargetNick}" placeholder="Ник Roblox для трейда" style="flex: 1; padding: 6px 8px; border-radius: 8px; border: 1px solid rgba(34, 181, 115, 0.4); background: #030e09; color: #fff; font-size: 10px;">
                                         <button class="mini-btn" data-did="${safeId}" onclick="adminAssignTargetNick(this.dataset.did)">Назначить</button>
                                     </div>
-                                    <button class="upgrade-cta" data-did="${safeId}" style="width: 100%; padding: 8px; font-size: 10px;" onclick="adminCompleteDeposit(this.dataset.did)">Подтвердить получение и начислить</button>
+                                    <div style="display: flex; gap: 6px; margin-bottom: 6px;">
+                                        <input type="text" id="cancel-reason-${safeId}" placeholder="Причина отмены (необязательно)" maxlength="120" style="flex: 1; padding: 6px 8px; border-radius: 8px; border: 1px solid rgba(239, 43, 68, 0.35); background: #030e09; color: #fff; font-size: 10px;">
+                                    </div>
+                                    <div style="display: grid; grid-template-columns: 2fr 1fr; gap: 6px;">
+                                        <button class="upgrade-cta" data-did="${safeId}" style="padding: 8px; font-size: 10px;" onclick="adminCompleteDeposit(this.dataset.did)">Подтвердить</button>
+                                        <button class="mini-btn sell-all" data-did="${safeId}" style="padding: 8px; font-size: 10px;" onclick="adminCancelDeposit(this.dataset.did)">Отменить</button>
+                                    </div>
                                 ` : ''}
                             </div>
                         `;
@@ -4771,6 +4156,18 @@
             const res = await fetch(`${API_BASE}/api/state`, { headers: getAuthHeaders() });
             if (res.ok) applyServerState(await res.json(), true);
             renderProfileView();
+            renderAdminModal();
+        }
+
+        async function adminCancelDeposit(depositId) {
+            const reasonInp = document.getElementById(`cancel-reason-${depositId}`);
+            const reason = reasonInp ? reasonInp.value.trim() : '';
+            await fetch(`${API_BASE}/api/admin/deposits/cancel`, {
+                method: 'POST',
+                headers: getAuthHeaders(),
+                body: JSON.stringify({ depositId, reason })
+            });
+            SoundFX.click(620, 0.025, 0.055);
             renderAdminModal();
         }
 
