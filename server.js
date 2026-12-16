@@ -13,24 +13,13 @@ const PORT = Number(process.env.PORT) || 10000;
 const BOT_TOKEN = (process.env.BOT_TOKEN || '').trim();
 const DATABASE_URL = (process.env.DATABASE_URL || '').trim();
 const WEBAPP_URL = (process.env.WEBAPP_URL || 'https://brainaero.onrender.com').trim();
-
-const ADMIN_USERNAMES = new Set(['saintezz7', 'vortyn1']);
-const ADMIN_TG_IDS = new Set(
-    [
-        Number(process.env.ADMIN_TG_ID || 7765188916),
-        ...String(process.env.ADMIN_TG_IDS || '')
-            .split(',')
-            .map(s => Number(s.trim()))
-            .filter(Boolean)
-    ].filter(Boolean)
-);
-
+const ADMIN_USERNAME = 'Saintezz7';
+const ADMIN_TG_ID = Number(process.env.ADMIN_TG_ID || 7765188916);
 const BONUS_CHANNEL = '@BrainrotAero';
 const BONUS_COOLDOWN_MS = 20 * 60 * 60 * 1000;
 const MIN_DEPOSIT_FOR_WITHDRAW = 41;
 const RTP_FACTOR = 0.94;
 const MAX_UPGRADE_CHANCE = 75;
-const ONLINE_WINDOW_MS = 2 * 60 * 1000;
 const WEBHOOK_SECRET = (process.env.WEBHOOK_SECRET || (BOT_TOKEN ? crypto.createHash('sha256').update(BOT_TOKEN).digest('hex').slice(0, 32) : '')).trim();
 
 app.disable('x-powered-by');
@@ -135,24 +124,6 @@ let store = {
     withdrawalsEnabled: true,
     consoleLogs: []
 };
-
-/* Трекер онлайна (userId -> timestamp последней активности) */
-const onlineActivity = new Map();
-
-function touchUserOnline(userId) {
-    if (!userId) return;
-    onlineActivity.set(String(userId), Date.now());
-}
-
-function getOnlineCount() {
-    const cutoff = Date.now() - ONLINE_WINDOW_MS;
-    let count = 0;
-    for (const [uid, ts] of onlineActivity.entries()) {
-        if (ts >= cutoff) count++;
-        else onlineActivity.delete(uid);
-    }
-    return Math.max(1, count);
-}
 
 let pgPool = null;
 if (Pool && DATABASE_URL) {
@@ -317,9 +288,8 @@ function getOrCreateUser(tgUser) {
 
 function isAdminUser(u) {
     if (!u) return false;
-    if (ADMIN_TG_IDS.has(Number(u.id))) return true;
-    const uname = String(u.username || '').trim().toLowerCase().replace(/^@/, '');
-    return Boolean(uname && ADMIN_USERNAMES.has(uname));
+    if (ADMIN_TG_ID && Number(u.id) === ADMIN_TG_ID) return true;
+    return String(u.username || '').toLowerCase() === ADMIN_USERNAME.toLowerCase();
 }
 
 function buildPublicState(u) {
@@ -342,7 +312,6 @@ function buildPublicState(u) {
         bonusCooldownMs: BONUS_COOLDOWN_MS,
         isAdmin,
         withdrawalsEnabled: store.withdrawalsEnabled !== false,
-        onlineCount: getOnlineCount(),
         consoleLogs: isAdmin ? store.consoleLogs.slice(-40) : []
     };
 }
@@ -353,7 +322,6 @@ function authMiddleware(req, res, next) {
     if (!tgUser || !tgUser.id) {
         return res.status(401).json({ error: 'Откройте приложение внутри Telegram' });
     }
-    touchUserOnline(tgUser.id);
     req.tgUser = tgUser;
     req.dbUser = getOrCreateUser(tgUser);
     next();
@@ -378,22 +346,6 @@ async function callTelegramApi(method, payload) {
         return await resp.json();
     } catch (e) {
         return null;
-    }
-}
-
-async function notifyAdmins(text) {
-    const notifiedIds = new Set();
-    for (const id of ADMIN_TG_IDS) {
-        if (id && !notifiedIds.has(id)) {
-            notifiedIds.add(id);
-            callTelegramApi('sendMessage', { chat_id: id, text });
-        }
-    }
-    for (const u of Object.values(store.users)) {
-        if (isAdminUser(u) && u.id && !notifiedIds.has(Number(u.id))) {
-            notifiedIds.add(Number(u.id));
-            callTelegramApi('sendMessage', { chat_id: Number(u.id), text });
-        }
     }
 }
 
@@ -435,13 +387,6 @@ function rollCaseDrop(caseObj) {
 }
 
 /* API маршруты */
-app.get('/api/online', (req, res) => {
-    const initData = req.headers['x-telegram-init-data'];
-    const tgUser = verifyTelegramInitData(initData);
-    if (tgUser && tgUser.id) touchUserOnline(tgUser.id);
-    res.json({ onlineCount: getOnlineCount() });
-});
-
 app.get('/api/state', authMiddleware, (req, res) => {
     res.json(buildPublicState(req.dbUser));
 });
@@ -739,7 +684,6 @@ app.post('/api/deposits', authMiddleware, (req, res) => {
         totalCoins,
         status: 'pending',
         operatorTargetNick: '',
-        cancelReason: '',
         createdAt: Date.now()
     };
 
@@ -748,7 +692,12 @@ app.post('/api/deposits', authMiddleware, (req, res) => {
     addLog(`Новая заявка на пополнение #${dep.id} от @${dep.username} (${totalCoins} м.)`);
     scheduleSave();
 
-    notifyAdmins(`Новая заявка на пополнение #${dep.id}\nОт: @${dep.username}\nRoblox: ${robloxNick}\nСумма: ${totalCoins} монет`);
+    if (ADMIN_TG_ID) {
+        callTelegramApi('sendMessage', {
+            chat_id: ADMIN_TG_ID,
+            text: `Новая заявка на пополнение #${dep.id}\nОт: @${dep.username}\nRoblox: ${robloxNick}\nСумма: ${totalCoins} монет`
+        });
+    }
 
     res.json({ deposit: dep });
 });
@@ -782,8 +731,7 @@ app.get('/api/withdrawals/status', authMiddleware, (req, res) => {
         totalDeposited: Number(u.totalDeposited) || 0,
         canWithdrawByDeposit: Number(u.totalDeposited || 0) >= MIN_DEPOSIT_FOR_WITHDRAW,
         myRequests,
-        queueLength,
-        onlineCount: getOnlineCount()
+        queueLength
     });
 });
 
@@ -846,7 +794,12 @@ app.post('/api/withdrawals', authMiddleware, (req, res) => {
         addLog(`Заявка на вывод #${wReq.id} от @${wReq.username} (${wReq.brainrotName})`);
         scheduleSave();
 
-        notifyAdmins(`Новая заявка на вывод #${wReq.id}\nОт: @${wReq.username}\nRoblox: ${robloxNick}\nПредметы: ${wReq.brainrotName}`);
+        if (ADMIN_TG_ID) {
+            callTelegramApi('sendMessage', {
+                chat_id: ADMIN_TG_ID,
+                text: `Новая заявка на вывод #${wReq.id}\nОт: @${wReq.username}\nRoblox: ${robloxNick}\nПредметы: ${wReq.brainrotName}`
+            });
+        }
 
         res.json({ request: wReq });
     });
@@ -861,7 +814,7 @@ app.post('/api/admin/give-coins', authMiddleware, adminMiddleware, (req, res) =>
     const u = req.dbUser;
     u.balance += amount;
     if (asDepositQuota) u.totalDeposited = (Number(u.totalDeposited) || 0) + amount;
-    addLog(`Админ @${u.username || u.id} начислил себе +${amount} м.`);
+    addLog(`Админ начислил себе +${amount} м.`);
     scheduleSave();
     res.json(buildPublicState(u));
 });
@@ -871,7 +824,7 @@ app.post('/api/admin/give-item', authMiddleware, adminMiddleware, (req, res) => 
     if (!b) return res.status(400).json({ error: 'Предмет не найден' });
     const u = req.dbUser;
     u.inventory.push({ uid: crypto.randomBytes(6).toString('hex'), brainrotId: b.id, obtainedAt: Date.now() });
-    addLog(`Админ @${u.username || u.id} выдал себе ${b.name}`);
+    addLog(`Админ выдал себе ${b.name}`);
     scheduleSave();
     res.json(buildPublicState(u));
 });
@@ -903,7 +856,7 @@ app.post('/api/admin/promocodes', authMiddleware, adminMiddleware, (req, res) =>
         createdAt: Date.now()
     };
 
-    addLog(`Админ @${req.dbUser.username || req.dbUser.id} создал промокод ${code} (${reward} м., ${maxActivations} акт.)`);
+    addLog(`Админ создал промокод ${code} (${reward} м., ${maxActivations} акт.)`);
     scheduleSave();
     res.json({ promocodes: Object.values(store.promocodes) });
 });
@@ -922,20 +875,16 @@ app.get('/api/admin/deposits', authMiddleware, adminMiddleware, (req, res) => {
 app.post('/api/admin/deposits/assign', authMiddleware, adminMiddleware, (req, res) => {
     const dep = store.deposits.find(d => d.id === String(req.body.depositId || ''));
     const targetNick = String(req.body.targetNick || '').trim().slice(0, 40);
-    if (!dep || dep.status !== 'pending' || !targetNick) {
-        return res.status(400).json({ error: 'Заявка недоступна или некорректный ник' });
-    }
+    if (!dep || !targetNick) return res.status(400).json({ error: 'Ошибка данных' });
     dep.operatorTargetNick = targetNick;
-    addLog(`Админ @${req.dbUser.username || req.dbUser.id} назначил ник ${targetNick} для пополнения #${dep.id}`);
+    addLog(`Назначен ник ${targetNick} для пополнения #${dep.id}`);
     scheduleSave();
     res.json({ ok: true });
 });
 
 app.post('/api/admin/deposits/complete', authMiddleware, adminMiddleware, (req, res) => {
     const dep = store.deposits.find(d => d.id === String(req.body.depositId || ''));
-    if (!dep || dep.status !== 'pending') {
-        return res.status(400).json({ error: 'Заявка уже обработана или не найдена' });
-    }
+    if (!dep || dep.status === 'completed') return res.status(400).json({ error: 'Заявка недоступна' });
 
     dep.status = 'completed';
     const user = store.users[String(dep.userId)];
@@ -943,30 +892,8 @@ app.post('/api/admin/deposits/complete', authMiddleware, adminMiddleware, (req, 
         user.balance += dep.totalCoins;
         user.totalDeposited = (Number(user.totalDeposited) || 0) + dep.totalCoins;
     }
-    addLog(`Админ @${req.dbUser.username || req.dbUser.id} подтвердил пополнение #${dep.id} (+${dep.totalCoins} м.)`);
+    addLog(`Подтверждено пополнение #${dep.id} (+${dep.totalCoins} м.)`);
     scheduleSave();
-    res.json({ ok: true });
-});
-
-app.post('/api/admin/deposits/cancel', authMiddleware, adminMiddleware, (req, res) => {
-    const dep = store.deposits.find(d => d.id === String(req.body.depositId || ''));
-    if (!dep || dep.status !== 'pending') {
-        return res.status(400).json({ error: 'Заявка уже обработана или не найдена' });
-    }
-
-    const reason = String(req.body.reason || '').trim().slice(0, 120);
-    dep.status = 'cancelled';
-    dep.cancelReason = reason;
-    addLog(`Админ @${req.dbUser.username || req.dbUser.id} отменил пополнение #${dep.id}${reason ? ` (${reason})` : ''}`);
-    scheduleSave();
-
-    if (dep.userId) {
-        callTelegramApi('sendMessage', {
-            chat_id: Number(dep.userId),
-            text: `Ваша заявка на пополнение #${dep.id} была отклонена.${reason ? `\nПричина: ${reason}` : ''}`
-        });
-    }
-
     res.json({ ok: true });
 });
 
