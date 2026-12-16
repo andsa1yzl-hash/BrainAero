@@ -447,7 +447,7 @@ app.post('/api/cases/bonus', authMiddleware, (req, res) => {
             if (!subscribed) {
                 return res.status(400).json({ error: `Подпишитесь на канал ${BONUS_CHANNEL} для получения` });
             }
-            const reward = 2 + crypto.randomInt(0, 4); // 2..5 монет
+            const reward = 2 + crypto.randomInt(0, 4);
             u.balance += reward;
             u.tgBonusLastAt = now;
             addLog(`@${u.username || u.id} забрал ТГК кейс (+${reward} м.)`);
@@ -463,7 +463,7 @@ app.post('/api/cases/bonus', authMiddleware, (req, res) => {
             if (!displayStr.includes('@brainrotaero')) {
                 return res.status(400).json({ error: 'Добавьте @BrainrotAero в имя профиля Telegram' });
             }
-            const reward = 2 + crypto.randomInt(0, 4); // 2..5 монет
+            const reward = 2 + crypto.randomInt(0, 4);
             u.balance += reward;
             u.nickBonusLastAt = now;
             addLog(`@${u.username || u.id} забрал Юзернейм кейс (+${reward} м.)`);
@@ -475,12 +475,24 @@ app.post('/api/cases/bonus', authMiddleware, (req, res) => {
     });
 });
 
-/* Апгрейдер */
+/* Апгрейдер: поддержка выбора до 3 предметов */
 app.post('/api/upgrade/spin', authMiddleware, (req, res) => {
     const u = req.dbUser;
     return withUserLock(String(u.id), () => {
-        const sourceUid = String(req.body.sourceUid || '');
+        const rawUids = Array.isArray(req.body.sourceUids)
+            ? req.body.sourceUids
+            : (req.body.sourceUid ? [req.body.sourceUid] : []);
+
+        const uniqueUids = Array.from(new Set(rawUids.map(x => String(x || '').trim()).filter(Boolean)));
+        if (uniqueUids.length === 0 || uniqueUids.length > 3) {
+            return res.status(400).json({ error: 'Выберите от 1 до 3 предметов для прокачки' });
+        }
+
         const targetId = String(req.body.targetBrainrotId || '');
+        const tgt = BRAINROT_MAP.get(targetId);
+        if (!tgt) {
+            return res.status(400).json({ error: 'Некорректная цель прокачки' });
+        }
 
         const activeWithdrawUids = new Set();
         store.withdrawals.forEach(w => {
@@ -488,26 +500,35 @@ app.post('/api/upgrade/spin', authMiddleware, (req, res) => {
                 (w.items || []).forEach(it => activeWithdrawUids.add(it.uid));
             }
         });
-        if (activeWithdrawUids.has(sourceUid)) {
-            return res.status(400).json({ error: 'Предмет находится в очереди на вывод' });
+
+        let totalSrcPrice = 0;
+        for (const uid of uniqueUids) {
+            if (activeWithdrawUids.has(uid)) {
+                return res.status(400).json({ error: 'Один из предметов находится в очереди на вывод' });
+            }
+            const entry = u.inventory.find(i => i.uid === uid);
+            if (!entry) {
+                return res.status(400).json({ error: 'Предмет не найден в инвентаре' });
+            }
+            const b = BRAINROT_MAP.get(entry.brainrotId);
+            if (!b) {
+                return res.status(400).json({ error: 'Неизвестный предмет в инвентаре' });
+            }
+            totalSrcPrice += b.price;
         }
 
-        const idx = u.inventory.findIndex(i => i.uid === sourceUid);
-        if (idx === -1) return res.status(400).json({ error: 'Предмет не найден в инвентаре' });
-
-        const src = BRAINROT_MAP.get(u.inventory[idx].brainrotId);
-        const tgt = BRAINROT_MAP.get(targetId);
-        if (!src || !tgt || tgt.price <= src.price) {
-            return res.status(400).json({ error: 'Некорректная цель прокачки' });
+        if (tgt.price <= totalSrcPrice) {
+            return res.status(400).json({ error: 'Цель должна быть дороже суммы выбранных предметов' });
         }
 
-        const rawChance = (src.price / tgt.price) * RTP_FACTOR * 100;
+        const rawChance = (totalSrcPrice / tgt.price) * RTP_FACTOR * 100;
         const chance = Math.max(1, Math.min(MAX_UPGRADE_CHANCE, Number(rawChance.toFixed(2))));
 
-        const roll = (crypto.randomInt(0, 1000000) / 10000); // 0.0000 .. 99.9999
+        const roll = (crypto.randomInt(0, 1000000) / 10000);
         const isWin = roll < chance;
 
-        u.inventory.splice(idx, 1);
+        const removeSet = new Set(uniqueUids);
+        u.inventory = u.inventory.filter(i => !removeSet.has(i.uid));
         let newEntry = null;
 
         if (isWin) {
@@ -516,9 +537,9 @@ app.post('/api/upgrade/spin', authMiddleware, (req, res) => {
             if (!u.bestDrop || tgt.price > u.bestDrop.price) {
                 u.bestDrop = { id: tgt.id, name: tgt.name, price: tgt.price };
             }
-            addLog(`@${u.username || u.id} апгрейд УСПЕХ: ${src.name} -> ${tgt.name} (${chance}%)`);
+            addLog(`@${u.username || u.id} апгрейд УСПЕХ (${uniqueUids.length} шт. -> ${tgt.name}, ${chance}%)`);
         } else {
-            addLog(`@${u.username || u.id} апгрейд НЕУДАЧА: ${src.name} -> ${tgt.name} (${chance}%)`);
+            addLog(`@${u.username || u.id} апгрейд НЕУДАЧА (${uniqueUids.length} шт. -> ${tgt.name}, ${chance}%)`);
         }
 
         scheduleSave();
@@ -526,17 +547,40 @@ app.post('/api/upgrade/spin', authMiddleware, (req, res) => {
     });
 });
 
-/* Продажа одного или всех предметов */
+/* Продажа одного или нескольких предметов */
 app.post('/api/inventory/sell', authMiddleware, (req, res) => {
     const u = req.dbUser;
     return withUserLock(String(u.id), () => {
-        const uid = String(req.body.uid || '');
-        const idx = u.inventory.findIndex(i => i.uid === uid);
-        if (idx === -1) return res.status(400).json({ error: 'Предмет не найден' });
+        const uids = Array.isArray(req.body.uids)
+            ? req.body.uids.map(x => String(x || ''))
+            : (req.body.uid ? [String(req.body.uid)] : []);
 
-        const item = BRAINROT_MAP.get(u.inventory[idx].brainrotId);
-        const gain = item ? item.price : 0;
-        u.inventory.splice(idx, 1);
+        const uniqueSet = new Set(uids.filter(Boolean));
+        if (uniqueSet.size === 0) return res.status(400).json({ error: 'Предмет не выбран' });
+
+        const activeWithdrawUids = new Set();
+        store.withdrawals.forEach(w => {
+            if (w.status === 'queued' || w.status === 'waiting_trade') {
+                (w.items || []).forEach(it => activeWithdrawUids.add(it.uid));
+            }
+        });
+
+        let gain = 0;
+        let soldCount = 0;
+        const kept = [];
+        for (const entry of u.inventory) {
+            if (uniqueSet.has(entry.uid) && !activeWithdrawUids.has(entry.uid)) {
+                const item = BRAINROT_MAP.get(entry.brainrotId);
+                gain += item ? item.price : 0;
+                soldCount++;
+            } else {
+                kept.push(entry);
+            }
+        }
+
+        if (soldCount === 0) return res.status(400).json({ error: 'Предмет не найден' });
+
+        u.inventory = kept;
         u.balance += gain;
 
         scheduleSave();
