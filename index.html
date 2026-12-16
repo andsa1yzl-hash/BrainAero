@@ -2243,7 +2243,6 @@
 
         const RTP_FACTOR = 0.94;
         const MAX_UPGRADE_CHANCE = 75;
-        const ADMIN_USER = 'Saintezz7';
         const API_BASE = (window.location.hostname.includes('onrender.com') || window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1')
             ? ''
             : 'https://brainaero.onrender.com';
@@ -2428,7 +2427,6 @@
             const initData = (window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.initData) || '';
             return {
                 'Content-Type': 'application/json',
-                'x-telegram-username': appState.tgUsername || 'guest',
                 'x-telegram-init-data': initData
             };
         }
@@ -3813,7 +3811,7 @@
 
         async function fetchWithdrawalsState() {
             try {
-                const userParam = appState.tgUsername || (appState.isAdmin ? ADMIN_USER : 'guest');
+                const userParam = appState.tgUsername || 'guest';
                 const headers = getAuthHeaders();
 
                 const res = await fetch(`${API_BASE}/api/withdrawals/status?username=${encodeURIComponent(userParam)}`, { headers });
