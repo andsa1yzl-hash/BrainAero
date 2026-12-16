@@ -2,7 +2,7 @@
 <html lang="ru">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
     <title>BrainAero</title>
     <script src="https://telegram.org/js/telegram-web-app.js"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -10,10 +10,11 @@
     <link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@400;600;700;800&display=swap" rel="stylesheet">
     <style>
         :root {
-            --bg-deep: #04130d;
-            --bg-panel: rgba(8, 30, 21, 0.88);
-            --border-green: rgba(34, 181, 115, 0.34);
-            --border-red: rgba(239, 43, 68, 0.48);
+            --bg-deep: #04120c;
+            --bg-card: rgba(8, 28, 20, 0.84);
+            --bg-card-solid: #081c14;
+            --border-green: rgba(34, 181, 115, 0.32);
+            --border-red: rgba(239, 43, 68, 0.45);
             --red-main: #ef2b44;
             --red-dark: #c91c32;
             --green-main: #22b573;
@@ -33,58 +34,51 @@
         html, body {
             width: 100%;
             min-height: 100vh;
-            background: radial-gradient(circle at 50% 0%, #103c29 0%, #061c13 48%, #030e09 100%);
+            background-color: #030e09;
+            background-image:
+                linear-gradient(180deg, rgba(3, 14, 9, 0.72) 0%, rgba(4, 18, 12, 0.84) 55%, rgba(3, 12, 8, 0.94) 100%),
+                url('https://github.com/andsa1yzl-hash/BrainAero/blob/main/Phon.png?raw=true');
+            background-size: cover;
+            background-position: center top;
+            background-repeat: no-repeat;
+            background-attachment: fixed;
             color: var(--text-main);
             overflow-x: hidden;
+            -webkit-font-smoothing: antialiased;
         }
 
         button, input {
             font-family: inherit;
         }
 
+        /* Гирлянда */
         .xmas-garland-bar {
             position: fixed;
             top: 0;
             left: 0;
             right: 0;
-            height: 14px;
+            height: 12px;
             display: flex;
             justify-content: space-around;
             align-items: flex-start;
             pointer-events: none;
             z-index: 60;
-            padding: 0 10px;
+            padding: 0 8px;
         }
 
         .garland-bulb {
-            width: 8px;
-            height: 11px;
+            width: 7px;
+            height: 10px;
             border-radius: 50% 50% 50% 50% / 35% 35% 65% 65%;
             background: var(--bulb-color, #ef2b44);
-            box-shadow: 0 0 10px var(--bulb-color, #ef2b44);
+            box-shadow: 0 0 8px var(--bulb-color, #ef2b44);
+            will-change: opacity, transform;
             animation: bulbTwinkle var(--twinkle-dur, 1.8s) ease-in-out var(--twinkle-delay, 0s) infinite alternate;
         }
 
         @keyframes bulbTwinkle {
             from { opacity: 0.45; transform: scale(0.9); }
-            to { opacity: 1; transform: scale(1.12); }
-        }
-
-        .winter-backdrop {
-            position: fixed;
-            inset: 0;
-            pointer-events: none;
-            z-index: 0;
-            display: flex;
-            align-items: flex-end;
-            overflow: hidden;
-        }
-
-        .winter-backdrop svg {
-            width: 100%;
-            height: 44vh;
-            min-height: 220px;
-            display: block;
+            to { opacity: 1; transform: scale(1.1); }
         }
 
         #aero-canvas {
@@ -96,13 +90,14 @@
             z-index: 1;
         }
 
+        /* Верхняя шапка */
         .top-wrapper {
             position: sticky;
             top: 0;
             z-index: 40;
-            max-width: 1240px;
+            max-width: 1200px;
             margin: 0 auto;
-            padding: 14px 14px 8px;
+            padding: 12px 12px 6px;
         }
 
         .top-bar {
@@ -110,78 +105,79 @@
             display: flex;
             align-items: center;
             justify-content: space-between;
-            gap: 10px;
+            gap: 8px;
             flex-wrap: wrap;
-            padding: 10px 14px;
-            border-radius: 20px;
-            background: linear-gradient(135deg, rgba(13, 46, 32, 0.94) 0%, rgba(6, 22, 16, 0.96) 100%);
+            padding: 9px 12px;
+            border-radius: 18px;
+            background: rgba(7, 26, 18, 0.88);
             border: 1px solid var(--border-green);
-            box-shadow: 0 10px 28px rgba(0, 0, 0, 0.55);
-            backdrop-filter: blur(12px);
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
         }
 
         .top-left-cluster {
             display: flex;
             align-items: center;
-            gap: 12px;
+            gap: 10px;
             flex-wrap: wrap;
         }
 
         .logo-wrap {
             display: flex;
             align-items: center;
-            height: 34px;
+            height: 30px;
         }
 
         .logo {
-            height: 32px;
+            height: 28px;
             width: auto;
-            max-width: 140px;
+            max-width: 130px;
             object-fit: contain;
         }
 
         .section-nav {
             display: flex;
             align-items: center;
-            gap: 6px;
-            background: rgba(4, 15, 11, 0.78);
-            padding: 4px;
-            border-radius: 14px;
+            gap: 4px;
+            background: rgba(3, 13, 9, 0.82);
+            padding: 3px;
+            border-radius: 13px;
             border: 1px solid rgba(34, 181, 115, 0.24);
         }
 
         .nav-tab-btn {
             display: inline-flex;
             align-items: center;
-            gap: 6px;
-            padding: 8px 12px;
+            gap: 5px;
+            padding: 7px 10px;
             border-radius: 10px;
             border: 1px solid transparent;
             background: transparent;
             color: var(--text-muted);
-            font-size: 11px;
+            font-size: 10.5px;
             font-weight: 700;
             cursor: pointer;
-            transition: 0.18s ease;
+            transition: background-color 0.16s ease, color 0.16s ease;
         }
 
         .nav-tab-btn svg {
-            width: 14px;
-            height: 14px;
+            width: 13px;
+            height: 13px;
             flex-shrink: 0;
         }
 
         .nav-tab-btn.active {
             background: linear-gradient(135deg, var(--red-dark) 0%, #167c4e 100%);
-            border-color: rgba(255, 255, 255, 0.25);
+            border-color: rgba(255, 255, 255, 0.22);
             color: #ffffff;
-            box-shadow: 0 4px 14px rgba(201, 28, 50, 0.35);
+            box-shadow: 0 3px 10px rgba(201, 28, 50, 0.35);
         }
 
         .header-controls {
             display: flex;
             align-items: center;
-            gap: 8px;
+            gap: 7px;
             margin-left: auto;
         }
 
@@ -189,19 +185,23 @@
             display: inline-flex;
             align-items: center;
             justify-content: center;
-            padding: 8px 12px;
-            border-radius: 12px;
+            padding: 7px 11px;
+            border-radius: 11px;
             border: 1px solid rgba(255, 255, 255, 0.18);
-            font-size: 10.5px;
+            font-size: 10px;
             font-weight: 800;
             color: #ffffff;
             cursor: pointer;
-            transition: 0.16s ease;
+            transition: transform 0.12s ease, opacity 0.15s ease;
+        }
+
+        .hud-btn:active {
+            transform: scale(0.96);
         }
 
         .deposit-btn {
             background: linear-gradient(135deg, var(--red-dark) 0%, var(--red-main) 100%);
-            box-shadow: 0 4px 14px rgba(239, 43, 68, 0.35);
+            box-shadow: 0 3px 12px rgba(239, 43, 68, 0.35);
         }
 
         .admin-btn {
@@ -211,27 +211,27 @@
         .balance-capsule {
             display: inline-flex;
             align-items: center;
-            gap: 7px;
-            padding: 6px 12px 6px 8px;
-            border-radius: 13px;
-            background: rgba(3, 14, 10, 0.92);
+            gap: 6px;
+            padding: 5px 11px 5px 7px;
+            border-radius: 12px;
+            background: rgba(3, 14, 10, 0.9);
             border: 1px solid rgba(74, 222, 128, 0.42);
-            transition: transform 0.2s ease;
+            will-change: transform;
         }
 
         .balance-capsule.bump {
-            animation: balBump 0.35s ease;
+            animation: balBump 0.32s ease;
         }
 
         @keyframes balBump {
             0% { transform: scale(1); }
-            50% { transform: scale(1.1); }
+            50% { transform: scale(1.09); }
             100% { transform: scale(1); }
         }
 
         .aero-coin {
-            width: 20px;
-            height: 20px;
+            width: 19px;
+            height: 19px;
             border-radius: 50%;
             display: inline-flex;
             align-items: center;
@@ -250,57 +250,59 @@
         }
 
         .balance-val {
-            font-size: 12px;
+            font-size: 11.5px;
             font-weight: 800;
             color: var(--green-bright);
         }
 
         .topbar-fairy-lights {
             position: absolute;
-            left: 16px;
-            right: 16px;
-            bottom: -3px;
+            left: 14px;
+            right: 14px;
+            bottom: -2px;
             display: flex;
             justify-content: space-between;
             pointer-events: none;
         }
 
         .mini-fairy-dot {
-            width: 4px;
-            height: 4px;
+            width: 3.5px;
+            height: 3.5px;
             border-radius: 50%;
             background: var(--dot-c, #ef2b44);
-            box-shadow: 0 0 6px var(--dot-c, #ef2b44);
+            box-shadow: 0 0 5px var(--dot-c, #ef2b44);
             animation: bulbTwinkle 1.6s ease-in-out var(--dot-d, 0s) infinite alternate;
         }
 
         .prism-panel {
-            background: var(--bg-panel);
+            background: var(--bg-card);
             border: 1px solid var(--border-green);
-            border-radius: 22px;
-            padding: 14px;
-            backdrop-filter: blur(10px);
-            box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
+            border-radius: 20px;
+            padding: 13px;
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            box-shadow: 0 10px 26px rgba(0, 0, 0, 0.45);
         }
 
+        /* Апгрейдер */
         .upgrader-layout {
             position: relative;
             z-index: 5;
-            max-width: 1240px;
+            max-width: 1200px;
             margin: 0 auto;
-            padding: 8px 14px 40px;
+            padding: 6px 12px 36px;
             display: flex;
             flex-direction: column;
-            gap: 14px;
+            gap: 12px;
         }
 
         .status-toast {
             text-align: center;
-            padding: 10px 14px;
-            border-radius: 14px;
-            background: rgba(7, 27, 19, 0.9);
+            padding: 9px 12px;
+            border-radius: 13px;
+            background: rgba(6, 24, 17, 0.88);
             border: 1px solid rgba(34, 181, 115, 0.34);
-            font-size: 11px;
+            font-size: 10.5px;
             font-weight: 700;
             color: #d6ede0;
         }
@@ -317,40 +319,43 @@
             color: #ffb3be;
         }
 
+        /* Десктопная 3-колоночная сцена */
         .upg-top-stage {
             display: grid;
-            grid-template-columns: 1fr 340px 1fr;
-            gap: 14px;
+            grid-template-columns: 1fr 330px 1fr;
+            gap: 12px;
             align-items: stretch;
         }
 
         .pedestal-card {
-            background: linear-gradient(160deg, rgba(11, 39, 28, 0.92) 0%, rgba(5, 19, 13, 0.95) 100%);
+            background: linear-gradient(160deg, rgba(10, 36, 25, 0.88) 0%, rgba(5, 18, 12, 0.92) 100%);
             border: 1px solid var(--border-green);
-            border-radius: 22px;
-            padding: 14px;
+            border-radius: 20px;
+            padding: 13px;
             display: flex;
             flex-direction: column;
             align-items: center;
             justify-content: space-between;
             text-align: center;
-            gap: 10px;
+            gap: 8px;
         }
 
         .pedestal-top-pill {
-            font-size: 10px;
+            font-size: 9.5px;
             font-weight: 800;
-            padding: 4px 12px;
+            letter-spacing: 0.04em;
+            text-transform: uppercase;
+            padding: 4px 11px;
             border-radius: 999px;
-            background: rgba(201, 28, 50, 0.28);
-            border: 1px solid rgba(239, 43, 68, 0.45);
+            background: rgba(201, 28, 50, 0.26);
+            border: 1px solid rgba(239, 43, 68, 0.42);
             color: #ff9aa8;
         }
 
         .orbit-stage {
             position: relative;
-            width: 152px;
-            height: 152px;
+            width: 140px;
+            height: 140px;
             display: flex;
             align-items: center;
             justify-content: center;
@@ -360,13 +365,14 @@
             position: absolute;
             inset: 6px;
             border-radius: 50%;
-            border: 1px dashed rgba(34, 181, 115, 0.35);
-            animation: spinSlow 24s linear infinite;
+            border: 1px dashed rgba(34, 181, 115, 0.32);
+            will-change: transform;
+            animation: spinSlow 28s linear infinite;
         }
 
         .orbit-ring.inner {
-            inset: 22px;
-            border-color: rgba(239, 43, 68, 0.35);
+            inset: 20px;
+            border-color: rgba(239, 43, 68, 0.32);
             animation-direction: reverse;
         }
 
@@ -377,17 +383,17 @@
 
         .pedestal-glow {
             position: absolute;
-            width: 110px;
-            height: 110px;
+            width: 102px;
+            height: 102px;
             border-radius: 50%;
-            background: radial-gradient(circle, rgba(34, 181, 115, 0.26) 0%, transparent 72%);
+            background: radial-gradient(circle, rgba(34, 181, 115, 0.24) 0%, transparent 72%);
         }
 
         .pedestal-sprite {
             position: relative;
             z-index: 2;
-            width: 116px;
-            height: 116px;
+            width: 108px;
+            height: 108px;
             display: flex;
             align-items: center;
             justify-content: center;
@@ -397,13 +403,19 @@
             width: 100%;
             height: 100%;
             object-fit: contain;
-            filter: drop-shadow(0 8px 14px rgba(0, 0, 0, 0.6));
+            filter: drop-shadow(0 6px 12px rgba(0, 0, 0, 0.6));
         }
 
         .fallback-monogram {
-            font-size: 32px;
-            font-weight: 800;
-            color: rgba(152, 191, 169, 0.45);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 56px;
+            height: 56px;
+            border-radius: 16px;
+            background: rgba(34, 181, 115, 0.12);
+            border: 1px solid rgba(34, 181, 115, 0.25);
+            color: #4ade80;
         }
 
         .pedestal-meta {
@@ -411,31 +423,37 @@
             display: flex;
             flex-direction: column;
             align-items: center;
-            gap: 6px;
+            gap: 5px;
         }
 
         .pedestal-name {
-            font-size: 12px;
+            font-size: 11px;
             font-weight: 800;
             color: #ffffff;
-            min-height: 18px;
+            line-height: 1.3;
+            min-height: 16px;
         }
 
         .pedestal-price {
-            font-size: 11px;
+            font-size: 10.5px;
             font-weight: 700;
             color: var(--green-bright);
         }
 
         .pedestal-btn {
-            padding: 8px 12px;
-            border-radius: 11px;
+            padding: 7px 11px;
+            border-radius: 10px;
             border: 1px solid rgba(34, 181, 115, 0.35);
-            background: rgba(8, 32, 22, 0.92);
+            background: rgba(7, 29, 20, 0.92);
             color: #d6ede0;
-            font-size: 10px;
+            font-size: 9.5px;
             font-weight: 700;
             cursor: pointer;
+            transition: transform 0.12s ease;
+        }
+
+        .pedestal-btn:active:not(:disabled) {
+            transform: scale(0.96);
         }
 
         .pedestal-btn:disabled {
@@ -448,13 +466,14 @@
             flex-direction: column;
             align-items: center;
             justify-content: center;
-            gap: 12px;
+            gap: 11px;
         }
 
+        /* Колесо апгрейдера */
         .wheel-wrap {
             position: relative;
-            width: 304px;
-            height: 304px;
+            width: 296px;
+            height: 296px;
             display: flex;
             align-items: center;
             justify-content: center;
@@ -462,15 +481,15 @@
 
         .wheel-halo {
             position: absolute;
-            inset: 8px;
+            inset: 6px;
             border-radius: 50%;
-            background: radial-gradient(circle, rgba(239, 43, 68, 0.16) 0%, rgba(34, 181, 115, 0.14) 55%, transparent 74%);
+            background: radial-gradient(circle, rgba(239, 43, 68, 0.18) 0%, rgba(34, 181, 115, 0.16) 55%, transparent 74%);
             pointer-events: none;
         }
 
         .shockwave-ring {
             position: absolute;
-            inset: 24px;
+            inset: 22px;
             border-radius: 50%;
             border: 3px solid #4ade80;
             opacity: 0;
@@ -478,7 +497,7 @@
         }
 
         .shockwave-ring.active {
-            animation: shockBlast 0.85s ease-out forwards;
+            animation: shockBlast 0.8s ease-out forwards;
         }
 
         .shockwave-ring.second.active {
@@ -487,18 +506,18 @@
         }
 
         @keyframes shockBlast {
-            0% { transform: scale(0.85); opacity: 0.95; }
-            100% { transform: scale(1.24); opacity: 0; }
+            0% { transform: scale(0.86); opacity: 0.95; }
+            100% { transform: scale(1.22); opacity: 0; }
         }
 
         .wheel-chassis {
             position: relative;
-            width: 304px;
-            height: 304px;
+            width: 296px;
+            height: 296px;
             border-radius: 50%;
-            background: radial-gradient(circle, #0b2d1f 0%, #05160f 75%);
-            border: 2px solid rgba(34, 181, 115, 0.42);
-            box-shadow: 0 14px 36px rgba(0, 0, 0, 0.65);
+            background: radial-gradient(circle, #0c3122 0%, #05160f 76%);
+            border: 2px solid rgba(34, 181, 115, 0.45);
+            box-shadow: 0 12px 32px rgba(0, 0, 0, 0.65), inset 0 0 24px rgba(0, 0, 0, 0.55);
             display: flex;
             align-items: center;
             justify-content: center;
@@ -507,8 +526,8 @@
         .wheel-svg {
             position: absolute;
             inset: 0;
-            width: 304px;
-            height: 304px;
+            width: 296px;
+            height: 296px;
             transform: rotate(-90deg);
         }
 
@@ -523,14 +542,14 @@
             stroke: url(#aeroSectorGrad);
             stroke-width: 22;
             stroke-linecap: round;
-            stroke-dasharray: 816.8;
-            stroke-dashoffset: 816.8;
+            stroke-dasharray: 791.7;
+            stroke-dashoffset: 791.7;
             transition: stroke-dashoffset 0.35s ease;
         }
 
         .wheel-ticks {
             position: absolute;
-            inset: 28px;
+            inset: 27px;
             border-radius: 50%;
             pointer-events: none;
         }
@@ -542,43 +561,46 @@
             width: 1px;
             height: 6px;
             margin-left: -0.5px;
-            background: rgba(255, 255, 255, 0.22);
-            transform-origin: 50% 124px;
+            background: rgba(255, 255, 255, 0.24);
+            transform-origin: 50% 121px;
         }
 
         .wheel-tick.major {
             width: 2px;
             height: 10px;
             margin-left: -1px;
-            background: rgba(74, 222, 128, 0.65);
+            background: rgba(74, 222, 128, 0.72);
         }
 
+        /* Увеличенная, аккуратная стрелка-указатель */
         .rotor-arm {
             position: absolute;
             inset: 0;
             pointer-events: none;
-            z-index: 4;
+            z-index: 5;
+            will-change: transform;
         }
 
         .rotor-pointer-img {
             position: absolute;
-            top: -6px;
+            top: -15px;
             left: 50%;
             transform: translateX(-50%);
-            width: 34px;
-            height: 34px;
+            width: 54px;
+            height: 54px;
             object-fit: contain;
-            filter: drop-shadow(0 3px 8px rgba(0, 0, 0, 0.7));
+            filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.78)) drop-shadow(0 0 8px rgba(239, 43, 68, 0.45));
         }
 
         .wheel-hub {
             position: relative;
             z-index: 3;
-            width: 162px;
-            height: 162px;
+            width: 156px;
+            height: 156px;
             border-radius: 50%;
             background: radial-gradient(circle, #103b29 0%, #05160f 100%);
-            border: 2px solid rgba(239, 43, 68, 0.45);
+            border: 2px solid rgba(239, 43, 68, 0.48);
+            box-shadow: inset 0 0 18px rgba(0, 0, 0, 0.65);
             display: flex;
             flex-direction: column;
             align-items: center;
@@ -588,13 +610,13 @@
         }
 
         .hub-chance {
-            font-size: 24px;
+            font-size: 23px;
             font-weight: 800;
             color: #ffffff;
         }
 
         .hub-kicker {
-            font-size: 9px;
+            font-size: 8.5px;
             font-weight: 800;
             letter-spacing: 0.14em;
             color: var(--text-muted);
@@ -611,13 +633,13 @@
             align-items: center;
             gap: 8px;
             width: 100%;
-            max-width: 304px;
+            max-width: 310px;
         }
 
         .turbo-icon-btn {
             width: 44px;
             height: 44px;
-            border-radius: 14px;
+            border-radius: 13px;
             border: 1px solid rgba(34, 181, 115, 0.38);
             background: rgba(8, 32, 22, 0.92);
             color: var(--text-muted);
@@ -626,12 +648,18 @@
             justify-content: center;
             cursor: pointer;
             flex-shrink: 0;
+            transition: transform 0.12s ease, background-color 0.15s ease;
+        }
+
+        .turbo-icon-btn:active {
+            transform: scale(0.95);
         }
 
         .turbo-icon-btn.active {
             background: linear-gradient(135deg, #167c4e 0%, #22b573 100%);
             color: #ffffff;
             border-color: #4ade80;
+            box-shadow: 0 0 12px rgba(34, 181, 115, 0.4);
         }
 
         .upgrade-cta {
@@ -644,7 +672,12 @@
             font-size: 12px;
             font-weight: 800;
             cursor: pointer;
-            box-shadow: 0 8px 22px rgba(201, 28, 50, 0.38);
+            box-shadow: 0 6px 20px rgba(201, 28, 50, 0.38);
+            transition: transform 0.12s ease, opacity 0.15s ease;
+        }
+
+        .upgrade-cta:active:not(:disabled) {
+            transform: scale(0.98);
         }
 
         .upgrade-cta:disabled {
@@ -658,60 +691,96 @@
             flex-wrap: wrap;
             justify-content: center;
             gap: 5px;
-            max-width: 320px;
+            width: 100%;
+            max-width: 340px;
         }
 
         .p-opt {
             padding: 6px 9px;
             border-radius: 9px;
             border: 1px solid rgba(34, 181, 115, 0.3);
-            background: rgba(6, 24, 17, 0.92);
+            background: rgba(6, 24, 17, 0.9);
             color: var(--text-muted);
             font-size: 9.5px;
             font-weight: 800;
             cursor: pointer;
+            transition: transform 0.1s ease, background-color 0.15s ease;
+        }
+
+        .p-opt:active {
+            transform: scale(0.95);
         }
 
         .p-opt.active {
-            background: rgba(201, 28, 50, 0.38);
+            background: rgba(201, 28, 50, 0.42);
             border-color: var(--red-main);
             color: #ffffff;
         }
 
+        /* Переключатель вкладок инвентаря/целей на телефоне */
+        .mobile-subtabs {
+            display: none;
+            grid-template-columns: 1fr 1fr;
+            background: rgba(5, 19, 13, 0.92);
+            border: 1px solid var(--border-green);
+            border-radius: 14px;
+            padding: 4px;
+            gap: 4px;
+        }
+
+        .mobile-subtab-btn {
+            padding: 9px 8px;
+            border-radius: 10px;
+            border: none;
+            background: transparent;
+            color: var(--text-muted);
+            font-size: 10.5px;
+            font-weight: 800;
+            cursor: pointer;
+            transition: 0.15s ease;
+        }
+
+        .mobile-subtab-btn.active {
+            background: linear-gradient(135deg, rgba(201, 28, 50, 0.45) 0%, rgba(22, 124, 78, 0.45) 100%);
+            color: #ffffff;
+            border: 1px solid rgba(255, 255, 255, 0.18);
+        }
+
+        /* Нижняя сетка списков */
         .upg-bottom-grid {
             display: grid;
             grid-template-columns: 1fr 1fr;
-            gap: 14px;
+            gap: 12px;
             align-items: start;
         }
 
         .bottom-box {
             display: flex;
             flex-direction: column;
-            gap: 10px;
+            gap: 9px;
         }
 
         .box-toolbar {
             display: flex;
             align-items: center;
             justify-content: space-between;
-            gap: 8px;
+            gap: 6px;
             flex-wrap: wrap;
         }
 
         .box-title-badge {
             display: inline-flex;
             align-items: center;
-            gap: 8px;
-            font-size: 12px;
+            gap: 7px;
+            font-size: 11.5px;
             font-weight: 800;
             color: #ffffff;
         }
 
         .box-icon-sq {
-            width: 28px;
-            height: 28px;
-            border-radius: 9px;
+            width: 26px;
+            height: 26px;
+            border-radius: 8px;
             background: rgba(201, 28, 50, 0.28);
             border: 1px solid rgba(239, 43, 68, 0.45);
             color: #ff9aa8;
@@ -723,17 +792,17 @@
         .box-controls-right {
             display: flex;
             align-items: center;
-            gap: 6px;
+            gap: 5px;
             flex-wrap: wrap;
         }
 
         .mini-btn {
-            padding: 6px 10px;
-            border-radius: 10px;
+            padding: 6px 9px;
+            border-radius: 9px;
             border: 1px solid rgba(34, 181, 115, 0.35);
             background: rgba(7, 27, 19, 0.92);
             color: #d6ede0;
-            font-size: 10px;
+            font-size: 9.5px;
             font-weight: 700;
             cursor: pointer;
         }
@@ -747,29 +816,29 @@
         .total-pill {
             display: inline-flex;
             align-items: center;
-            gap: 5px;
-            padding: 5px 9px;
-            border-radius: 10px;
+            gap: 4px;
+            padding: 5px 8px;
+            border-radius: 9px;
             background: rgba(4, 16, 11, 0.9);
             border: 1px solid rgba(34, 181, 115, 0.28);
-            font-size: 10px;
+            font-size: 9.5px;
             font-weight: 700;
         }
 
         .filter-row {
             display: flex;
             align-items: center;
-            gap: 8px;
+            gap: 6px;
         }
 
         .price-range-input {
-            width: 72px;
-            padding: 8px 9px;
-            border-radius: 11px;
+            width: 66px;
+            padding: 7px 8px;
+            border-radius: 10px;
             border: 1px solid rgba(34, 181, 115, 0.32);
             background: rgba(4, 16, 11, 0.9);
             color: #ffffff;
-            font-size: 10.5px;
+            font-size: 10px;
             outline: none;
         }
 
@@ -780,67 +849,72 @@
 
         .search-icon {
             position: absolute;
-            left: 10px;
+            left: 9px;
             top: 50%;
             transform: translateY(-50%);
-            width: 14px;
-            height: 14px;
+            width: 13px;
+            height: 13px;
             color: var(--text-muted);
             pointer-events: none;
         }
 
         .search-input {
             width: 100%;
-            padding: 8px 10px 8px 30px;
-            border-radius: 11px;
+            padding: 7px 9px 7px 27px;
+            border-radius: 10px;
             border: 1px solid rgba(34, 181, 115, 0.32);
             background: rgba(4, 16, 11, 0.9);
             color: #ffffff;
-            font-size: 10.5px;
+            font-size: 10px;
             outline: none;
         }
 
         .items-five-grid {
             display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(104px, 1fr));
-            gap: 8px;
-            max-height: 410px;
+            grid-template-columns: repeat(auto-fill, minmax(98px, 1fr));
+            gap: 7px;
+            max-height: 390px;
             overflow-y: auto;
+            -webkit-overflow-scrolling: touch;
             padding-right: 2px;
         }
 
         .slot-card {
             background: linear-gradient(160deg, rgba(11, 41, 29, 0.92) 0%, rgba(5, 20, 14, 0.96) 100%);
             border: 1px solid rgba(34, 181, 115, 0.28);
-            border-radius: 14px;
-            padding: 8px 6px;
+            border-radius: 13px;
+            padding: 7px 5px;
             display: flex;
             flex-direction: column;
             align-items: center;
             text-align: center;
-            gap: 5px;
+            gap: 4px;
             cursor: pointer;
-            transition: 0.15s ease;
+            transition: transform 0.12s ease, border-color 0.15s ease;
+        }
+
+        .slot-card:active {
+            transform: scale(0.97);
         }
 
         .slot-card.selected {
             border-color: var(--red-main);
-            box-shadow: 0 0 14px rgba(239, 43, 68, 0.42);
+            box-shadow: 0 0 12px rgba(239, 43, 68, 0.42);
             background: linear-gradient(160deg, rgba(95, 18, 32, 0.65) 0%, rgba(7, 27, 19, 0.96) 100%);
         }
 
         .slot-card-price-top {
             display: inline-flex;
             align-items: center;
-            gap: 4px;
-            font-size: 10px;
+            gap: 3px;
+            font-size: 9.5px;
             font-weight: 800;
             color: var(--green-bright);
         }
 
         .slot-card-img {
-            width: 58px;
-            height: 58px;
+            width: 54px;
+            height: 54px;
             object-fit: contain;
         }
 
@@ -852,7 +926,7 @@
         }
 
         .slot-card-name {
-            font-size: 9px;
+            font-size: 8.5px;
             font-weight: 700;
             color: #ffffff;
             white-space: nowrap;
@@ -862,12 +936,12 @@
 
         .slot-sell-btn, .slot-card-tag {
             width: 100%;
-            padding: 4px 4px;
+            padding: 4px 3px;
             border-radius: 7px;
             border: 1px solid rgba(239, 43, 68, 0.45);
             background: rgba(201, 28, 50, 0.28);
             color: #ffb3be;
-            font-size: 8.5px;
+            font-size: 8px;
             font-weight: 800;
             cursor: pointer;
         }
@@ -879,13 +953,14 @@
             cursor: default;
         }
 
+        /* Кейсы */
         .cases-empty-view {
             display: none;
             position: relative;
             z-index: 5;
-            max-width: 1240px;
+            max-width: 1200px;
             margin: 0 auto;
-            padding: 10px 14px 40px;
+            padding: 8px 12px 36px;
         }
 
         .cases-empty-view.active {
@@ -894,24 +969,24 @@
 
         .cases-showcase-grid {
             display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
-            gap: 14px;
+            grid-template-columns: repeat(auto-fill, minmax(165px, 1fr));
+            gap: 11px;
         }
 
         .case-tile {
             position: relative;
             overflow: hidden;
-            border-radius: 22px;
-            background: linear-gradient(160deg, rgba(11, 41, 29, 0.94) 0%, rgba(5, 19, 13, 0.97) 100%);
+            border-radius: 20px;
+            background: linear-gradient(160deg, rgba(11, 41, 29, 0.92) 0%, rgba(5, 19, 13, 0.96) 100%);
             border: 1px solid var(--border-green);
-            padding: 16px 14px;
+            padding: 14px 10px;
             display: flex;
             flex-direction: column;
             align-items: center;
             text-align: center;
-            gap: 8px;
+            gap: 6px;
             cursor: pointer;
-            transition: transform 0.18s ease, border-color 0.18s ease;
+            transition: transform 0.15s ease, border-color 0.15s ease;
         }
 
         .case-tile::before {
@@ -924,9 +999,8 @@
             background: var(--case-bar-color, linear-gradient(90deg, #c91c32, #157a4c));
         }
 
-        .case-tile:hover {
-            transform: translateY(-3px);
-            border-color: #ef2b44;
+        .case-tile:active {
+            transform: scale(0.98);
         }
 
         .case-tile.locked {
@@ -935,8 +1009,8 @@
 
         .case-art-wrap {
             position: relative;
-            width: 132px;
-            height: 132px;
+            width: 112px;
+            height: 112px;
             display: flex;
             align-items: center;
             justify-content: center;
@@ -944,8 +1018,8 @@
 
         .case-art-glow {
             position: absolute;
-            width: 105px;
-            height: 105px;
+            width: 90px;
+            height: 90px;
             border-radius: 50%;
             background: radial-gradient(circle, rgba(239, 43, 68, 0.24) 0%, rgba(34, 181, 115, 0.2) 55%, transparent 74%);
         }
@@ -953,33 +1027,33 @@
         .case-art-img {
             position: relative;
             z-index: 2;
-            width: 120px;
-            height: 120px;
+            width: 102px;
+            height: 102px;
             object-fit: contain;
         }
 
         .case-tile-title {
-            font-size: 13px;
+            font-size: 11.5px;
             font-weight: 800;
             color: #ffffff;
         }
 
         .case-tile-sub {
-            font-size: 10px;
+            font-size: 9.5px;
             font-weight: 700;
             color: var(--text-muted);
         }
 
         .case-price-pill {
-            margin-top: 4px;
+            margin-top: 3px;
             display: inline-flex;
             align-items: center;
-            gap: 6px;
-            padding: 7px 14px;
-            border-radius: 12px;
+            gap: 5px;
+            padding: 6px 12px;
+            border-radius: 11px;
             background: rgba(4, 16, 11, 0.92);
             border: 1px solid rgba(74, 222, 128, 0.42);
-            font-size: 11px;
+            font-size: 10.5px;
             font-weight: 800;
             color: var(--green-bright);
         }
@@ -987,7 +1061,7 @@
         .case-opener-view {
             display: none;
             flex-direction: column;
-            gap: 14px;
+            gap: 12px;
         }
 
         .case-opener-view.active {
@@ -998,17 +1072,17 @@
             display: flex;
             align-items: center;
             justify-content: space-between;
-            gap: 10px;
+            gap: 8px;
             flex-wrap: wrap;
         }
 
         .back-cases-btn {
-            padding: 9px 14px;
-            border-radius: 12px;
+            padding: 8px 12px;
+            border-radius: 11px;
             border: 1px solid rgba(34, 181, 115, 0.38);
             background: rgba(7, 27, 19, 0.94);
             color: #ffffff;
-            font-size: 11px;
+            font-size: 10.5px;
             font-weight: 800;
             cursor: pointer;
         }
@@ -1016,14 +1090,14 @@
         .case-hero-stage {
             position: relative;
             overflow: hidden;
-            border-radius: 22px;
+            border-radius: 20px;
             background: linear-gradient(160deg, rgba(13, 46, 32, 0.92) 0%, rgba(5, 19, 13, 0.96) 100%);
             border: 1px solid var(--border-green);
-            padding: 18px 14px;
+            padding: 14px 12px;
             display: flex;
             flex-direction: column;
             align-items: center;
-            gap: 8px;
+            gap: 6px;
         }
 
         .case-bg-parade {
@@ -1037,23 +1111,23 @@
         }
 
         .case-bg-parade img {
-            width: 74px;
-            height: 74px;
+            width: 64px;
+            height: 64px;
             object-fit: contain;
         }
 
         .case-hero-img {
             position: relative;
             z-index: 2;
-            width: 132px;
-            height: 132px;
+            width: 112px;
+            height: 112px;
             object-fit: contain;
         }
 
         .case-hero-name {
             position: relative;
             z-index: 2;
-            font-size: 15px;
+            font-size: 14px;
             font-weight: 800;
             color: #ffffff;
         }
@@ -1061,9 +1135,9 @@
         .case-roulette-box {
             position: relative;
             width: 100%;
-            height: 136px;
+            height: 128px;
             overflow: hidden;
-            border-radius: 20px;
+            border-radius: 18px;
             background: rgba(4, 15, 11, 0.95);
             border: 2px solid rgba(239, 43, 68, 0.45);
             display: flex;
@@ -1078,7 +1152,7 @@
             width: 3px;
             margin-left: -1.5px;
             background: linear-gradient(180deg, #ef2b44 0%, #4ade80 100%);
-            box-shadow: 0 0 12px #ef2b44;
+            box-shadow: 0 0 10px #ef2b44;
             z-index: 5;
             pointer-events: none;
         }
@@ -1086,19 +1160,19 @@
         .case-roulette-track {
             display: flex;
             align-items: center;
-            gap: 10px;
-            padding: 0 14px;
+            gap: 8px;
+            padding: 0 12px;
             will-change: transform;
         }
 
         .roulette-slot {
-            width: 114px;
-            height: 112px;
+            width: 106px;
+            height: 106px;
             flex-shrink: 0;
-            border-radius: 14px;
+            border-radius: 13px;
             background: linear-gradient(160deg, rgba(12, 44, 31, 0.95) 0%, rgba(5, 20, 14, 0.98) 100%);
             border: 1px solid rgba(34, 181, 115, 0.3);
-            padding: 8px 6px;
+            padding: 7px 5px;
             display: flex;
             flex-direction: column;
             align-items: center;
@@ -1109,27 +1183,27 @@
 
         .roulette-slot.winner {
             border-color: #4ade80;
-            box-shadow: 0 0 20px rgba(74, 222, 128, 0.55);
+            box-shadow: 0 0 18px rgba(74, 222, 128, 0.55);
         }
 
         .roulette-slot img {
-            width: 60px;
-            height: 60px;
+            width: 54px;
+            height: 54px;
             object-fit: contain;
         }
 
         .roulette-slot-name {
-            font-size: 9px;
+            font-size: 8.5px;
             font-weight: 700;
             color: #ffffff;
             white-space: nowrap;
             overflow: hidden;
             text-overflow: ellipsis;
-            max-width: 102px;
+            max-width: 96px;
         }
 
         .roulette-slot-price {
-            font-size: 9.5px;
+            font-size: 9px;
             font-weight: 800;
             color: #4ade80;
         }
@@ -1137,8 +1211,8 @@
         .case-controls-stack {
             display: flex;
             flex-direction: column;
-            gap: 8px;
-            max-width: 460px;
+            gap: 7px;
+            max-width: 440px;
             width: 100%;
             margin: 0 auto;
         }
@@ -1146,7 +1220,7 @@
         .case-seg-row {
             display: grid;
             grid-template-columns: 1fr 1fr;
-            gap: 8px;
+            gap: 7px;
         }
 
         .case-seg-row.five-cols {
@@ -1154,12 +1228,12 @@
         }
 
         .case-seg-btn {
-            padding: 9px 8px;
-            border-radius: 12px;
+            padding: 8px 6px;
+            border-radius: 11px;
             border: 1px solid rgba(34, 181, 115, 0.34);
             background: rgba(7, 27, 19, 0.92);
             color: #b7dcc7;
-            font-size: 10.5px;
+            font-size: 10px;
             font-weight: 800;
             cursor: pointer;
         }
@@ -1171,18 +1245,18 @@
         }
 
         .case-open-cta {
-            max-width: 460px;
+            max-width: 440px;
             width: 100%;
             margin: 0 auto;
-            padding: 15px 20px;
-            border-radius: 16px;
+            padding: 14px 18px;
+            border-radius: 14px;
             border: 1px solid rgba(255, 255, 255, 0.2);
             background: linear-gradient(135deg, #c91c32 0%, #ef2b44 48%, #167c4e 100%);
             color: #ffffff;
-            font-size: 12.5px;
+            font-size: 12px;
             font-weight: 800;
             cursor: pointer;
-            box-shadow: 0 10px 26px rgba(201, 28, 50, 0.4);
+            box-shadow: 0 8px 22px rgba(201, 28, 50, 0.4);
         }
 
         .case-open-cta:disabled {
@@ -1191,55 +1265,56 @@
         }
 
         .case-loot-list-title {
-            font-size: 12px;
+            font-size: 11.5px;
             font-weight: 800;
             color: #d6ede0;
-            margin-top: 6px;
+            margin-top: 4px;
         }
 
         .case-loot-grid {
             display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(112px, 1fr));
-            gap: 9px;
+            grid-template-columns: repeat(auto-fill, minmax(102px, 1fr));
+            gap: 8px;
         }
 
         .loot-preview-card {
             background: rgba(7, 27, 19, 0.9);
             border: 1px solid rgba(34, 181, 115, 0.28);
-            border-radius: 14px;
-            padding: 9px;
+            border-radius: 13px;
+            padding: 8px;
             display: flex;
             flex-direction: column;
             align-items: center;
             text-align: center;
-            gap: 5px;
+            gap: 4px;
         }
 
         .loot-preview-card img {
-            width: 64px;
-            height: 64px;
+            width: 56px;
+            height: 56px;
             object-fit: contain;
         }
 
         .loot-preview-name {
-            font-size: 9.5px;
+            font-size: 9px;
             font-weight: 700;
             color: #ffffff;
         }
 
         .loot-preview-price {
-            font-size: 10px;
+            font-size: 9.5px;
             font-weight: 800;
             color: #4ade80;
         }
 
+        /* Профиль */
         .profile-view {
             display: none;
             position: relative;
             z-index: 5;
-            max-width: 1240px;
+            max-width: 1200px;
             margin: 0 auto;
-            padding: 10px 14px 40px;
+            padding: 8px 12px 36px;
         }
 
         .profile-view.active {
@@ -1248,8 +1323,8 @@
 
         .profile-layout {
             display: grid;
-            grid-template-columns: 280px 1fr;
-            gap: 14px;
+            grid-template-columns: 270px 1fr;
+            gap: 12px;
             align-items: start;
         }
 
@@ -1258,13 +1333,13 @@
             flex-direction: column;
             align-items: center;
             text-align: center;
-            gap: 10px;
+            gap: 8px;
         }
 
         .best-drop-badge {
-            font-size: 10px;
+            font-size: 9.5px;
             font-weight: 800;
-            padding: 4px 12px;
+            padding: 4px 11px;
             border-radius: 999px;
             background: rgba(201, 28, 50, 0.32);
             border: 1px solid rgba(239, 43, 68, 0.5);
@@ -1272,8 +1347,8 @@
         }
 
         .best-drop-stage {
-            width: 132px;
-            height: 132px;
+            width: 120px;
+            height: 120px;
             border-radius: 50%;
             background: radial-gradient(circle, rgba(34, 181, 115, 0.24) 0%, transparent 72%);
             display: flex;
@@ -1282,19 +1357,19 @@
         }
 
         .best-drop-stage img {
-            width: 114px;
-            height: 114px;
+            width: 104px;
+            height: 104px;
             object-fit: contain;
         }
 
         .best-drop-name {
-            font-size: 12.5px;
+            font-size: 12px;
             font-weight: 800;
             color: #ffffff;
         }
 
         .best-drop-price {
-            font-size: 11.5px;
+            font-size: 11px;
             font-weight: 700;
             color: #4ade80;
         }
@@ -1303,25 +1378,25 @@
             width: 100%;
             display: grid;
             grid-template-columns: 1fr 1fr;
-            gap: 8px;
-            margin-top: 6px;
+            gap: 7px;
+            margin-top: 4px;
         }
 
         .profile-stat-box {
             padding: 8px;
-            border-radius: 12px;
+            border-radius: 11px;
             background: rgba(4, 16, 11, 0.86);
             border: 1px solid rgba(34, 181, 115, 0.25);
         }
 
         .profile-stat-label {
-            font-size: 9px;
+            font-size: 8.5px;
             color: var(--text-muted);
             margin-bottom: 3px;
         }
 
         .profile-stat-val {
-            font-size: 11.5px;
+            font-size: 11px;
             font-weight: 800;
             color: #ffffff;
         }
@@ -1329,17 +1404,17 @@
         .profile-inv-panel {
             display: flex;
             flex-direction: column;
-            gap: 12px;
+            gap: 10px;
         }
 
         .deposit-rule-banner {
             display: flex;
             align-items: center;
             justify-content: space-between;
-            gap: 10px;
+            gap: 8px;
             flex-wrap: wrap;
-            padding: 10px 12px;
-            border-radius: 14px;
+            padding: 9px 11px;
+            border-radius: 13px;
             border: 1px solid rgba(34, 181, 115, 0.4);
             background: rgba(12, 48, 33, 0.72);
         }
@@ -1353,25 +1428,25 @@
             display: flex;
             align-items: center;
             justify-content: space-between;
-            gap: 10px;
+            gap: 8px;
             flex-wrap: wrap;
-            padding: 10px 12px;
-            border-radius: 14px;
+            padding: 9px 11px;
+            border-radius: 13px;
             background: rgba(15, 58, 40, 0.85);
             border: 1px solid #4ade80;
         }
 
         .profile-inv-grid {
             display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(128px, 1fr));
-            gap: 9px;
+            grid-template-columns: repeat(auto-fill, minmax(118px, 1fr));
+            gap: 8px;
         }
 
         .profile-item-card {
             background: linear-gradient(160deg, rgba(11, 41, 29, 0.92) 0%, rgba(5, 20, 14, 0.96) 100%);
             border: 1px solid rgba(34, 181, 115, 0.3);
-            border-radius: 15px;
-            padding: 10px 8px;
+            border-radius: 14px;
+            padding: 9px 7px;
             display: flex;
             flex-direction: column;
             align-items: center;
@@ -1380,29 +1455,29 @@
 
         .profile-item-card.withdraw-picked {
             border-color: #4ade80;
-            box-shadow: 0 0 16px rgba(74, 222, 128, 0.35);
+            box-shadow: 0 0 14px rgba(74, 222, 128, 0.35);
         }
 
         .profile-item-card img {
-            width: 68px;
-            height: 68px;
+            width: 60px;
+            height: 60px;
             object-fit: contain;
-            margin-bottom: 6px;
+            margin-bottom: 5px;
         }
 
         .profile-item-actions {
-            margin-top: 8px;
+            margin-top: 7px;
             width: 100%;
             display: grid;
             grid-template-columns: 1fr 1fr;
-            gap: 5px;
+            gap: 4px;
         }
 
         .prof-act-btn {
-            padding: 6px 4px;
-            border-radius: 9px;
+            padding: 6px 3px;
+            border-radius: 8px;
             border: 1px solid transparent;
-            font-size: 9px;
+            font-size: 8.5px;
             font-weight: 800;
             cursor: pointer;
         }
@@ -1424,16 +1499,18 @@
             color: #03150d;
         }
 
+        /* Модальные окна */
         .modal-overlay {
             position: fixed;
             inset: 0;
             background: rgba(2, 10, 7, 0.82);
             backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
             z-index: 100;
             display: none;
             align-items: center;
             justify-content: center;
-            padding: 14px;
+            padding: 12px;
         }
 
         .modal-overlay.open {
@@ -1442,14 +1519,15 @@
 
         .hub-modal {
             width: 100%;
-            max-width: 560px;
-            max-height: 88vh;
+            max-width: 540px;
+            max-height: 86vh;
             overflow-y: auto;
-            border-radius: 24px;
+            -webkit-overflow-scrolling: touch;
+            border-radius: 22px;
             background: linear-gradient(160deg, #0b2d1f 0%, #05160f 100%);
             border: 1px solid rgba(34, 181, 115, 0.45);
             box-shadow: 0 20px 50px rgba(0, 0, 0, 0.75);
-            padding: 18px;
+            padding: 16px;
         }
 
         .modal-top {
@@ -1457,25 +1535,25 @@
             align-items: center;
             justify-content: space-between;
             gap: 10px;
-            padding-bottom: 12px;
-            margin-bottom: 14px;
+            padding-bottom: 10px;
+            margin-bottom: 12px;
             border-bottom: 1px solid rgba(34, 181, 115, 0.25);
         }
 
         .modal-title {
-            font-size: 13.5px;
+            font-size: 13px;
             font-weight: 800;
             color: #ffffff;
         }
 
         .close-modal-btn {
-            width: 32px;
-            height: 32px;
-            border-radius: 10px;
+            width: 30px;
+            height: 30px;
+            border-radius: 9px;
             border: 1px solid rgba(239, 43, 68, 0.45);
             background: rgba(201, 28, 50, 0.28);
             color: #ffffff;
-            font-size: 18px;
+            font-size: 17px;
             line-height: 1;
             cursor: pointer;
         }
@@ -1483,30 +1561,30 @@
         .dep-catalog-grid {
             display: grid;
             grid-template-columns: repeat(2, 1fr);
-            gap: 10px;
-            margin-bottom: 14px;
+            gap: 9px;
+            margin-bottom: 12px;
         }
 
         .dep-item-card {
             background: rgba(5, 20, 14, 0.9);
             border: 1px solid rgba(34, 181, 115, 0.3);
-            border-radius: 16px;
-            padding: 10px;
+            border-radius: 15px;
+            padding: 9px;
             display: flex;
             flex-direction: column;
             align-items: center;
             text-align: center;
-            gap: 5px;
+            gap: 4px;
         }
 
         .dep-item-card.selected {
             border-color: #ef2b44;
-            box-shadow: 0 0 14px rgba(239, 43, 68, 0.35);
+            box-shadow: 0 0 12px rgba(239, 43, 68, 0.35);
         }
 
         .dep-item-card img {
-            width: 64px;
-            height: 64px;
+            width: 58px;
+            height: 58px;
             object-fit: contain;
         }
 
@@ -1518,13 +1596,13 @@
         }
 
         .dep-qty-btn {
-            width: 28px;
-            height: 28px;
-            border-radius: 9px;
+            width: 26px;
+            height: 26px;
+            border-radius: 8px;
             border: 1px solid rgba(34, 181, 115, 0.45);
             background: rgba(12, 45, 31, 0.95);
             color: #ffffff;
-            font-size: 14px;
+            font-size: 13px;
             font-weight: 800;
             cursor: pointer;
         }
@@ -1538,7 +1616,7 @@
             display: flex;
             align-items: center;
             justify-content: space-between;
-            gap: 10px;
+            gap: 8px;
             flex-wrap: wrap;
             padding-top: 10px;
             border-top: 1px solid rgba(34, 181, 115, 0.25);
@@ -1546,70 +1624,188 @@
 
         .dep-input {
             width: 100%;
-            margin: 10px 0;
-            padding: 11px 13px;
-            border-radius: 12px;
+            margin: 8px 0;
+            padding: 10px 12px;
+            border-radius: 11px;
             border: 1px solid rgba(34, 181, 115, 0.42);
             background: rgba(4, 16, 11, 0.92);
             color: #ffffff;
-            font-size: 12px;
+            font-size: 11.5px;
             outline: none;
         }
 
         .dep-req-card {
-            padding: 12px;
-            border-radius: 16px;
+            padding: 11px;
+            border-radius: 14px;
             background: rgba(5, 20, 14, 0.9);
             border: 1px solid rgba(34, 181, 115, 0.35);
-            margin-bottom: 10px;
+            margin-bottom: 9px;
         }
 
         .admin-grid {
             display: grid;
             grid-template-columns: 1fr 1fr;
-            gap: 10px;
-            margin-bottom: 12px;
+            gap: 9px;
+            margin-bottom: 10px;
         }
 
         .admin-box {
-            padding: 10px;
-            border-radius: 14px;
+            padding: 9px;
+            border-radius: 13px;
             background: rgba(5, 20, 14, 0.88);
             border: 1px solid rgba(34, 181, 115, 0.28);
         }
 
         .cmd-console {
             margin-top: 6px;
-            max-height: 170px;
+            max-height: 160px;
             overflow-y: auto;
-            padding: 10px;
-            border-radius: 12px;
+            padding: 9px;
+            border-radius: 11px;
             background: #020b07;
             border: 1px solid rgba(34, 181, 115, 0.25);
-            font-size: 10px;
+            font-size: 9.5px;
             line-height: 1.5;
             color: #98bfa9;
         }
 
+        /* Мобильная компоновка как на референсе (Колесо сверху -> 2 карточки в ряд -> Кнопка -> Пресеты + Турбо -> Вкладки инвентаря/цели) */
         @media (max-width: 860px) {
-            .upg-top-stage {
-                grid-template-columns: 1fr;
+            body {
+                background-attachment: scroll;
             }
+
+            .upg-top-stage {
+                grid-template-columns: 1fr 1fr;
+                grid-template-areas:
+                    "wheel wheel"
+                    "source target";
+                gap: 10px;
+            }
+
+            .upg-center-col {
+                grid-area: wheel;
+                gap: 10px;
+            }
+
+            #source-pedestal {
+                grid-area: source;
+            }
+
+            #target-pedestal {
+                grid-area: target;
+            }
+
+            .wheel-wrap, .wheel-chassis, .wheel-svg {
+                width: 268px;
+                height: 268px;
+            }
+
+            .wheel-tick {
+                transform-origin: 50% 107px;
+            }
+
+            .rotor-pointer-img {
+                top: -14px;
+                width: 48px;
+                height: 48px;
+            }
+
+            .wheel-hub {
+                width: 140px;
+                height: 140px;
+            }
+
+            .hub-chance {
+                font-size: 20px;
+            }
+
+            .pedestal-card {
+                padding: 11px 8px;
+                border-radius: 18px;
+                gap: 6px;
+            }
+
+            .orbit-stage {
+                width: 98px;
+                height: 98px;
+            }
+
+            .pedestal-sprite {
+                width: 82px;
+                height: 82px;
+            }
+
+            .pedestal-name {
+                font-size: 10px;
+                min-height: 26px;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+            }
+
+            .center-action-row {
+                max-width: 100%;
+            }
+
+            .preset-strip {
+                max-width: 100%;
+                display: grid;
+                grid-template-columns: repeat(7, 1fr);
+                gap: 4px;
+            }
+
+            .p-opt {
+                padding: 7px 2px;
+                font-size: 9px;
+                text-align: center;
+            }
+
+            .mobile-subtabs {
+                display: grid;
+            }
+
             .upg-bottom-grid {
                 grid-template-columns: 1fr;
             }
+
+            .bottom-box.mobile-hidden {
+                display: none;
+            }
+
             .profile-layout {
                 grid-template-columns: 1fr;
             }
         }
 
-        @media (max-width: 520px) {
+        @media (max-width: 480px) {
+            .top-wrapper {
+                padding: 10px 8px 4px;
+            }
             .top-bar {
-                padding: 9px 10px;
+                padding: 8px 9px;
+                border-radius: 16px;
+            }
+            .logo {
+                height: 24px;
             }
             .nav-tab-btn {
-                padding: 7px 10px;
-                font-size: 10px;
+                padding: 6px 8px;
+                font-size: 9.5px;
+            }
+            .hud-btn {
+                padding: 6px 9px;
+                font-size: 9.5px;
+            }
+            .balance-capsule {
+                padding: 4px 9px 4px 6px;
+            }
+            .balance-val {
+                font-size: 11px;
+            }
+            .upgrader-layout, .cases-empty-view, .profile-view {
+                padding-left: 8px;
+                padding-right: 8px;
             }
             .admin-grid {
                 grid-template-columns: 1fr;
@@ -1619,56 +1815,6 @@
 </head>
 <body>
     <div class="xmas-garland-bar" id="xmas-garland-bar" aria-hidden="true"></div>
-
-    <div class="winter-backdrop" aria-hidden="true">
-        <svg viewBox="0 0 1440 420" preserveAspectRatio="none">
-            <defs>
-                <linearGradient id="aeroAuroraWave1" x1="0%" y1="0%" x2="100%" y2="0%">
-                    <stop offset="0%" stop-color="#c91c32" stop-opacity="0.28"/>
-                    <stop offset="50%" stop-color="#22b573" stop-opacity="0.32"/>
-                    <stop offset="100%" stop-color="#c91c32" stop-opacity="0.26"/>
-                </linearGradient>
-                <linearGradient id="aeroAuroraWave2" x1="0%" y1="0%" x2="100%" y2="0%">
-                    <stop offset="0%" stop-color="#0b3824" stop-opacity="0.9"/>
-                    <stop offset="50%" stop-color="#134e34" stop-opacity="0.92"/>
-                    <stop offset="100%" stop-color="#08281a" stop-opacity="0.95"/>
-                </linearGradient>
-                <linearGradient id="pineGrad" x1="0%" y1="0%" x2="0%" y2="100%">
-                    <stop offset="0%" stop-color="#1a744b"/>
-                    <stop offset="100%" stop-color="#092d1d"/>
-                </linearGradient>
-            </defs>
-
-            <path d="M0,210 C320,120 560,290 920,190 C1180,120 1330,180 1440,150 L1440,420 L0,420 Z" fill="url(#aeroAuroraWave1)"></path>
-
-            <g transform="translate(86, 130)">
-                <rect x="44" y="165" width="16" height="34" rx="4" fill="#3a1c0a"/>
-                <polygon points="52,55 6,170 98,170" fill="url(#pineGrad)"/>
-                <polygon points="52,26 14,125 90,125" fill="url(#pineGrad)"/>
-                <polygon points="52,0 22,82 82,82" fill="url(#pineGrad)"/>
-                <path d="M35,44 Q52,54 69,44 L52,0 Z" fill="#e6f4ec" opacity="0.72"/>
-                <circle cx="40" cy="64" r="5" fill="#ef2b44"/>
-                <circle cx="64" cy="106" r="5.5" fill="#22b573"/>
-                <circle cx="34" cy="142" r="5.5" fill="#ef2b44"/>
-                <circle cx="70" cy="148" r="5" fill="#22b573"/>
-            </g>
-
-            <g transform="translate(1235, 118) scale(1.08)">
-                <rect x="44" y="165" width="16" height="34" rx="4" fill="#3a1c0a"/>
-                <polygon points="52,55 6,170 98,170" fill="url(#pineGrad)"/>
-                <polygon points="52,26 14,125 90,125" fill="url(#pineGrad)"/>
-                <polygon points="52,0 22,82 82,82" fill="url(#pineGrad)"/>
-                <path d="M35,44 Q52,54 69,44 L52,0 Z" fill="#e6f4ec" opacity="0.72"/>
-                <circle cx="62" cy="62" r="5" fill="#22b573"/>
-                <circle cx="38" cy="108" r="5.5" fill="#ef2b44"/>
-                <circle cx="68" cy="144" r="5.5" fill="#22b573"/>
-                <circle cx="32" cy="150" r="5" fill="#ef2b44"/>
-            </g>
-
-            <path d="M0,285 C380,365 720,185 1120,275 C1280,310 1380,265 1440,245 L1440,420 L0,420 Z" fill="url(#aeroAuroraWave2)"></path>
-        </svg>
-    </div>
-
     <canvas id="aero-canvas"></canvas>
 
     <div class="top-wrapper">
@@ -1741,13 +1887,13 @@
                 <div id="profile-deposit-rule-banner"></div>
                 <div id="profile-withdrawal-banner"></div>
                 <div class="inv-title-row" style="display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap;">
-                    <div style="display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 800;">
+                    <div style="display: flex; align-items: center; gap: 8px; font-size: 12.5px; font-weight: 800;">
                         <span>Ваш инвентарь</span>
-                        <span style="font-size: 10.5px; padding: 3px 9px; border-radius: 999px; background: rgba(201, 28, 50, 0.35); border: 1px solid rgba(239, 43, 68, 0.45); color: #ff9aa8;" id="profile-inv-count">0/100</span>
+                        <span style="font-size: 10px; padding: 3px 9px; border-radius: 999px; background: rgba(201, 28, 50, 0.35); border: 1px solid rgba(239, 43, 68, 0.45); color: #ff9aa8;" id="profile-inv-count">0/100</span>
                     </div>
                     <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
                         <button class="mini-btn" onclick="toggleSelectAllWithdrawable()">Выбрать все для вывода</button>
-                        <span id="profile-user-tag" style="font-size: 10.5px; font-weight: 700; color: #98bfa9;">@guest</span>
+                        <span id="profile-user-tag" style="font-size: 10px; font-weight: 700; color: #98bfa9;">@guest</span>
                     </div>
                 </div>
                 <div id="profile-multi-withdraw-bar"></div>
@@ -1760,15 +1906,21 @@
         <div class="status-toast" id="status-toast">Выберите предмет из инвентаря и цель для прокачки</div>
 
         <div class="upg-top-stage">
+            <!-- Левая / нижняя-левая карточка: Твой вклад -->
             <div class="pedestal-card" id="source-pedestal">
-                <div class="pedestal-top-pill">Инвентарь</div>
+                <div class="pedestal-top-pill">Твой вклад</div>
 
                 <div class="orbit-stage">
                     <div class="orbit-ring"></div>
                     <div class="orbit-ring inner"></div>
                     <div class="pedestal-glow"></div>
                     <div class="pedestal-sprite" id="source-sprite">
-                        <span class="fallback-monogram">?</span>
+                        <span class="fallback-monogram">
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+                                <polyline points="7 7 12 12 17 7"></polyline>
+                                <polyline points="7 13 12 18 17 13"></polyline>
+                            </svg>
+                        </span>
                     </div>
                 </div>
 
@@ -1776,11 +1928,12 @@
                     <div class="pedestal-name" id="source-name">Выбрать из инвентаря</div>
                     <div class="pedestal-price" id="source-price">—</div>
                     <button class="pedestal-btn" id="sell-selected-btn" onclick="sellSelectedBrainrot()" disabled>
-                        Продать предмет
+                        Продать
                     </button>
                 </div>
             </div>
 
+            <!-- Центр / верх: Колесо, кнопка Прокачать, пресеты -->
             <div class="upg-center-col">
                 <div class="wheel-wrap">
                     <div class="wheel-halo"></div>
@@ -1788,7 +1941,7 @@
                     <div class="shockwave-ring second" id="shockwave-ring-2"></div>
 
                     <div class="wheel-chassis">
-                        <svg class="wheel-svg" viewBox="0 0 304 304">
+                        <svg class="wheel-svg" viewBox="0 0 296 296">
                             <defs>
                                 <linearGradient id="aeroSectorGrad" x1="0%" y1="0%" x2="100%" y2="100%">
                                     <stop offset="0%" stop-color="#c91c32"/>
@@ -1796,8 +1949,8 @@
                                     <stop offset="100%" stop-color="#22b573"/>
                                 </linearGradient>
                             </defs>
-                            <circle class="wheel-track" cx="152" cy="152" r="130"></circle>
-                            <circle class="wheel-arc" id="sector-arc" cx="152" cy="152" r="130"></circle>
+                            <circle class="wheel-track" cx="148" cy="148" r="126"></circle>
+                            <circle class="wheel-arc" id="sector-arc" cx="148" cy="148" r="126"></circle>
                         </svg>
 
                         <div class="wheel-ticks" id="reactor-ticks"></div>
@@ -1837,6 +1990,7 @@
                 </div>
             </div>
 
+            <!-- Правая / нижняя-правая карточка: Цель -->
             <div class="pedestal-card" id="target-pedestal">
                 <div class="pedestal-top-pill">Цель</div>
 
@@ -1845,40 +1999,51 @@
                     <div class="orbit-ring inner"></div>
                     <div class="pedestal-glow"></div>
                     <div class="pedestal-sprite" id="target-sprite">
-                        <span class="fallback-monogram">✦</span>
+                        <span class="fallback-monogram">
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+                                <polyline points="17 11 12 6 7 11"></polyline>
+                                <polyline points="17 17 12 12 7 17"></polyline>
+                            </svg>
+                        </span>
                     </div>
                 </div>
 
                 <div class="pedestal-meta">
                     <div class="pedestal-name" id="target-name">Выбрать цель</div>
                     <div class="pedestal-price" id="target-price">—</div>
-                    <div style="display: flex; gap: 6px; justify-content: center;">
-                        <button class="pedestal-btn" id="prev-target-btn" onclick="stepTargetBrainrot(-1)" disabled>‹ Назад</button>
-                        <button class="pedestal-btn" id="next-target-btn" onclick="stepTargetBrainrot(1)" disabled>Далее ›</button>
+                    <div style="display: flex; gap: 5px; justify-content: center;">
+                        <button class="pedestal-btn" id="prev-target-btn" onclick="stepTargetBrainrot(-1)" disabled>‹</button>
+                        <button class="pedestal-btn" id="next-target-btn" onclick="stepTargetBrainrot(1)" disabled>›</button>
                     </div>
                 </div>
             </div>
         </div>
 
+        <!-- Вкладки переключателя на мобильных (Мои брейнроты / Желаемые) -->
+        <div class="mobile-subtabs" id="mobile-subtabs">
+            <button class="mobile-subtab-btn active" id="mob-tab-inv" onclick="switchMobileListTab('inv')">Мои брейнроты</button>
+            <button class="mobile-subtab-btn" id="mob-tab-targets" onclick="switchMobileListTab('targets')">Желаемые</button>
+        </div>
+
         <div class="upg-bottom-grid">
-            <div class="bottom-box prism-panel">
+            <div class="bottom-box prism-panel" id="box-my-inventory">
                 <div class="box-toolbar">
                     <div class="box-title-badge">
                         <span class="box-icon-sq">
-                            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
                                 <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"></path>
                                 <line x1="3" y1="6" x2="21" y2="6"></line>
                                 <path d="M16 10a4 4 0 0 1-8 0"></path>
                             </svg>
                         </span>
-                        <span>Мой инвентарь</span>
+                        <span>Мои брейнроты</span>
                     </div>
 
                     <div class="box-controls-right">
                         <button class="mini-btn" id="sort-btn" onclick="toggleSortMode()">Цена ↓</button>
                         <div class="total-pill">
                             <span>Всего</span>
-                            <span class="aero-coin" style="width: 15px; height: 15px;">
+                            <span class="aero-coin" style="width: 14px; height: 14px;">
                                 <img src="https://github.com/andsa1yzl-hash/BrainAero/blob/main/Moneta.png?raw=true" alt="C">
                             </span>
                             <span id="inv-total-price" style="color: #4ade80;">0</span>
@@ -1900,16 +2065,16 @@
                 <div class="items-five-grid" id="inventory-grid"></div>
             </div>
 
-            <div class="bottom-box prism-panel">
+            <div class="bottom-box prism-panel mobile-hidden" id="box-target-catalog">
                 <div class="box-toolbar">
                     <div class="box-title-badge">
                         <span class="box-icon-sq">
-                            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
                                 <line x1="12" y1="19" x2="12" y2="5"></line>
                                 <polyline points="5 12 12 5 19 12"></polyline>
                             </svg>
                         </span>
-                        <span>Прокачать до</span>
+                        <span>Желаемые</span>
                     </div>
 
                     <div class="box-controls-right">
@@ -2108,6 +2273,7 @@
             targetBrainrotId: null,
             sortMode: 'desc',
             targetSortMode: 'asc',
+            mobileListTab: 'inv',
             isSpinning: false,
             turboMode: false,
             currentRotation: 0,
@@ -2135,9 +2301,11 @@
                 this.canvas = canvas;
                 this.ctx = canvas.getContext('2d');
                 this.particles = [];
+                this.isMobile = window.innerWidth <= 860;
                 this.resize();
-                window.addEventListener('resize', () => this.resize());
-                for (let i = 0; i < 65; i++) this.particles.push(this.createParticle(true));
+                window.addEventListener('resize', () => this.resize(), { passive: true });
+                const count = this.isMobile ? 28 : 55;
+                for (let i = 0; i < count; i++) this.particles.push(this.createParticle(true));
                 this.loop();
             }
 
@@ -2150,14 +2318,18 @@
                 return {
                     x: Math.random() * this.canvas.width,
                     y: randomY ? Math.random() * this.canvas.height : -10,
-                    r: 1.5 + Math.random() * 3.2,
-                    vy: 0.45 + Math.random() * 1.15,
-                    vx: (Math.random() - 0.5) * 0.5,
-                    alpha: 0.25 + Math.random() * 0.55
+                    r: 1.3 + Math.random() * 2.5,
+                    vy: 0.4 + Math.random() * 0.9,
+                    vx: (Math.random() - 0.5) * 0.4,
+                    alpha: 0.2 + Math.random() * 0.45
                 };
             }
 
             loop() {
+                if (document.hidden) {
+                    requestAnimationFrame(() => this.loop());
+                    return;
+                }
                 const { ctx, canvas } = this;
                 ctx.clearRect(0, 0, canvas.width, canvas.height);
                 for (const p of this.particles) {
@@ -2171,6 +2343,29 @@
                 }
                 requestAnimationFrame(() => this.loop());
             }
+        }
+
+        function triggerHaptic(style = 'light') {
+            try {
+                const hf = window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.HapticFeedback;
+                if (!hf) return;
+                if (style === 'success' || style === 'error') hf.notificationOccurred(style);
+                else hf.impactOccurred(style);
+            } catch (e) {}
+        }
+
+        function switchMobileListTab(tab) {
+            appState.mobileListTab = tab === 'targets' ? 'targets' : 'inv';
+            const invBtn = document.getElementById('mob-tab-inv');
+            const tgtBtn = document.getElementById('mob-tab-targets');
+            const invBox = document.getElementById('box-my-inventory');
+            const tgtBox = document.getElementById('box-target-catalog');
+
+            if (invBtn) invBtn.classList.toggle('active', appState.mobileListTab === 'inv');
+            if (tgtBtn) tgtBtn.classList.toggle('active', appState.mobileListTab === 'targets');
+            if (invBox) invBox.classList.toggle('mobile-hidden', appState.mobileListTab !== 'inv');
+            if (tgtBox) tgtBox.classList.toggle('mobile-hidden', appState.mobileListTab !== 'targets');
+            triggerHaptic('light');
         }
 
         function getBrainrotById(id) {
@@ -2303,6 +2498,7 @@
         }
 
         function switchMainSection(sec) {
+            triggerHaptic('light');
             const map = {
                 cases: { view: 'section-cases', btn: 'tab-btn-cases' },
                 upgrader: { view: 'section-upgrader', btn: 'tab-btn-upgrader' },
@@ -2351,11 +2547,17 @@
 
         function selectInventoryItem(uid) {
             if (appState.isSpinning) return;
-            appState.selectedUid = (appState.selectedUid === uid) ? null : uid;
+            triggerHaptic('light');
+            const wasSelected = appState.selectedUid === uid;
+            appState.selectedUid = wasSelected ? null : uid;
             appState.targetBrainrotId = null;
             renderInventory();
             renderTargetCatalog();
             syncArenaUI();
+
+            if (!wasSelected && window.innerWidth <= 860) {
+                switchMobileListTab('targets');
+            }
         }
 
         function pickTargetBrainrot(id) {
@@ -2369,6 +2571,7 @@
             const tgt = getBrainrotById(id);
             if (!src || !tgt || tgt.price <= src.price) return;
 
+            triggerHaptic('light');
             appState.targetBrainrotId = id;
             renderTargetCatalog();
             syncArenaUI();
@@ -2390,6 +2593,7 @@
                     return;
                 }
 
+                triggerHaptic('success');
                 appState.selectedWithdrawUids.delete(uid);
                 applyServerState(data, true);
                 setStatusToast(`Продано за +${data.soldGain} монет`, 'win');
@@ -2436,6 +2640,7 @@
                     return;
                 }
 
+                triggerHaptic('success');
                 appState.selectedWithdrawUids.clear();
                 appState.selectedUid = null;
                 appState.targetBrainrotId = null;
@@ -2521,7 +2726,7 @@
             if (totalEl) totalEl.textContent = String(sumAll);
 
             if (enriched.length === 0) {
-                grid.innerHTML = `<div style="grid-column: 1 / -1; text-align: center; padding: 34px 10px; color: #98bfa9; font-size: 11px; font-weight: 600;">Инвентарь пуст</div>`;
+                grid.innerHTML = `<div style="grid-column: 1 / -1; text-align: center; padding: 30px 10px; color: #98bfa9; font-size: 10.5px; font-weight: 600;">Инвентарь пуст</div>`;
                 return;
             }
 
@@ -2535,7 +2740,7 @@
                 return `
                     <div class="slot-card ${isSel ? 'selected' : ''}" onclick="selectInventoryItem('${safeUid}')">
                         <div class="slot-card-price-top">
-                            <span class="aero-coin" style="width: 13px; height: 13px;"><img src="${safeCoin}" alt="C"></span>
+                            <span class="aero-coin" style="width: 12px; height: 12px;"><img src="${safeCoin}" alt="C"></span>
                             <span>${Number(b.price) || 0}</span>
                         </div>
                         <img class="slot-card-img" src="${safeImg}" alt="${safeName}" loading="lazy" onerror="if('${safeFallback}') this.src='${safeFallback}'">
@@ -2570,7 +2775,7 @@
                 .sort((a, b) => appState.targetSortMode === 'asc' ? a.price - b.price : b.price - a.price);
 
             if (list.length === 0) {
-                grid.innerHTML = `<div style="grid-column: 1 / -1; text-align: center; padding: 34px 10px; color: #98bfa9; font-size: 11px; font-weight: 600;">Нет подходящих целей</div>`;
+                grid.innerHTML = `<div style="grid-column: 1 / -1; text-align: center; padding: 30px 10px; color: #98bfa9; font-size: 10.5px; font-weight: 600;">Нет подходящих целей</div>`;
                 return;
             }
 
@@ -2586,7 +2791,7 @@
                 return `
                     <div class="slot-card ${isSel ? 'selected' : ''}" onclick="pickTargetBrainrot('${safeId}')">
                         <div class="slot-card-price-top">
-                            <span class="aero-coin" style="width: 13px; height: 13px;"><img src="${safeCoin}" alt="C"></span>
+                            <span class="aero-coin" style="width: 12px; height: 12px;"><img src="${safeCoin}" alt="C"></span>
                             <span>${Number(b.price) || 0}</span>
                         </div>
                         <img class="slot-card-img" src="${safeImg}" alt="${safeName}" loading="lazy" onerror="if('${safeFb}') this.src='${safeFb}'">
@@ -2624,7 +2829,7 @@
                 if (eligibleWithdraw) {
                     ruleBanner.innerHTML = `
                         <div class="deposit-rule-banner unlocked">
-                            <div style="font-size: 11px; font-weight: 700; color: #b7f5d4;">
+                            <div style="font-size: 10.5px; font-weight: 700; color: #b7f5d4;">
                                 Лимит вывода открыт • Пополнено: <span style="color: #4ade80;">${depositedSum} / ${MIN_DEPOSIT_FOR_WITHDRAW} м.</span>
                             </div>
                             <button class="mini-btn" onclick="openDepositModal()">+ Пополнить ещё</button>
@@ -2633,7 +2838,7 @@
                 } else {
                     ruleBanner.innerHTML = `
                         <div class="deposit-rule-banner locked">
-                            <div style="font-size: 11px; font-weight: 700; color: #ffb3be; line-height: 1.4;">
+                            <div style="font-size: 10.5px; font-weight: 700; color: #ffb3be; line-height: 1.4;">
                                 Для вывода необходимо пополнение от <b>${MIN_DEPOSIT_FOR_WITHDRAW} монет</b> • Пополнено: <span>${depositedSum} / ${MIN_DEPOSIT_FOR_WITHDRAW} м.</span>
                             </div>
                             <button class="mini-btn sell-all" onclick="openDepositModal()">Пополнить от ${MIN_DEPOSIT_FOR_WITHDRAW} м.</button>
@@ -2662,12 +2867,12 @@
                     }, 0);
                     multiBar.innerHTML = `
                         <div class="multi-withdraw-bar">
-                            <div style="font-size: 11.5px; font-weight: 700; color: #f4faf6;">
+                            <div style="font-size: 11px; font-weight: 700; color: #f4faf6;">
                                 Выбрано: <span style="color: #4ade80;">${validPickedUids.length} шт.</span> • Сумма: <span style="color: #4ade80;">${pickedSum} м.</span>
                             </div>
-                            <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+                            <div style="display: flex; gap: 7px; flex-wrap: wrap;">
                                 <button class="mini-btn" onclick="clearWithdrawSelection()">Сбросить</button>
-                                <button class="upgrade-cta" style="flex: 0 0 auto; padding: 9px 14px; font-size: 10.5px;" onclick="openMultiWithdrawModal()">Вывести выбранные (${validPickedUids.length})</button>
+                                <button class="upgrade-cta" style="flex: 0 0 auto; padding: 8px 13px; font-size: 10px;" onclick="openMultiWithdrawModal()">Вывести выбранные (${validPickedUids.length})</button>
                             </div>
                         </div>
                     `;
@@ -2692,24 +2897,24 @@
                         if (w.operatorTargetNick) {
                             const timerStr = escapeHtml(formatExpiryTime(safeExpires));
                             return `
-                                <div class="dep-req-card" style="border-color: #ef2b44; background: linear-gradient(135deg, rgba(165, 20, 40, 0.36) 0%, rgba(10, 44, 30, 0.94) 100%); margin-bottom: 12px;">
+                                <div class="dep-req-card" style="border-color: #ef2b44; background: linear-gradient(135deg, rgba(165, 20, 40, 0.36) 0%, rgba(10, 44, 30, 0.94) 100%); margin-bottom: 10px;">
                                     <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap;">
-                                        <span style="font-size: 11px; font-weight: 800; color: #ff9aa8;">ОЧЕРЕДЬ ВЫВОДА • ПОЗИЦИЯ ${pos}</span>
-                                        <span class="player-w-timer" data-expires="${safeExpires}" style="font-size: 13px; font-weight: 800; color: #4ade80;">${timerStr}</span>
+                                        <span style="font-size: 10.5px; font-weight: 800; color: #ff9aa8;">ОЧЕРЕДЬ ВЫВОДА • ПОЗИЦИЯ ${pos}</span>
+                                        <span class="player-w-timer" data-expires="${safeExpires}" style="font-size: 12.5px; font-weight: 800; color: #4ade80;">${timerStr}</span>
                                     </div>
-                                    <div style="font-size: 12px; font-weight: 800; color: #ffffff; margin-top: 6px;">
+                                    <div style="font-size: 11.5px; font-weight: 800; color: #ffffff; margin-top: 5px;">
                                         Назначен ник на вывод: <span style="color: #4ade80; text-decoration: underline;">${safeTargetNick}</span>. Отправьте заявку для получения предмета в Roblox
                                     </div>
-                                    <div style="font-size: 10.5px; color: #d6ede0; margin-top: 4px;">
+                                    <div style="font-size: 10px; color: #d6ede0; margin-top: 4px;">
                                         Предметы: <b>${safeBrainrotName}</b> (${safePrice} м.) • Ваш Roblox: <b>${safeRobloxNick}</b>
                                     </div>
                                 </div>
                             `;
                         }
                         return `
-                            <div class="dep-req-card" style="border-color: #22b573; margin-bottom: 12px;">
-                                <div style="font-size: 11.5px; font-weight: 800; color: #4ade80;">Позиция ${pos} в очереди на вывод</div>
-                                <div style="font-size: 10.5px; color: #d6ede0; margin-top: 4px;">
+                            <div class="dep-req-card" style="border-color: #22b573; margin-bottom: 10px;">
+                                <div style="font-size: 11px; font-weight: 800; color: #4ade80;">Позиция ${pos} в очереди на вывод</div>
+                                <div style="font-size: 10px; color: #d6ede0; margin-top: 4px;">
                                     Предметы: <b>${safeBrainrotName}</b> (${safePrice} м.) • Ожидайте назначения ника от оператора @Saintezz7.
                                 </div>
                             </div>
@@ -2768,7 +2973,7 @@
 
             if (invGrid) {
                 if (appState.inventory.length === 0) {
-                    invGrid.innerHTML = `<div style="grid-column: 1 / -1; text-align: center; padding: 24px; color: #98bfa9; font-size: 11px; font-weight: 700;">Инвентарь пуст</div>`;
+                    invGrid.innerHTML = `<div style="grid-column: 1 / -1; text-align: center; padding: 22px; color: #98bfa9; font-size: 10.5px; font-weight: 700;">Инвентарь пуст</div>`;
                     return;
                 }
                 invGrid.innerHTML = appState.inventory.map(entry => {
@@ -2791,10 +2996,10 @@
                     return `
                         <div class="profile-item-card ${isPicked ? 'withdraw-picked' : ''}" style="${inQueue ? 'border-color: #ef2b44;' : ''}">
                             <img src="${safeImg}" alt="${safeName}" loading="lazy" onerror="if('${safeFallback}') this.src='${safeFallback}'">
-                            <div style="font-size: 10.5px; font-weight: 700; color: #f4faf6; margin-bottom: 4px;">${safeName}</div>
-                            <div style="font-size: 10.5px; font-weight: 700; color: #4ade80;">${Number(b.price) || 0} монет</div>
+                            <div style="font-size: 10px; font-weight: 700; color: #f4faf6; margin-bottom: 3px;">${safeName}</div>
+                            <div style="font-size: 10px; font-weight: 700; color: #4ade80;">${Number(b.price) || 0} монет</div>
                             ${inQueue
-                                ? `<div style="margin-top: 8px; width: 100%; padding: 7px 6px; border-radius: 10px; background: rgba(201, 28, 50, 0.35); border: 1px solid rgba(239, 43, 68, 0.55); font-size: 9.5px; font-weight: 800; color: #ff9aa8;">В очереди ${posLabel}</div>`
+                                ? `<div style="margin-top: 7px; width: 100%; padding: 6px 5px; border-radius: 9px; background: rgba(201, 28, 50, 0.35); border: 1px solid rgba(239, 43, 68, 0.55); font-size: 9px; font-weight: 800; color: #ff9aa8;">В очереди ${posLabel}</div>`
                                 : `
                                     <div class="profile-item-actions">
                                         <button class="prof-act-btn sell" onclick="sellInventoryItem('${safeUid}')">Продать</button>
@@ -2840,7 +3045,7 @@
                         <div class="case-tile-title">${safeName}</div>
                         <div class="case-tile-sub">${c.locked ? 'Скоро в обновлении' : `Дроп до ${maxDrop} м.`}</div>
                         <div class="case-price-pill">
-                            <span class="aero-coin" style="width: 18px; height: 18px;">
+                            <span class="aero-coin" style="width: 16px; height: 16px;">
                                 <img src="${safeCoin}" alt="C" onerror="this.parentElement.textContent='A'">
                             </span>
                             <span>${c.locked ? 'Скоро' : `${Number(c.price) || 0} м.`}</span>
@@ -2858,6 +3063,7 @@
                 return;
             }
 
+            triggerHaptic('light');
             appState.activeCaseId = caseId;
             const grid = document.getElementById('cases-showcase-grid');
             const opener = document.getElementById('case-opener-view');
@@ -2902,7 +3108,7 @@
             opener.innerHTML = `
                 <div class="case-scene-header">
                     <button class="back-cases-btn" onclick="closeCaseScene()">‹ Назад к кейсам</button>
-                    <span style="font-size: 10.5px; font-weight: 700; color: #98bfa9;">Шанс окупа: 31% • Мин. дроп: 35%</span>
+                    <span style="font-size: 10px; font-weight: 700; color: #98bfa9;">Шанс окупа: 31% • Мин. дроп: 35%</span>
                 </div>
 
                 <div class="case-hero-stage">
@@ -2980,9 +3186,11 @@
 
             if (appState.balance < totalCost) {
                 setStatusToast(`Недостаточно монет. Нужно ${totalCost} м.`, 'lose');
+                triggerHaptic('error');
                 return;
             }
 
+            triggerHaptic('medium');
             appState.isCaseOpening = true;
             const openBtn = document.getElementById('case-open-btn');
             if (openBtn) openBtn.disabled = true;
@@ -3022,7 +3230,7 @@
                 }
 
                 track.style.transition = 'none';
-                track.style.transform = 'translateX(0px)';
+                track.style.transform = 'translate3d(0px, 0, 0)';
                 track.innerHTML = tape.map((b, idx) => {
                     const sImg = escapeHtml(sanitizeUrl(b.img));
                     const sName = escapeHtml(b.name);
@@ -3042,16 +3250,17 @@
                 const winSlot = track.querySelector(`[data-slot-idx="${winnerIndex}"]`);
                 const slotRect = winSlot.getBoundingClientRect();
                 const offsetToCenter = (slotRect.left - boxRect.left) + (slotRect.width / 2) - (boxRect.width / 2);
-                const jitter = (Math.random() - 0.5) * 36;
+                const jitter = (Math.random() - 0.5) * 32;
                 const finalShift = offsetToCenter + jitter;
 
-                const durationMs = appState.caseSpinSpeed === 'fast' ? 1100 : 3800;
+                const durationMs = appState.caseSpinSpeed === 'fast' ? 1050 : 3600;
                 track.style.transition = `transform ${durationMs}ms cubic-bezier(0.12, 0.85, 0.2, 1)`;
-                track.style.transform = `translateX(${-finalShift}px)`;
+                track.style.transform = `translate3d(${-finalShift}px, 0, 0)`;
 
                 setTimeout(() => {
                     if (winSlot) winSlot.classList.add('winner');
                     applyServerState(data, true);
+                    triggerHaptic('success');
 
                     const totalWonPrice = wonDrops.reduce((s, d) => s + d.price, 0);
                     const summary = mult === 1
@@ -3064,7 +3273,7 @@
                     renderInventory();
                     renderTargetCatalog();
                     renderProfileView();
-                }, durationMs + 80);
+                }, durationMs + 70);
             } catch (e) {
                 appState.isCaseOpening = false;
                 if (openBtn) openBtn.disabled = false;
@@ -3103,6 +3312,7 @@
             const targets = getEligibleTargets(src.price);
             if (targets.length === 0) return;
 
+            triggerHaptic('light');
             let idx = targets.findIndex(t => t.id === appState.targetBrainrotId);
             if (idx === -1) idx = 0;
             else idx = (idx + dir + targets.length) % targets.length;
@@ -3168,6 +3378,7 @@
                         setStatusToast('Сначала выберите предмет в инвентаре');
                         return;
                     }
+                    triggerHaptic('light');
                     const mode = btn.dataset.mode;
                     const val = Number(btn.dataset.val);
 
@@ -3181,6 +3392,7 @@
         }
 
         function toggleTurbo() {
+            triggerHaptic('light');
             appState.turboMode = !appState.turboMode;
             const btn = document.getElementById('turbo-btn');
             if (btn) btn.classList.toggle('active', appState.turboMode);
@@ -3210,7 +3422,16 @@
                 if (srcPrice) srcPrice.textContent = `${src.price} монет`;
                 if (sellBtn) sellBtn.disabled = appState.isSpinning;
             } else {
-                if (srcSprite) srcSprite.innerHTML = `<span class="fallback-monogram">?</span>`;
+                if (srcSprite) {
+                    srcSprite.innerHTML = `
+                        <span class="fallback-monogram">
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+                                <polyline points="7 7 12 12 17 7"></polyline>
+                                <polyline points="7 13 12 18 17 13"></polyline>
+                            </svg>
+                        </span>
+                    `;
+                }
                 if (srcName) srcName.textContent = 'Выбрать из инвентаря';
                 if (srcPrice) srcPrice.textContent = '—';
                 if (sellBtn) sellBtn.disabled = true;
@@ -3230,7 +3451,16 @@
                 if (tgtName) tgtName.textContent = tgt.name;
                 if (tgtPrice) tgtPrice.textContent = `${tgt.price} монет`;
             } else {
-                if (tgtSprite) tgtSprite.innerHTML = `<span class="fallback-monogram">✦</span>`;
+                if (tgtSprite) {
+                    tgtSprite.innerHTML = `
+                        <span class="fallback-monogram">
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+                                <polyline points="17 11 12 6 7 11"></polyline>
+                                <polyline points="17 17 12 12 7 17"></polyline>
+                            </svg>
+                        </span>
+                    `;
+                }
                 if (tgtName) tgtName.textContent = src ? 'Максимальный уровень' : 'Выбрать цель';
                 if (tgtPrice) tgtPrice.textContent = '—';
             }
@@ -3252,7 +3482,7 @@
             if (hubMult) hubMult.textContent = `x${mult}`;
 
             if (arc) {
-                const circumference = 2 * Math.PI * 130;
+                const circumference = 2 * Math.PI * 126;
                 arc.style.strokeDasharray = circumference.toFixed(1);
                 const offset = circumference * (1 - (hasPair ? chance : 0) / 100);
                 arc.style.strokeDashoffset = offset.toFixed(1);
@@ -3269,6 +3499,7 @@
             const tgt = getBrainrotById(appState.targetBrainrotId);
             if (!src || !tgt) return;
 
+            triggerHaptic('medium');
             appState.isSpinning = true;
             syncArenaUI();
 
@@ -3306,7 +3537,7 @@
                 appState.currentRotation += delta;
 
                 const rotor = document.getElementById('rotor-arm');
-                const duration = appState.turboMode ? 750 : 2800;
+                const duration = appState.turboMode ? 700 : 2600;
 
                 if (rotor) {
                     rotor.style.transition = `transform ${duration}ms cubic-bezier(0.12, 0.88, 0.22, 1)`;
@@ -3316,6 +3547,7 @@
                 setTimeout(() => {
                     applyServerState(data, false);
                     if (isWin && data.newEntry && data.newEntry.uid) {
+                        triggerHaptic('success');
                         appState.selectedUid = data.newEntry.uid;
                         appState.targetBrainrotId = null;
                         setStatusToast(`Успешно! Получен предмет ${tgt.name} (${tgt.price} м.)`, 'win');
@@ -3330,6 +3562,7 @@
                             }
                         });
                     } else {
+                        triggerHaptic('error');
                         appState.selectedWithdrawUids.delete(entry.uid);
                         appState.selectedUid = null;
                         appState.targetBrainrotId = null;
@@ -3382,17 +3615,17 @@
             title.textContent = 'Требование для вывода';
             overlay.classList.add('open');
             body.innerHTML = `
-                <div class="dep-req-card" style="border-color: #ef2b44; text-align: center; padding: 22px 16px;">
-                    <div style="font-size: 13px; font-weight: 800; color: #ff8fa0; margin-bottom: 8px;">Недостаточно пополнений для вывода</div>
-                    <div style="font-size: 11px; color: #d6ede0; line-height: 1.5; margin-bottom: 12px;">
+                <div class="dep-req-card" style="border-color: #ef2b44; text-align: center; padding: 20px 14px;">
+                    <div style="font-size: 12.5px; font-weight: 800; color: #ff8fa0; margin-bottom: 8px;">Недостаточно пополнений для вывода</div>
+                    <div style="font-size: 10.5px; color: #d6ede0; line-height: 1.5; margin-bottom: 11px;">
                         Чтобы открывать заявки на вывод предметов, необходимо совершить хотя бы одно пополнение от <b>${MIN_DEPOSIT_FOR_WITHDRAW} монет</b>.
                     </div>
-                    <div style="font-size: 11.5px; font-weight: 800; color: #4ade80; margin-bottom: 16px;">
+                    <div style="font-size: 11px; font-weight: 800; color: #4ade80; margin-bottom: 14px;">
                         Ваши пополнения: ${depositedSum} / ${MIN_DEPOSIT_FOR_WITHDRAW} монет
                     </div>
-                    <div style="display: flex; gap: 10px; justify-content: center; flex-wrap: wrap;">
-                        <button class="pedestal-btn" style="flex: 1; min-width: 130px;" onclick="closeModal()">Закрыть</button>
-                        <button class="upgrade-cta" style="flex: 1; min-width: 160px; padding: 11px 16px;" onclick="openDepositModal()">Пополнить баланс</button>
+                    <div style="display: flex; gap: 8px; justify-content: center; flex-wrap: wrap;">
+                        <button class="pedestal-btn" style="flex: 1; min-width: 120px;" onclick="closeModal()">Закрыть</button>
+                        <button class="upgrade-cta" style="flex: 1; min-width: 150px; padding: 10px 14px;" onclick="openDepositModal()">Пополнить баланс</button>
                     </div>
                 </div>
             `;
@@ -3448,9 +3681,9 @@
 
                 body.innerHTML = `
                     <div class="dep-req-card">
-                        <div style="font-size: 12px; font-weight: 800; color: #4ade80; margin-bottom: 8px;">${escapeHtml(statusText)}</div>
-                        <div style="font-size: 11px; color: #d6ede0; margin-bottom: 6px;">Ваш Roblox ник: <b>${safeNick}</b></div>
-                        <div style="font-size: 11px; color: #d6ede0; margin-bottom: 12px;">Сумма к зачислению: <b>${safeCoins} монет</b></div>
+                        <div style="font-size: 11.5px; font-weight: 800; color: #4ade80; margin-bottom: 8px;">${escapeHtml(statusText)}</div>
+                        <div style="font-size: 10.5px; color: #d6ede0; margin-bottom: 6px;">Ваш Roblox ник: <b>${safeNick}</b></div>
+                        <div style="font-size: 10.5px; color: #d6ede0; margin-bottom: 12px;">Сумма к зачислению: <b>${safeCoins} монет</b></div>
                         <button class="pedestal-btn" onclick="appState.depositStep='catalog'; appState.activeDepositReq=null; renderDepositModalBody();">Создать новую заявку</button>
                     </div>
                 `;
@@ -3459,20 +3692,20 @@
 
             if (appState.depositStep === 'nick') {
                 body.innerHTML = `
-                    <div style="font-size: 11.5px; font-weight: 700; color: #f4faf6;">Выбрано предметов: ${totalQty} шт. на сумму <span style="color: #4ade80;">${totalCoins} монет</span></div>
-                    <div style="font-size: 10.5px; color: #98bfa9; margin-top: 6px;">Введите ваш никнейм в Roblox (минимум 3 символа):</div>
+                    <div style="font-size: 11px; font-weight: 700; color: #f4faf6;">Выбрано предметов: ${totalQty} шт. на сумму <span style="color: #4ade80;">${totalCoins} монет</span></div>
+                    <div style="font-size: 10px; color: #98bfa9; margin-top: 6px;">Введите ваш никнейм в Roblox (минимум 3 символа):</div>
                     <input type="text" class="dep-input" id="dep-roblox-nick" placeholder="Ваш ник в Roblox" minlength="3">
-                    <div id="dep-err-msg" style="color: #ff8fa0; font-size: 10.5px; font-weight: 700; margin-bottom: 10px;"></div>
-                    <div style="display: flex; gap: 10px;">
+                    <div id="dep-err-msg" style="color: #ff8fa0; font-size: 10px; font-weight: 700; margin-bottom: 10px;"></div>
+                    <div style="display: flex; gap: 8px;">
                         <button class="pedestal-btn" style="flex: 1;" onclick="goDepositStep('catalog')">‹ Назад</button>
-                        <button class="upgrade-cta" style="flex: 2; padding: 12px;" onclick="submitDepositRequest()">Отправить заявку</button>
+                        <button class="upgrade-cta" style="flex: 2; padding: 11px;" onclick="submitDepositRequest()">Отправить заявку</button>
                     </div>
                 `;
                 return;
             }
 
             body.innerHTML = `
-                <div style="font-size: 10.5px; color: #98bfa9; margin-bottom: 10px; line-height: 1.4;">Выберите предметы для передачи в трейде (максимум 10 штук). Для вывода требуется пополнение от ${MIN_DEPOSIT_FOR_WITHDRAW} м.:</div>
+                <div style="font-size: 10px; color: #98bfa9; margin-bottom: 9px; line-height: 1.4;">Выберите предметы для передачи в трейде (максимум 10 штук). Для вывода требуется пополнение от ${MIN_DEPOSIT_FOR_WITHDRAW} м.:</div>
                 <div class="dep-catalog-grid">
                     ${DEPOSIT_CATALOG.map(it => {
                         const qty = appState.depositCart[it.id] || 0;
@@ -3483,11 +3716,11 @@
                         return `
                             <div class="dep-item-card ${qty > 0 ? 'selected' : ''}">
                                 <img src="${safeImg}" alt="${safeName}" onerror="if('${safeFb}') this.src='${safeFb}'">
-                                <div style="font-size: 11px; font-weight: 700; color: #f4faf6;">${safeName}</div>
-                                <div style="font-size: 10.5px; color: #4ade80; font-weight: 700;">${Number(it.price) || 0} монет</div>
+                                <div style="font-size: 10.5px; font-weight: 700; color: #f4faf6;">${safeName}</div>
+                                <div style="font-size: 10px; color: #4ade80; font-weight: 700;">${Number(it.price) || 0} монет</div>
                                 <div class="dep-qty-row">
                                     <button class="dep-qty-btn" onclick="changeDepositQty('${safeId}', -1)" ${qty === 0 ? 'disabled' : ''}>−</button>
-                                    <span style="font-weight: 800; min-width: 20px; font-size: 12px;">${qty}</span>
+                                    <span style="font-weight: 800; min-width: 18px; font-size: 11.5px;">${qty}</span>
                                     <button class="dep-qty-btn" onclick="changeDepositQty('${safeId}', 1)" ${totalQty >= 10 ? 'disabled' : ''}>+</button>
                                 </div>
                             </div>
@@ -3495,8 +3728,8 @@
                     }).join('')}
                 </div>
                 <div class="dep-footer-bar">
-                    <div style="font-size: 11px; font-weight: 700;">Выбрано: <b>${totalQty}/10</b> • Итого: <span style="color: #4ade80;">${totalCoins} монет</span></div>
-                    <button class="upgrade-cta" style="flex: 0 0 auto; padding: 11px 20px;" onclick="goDepositStep('nick')" ${totalQty === 0 ? 'disabled' : ''}>Далее ›</button>
+                    <div style="font-size: 10.5px; font-weight: 700;">Выбрано: <b>${totalQty}/10</b> • Итого: <span style="color: #4ade80;">${totalCoins} монет</span></div>
+                    <button class="upgrade-cta" style="flex: 0 0 auto; padding: 10px 18px;" onclick="goDepositStep('nick')" ${totalQty === 0 ? 'disabled' : ''}>Далее ›</button>
                 </div>
             `;
         }
@@ -3619,9 +3852,9 @@
 
             if (!appState.withdrawalsEnabled) {
                 body.innerHTML = `
-                    <div class="dep-req-card" style="border-color: #ef2b44; text-align: center; padding: 24px 18px;">
-                        <div style="font-size: 13px; font-weight: 800; color: #ff8fa0; margin-bottom: 8px;">Выводы временно закрыты</div>
-                        <div style="font-size: 11px; color: #d6ede0; line-height: 1.5; margin-bottom: 18px;">Оператор временно приостановил приём заявок на вывод. Попробуйте повторить попытку позже.</div>
+                    <div class="dep-req-card" style="border-color: #ef2b44; text-align: center; padding: 22px 16px;">
+                        <div style="font-size: 12.5px; font-weight: 800; color: #ff8fa0; margin-bottom: 8px;">Выводы временно закрыты</div>
+                        <div style="font-size: 10.5px; color: #d6ede0; line-height: 1.5; margin-bottom: 16px;">Оператор временно приостановил приём заявок на вывод. Попробуйте повторить попытку позже.</div>
                         <button class="pedestal-btn" onclick="closeModal()">Закрыть окно</button>
                     </div>
                 `;
@@ -3637,9 +3870,9 @@
 
             if (!isBrainrotWithdrawable(b)) {
                 body.innerHTML = `
-                    <div class="dep-req-card" style="border-color: #ef2b44; text-align: center; padding: 22px 16px;">
-                        <div style="font-size: 13px; font-weight: 800; color: #ff8fa0; margin-bottom: 8px;">Недоступно для вывода</div>
-                        <div style="font-size: 11px; color: #d6ede0; line-height: 1.5; margin-bottom: 16px;">
+                    <div class="dep-req-card" style="border-color: #ef2b44; text-align: center; padding: 20px 14px;">
+                        <div style="font-size: 12.5px; font-weight: 800; color: #ff8fa0; margin-bottom: 8px;">Недоступно для вывода</div>
+                        <div style="font-size: 10.5px; color: #d6ede0; line-height: 1.5; margin-bottom: 14px;">
                             Вывод доступен только для: Garama and Madundung, Burguro and Fryuro, Cerberus и Dragon Cannelloni.
                         </div>
                         <button class="pedestal-btn" onclick="closeModal()">Понятно</button>
@@ -3655,14 +3888,14 @@
 
             body.innerHTML = `
                 <div class="dep-req-card" style="text-align: center;">
-                    <img src="${safeImg}" alt="${safeName}" style="width: 84px; height: 84px; object-fit: contain; margin-bottom: 8px;" onerror="if('${safeFb}') this.src='${safeFb}'">
-                    <div style="font-size: 13px; font-weight: 800; color: #f4faf6;">${safeName}</div>
-                    <div style="font-size: 11.5px; color: #4ade80; font-weight: 700; margin-top: 2px;">${Number(b.price) || 0} монет</div>
+                    <img src="${safeImg}" alt="${safeName}" style="width: 78px; height: 78px; object-fit: contain; margin-bottom: 6px;" onerror="if('${safeFb}') this.src='${safeFb}'">
+                    <div style="font-size: 12.5px; font-weight: 800; color: #f4faf6;">${safeName}</div>
+                    <div style="font-size: 11px; color: #4ade80; font-weight: 700; margin-top: 2px;">${Number(b.price) || 0} монет</div>
                 </div>
-                <div style="font-size: 11px; color: #98bfa9; margin-top: 6px;">Введите ваш никнейм в Roblox для получения предмета:</div>
+                <div style="font-size: 10.5px; color: #98bfa9; margin-top: 6px;">Введите ваш никнейм в Roblox для получения предмета:</div>
                 <input type="text" class="dep-input" id="withdraw-roblox-nick" placeholder="Ваш ник в Roblox" minlength="3">
-                <div id="withdraw-err-msg" style="color: #ff8fa0; font-size: 10.5px; font-weight: 700; margin-bottom: 10px;"></div>
-                <button class="upgrade-cta" style="width: 100%; padding: 13px;" onclick="submitWithdrawRequest(['${safeUid}'])">Отправить заявку на вывод</button>
+                <div id="withdraw-err-msg" style="color: #ff8fa0; font-size: 10px; font-weight: 700; margin-bottom: 10px;"></div>
+                <button class="upgrade-cta" style="width: 100%; padding: 12px;" onclick="submitWithdrawRequest(['${safeUid}'])">Отправить заявку на вывод</button>
             `;
         }
 
@@ -3696,21 +3929,21 @@
 
             body.innerHTML = `
                 <div class="dep-req-card">
-                    <div style="font-size: 11.5px; font-weight: 800; color: #4ade80; margin-bottom: 8px;">Выбранные предметы (${items.length} шт. • ${totalSum} м.):</div>
-                    <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); gap: 8px;">
+                    <div style="font-size: 11px; font-weight: 800; color: #4ade80; margin-bottom: 8px;">Выбранные предметы (${items.length} шт. • ${totalSum} м.):</div>
+                    <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(105px, 1fr)); gap: 7px;">
                         ${items.map(({ b }) => `
-                            <div style="padding: 8px; border-radius: 12px; background: rgba(4, 20, 14, 0.85); border: 1px solid rgba(34, 181, 115, 0.3); text-align: center;">
-                                <img src="${escapeHtml(sanitizeUrl(b.img))}" alt="${escapeHtml(b.name)}" style="width: 48px; height: 48px; object-fit: contain;">
-                                <div style="font-size: 9.5px; font-weight: 700; color: #f4faf6; margin-top: 4px;">${escapeHtml(b.name)}</div>
-                                <div style="font-size: 9.5px; color: #4ade80; font-weight: 700;">${Number(b.price) || 0} м.</div>
+                            <div style="padding: 7px; border-radius: 11px; background: rgba(4, 20, 14, 0.85); border: 1px solid rgba(34, 181, 115, 0.3); text-align: center;">
+                                <img src="${escapeHtml(sanitizeUrl(b.img))}" alt="${escapeHtml(b.name)}" style="width: 44px; height: 44px; object-fit: contain;">
+                                <div style="font-size: 9px; font-weight: 700; color: #f4faf6; margin-top: 3px;">${escapeHtml(b.name)}</div>
+                                <div style="font-size: 9px; color: #4ade80; font-weight: 700;">${Number(b.price) || 0} м.</div>
                             </div>
                         `).join('')}
                     </div>
                 </div>
-                <div style="font-size: 11px; color: #98bfa9; margin-top: 6px;">Введите ваш никнейм в Roblox для получения всех выбранных предметов:</div>
+                <div style="font-size: 10.5px; color: #98bfa9; margin-top: 6px;">Введите ваш никнейм в Roblox для получения всех выбранных предметов:</div>
                 <input type="text" class="dep-input" id="withdraw-roblox-nick" placeholder="Ваш ник в Roblox" minlength="3">
-                <div id="withdraw-err-msg" style="color: #ff8fa0; font-size: 10.5px; font-weight: 700; margin-bottom: 10px;"></div>
-                <button class="upgrade-cta" style="width: 100%; padding: 13px;" onclick='submitWithdrawRequest(${encodedUids})'>Отправить заявку (${items.length} шт.)</button>
+                <div id="withdraw-err-msg" style="color: #ff8fa0; font-size: 10px; font-weight: 700; margin-bottom: 10px;"></div>
+                <button class="upgrade-cta" style="width: 100%; padding: 12px;" onclick='submitWithdrawRequest(${encodedUids})'>Отправить заявку (${items.length} шт.)</button>
             `;
         }
 
@@ -3785,7 +4018,7 @@
             if (!body) return;
 
             body.innerHTML = `
-                <div style="display: flex; gap: 6px; margin-bottom: 14px; flex-wrap: wrap;">
+                <div style="display: flex; gap: 6px; margin-bottom: 12px; flex-wrap: wrap;">
                     <button class="mini-btn ${appState.adminTab === 'general' ? 'sell-all' : ''}" onclick="appState.adminTab='general'; renderAdminModalBody();">Выдача и логи</button>
                     <button class="mini-btn ${appState.adminTab === 'deposits' ? 'sell-all' : ''}" onclick="appState.adminTab='deposits'; loadAdminDeposits();">Заявки на пополнение</button>
                     <button class="mini-btn ${appState.adminTab === 'withdrawals' ? 'sell-all' : ''}" onclick="appState.adminTab='withdrawals'; loadAdminWithdrawals();">Очередь выводов</button>
@@ -3807,23 +4040,23 @@
             tabBox.innerHTML = `
                 <div class="admin-grid">
                     <div class="admin-box">
-                        <div style="font-size: 11px; font-weight: 800; color: #4ade80; margin-bottom: 8px;">Баланс и лимит вывода</div>
-                        <div style="display: flex; gap: 6px; flex-wrap: wrap;">
+                        <div style="font-size: 10.5px; font-weight: 800; color: #4ade80; margin-bottom: 7px;">Баланс и лимит вывода</div>
+                        <div style="display: flex; gap: 5px; flex-wrap: wrap;">
                             <button class="mini-btn" onclick="adminAddCoins(100, false)">+100 м.</button>
                             <button class="mini-btn" onclick="adminAddCoins(1000, false)">+1000 м.</button>
                             <button class="mini-btn sell-all" onclick="adminAddCoins(50, true)">+50 м. (депозит)</button>
                         </div>
                     </div>
                     <div class="admin-box">
-                        <div style="font-size: 11px; font-weight: 800; color: #ff8fa0; margin-bottom: 8px;">Выдать предмет в инвентарь</div>
-                        <div style="display: flex; gap: 6px; flex-wrap: wrap;">
+                        <div style="font-size: 10.5px; font-weight: 800; color: #ff8fa0; margin-bottom: 7px;">Выдать предмет в инвентарь</div>
+                        <div style="display: flex; gap: 5px; flex-wrap: wrap;">
                             <button class="mini-btn" onclick="adminGiveBrainrot('garama')">Garama</button>
                             <button class="mini-btn" onclick="adminGiveBrainrot('cerberus')">Cerberus</button>
                             <button class="mini-btn" onclick="adminGiveBrainrot('dragon_cannelloni')">Dragon</button>
                         </div>
                     </div>
                 </div>
-                <div style="font-size: 11px; font-weight: 800; color: #98bfa9;">Журнал событий:</div>
+                <div style="font-size: 10.5px; font-weight: 800; color: #98bfa9;">Журнал событий:</div>
                 <div class="cmd-console">${appState.consoleLogs.slice(-30).map(l => `<div>${escapeHtml(l)}</div>`).join('')}</div>
             `;
         }
@@ -3865,13 +4098,13 @@
         async function loadAdminDeposits() {
             const tabBox = document.getElementById('admin-tab-content');
             if (!tabBox) return;
-            tabBox.innerHTML = `<div style="color: #98bfa9; font-size: 11px;">Загрузка заявок...</div>`;
+            tabBox.innerHTML = `<div style="color: #98bfa9; font-size: 10.5px;">Загрузка заявок...</div>`;
             try {
                 const res = await fetch(`${API_BASE}/api/admin/deposits`, { headers: getAuthHeaders() });
                 const data = await res.json();
                 const list = Array.isArray(data.deposits) ? data.deposits : [];
                 if (list.length === 0) {
-                    tabBox.innerHTML = `<div style="color: #98bfa9; font-size: 11px;">Заявок на пополнение пока нет</div>`;
+                    tabBox.innerHTML = `<div style="color: #98bfa9; font-size: 10.5px;">Заявок на пополнение пока нет</div>`;
                     return;
                 }
                 tabBox.innerHTML = list.map(d => {
@@ -3886,22 +4119,22 @@
                     return `
                         <div class="dep-req-card">
                             <div style="display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap;">
-                                <b style="color: #4ade80; font-size: 11.5px;">#${safeId} • @${safeUser} • Roblox: ${safeNick}</b>
-                                <span style="font-size: 10px; color: #ff8fa0;">${safeStatus}</span>
+                                <b style="color: #4ade80; font-size: 11px;">#${safeId} • @${safeUser} • Roblox: ${safeNick}</b>
+                                <span style="font-size: 9.5px; color: #ff8fa0;">${safeStatus}</span>
                             </div>
-                            <div style="font-size: 10.5px; color: #d6ede0; margin: 5px 0;">${itemsText} • <b>${Number(d.totalCoins) || 0} м.</b></div>
+                            <div style="font-size: 10px; color: #d6ede0; margin: 4px 0;">${itemsText} • <b>${Number(d.totalCoins) || 0} м.</b></div>
                             ${d.status !== 'completed' ? `
-                                <div style="display: flex; gap: 6px; margin-top: 8px; flex-wrap: wrap;">
-                                    <input type="text" id="assign-dep-${safeId}" class="search-input" style="max-width: 180px; padding: 6px 10px;" placeholder="Ник трейда" value="${safeTarget}">
+                                <div style="display: flex; gap: 5px; margin-top: 7px; flex-wrap: wrap;">
+                                    <input type="text" id="assign-dep-${safeId}" class="search-input" style="max-width: 170px; padding: 6px 9px;" placeholder="Ник трейда" value="${safeTarget}">
                                     <button class="mini-btn" onclick="adminAssignDeposit('${safeId}')">Назначить ник</button>
                                     <button class="mini-btn sell-all" onclick="adminCompleteDeposit('${safeId}')">Подтвердить</button>
                                 </div>
-                            ` : `<div style="font-size: 10px; color: #4ade80;">Зачислено</div>`}
+                            ` : `<div style="font-size: 9.5px; color: #4ade80;">Зачислено</div>`}
                         </div>
                     `;
                 }).join('');
             } catch (e) {
-                tabBox.innerHTML = `<div style="color: #ff8fa0; font-size: 11px;">Ошибка загрузки заявок</div>`;
+                tabBox.innerHTML = `<div style="color: #ff8fa0; font-size: 10.5px;">Ошибка загрузки заявок</div>`;
             }
         }
 
@@ -3929,7 +4162,7 @@
         async function loadAdminWithdrawals() {
             const tabBox = document.getElementById('admin-tab-content');
             if (!tabBox) return;
-            tabBox.innerHTML = `<div style="color: #98bfa9; font-size: 11px;">Загрузка очереди...</div>`;
+            tabBox.innerHTML = `<div style="color: #98bfa9; font-size: 10.5px;">Загрузка очереди...</div>`;
             try {
                 const res = await fetch(`${API_BASE}/api/admin/withdrawals`, { headers: getAuthHeaders() });
                 const data = await res.json();
@@ -3937,15 +4170,15 @@
                 const queue = Array.isArray(data.queue) ? data.queue : [];
 
                 tabBox.innerHTML = `
-                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; gap: 8px; flex-wrap: wrap;">
-                        <span style="font-size: 11.5px; font-weight: 800; color: ${enabled ? '#4ade80' : '#ff8fa0'};">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; gap: 8px; flex-wrap: wrap;">
+                        <span style="font-size: 11px; font-weight: 800; color: ${enabled ? '#4ade80' : '#ff8fa0'};">
                             Статус выводов: ${enabled ? 'ОТКРЫТЫ' : 'ЗАКРЫТЫ'} (${queue.length} в очереди)
                         </span>
                         <button class="mini-btn ${enabled ? 'sell-all' : ''}" onclick="adminToggleWithdrawals(${!enabled})">
                             ${enabled ? 'Закрыть выводы' : 'Открыть выводы'}
                         </button>
                     </div>
-                    ${queue.length === 0 ? `<div style="color: #98bfa9; font-size: 11px;">Очередь выводов пуста</div>` : queue.map(w => {
+                    ${queue.length === 0 ? `<div style="color: #98bfa9; font-size: 10.5px;">Очередь выводов пуста</div>` : queue.map(w => {
                         const safeId = escapeHtml(w.id);
                         const safeUser = escapeHtml(w.username);
                         const safeNick = escapeHtml(w.robloxNick);
@@ -3954,12 +4187,12 @@
                         return `
                             <div class="dep-req-card">
                                 <div style="display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap;">
-                                    <b style="color: #4ade80; font-size: 11.5px;">#${Number(w.position)} • #${safeId} • @${safeUser}</b>
-                                    <span style="font-size: 10.5px; color: #ff8fa0;">Roblox: ${safeNick}</span>
+                                    <b style="color: #4ade80; font-size: 11px;">#${Number(w.position)} • #${safeId} • @${safeUser}</b>
+                                    <span style="font-size: 10px; color: #ff8fa0;">Roblox: ${safeNick}</span>
                                 </div>
-                                <div style="font-size: 10.5px; color: #d6ede0; margin: 5px 0;">Предметы: <b>${safeName}</b> (${Number(w.brainrotPrice) || 0} м.)</div>
-                                <div style="display: flex; gap: 6px; margin-top: 8px; flex-wrap: wrap;">
-                                    <input type="text" id="assign-w-${safeId}" class="search-input" style="max-width: 180px; padding: 6px 10px;" placeholder="Ник трейда" value="${safeTarget}">
+                                <div style="font-size: 10px; color: #d6ede0; margin: 4px 0;">Предметы: <b>${safeName}</b> (${Number(w.brainrotPrice) || 0} м.)</div>
+                                <div style="display: flex; gap: 5px; margin-top: 7px; flex-wrap: wrap;">
+                                    <input type="text" id="assign-w-${safeId}" class="search-input" style="max-width: 170px; padding: 6px 9px;" placeholder="Ник трейда" value="${safeTarget}">
                                     <button class="mini-btn" onclick="adminAssignWithdraw('${safeId}')">Назначить ник</button>
                                     <button class="mini-btn" style="border-color: #22b573; color: #4ade80;" onclick="adminCompleteWithdraw('${safeId}')">Выдано</button>
                                     <button class="mini-btn sell-all" onclick="adminCancelWithdraw('${safeId}')">Отменить</button>
@@ -3969,7 +4202,7 @@
                     }).join('')}
                 `;
             } catch (e) {
-                tabBox.innerHTML = `<div style="color: #ff8fa0; font-size: 11px;">Ошибка загрузки очереди</div>`;
+                tabBox.innerHTML = `<div style="color: #ff8fa0; font-size: 10.5px;">Ошибка загрузки очереди</div>`;
             }
         }
 
@@ -4019,7 +4252,7 @@
             const colors = ['#ef2b44', '#22b573'];
 
             if (bar) {
-                const count = Math.max(14, Math.floor(window.innerWidth / 54));
+                const count = Math.max(12, Math.floor(window.innerWidth / 58));
                 for (let i = 0; i < count; i++) {
                     const bulb = document.createElement('span');
                     bulb.className = 'garland-bulb';
@@ -4031,7 +4264,7 @@
             }
 
             if (strip) {
-                for (let i = 0; i < 24; i++) {
+                for (let i = 0; i < 20; i++) {
                     const dot = document.createElement('span');
                     dot.className = 'mini-fairy-dot';
                     dot.style.setProperty('--dot-c', colors[i % 2]);
