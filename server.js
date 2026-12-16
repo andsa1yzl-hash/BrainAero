@@ -1,1308 +1,1679 @@
-'use strict';
+// Aero Upgrader — Full Server-Authoritative Telegram WebApp & Bot Backend
+// Запуск: BOT_TOKEN=ваш_токен_бота WEBAPP_URL=https://ваш-домен.com node server.js
 
-try {
-    require('dotenv').config();
-} catch (_) {
-    // На Render переменные окружения задаются напрямую в панели сервиса
-}
-
-const crypto = require('crypto');
-const path = require('path');
 const express = require('express');
-const { Pool } = require('pg');
+const crypto = require('crypto');
+const fs = require('fs');
+const path = require('path');
 
 const app = express();
+const PORT = process.env.PORT || 3000;
+const BOT_TOKEN = process.env.BOT_TOKEN || '';
+const WEBAPP_URL = process.env.WEBAPP_URL || `http://localhost:${PORT}`;
+const ADMIN_USERNAME = 'Saintezz7';
+const ADMIN_TG_ID = process.env.ADMIN_TG_ID ? String(process.env.ADMIN_TG_ID).trim() : '';
+const ADMIN_CHAT_ID = process.env.ADMIN_CHAT_ID ? String(process.env.ADMIN_CHAT_ID).trim() : '';
+
+const DATA_DIR = process.env.DATA_DIR ? path.resolve(process.env.DATA_DIR) : path.join(__dirname, 'data');
+const DB_FILE = process.env.DB_FILE ? path.resolve(process.env.DB_FILE) : path.join(DATA_DIR, 'database.json');
+
+const BANNER_URL = 'https://raw.githubusercontent.com/andsa1yzl-hash/BrainAero/main/bannner.png';
+const DRAGON_IMG = 'https://github.com/forerer-afk/brainroterX/blob/main/dragoncannelloni.png?raw=true';
+
+const MIN_DEPOSIT_FOR_WITHDRAW = 41;
+const INIT_DATA_MAX_AGE_SEC = 86400; // 24 часа
+const INIT_DATA_MAX_SKEW_SEC = 60;   // допуск на рассинхрон часов
+const RTP_FACTOR = 0.94;
+const CHANCE_CAP = 75;
+const MAX_INVENTORY_SIZE = 100;
+
+// Секрет для проверки Telegram Webhook (детерминированно производный от BOT_TOKEN, если не задан явно)
+const WEBHOOK_SECRET = process.env.WEBHOOK_SECRET || (
+    BOT_TOKEN
+        ? crypto.createHmac('sha256', BOT_TOKEN).update('BrainAeroWebhookSecretV1').digest('hex')
+        : ''
+);
+
+// =========================================================================
+// СЕРВЕРНЫЙ КАТАЛОГ БРЕЙНРОТОВ, КЕЙСОВ И ПОПОЛНЕНИЙ
+// =========================================================================
+const BRAINROTS = [
+    { id: 'la_grande', name: 'La Grande Combination', price: 4, img: 'https://github.com/forerer-afk/brainroterX/blob/main/lagrande.webp?raw=true' },
+    { id: 'nuclearo', name: 'Nuclearo Dinasauro', price: 8, img: 'https://github.com/forerer-afk/brainroterX/blob/main/nuclearo.png?raw=true' },
+    { id: 'tang_tang', name: 'Tang Tang Keletang', price: 12, img: 'https://github.com/forerer-afk/brainroterX/blob/main/tangtang.png?raw=true' },
+    { id: 'tictac_sahur', name: 'TicTac Sahur', price: 15, img: 'https://github.com/forerer-afk/brainroterX/blob/main/tictacsahur.png?raw=true' },
+    { id: 'ventoliero', name: 'Ventoliero Pavonero', price: 21, img: 'https://github.com/forerer-afk/brainroterX/blob/main/ventolieropavlino.png?raw=true' },
+    { id: 'orcaledon', name: 'Orcaledon', price: 25, img: 'https://github.com/forerer-afk/brainroterX/blob/main/orcaledon.png?raw=true' },
+    { id: 'money_puggy', name: 'Money Money Puggy', price: 29, img: 'https://github.com/forerer-afk/brainroterX/blob/main/moneymoneypuggy.png?raw=true' },
+    { id: 'lavadarito', name: 'Lavadarito Spinito', price: 34, img: 'https://github.com/forerer-afk/brainroterX/blob/main/lavadorito.png?raw=true' },
+    { id: 'la_jolly_grande', name: 'La Jolly Grande', price: 41, img: 'https://github.com/forerer-afk/brainroterX/blob/main/lajollygrande.png?raw=true' },
+    { id: 'garama', name: 'Garama and Madundung', price: 46, img: 'https://github.com/forerer-afk/brainroterX/blob/main/garama.png?raw=true' },
+    { id: 'gold_gold_gold', name: 'Gold Gold Gold', price: 51, img: 'https://github.com/forerer-afk/brainroterX/blob/main/goldgoldgold.png?raw=true' },
+    { id: 'boppin_bunny', name: 'Boppin Bunny', price: 58, img: 'https://github.com/forerer-afk/brainroterX/blob/main/bupinbani.png?raw=true' },
+    { id: 'burguro', name: 'Burguro and Fryuro', price: 69, img: 'https://github.com/forerer-afk/brainroterX/blob/main/burguru.png?raw=true' },
+    { id: 'celestial_pegasus', name: 'Celestial Pegasus', price: 81, img: 'https://github.com/forerer-afk/brainroterX/blob/main/celestialpegasus.png?raw=true' },
+    { id: 'capitano_moby', name: 'Capitano Moby', price: 102, img: 'https://github.com/forerer-afk/brainroterX/blob/main/capitano.png?raw=true' },
+    { id: 'cerberus', name: 'Cerberus', price: 131, img: 'https://github.com/forerer-afk/brainroterX/blob/main/cerberus.png?raw=true' },
+    { id: 'cooki_and_milki', name: 'Cooki and Milki', price: 159, img: 'https://github.com/forerer-afk/brainroterX/blob/main/cookiandmilki.png?raw=true' },
+    { id: 'jolly_jolly_sahur', name: 'Jolly Jolly Sahur', price: 201, img: 'https://github.com/forerer-afk/brainroterX/blob/main/jollyjollysahur.png?raw=true' },
+    { id: 'los_amigos_orig', name: 'Los Amigos', price: 241, img: 'https://github.com/forerer-afk/brainroterX/blob/main/losamigos.png?raw=true' },
+    { id: 'rico_dinero', name: 'Rico Dinero', price: 290, img: 'https://github.com/forerer-afk/brainroterX/blob/main/ricodinero2.png?raw=true' },
+    { id: 'steakini_fattini', name: 'Steakini Fattini', price: 340, img: 'https://github.com/forerer-afk/brainroterX/blob/main/stekinifatini.png?raw=true' },
+    { id: 'la_casa_boo', name: 'La Casa Boo', price: 410, img: 'https://github.com/forerer-afk/brainroterX/blob/main/lacasaboo2.png?raw=true' },
+    { id: 'dragon_cannelloni', name: 'Dragon Cannelloni', price: 891, img: DRAGON_IMG },
+    { id: 'rose_base', name: 'Rose Base', price: 2, img: 'https://github.com/andsa1yzl-hash/BrainAero/blob/main/Brainrots/RoseBase.webp?raw=true' },
+    { id: 'summer_base', name: 'Summer Base', price: 4, img: 'https://github.com/andsa1yzl-hash/BrainAero/blob/main/Brainrots/SummerBase.webp?raw=true' },
+    { id: 'taco_base', name: 'Taco Base', price: 6, img: 'https://github.com/andsa1yzl-hash/BrainAero/blob/main/Brainrots/TacoBase.webp?raw=true' },
+    { id: 'pot_of_gold_base', name: 'Pot Of Gold Base', price: 9, img: 'https://github.com/andsa1yzl-hash/BrainAero/blob/main/Brainrots/PotOfGoldBase.webp?raw=true' },
+    { id: 'bunny_base', name: 'Bunny Base', price: 13, img: 'https://github.com/andsa1yzl-hash/BrainAero/blob/main/Brainrots/BunnyBase.webp?raw=true' },
+    { id: 'yes_my_examen', name: 'Yes my Examen', price: 28, img: 'https://github.com/andsa1yzl-hash/BrainAero/blob/main/Brainrots/YesExamine.webp?raw=true' },
+    { id: 'los_amigos_new', name: 'Los Amigos', price: 121, img: 'https://github.com/andsa1yzl-hash/BrainAero/blob/main/Brainrots/LosAmigos.webp?raw=true' },
+    { id: 'noo_my_examen', name: 'Noo my Examen', price: 123, img: 'https://github.com/andsa1yzl-hash/BrainAero/blob/main/Brainrots/NooExamen.webp?raw=true' },
+    { id: 'quackini_snakini', name: 'Quackini Snakini', price: 291, img: 'https://github.com/andsa1yzl-hash/BrainAero/blob/main/Brainrots/QuackiniSnakini.webp?raw=true' },
+    { id: 'la_breakfast', name: 'La Breakfast Combinasion', price: 921, img: 'https://github.com/andsa1yzl-hash/BrainAero/blob/main/Brainrots/LaBreakfast.webp?raw=true' }
+];
+
+const BRAINROT_MAP = new Map(BRAINROTS.map(b => [b.id, b]));
+
+const CASES_DATA = [
+    {
+        id: 'base_case',
+        name: 'Базовый кейс',
+        price: 9,
+        locked: false,
+        poolIds: ['la_grande', 'summer_base', 'taco_base', 'nuclearo', 'pot_of_gold_base', 'tang_tang', 'bunny_base', 'tictac_sahur']
+    },
+    {
+        id: 'autumn_case',
+        name: 'Осенний кейс',
+        price: 49,
+        locked: false,
+        poolIds: ['ventoliero', 'orcaledon', 'yes_my_examen', 'money_puggy', 'lavadarito', 'la_jolly_grande', 'garama', 'gold_gold_gold', 'boppin_bunny', 'burguro']
+    },
+    {
+        id: 'money_case',
+        name: 'Денежный кейс',
+        price: 99,
+        locked: false,
+        poolIds: ['lavadarito', 'la_jolly_grande', 'garama', 'gold_gold_gold', 'boppin_bunny', 'burguro', 'celestial_pegasus', 'capitano_moby', 'los_amigos_new', 'noo_my_examen', 'cerberus']
+    },
+    {
+        id: 'king_case',
+        name: 'Королевский кейс',
+        price: 199,
+        locked: false,
+        poolIds: ['burguro', 'celestial_pegasus', 'capitano_moby', 'los_amigos_new', 'noo_my_examen', 'cerberus', 'cooki_and_milki', 'jolly_jolly_sahur', 'los_amigos_orig', 'rico_dinero', 'quackini_snakini']
+    },
+    {
+        id: 'newyear_case',
+        name: 'Новогодний кейс',
+        price: 499,
+        locked: false,
+        poolIds: ['jolly_jolly_sahur', 'los_amigos_orig', 'rico_dinero', 'quackini_snakini', 'steakini_fattini', 'la_casa_boo', 'dragon_cannelloni', 'la_breakfast']
+    },
+    {
+        id: 'winter_case',
+        name: 'Зимний кейс',
+        price: 1999,
+        locked: false,
+        poolIds: ['dragon_cannelloni', 'la_breakfast']
+    },
+    { id: 'telegram_case', name: 'ТГК кейс', price: 1, locked: true, poolIds: [] },
+    { id: 'user_case', name: 'Юзернейм кейс', price: 2, locked: true, poolIds: [] }
+];
+
+const CASE_MAP = new Map(CASES_DATA.map(c => [c.id, c]));
+
+const DEPOSIT_CATALOG = [
+    { id: 'dep_garama', name: 'Garama and Madundung', price: 51 },
+    { id: 'dep_cerberus', name: 'Cerberus', price: 121 },
+    { id: 'dep_capitano', name: 'Capitano Moby', price: 110 },
+    { id: 'dep_dragon', name: 'Dragon Cannelloni', price: 950 }
+];
+const DEPOSIT_BY_ID = new Map(DEPOSIT_CATALOG.map(d => [d.id, d]));
+const DEPOSIT_BY_NAME = new Map(DEPOSIT_CATALOG.map(d => [d.name.toLowerCase(), d]));
+
+const WITHDRAW_ALLOWED_NAMES = new Set([
+    'Garama and Madundung',
+    'Burguro and Fryuro',
+    'Cerberus',
+    'Dragon Cannelloni'
+]);
+
+const ALLOWED_ORIGINS = new Set([
+    WEBAPP_URL.replace(/\/+$/, ''),
+    'https://brainaero.onrender.com'
+].filter(Boolean));
+
+app.set('trust proxy', 1);
 app.disable('x-powered-by');
 app.use(express.json({ limit: '512kb' }));
 
-const PORT = Number(process.env.PORT) || 3000;
-const DATABASE_URL = String(process.env.DATABASE_URL || '').trim();
-const BOT_TOKEN = String(process.env.BOT_TOKEN || '').trim();
-const WEBAPP_URL = String(process.env.WEBAPP_URL || 'https://brainaero.onrender.com/').trim();
-const WEBHOOK_SECRET = String(process.env.WEBHOOK_SECRET || '').trim();
+// Заголовки безопасности и CSP
+app.use((req, res, next) => {
+    res.setHeader('X-Content-Type-Options', 'nosniff');
+    res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
+    res.setHeader(
+        'Content-Security-Policy',
+        "default-src 'self'; " +
+        "script-src 'self' 'unsafe-inline' https://telegram.org; " +
+        "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; " +
+        "font-src 'self' https://fonts.gstatic.com; " +
+        "img-src 'self' data: https://github.com https://raw.githubusercontent.com; " +
+        "connect-src 'self' https://brainaero.onrender.com; " +
+        "frame-ancestors 'self' https://web.telegram.org https://*.telegram.org;"
+    );
 
-const PRIMARY_RAW_BASE = 'https://raw.githubusercontent.com/andsa1yzl-hash/BrainAero/main/';
-const EXTRA_RAW_BASE = 'https://raw.githubusercontent.com/forerer-afk/brainroterX/main/';
-
-const ADMIN_TG_IDS = new Set(
-    String(process.env.ADMIN_TG_ID || '')
-        .split(',')
-        .map(s => s.trim())
-        .filter(Boolean)
-);
-const ADMIN_CHAT_ID = String(process.env.ADMIN_CHAT_ID || '').trim();
-
-/* ================= НОРМАЛИЗАЦИЯ URL И СБОРКА ПУТЕЙ КАРТИНОК ================= */
-
-function normalizeAssetUrl(rawUrl, fallbackUrl = '') {
-    let val = String(rawUrl ?? '').trim();
-    if (!val) return fallbackUrl;
-
-    if (val.startsWith('//')) {
-        val = 'https:' + val;
+    const origin = req.headers.origin;
+    if (origin && ALLOWED_ORIGINS.has(origin)) {
+        res.header('Access-Control-Allow-Origin', origin);
+        res.header('Vary', 'Origin');
     }
+    res.header('Access-Control-Allow-Methods', 'GET,POST,OPTIONS');
+    res.header('Access-Control-Allow-Headers', 'Content-Type, x-telegram-init-data');
+    if (req.method === 'OPTIONS') return res.sendStatus(200);
+    next();
+});
 
-    const blobMatch = val.match(/^https?:\/\/github\.com\/([^/]+)\/([^/]+)\/blob\/([^/]+)\/(.+?)(?:\?.*)?$/i);
-    if (blobMatch) {
-        const [, owner, repo, branch, filePath] = blobMatch;
-        val = `https://raw.githubusercontent.com/${owner}/${repo}/${branch}/${filePath}`;
-    } else {
-        val = val.replace(/\?raw=true$/i, '');
+// Запрет прямого доступа к чувствительным файлам и базе данных через статику
+const BLOCKED_STATIC_PATHS = new Set([
+    '/database.json',
+    '/server.js',
+    '/package.json',
+    '/package-lock.json',
+    '/.env'
+]);
+
+app.use((req, res, next) => {
+    const cleanPath = String(req.path || '/').toLowerCase();
+    if (
+        BLOCKED_STATIC_PATHS.has(cleanPath) ||
+        cleanPath.startsWith('/data/') ||
+        cleanPath === '/data' ||
+        /(^|\/)\./.test(cleanPath)
+    ) {
+        return res.status(403).json({ error: 'Доступ запрещён' });
     }
+    return next();
+});
 
-    try {
-        const parsed = new URL(val);
-        if (parsed.protocol !== 'https:' && parsed.protocol !== 'http:') {
-            return fallbackUrl;
+// Rate limiter в памяти
+const rateBuckets = new Map();
+function createRateLimiter(windowMs, maxRequests) {
+    return (req, res, next) => {
+        const ip = req.ip || req.socket.remoteAddress || 'unknown';
+        const verified = resolveVerifiedUser(req);
+        const actorKey = verified ? verified.identityKey : `ip:${ip}`;
+        const key = `${req.path}:${ip}:${actorKey}`;
+        const now = Date.now();
+        const entry = rateBuckets.get(key);
+
+        if (!entry || now > entry.resetAt) {
+            rateBuckets.set(key, { count: 1, resetAt: now + windowMs });
+            return next();
         }
-        return parsed.toString();
-    } catch {
-        return fallbackUrl;
-    }
-}
-
-function joinAssetUrl(baseUrl, relativePath) {
-    const cleanBase = normalizeAssetUrl(baseUrl, PRIMARY_RAW_BASE).replace(/\/+$/, '');
-    const cleanRel = String(relativePath ?? '')
-        .trim()
-        .replace(/^\/+/, '');
-
-    if (!cleanRel) return `${cleanBase}/`;
-
-    const encodedSegments = cleanRel
-        .split('/')
-        .filter(Boolean)
-        .map(seg => {
-            try {
-                const decoded = decodeURIComponent(seg);
-                return encodeURIComponent(decoded);
-            } catch {
-                return encodeURIComponent(seg);
-            }
-        });
-
-    return `${cleanBase}/${encodedSegments.join('/')}`;
-}
-
-function resolveAssetUrl(inputUrlOrRel, fallbackRel = '', baseUrl = PRIMARY_RAW_BASE) {
-    const raw = String(inputUrlOrRel ?? '').trim();
-    const fallback = fallbackRel ? joinAssetUrl(baseUrl, fallbackRel) : '';
-
-    if (!raw) return fallback;
-
-    if (/^https?:\/\//i.test(raw) || raw.startsWith('//') || raw.includes('github.com/')) {
-        return normalizeAssetUrl(raw, fallback);
-    }
-
-    return joinAssetUrl(baseUrl, raw);
-}
-
-function getAssetBases(settings = {}) {
-    const primaryBase = normalizeAssetUrl(
-        settings.assetsBaseUrl || process.env.ASSETS_BASE_URL || PRIMARY_RAW_BASE,
-        PRIMARY_RAW_BASE
-    ).replace(/\/?$/, '/');
-
-    const extraBase = normalizeAssetUrl(
-        settings.extraAssetsBaseUrl || process.env.EXTRA_ASSETS_BASE_URL || EXTRA_RAW_BASE,
-        EXTRA_RAW_BASE
-    ).replace(/\/?$/, '/');
-
-    return { primaryBase, extraBase };
-}
-
-function normalizeBestDrop(bestDrop, primaryBase) {
-    if (!bestDrop || typeof bestDrop !== 'object') return null;
-    return {
-        ...bestDrop,
-        img: resolveAssetUrl(
-            bestDrop.img,
-            bestDrop.name ? `Brainrots/${bestDrop.name}.webp` : 'Coin.png',
-            primaryBase
-        )
+        if (entry.count >= maxRequests) {
+            return res.status(429).json({ error: 'Слишком много запросов. Повторите позже.' });
+        }
+        entry.count += 1;
+        return next();
     };
 }
 
-/* ================= КАТАЛОГИ ================= */
+app.use('/api/', createRateLimiter(10000, 50));
+app.use('/telegram/webhook', createRateLimiter(10000, 35));
 
-const RAW_BRAINROTS = [
-    { id: 'tang_tang_keletang', name: 'Tang Tang Keletang', price: 15, fileName: 'Tang Tang Keletang.webp' },
-    { id: 'la_grande_combination', name: 'La Grande Combination', price: 35, fileName: 'La Grande Combination.webp' },
-    { id: 'garama_and_madundung', name: 'Garama and Madundung', price: 75, fileName: 'Garama and Madundung.webp' },
-    { id: 'nuclearo_dinasauro', name: 'Nuclearo Dinasauro', price: 140, fileName: 'Nuclearo Dinasauro.webp' },
-    { id: 'kraken', name: 'Kraken', price: 260, fileName: 'Kraken.webp' },
-    { id: 'dragon_cannelloni', name: 'Dragon Cannelloni', price: 520, fileName: 'Dragon Cannelloni.webp' }
-];
+app.use(express.static(__dirname, {
+    index: false,
+    dotfiles: 'deny'
+}));
 
-const RAW_CASES = [
-    { id: 'free_tg', name: 'За подписку ТГК', type: 'free_tg', price: 0, fileName: 'tgk.png', barColor: '#22c55e', rewards: [2, 3, 4, 5, 6, 7, 8] },
-    { id: 'free_nick', name: 'За тег в нике', type: 'free_nick', price: 0, fileName: 'username.png', barColor: '#38bdf8', rewards: [2, 3, 4, 5, 6, 7, 8] },
-    { id: 'basic', name: 'Базовый', type: 'paid', price: 20, fileName: 'basic.png', barColor: '#22c55e', poolIds: ['tang_tang_keletang', 'la_grande_combination', 'garama_and_madundung'] },
-    { id: 'autumn', name: 'Осенний', type: 'paid', price: 50, fileName: 'autumn.png', barColor: '#f97316', poolIds: ['la_grande_combination', 'garama_and_madundung', 'nuclearo_dinasauro'] },
-    { id: 'money', name: 'Денежный', type: 'paid', price: 100, fileName: 'money.png', barColor: '#eab308', poolIds: ['garama_and_madundung', 'nuclearo_dinasauro', 'kraken'] },
-    { id: 'royal', name: 'Королевский', type: 'paid', price: 200, fileName: 'royal.png', barColor: '#a855f7', poolIds: ['nuclearo_dinasauro', 'kraken', 'dragon_cannelloni'] },
-    { id: 'winter', name: 'Зимний', type: 'paid', price: 350, fileName: 'winter.png', barColor: '#f43f5e', poolIds: ['garama_and_madundung', 'nuclearo_dinasauro', 'kraken', 'dragon_cannelloni'] }
-];
-
-const RAW_DEPOSIT_CATALOG = [
-    { id: 'dep_tang', name: 'Tang Tang Keletang', price: 15, fileName: 'Tang Tang Keletang.webp' },
-    { id: 'dep_grande', name: 'La Grande Combination', price: 35, fileName: 'La Grande Combination.webp' },
-    { id: 'dep_garama', name: 'Garama and Madundung', price: 75, fileName: 'Garama and Madundung.webp' },
-    { id: 'dep_nuclearo', name: 'Nuclearo Dinasauro', price: 140, fileName: 'Nuclearo Dinasauro.webp' },
-    { id: 'dep_kraken', name: 'Kraken', price: 260, fileName: 'Kraken.webp' },
-    { id: 'dep_dragon', name: 'Dragon Cannelloni', price: 520, fileName: 'Dragon Cannelloni.webp' }
-];
-
-const WITHDRAWABLE_IDS = new Set([
-    'garama_and_madundung',
-    'nuclearo_dinasauro',
-    'kraken',
-    'dragon_cannelloni'
-]);
-
-function buildCatalogs(primaryBase) {
-    const brainrots = RAW_BRAINROTS.map(b => ({
-        id: b.id,
-        name: b.name,
-        price: Number(b.price) || 0,
-        img: resolveAssetUrl(b.img, `Brainrots/${b.fileName || `${b.name}.webp`}`, primaryBase)
-    }));
-
-    const byId = new Map(brainrots.map(b => [b.id, b]));
-
-    const cases = RAW_CASES.map(c => ({
-        ...c,
-        price: Number(c.price) || 0,
-        img: resolveAssetUrl(c.img, `cases/${c.fileName || `${c.id}.png`}`, primaryBase),
-        poolIds: Array.isArray(c.poolIds) ? c.poolIds.filter(id => byId.has(id)) : []
-    }));
-
-    const depositCatalog = RAW_DEPOSIT_CATALOG.map(d => ({
-        id: d.id,
-        name: d.name,
-        price: Number(d.price) || 0,
-        img: resolveAssetUrl(d.img, `Brainrots/${d.fileName || `${d.name}.webp`}`, primaryBase)
-    }));
-
-    return { brainrots, byId, cases, depositCatalog };
+// Блокировка на пользователя для защиты от гонок (race condition)
+const userLocks = new Map();
+function withUserLock(key, fn) {
+    const prev = userLocks.get(key) || Promise.resolve();
+    const next = prev.then(() => fn()).catch((err) => {
+        throw err;
+    });
+    userLocks.set(key, next.catch(() => {}));
+    return next;
 }
 
-/* ================= ПОДКЛЮЧЕНИЕ К POSTGRESQL (NEON) ================= */
-
-function buildPgSslConfig(connStr) {
-    const hasSslMode = /sslmode=/i.test(connStr);
-    const hasLibpqCompat = /uselibpqcompat=/i.test(connStr);
-    if (!hasSslMode || hasLibpqCompat) {
-        return { rejectUnauthorized: false };
+async function setupTelegramWebhook() {
+    if (!BOT_TOKEN) {
+        console.warn('BOT_TOKEN не задан — бот не сможет отправлять сообщения и принимать /start');
+        return;
     }
-    return { rejectUnauthorized: true };
-}
 
-if (!DATABASE_URL) {
-    console.error('[FATAL] DATABASE_URL is not configured');
-    process.exit(1);
-}
+    const baseUrl = String(WEBAPP_URL || '').replace(/\/+$/, '');
+    if (!baseUrl.startsWith('https://')) {
+        console.warn(`WEBAPP_URL (${baseUrl}) должен начинаться с https:// для работы Telegram Webhook.`);
+        return;
+    }
 
-const pool = new Pool({
-    connectionString: DATABASE_URL,
-    ssl: buildPgSslConfig(DATABASE_URL),
-    max: 10,
-    idleTimeoutMillis: 30000,
-    connectionTimeoutMillis: 8000
-});
-
-let appSettings = {
-    minDepositForWithdraw: Number(process.env.MIN_DEPOSIT_FOR_WITHDRAW) || 41,
-    rtpFactor: Number(process.env.RTP_FACTOR) || 0.94,
-    maxUpgradeChance: Number(process.env.MAX_UPGRADE_CHANCE) || 75,
-    caseMinDropRatio: Number(process.env.CASE_MIN_DROP_RATIO) || 0.48,
-    caseProfitChance: Number(process.env.CASE_PROFIT_CHANCE) || 0.42,
-    freeCaseCooldownMs: Number(process.env.FREE_CASE_COOLDOWN_MS) || 86400000,
-    requiredChannelUsername: String(process.env.REQUIRED_CHANNEL_USERNAME || '@BrainrotAero'),
-    requiredNickTag: String(process.env.REQUIRED_NICK_TAG || '@BrainrotAero'),
-    assetsBaseUrl: process.env.ASSETS_BASE_URL || PRIMARY_RAW_BASE,
-    extraAssetsBaseUrl: process.env.EXTRA_ASSETS_BASE_URL || EXTRA_RAW_BASE,
-    coinImg: process.env.COIN_IMG_URL || '',
-    logoImg: process.env.LOGO_IMG_URL || '',
-    arrowImg: process.env.ARROW_IMG_URL || '',
-    bgImg: process.env.BG_IMG_URL || '',
-    withdrawalsEnabled: true
-};
-
-async function initDatabase() {
-    await pool.query(`
-        CREATE TABLE IF NOT EXISTS users (
-            tg_id BIGINT PRIMARY KEY,
-            username TEXT NOT NULL DEFAULT '',
-            first_name TEXT NOT NULL DEFAULT '',
-            photo_url TEXT NOT NULL DEFAULT '',
-            balance BIGINT NOT NULL DEFAULT 0,
-            total_deposited BIGINT NOT NULL DEFAULT 0,
-            has_qualifying_deposit BOOLEAN NOT NULL DEFAULT FALSE,
-            inventory JSONB NOT NULL DEFAULT '[]'::jsonb,
-            best_drop JSONB,
-            next_tg_case_at BIGINT NOT NULL DEFAULT 0,
-            next_nick_case_at BIGINT NOT NULL DEFAULT 0,
-            last_seen_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
-            created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
-            updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
-        );
-
-        ALTER TABLE users ADD COLUMN IF NOT EXISTS first_name TEXT NOT NULL DEFAULT '';
-        ALTER TABLE users ADD COLUMN IF NOT EXISTS photo_url TEXT NOT NULL DEFAULT '';
-        ALTER TABLE users ADD COLUMN IF NOT EXISTS has_qualifying_deposit BOOLEAN NOT NULL DEFAULT FALSE;
-        ALTER TABLE users ADD COLUMN IF NOT EXISTS next_tg_case_at BIGINT NOT NULL DEFAULT 0;
-        ALTER TABLE users ADD COLUMN IF NOT EXISTS next_nick_case_at BIGINT NOT NULL DEFAULT 0;
-        ALTER TABLE users ADD COLUMN IF NOT EXISTS last_seen_at TIMESTAMPTZ NOT NULL DEFAULT NOW();
-        ALTER TABLE users ADD COLUMN IF NOT EXISTS updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW();
-
-        CREATE TABLE IF NOT EXISTS deposits (
-            id TEXT PRIMARY KEY,
-            tg_id BIGINT NOT NULL REFERENCES users(tg_id) ON DELETE CASCADE,
-            username TEXT NOT NULL DEFAULT '',
-            roblox_nick TEXT NOT NULL DEFAULT '',
-            items JSONB NOT NULL DEFAULT '[]'::jsonb,
-            total_coins BIGINT NOT NULL DEFAULT 0,
-            status TEXT NOT NULL DEFAULT 'pending_operator',
-            operator_target_nick TEXT NOT NULL DEFAULT '',
-            trade_expires_at BIGINT NOT NULL DEFAULT 0,
-            created_at BIGINT NOT NULL DEFAULT 0
-        );
-
-        CREATE TABLE IF NOT EXISTS withdrawals (
-            id TEXT PRIMARY KEY,
-            tg_id BIGINT NOT NULL REFERENCES users(tg_id) ON DELETE CASCADE,
-            username TEXT NOT NULL DEFAULT '',
-            roblox_nick TEXT NOT NULL DEFAULT '',
-            uid TEXT NOT NULL DEFAULT '',
-            items JSONB NOT NULL DEFAULT '[]'::jsonb,
-            brainrot_name TEXT NOT NULL DEFAULT '',
-            brainrot_price BIGINT NOT NULL DEFAULT 0,
-            status TEXT NOT NULL DEFAULT 'queued',
-            operator_target_nick TEXT NOT NULL DEFAULT '',
-            trade_expires_at BIGINT NOT NULL DEFAULT 0,
-            created_at BIGINT NOT NULL DEFAULT 0
-        );
-
-        CREATE TABLE IF NOT EXISTS promos (
-            code TEXT PRIMARY KEY,
-            reward_coins BIGINT NOT NULL DEFAULT 0,
-            max_uses INT NOT NULL DEFAULT 1,
-            used_count INT NOT NULL DEFAULT 0,
-            used_by JSONB NOT NULL DEFAULT '[]'::jsonb,
-            created_at BIGINT NOT NULL DEFAULT 0
-        );
-
-        CREATE TABLE IF NOT EXISTS app_config (
-            key TEXT PRIMARY KEY,
-            value JSONB NOT NULL DEFAULT '{}'::jsonb,
-            updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
-        );
-    `);
-
-    const cfgRow = await pool.query(`SELECT value FROM app_config WHERE key = 'settings'`);
-    if (cfgRow.rows[0]?.value && typeof cfgRow.rows[0].value === 'object') {
-        appSettings = { ...appSettings, ...cfgRow.rows[0].value };
+    const webhookUrl = `${baseUrl}/telegram/webhook`;
+    try {
+        const payload = {
+            url: webhookUrl,
+            allowed_updates: ['message']
+        };
+        if (WEBHOOK_SECRET) {
+            payload.secret_token = WEBHOOK_SECRET;
+        }
+        const res = await fetch(`https://api.telegram.org/bot${BOT_TOKEN}/setWebhook`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+        });
+        const data = await res.json();
+        if (data && data.ok) {
+            console.log(`Telegram Webhook установлен: ${webhookUrl}`);
+        } else {
+            console.error('Ошибка установки Webhook:', data);
+        }
+    } catch (err) {
+        console.error('Сбой запроса setWebhook:', err);
     }
 }
 
-/* ================= TELEGRAM AUTH & BOT ================= */
+function ensureStorageDir() {
+    const dir = path.dirname(DB_FILE);
+    if (!fs.existsSync(dir)) {
+        fs.mkdirSync(dir, { recursive: true });
+    }
+}
 
-function verifyTelegramInitData(initData) {
+function loadDB() {
+    try {
+        if (fs.existsSync(DB_FILE)) {
+            const db = JSON.parse(fs.readFileSync(DB_FILE, 'utf8'));
+            if (!db.users || typeof db.users !== 'object') db.users = {};
+            if (!db.botUsers || typeof db.botUsers !== 'object') db.botUsers = {};
+            if (!Array.isArray(db.deposits)) db.deposits = [];
+            if (!Array.isArray(db.withdrawQueue)) db.withdrawQueue = [];
+            if (typeof db.withdrawalsEnabled !== 'boolean') db.withdrawalsEnabled = false;
+            return db;
+        }
+    } catch (e) {
+        console.error('Ошибка чтения database.json:', e);
+    }
+    return {
+        users: {},
+        botUsers: {},
+        deposits: [],
+        withdrawQueue: [],
+        withdrawalsEnabled: false
+    };
+}
+
+let writeQueue = Promise.resolve();
+function saveDB(db) {
+    ensureStorageDir();
+    const serialized = JSON.stringify(db, null, 2);
+    writeQueue = writeQueue.then(() => {
+        const tmpFile = `${DB_FILE}.${process.pid}.tmp`;
+        fs.writeFileSync(tmpFile, serialized, 'utf8');
+        fs.renameSync(tmpFile, DB_FILE);
+    }).catch((e) => {
+        console.error('Ошибка записи database.json:', e);
+    });
+}
+
+// Строгая проверка подписи Telegram WebApp initData + auth_date (без будущего времени)
+function verifyTelegramWebAppData(initData) {
     if (!BOT_TOKEN || !initData || typeof initData !== 'string') return null;
-    const params = new URLSearchParams(initData);
-    const hash = params.get('hash');
-    if (!hash) return null;
-
-    const authDate = Number(params.get('auth_date') || 0);
-    const nowSec = Math.floor(Date.now() / 1000);
-    if (!authDate || Math.abs(nowSec - authDate) > 86400) return null;
-
-    const pairs = [];
-    for (const [k, v] of params.entries()) {
-        if (k !== 'hash') pairs.push(`${k}=${v}`);
-    }
-    pairs.sort();
-    const dataCheckString = pairs.join('\n');
-
-    const secretKey = crypto.createHmac('sha256', 'WebAppData').update(BOT_TOKEN).digest();
-    const computedHash = crypto.createHmac('sha256', secretKey).update(dataCheckString).digest('hex');
-
-    const a = Buffer.from(hash, 'utf8');
-    const b = Buffer.from(computedHash, 'utf8');
-    if (a.length !== b.length || !crypto.timingSafeEqual(a, b)) return null;
-
-    let user = null;
     try {
-        user = JSON.parse(params.get('user') || 'null');
-    } catch {
-        return null;
-    }
-    if (!user || !user.id) return null;
-    return user;
-}
+        const urlParams = new URLSearchParams(initData);
+        const hash = urlParams.get('hash');
+        const authDateStr = urlParams.get('auth_date');
+        if (!hash || !authDateStr) return null;
 
-async function authMiddleware(req, res, next) {
-    try {
-        const initData = String(req.header('x-telegram-init-data') || '').trim();
-        const tgUser = verifyTelegramInitData(initData);
-        if (!tgUser) {
-            return res.status(401).json({ ok: false, error: 'Недействительная сессия Telegram WebApp' });
+        const authDate = Number(authDateStr);
+        const nowSec = Math.floor(Date.now() / 1000);
+        if (!Number.isFinite(authDate) || authDate <= 0) {
+            return null;
+        }
+        if (authDate > nowSec + INIT_DATA_MAX_SKEW_SEC || nowSec - authDate > INIT_DATA_MAX_AGE_SEC) {
+            return null;
         }
 
-        const tgId = Number(tgUser.id);
-        const username = String(tgUser.username || tgUser.first_name || `id${tgId}`).replace(/^@/, '');
-        const firstName = String(tgUser.first_name || '').slice(0, 120);
-        const photoUrl = normalizeAssetUrl(tgUser.photo_url || '', '');
+        urlParams.delete('hash');
+        const dataCheckString = Array.from(urlParams.entries())
+            .sort(([a], [b]) => a.localeCompare(b))
+            .map(([k, v]) => `${k}=${v}`)
+            .join('\n');
 
-        await pool.query(
-            `INSERT INTO users (tg_id, username, first_name, photo_url, last_seen_at, updated_at)
-             VALUES ($1, $2, $3, $4, NOW(), NOW())
-             ON CONFLICT (tg_id) DO UPDATE SET
-                username = EXCLUDED.username,
-                first_name = EXCLUDED.first_name,
-                photo_url = CASE WHEN EXCLUDED.photo_url <> '' THEN EXCLUDED.photo_url ELSE users.photo_url END,
-                last_seen_at = NOW(),
-                updated_at = NOW()`,
-            [tgId, username, firstName, photoUrl]
-        );
+        const secretKey = crypto
+            .createHmac('sha256', 'WebAppData')
+            .update(BOT_TOKEN)
+            .digest();
 
-        req.tgUser = tgUser;
-        req.tgId = tgId;
-        req.isAdmin = ADMIN_TG_IDS.has(String(tgId));
-        next();
-    } catch (err) {
-        console.error('[AUTH ERROR]', err);
-        res.status(500).json({ ok: false, error: 'Ошибка авторизации' });
+        const calculatedHash = crypto
+            .createHmac('sha256', secretKey)
+            .update(dataCheckString)
+            .digest('hex');
+
+        const hashBuf = Buffer.from(hash, 'hex');
+        const calcBuf = Buffer.from(calculatedHash, 'hex');
+        if (hashBuf.length !== calcBuf.length || !crypto.timingSafeEqual(hashBuf, calcBuf)) {
+            return null;
+        }
+
+        const userRaw = urlParams.get('user');
+        return userRaw ? JSON.parse(userRaw) : null;
+    } catch (e) {
+        return null;
     }
 }
 
-async function sendTelegramMessage(chatId, text) {
+// Основной ключ — числовой Telegram ID (если есть), username — только отображаемое имя
+function resolveVerifiedUser(req) {
+    const initData = req.headers['x-telegram-init-data'] || '';
+    const verifiedUser = verifyTelegramWebAppData(initData);
+    if (!verifiedUser || !verifiedUser.id) return null;
+
+    const tgId = String(verifiedUser.id).trim();
+    const cleanUsername = String(verifiedUser.username || '').replace(/^@/, '').trim();
+    const displayName = cleanUsername || `tg_${tgId}`;
+
+    return {
+        id: tgId,
+        username: cleanUsername,
+        identityKey: `id:${tgId}`,
+        displayName
+    };
+}
+
+function isAdminIdentity(identity) {
+    if (!identity) return false;
+    if (ADMIN_TG_ID) {
+        return String(identity.id || '') === ADMIN_TG_ID;
+    }
+    return String(identity.username || '').toLowerCase() === ADMIN_USERNAME.toLowerCase();
+}
+
+function sanitizeRobloxNick(nick) {
+    const clean = String(nick || '').trim();
+    if (!/^[A-Za-z0-9_]{3,20}$/.test(clean)) {
+        return null;
+    }
+    return clean;
+}
+
+function getActiveWithdrawQueue(db) {
+    return (db.withdrawQueue || []).filter(w => w && (w.status === 'queued' || w.status === 'waiting_trade'));
+}
+
+function getActiveQueuedUidsSet(db) {
+    const set = new Set();
+    getActiveWithdrawQueue(db).forEach(w => {
+        if (w.uid) set.add(String(w.uid));
+        if (Array.isArray(w.items)) {
+            w.items.forEach(sub => {
+                if (sub.uid) set.add(String(sub.uid));
+            });
+        }
+    });
+    return set;
+}
+
+function getUserCompletedDepositsTotal(db, identityKey, tgId = '', username = '') {
+    const idKeys = new Set([String(identityKey || '').toLowerCase()]);
+    if (tgId) idKeys.add(`id:${String(tgId).trim()}`);
+
+    const userRecord = db.users && db.users[identityKey];
+    const storedTotal = userRecord && typeof userRecord.totalDeposited === 'number' ? userRecord.totalDeposited : 0;
+
+    const completedFromHistory = (db.deposits || [])
+        .filter(d => {
+            if (!d || d.status !== 'completed') return false;
+            const dKey = String(d.identityKey || '').toLowerCase();
+            const dId = d.tgId ? `id:${String(d.tgId).trim()}` : '';
+            if ((dKey && idKeys.has(dKey)) || (dId && idKeys.has(dId))) return true;
+            if (!d.identityKey && !d.tgId && username && d.username) {
+                return String(d.username).replace(/^@/, '').toLowerCase() === String(username).replace(/^@/, '').toLowerCase();
+            }
+            return false;
+        })
+        .reduce((sum, d) => sum + Math.max(0, Number(d.totalCoins) || 0), 0);
+
+    return Math.max(storedTotal, completedFromHistory);
+}
+
+function hasQualifyingDeposit(db, identity) {
+    if (!identity) return false;
+    if (isAdminIdentity(identity)) return true;
+
+    const idKeys = new Set([String(identity.identityKey || '').toLowerCase()]);
+    if (identity.id) idKeys.add(`id:${String(identity.id).trim()}`);
+
+    const completedList = (db.deposits || []).filter(d => {
+        if (!d || d.status !== 'completed') return false;
+        const dKey = String(d.identityKey || '').toLowerCase();
+        const dId = d.tgId ? `id:${String(d.tgId).trim()}` : '';
+        if ((dKey && idKeys.has(dKey)) || (dId && idKeys.has(dId))) return true;
+        if (!d.identityKey && !d.tgId && identity.username && d.username) {
+            return String(d.username).replace(/^@/, '').toLowerCase() === String(identity.username).replace(/^@/, '').toLowerCase();
+        }
+        return false;
+    });
+
+    const hasSingle41 = completedList.some(d => (Number(d.totalCoins) || 0) >= MIN_DEPOSIT_FOR_WITHDRAW);
+    const totalDeposited = getUserCompletedDepositsTotal(db, identity.identityKey, identity.id, identity.username);
+
+    return hasSingle41 || totalDeposited >= MIN_DEPOSIT_FOR_WITHDRAW;
+}
+
+function ensureUserRecord(db, identity) {
+    const key = identity.identityKey;
+    if (!db.users[key]) {
+        const starterIds = ['la_grande', 'nuclearo', 'tang_tang', 'taco_base'];
+        const starterInv = starterIds
+            .map(id => BRAINROT_MAP.get(id))
+            .filter(Boolean)
+            .map(b => ({
+                uid: crypto.randomBytes(5).toString('hex'),
+                brainrotId: b.id
+            }));
+        const bestInitial = starterInv
+            .map(it => BRAINROT_MAP.get(it.brainrotId))
+            .filter(Boolean)
+            .sort((a, b) => b.price - a.price)[0] || null;
+
+        db.users[key] = {
+            username: identity.username || '',
+            tgId: identity.id || '',
+            balance: 1000,
+            totalDeposited: 0,
+            inventory: starterInv,
+            bestDrop: bestInitial ? { id: bestInitial.id, name: bestInitial.name, price: bestInitial.price, img: bestInitial.img } : null,
+            consoleLogs: [],
+            updatedAt: new Date().toISOString()
+        };
+    } else {
+        if (identity.username) db.users[key].username = identity.username;
+        if (identity.id) db.users[key].tgId = identity.id;
+        if (!Array.isArray(db.users[key].inventory)) db.users[key].inventory = [];
+        if (typeof db.users[key].balance !== 'number') db.users[key].balance = 0;
+    }
+    return db.users[key];
+}
+
+function updateUserBestDrop(userRec, brainrot) {
+    if (!userRec || !brainrot) return;
+    if (!userRec.bestDrop || brainrot.price > (Number(userRec.bestDrop.price) || 0)) {
+        userRec.bestDrop = {
+            id: brainrot.id,
+            name: brainrot.name,
+            price: brainrot.price,
+            img: brainrot.img
+        };
+    }
+}
+
+function buildPublicState(db, identity, userRec) {
+    const totalDeposited = getUserCompletedDepositsTotal(db, identity.identityKey, identity.id, identity.username);
+    return {
+        ok: true,
+        username: identity.displayName,
+        balance: Math.max(0, Math.round(Number(userRec.balance) || 0)),
+        inventory: Array.isArray(userRec.inventory) ? userRec.inventory : [],
+        bestDrop: userRec.bestDrop || null,
+        totalDeposited,
+        canWithdrawByDeposit: hasQualifyingDeposit(db, identity),
+        isAdmin: isAdminIdentity(identity),
+        withdrawalsEnabled: Boolean(db.withdrawalsEnabled)
+    };
+}
+
+function rollCaseDrop(caseObj) {
+    const pool = (caseObj.poolIds || [])
+        .map(id => BRAINROT_MAP.get(id))
+        .filter(Boolean);
+    if (pool.length === 0) return null;
+
+    const weights = pool.map(b => {
+        const ratio = Math.max(0.15, b.price / Math.max(1, caseObj.price));
+        return Math.max(1, Math.round(10000 / Math.pow(ratio, 1.38)));
+    });
+    const totalWeight = weights.reduce((sum, w) => sum + w, 0);
+    let ticket = crypto.randomInt(0, totalWeight);
+    for (let i = 0; i < pool.length; i++) {
+        if (ticket < weights[i]) return pool[i];
+        ticket -= weights[i];
+    }
+    return pool[0];
+}
+
+function computeUpgradeChance(sourcePrice, targetPrice) {
+    if (!sourcePrice || !targetPrice || targetPrice <= sourcePrice) return 0;
+    const raw = (sourcePrice / targetPrice) * RTP_FACTOR * 100;
+    return Math.max(1, Math.min(CHANCE_CAP, Math.round(raw * 10) / 10));
+}
+
+async function sendTelegramMessage(chatId, text, extra = {}) {
     if (!BOT_TOKEN || !chatId) return;
     try {
         await fetch(`https://api.telegram.org/bot${BOT_TOKEN}/sendMessage`, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ chat_id: chatId, text }),
-            signal: AbortSignal.timeout(5000)
+            body: JSON.stringify({
+                chat_id: chatId,
+                text,
+                ...extra
+            })
         });
-    } catch (err) {
-        console.error('[TG SEND ERROR]', err.message);
+    } catch (e) {
+        console.error('Ошибка sendMessage:', e);
     }
 }
 
-/* ================= ПОСТРОЕНИЕ СОСТОЯНИЯ И КОНФИГА ================= */
-
-function buildPublicConfig() {
-    const { primaryBase, extraBase } = getAssetBases(appSettings);
-    const { brainrots, cases, depositCatalog } = buildCatalogs(primaryBase);
-
-    return {
-        minDepositForWithdraw: Number(appSettings.minDepositForWithdraw) || 41,
-        rtpFactor: Number(appSettings.rtpFactor) || 0.94,
-        maxUpgradeChance: Number(appSettings.maxUpgradeChance) || 75,
-        caseMinDropRatio: Number(appSettings.caseMinDropRatio) || 0.48,
-        caseProfitChance: Number(appSettings.caseProfitChance) || 0.42,
-        freeCaseCooldownMs: Number(appSettings.freeCaseCooldownMs) || 86400000,
-        requiredChannelUsername: String(appSettings.requiredChannelUsername || '@BrainrotAero'),
-        requiredNickTag: String(appSettings.requiredNickTag || '@BrainrotAero'),
-        assetsBaseUrl: primaryBase,
-        extraAssetsBaseUrl: extraBase,
-        coinImg: resolveAssetUrl(appSettings.coinImg || process.env.COIN_IMG_URL, 'Coin.png', primaryBase),
-        logoImg: resolveAssetUrl(appSettings.logoImg || process.env.LOGO_IMG_URL, 'Logo.png', primaryBase),
-        arrowImg: resolveAssetUrl(appSettings.arrowImg || process.env.ARROW_IMG_URL, 'Strelka.png', primaryBase),
-        bgImg: resolveAssetUrl(appSettings.bgImg || process.env.BG_IMG_URL, 'Phon.png', primaryBase),
-        brainrots,
-        cases,
-        depositCatalog,
-        withdrawableIds: Array.from(WITHDRAWABLE_IDS)
-    };
-}
-
-async function buildUserStatePayload(tgId, isAdmin = false) {
-    const { primaryBase } = getAssetBases(appSettings);
-    const uRes = await pool.query(`SELECT * FROM users WHERE tg_id = $1`, [tgId]);
-    const u = uRes.rows[0];
-
-    const wRes = await pool.query(
-        `SELECT * FROM withdrawals WHERE status IN ('queued', 'waiting_trade') ORDER BY created_at ASC`
-    );
-    const queueAll = wRes.rows || [];
-    const queueLength = queueAll.length;
-
-    const myRequests = queueAll
-        .map((row, idx) => ({
-            id: row.id,
-            uid: row.uid,
-            items: Array.isArray(row.items) ? row.items : [],
-            brainrotName: row.brainrot_name,
-            brainrotPrice: Number(row.brainrot_price) || 0,
-            robloxNick: row.roblox_nick,
-            status: row.status,
-            operatorTargetNick: row.operator_target_nick,
-            tradeExpiresAt: Number(row.trade_expires_at) || 0,
-            position: idx + 1,
-            tgId: Number(row.tg_id)
-        }))
-        .filter(item => item.tgId === Number(tgId));
-
-    const onlineRes = await pool.query(
-        `SELECT COUNT(*)::int AS cnt FROM users WHERE last_seen_at >= NOW() - INTERVAL '5 minutes'`
-    );
-    const onlineCount = Number(onlineRes.rows[0]?.cnt) || 1;
-
-    const totalDeposited = Number(u?.total_deposited) || 0;
-    const minDep = Number(appSettings.minDepositForWithdraw) || 41;
-    const canWithdrawByDeposit = Boolean(u?.has_qualifying_deposit && totalDeposited >= minDep);
-
-    return {
-        ok: true,
-        balance: Number(u?.balance) || 0,
-        totalDeposited,
-        canWithdrawByDeposit,
-        photoUrl: normalizeAssetUrl(u?.photo_url || '', ''),
-        inventory: Array.isArray(u?.inventory) ? u.inventory : [],
-        bestDrop: normalizeBestDrop(u?.best_drop, primaryBase),
-        nextTgCaseAt: Number(u?.next_tg_case_at) || 0,
-        nextNickCaseAt: Number(u?.next_nick_case_at) || 0,
-        onlineCount,
-        isAdmin: Boolean(isAdmin),
-        withdrawalsEnabled: Boolean(appSettings.withdrawalsEnabled),
-        myRequests,
-        queueLength
-    };
-}
-
-function updateBestDropIfBetter(currentBest, candidate, primaryBase) {
-    if (!candidate || candidate.isCoin) return currentBest;
-    const normalizedCandidate = normalizeBestDrop({
-        id: candidate.id,
-        name: candidate.name,
-        price: Number(candidate.price) || 0,
-        img: candidate.img
-    }, primaryBase);
-    if (!currentBest || Number(normalizedCandidate.price) > Number(currentBest.price || 0)) {
-        return normalizedCandidate;
-    }
-    return normalizeBestDrop(currentBest, primaryBase);
-}
-
-/* ================= ПУБЛИЧНЫЕ И ИГРОВЫЕ МАРШРУТЫ ================= */
-
-app.get('/healthz', (_req, res) => res.status(200).json({ ok: true }));
-
-app.get('/api/public-config', (_req, res) => {
-    res.json(buildPublicConfig());
-});
-
-app.get('/api/state', authMiddleware, async (req, res) => {
-    try {
-        const payload = await buildUserStatePayload(req.tgId, req.isAdmin);
-        res.json(payload);
-    } catch (err) {
-        console.error('[STATE ERROR]', err);
-        res.status(500).json({ ok: false, error: 'Не удалось загрузить состояние игрока' });
-    }
-});
-
-app.post('/api/inventory/sell', authMiddleware, async (req, res) => {
-    const uid = String(req.body?.uid || '').trim();
-    if (!uid) return res.status(400).json({ ok: false, error: 'Не указан предмет' });
-
-    const client = await pool.connect();
-    try {
-        await client.query('BEGIN');
-        const uRes = await client.query(`SELECT * FROM users WHERE tg_id = $1 FOR UPDATE`, [req.tgId]);
-        const u = uRes.rows[0];
-        const inv = Array.isArray(u?.inventory) ? [...u.inventory] : [];
-        const idx = inv.findIndex(item => item.uid === uid);
-        if (idx === -1) {
-            await client.query('ROLLBACK');
-            return res.status(404).json({ ok: false, error: 'Предмет не найден в инвентаре' });
+function findAdminChatId(db) {
+    if (ADMIN_CHAT_ID) return ADMIN_CHAT_ID;
+    for (const key of Object.keys(db.botUsers)) {
+        const u = db.botUsers[key];
+        if (!u || !u.chatId) continue;
+        if (ADMIN_TG_ID && String(u.tgId || '') === ADMIN_TG_ID) return u.chatId;
+        if (!ADMIN_TG_ID && u.username && u.username.toLowerCase() === ADMIN_USERNAME.toLowerCase()) {
+            return u.chatId;
         }
-
-        const { primaryBase } = getAssetBases(appSettings);
-        const { byId } = buildCatalogs(primaryBase);
-        const entry = inv[idx];
-        const itemDef = byId.get(entry.brainrotId);
-        const gained = Number(itemDef?.price) || 0;
-        inv.splice(idx, 1);
-
-        await client.query(
-            `UPDATE users SET inventory = $1::jsonb, balance = balance + $2, updated_at = NOW() WHERE tg_id = $3`,
-            [JSON.stringify(inv), gained, req.tgId]
-        );
-        await client.query('COMMIT');
-
-        const statePayload = await buildUserStatePayload(req.tgId, req.isAdmin);
-        res.json({ ...statePayload, gained });
-    } catch (err) {
-        await client.query('ROLLBACK').catch(() => {});
-        console.error('[SELL ERROR]', err);
-        res.status(500).json({ ok: false, error: 'Ошибка продажи предмета' });
-    } finally {
-        client.release();
     }
+    return null;
+}
+
+function findPlayerChatId(db, target) {
+    if (!target) return null;
+    const raw = typeof target === 'string'
+        ? target.replace(/^@/, '').toLowerCase()
+        : String(target.identityKey || target.tgId || target.username || '').replace(/^@/, '').toLowerCase();
+
+    if (db.botUsers[raw] && db.botUsers[raw].chatId) {
+        return db.botUsers[raw].chatId;
+    }
+    const cleanId = raw.startsWith('id:') ? raw.slice(3) : raw;
+    for (const key of Object.keys(db.botUsers)) {
+        const u = db.botUsers[key];
+        if (!u || !u.chatId) continue;
+        if (
+            (u.tgId && String(u.tgId) === cleanId) ||
+            (u.username && u.username.toLowerCase() === raw)
+        ) {
+            return u.chatId;
+        }
+    }
+    return null;
+}
+
+function normalizeWithdrawItems(body) {
+    if (Array.isArray(body.items) && body.items.length > 0) {
+        return body.items.slice(0, 20).map(it => ({
+            uid: String(it.uid || ''),
+            brainrotId: String(it.brainrotId || ''),
+            name: String(it.name || it.brainrotName || '').trim(),
+            price: Math.max(0, Math.round(Number(it.price || it.brainrotPrice) || 0)),
+            img: String(it.img || it.brainrotImg || '')
+        }));
+    }
+    if (body.brainrotName || body.brainrotId) {
+        return [{
+            uid: String(body.uid || ''),
+            brainrotId: String(body.brainrotId || ''),
+            name: String(body.brainrotName || '').trim(),
+            price: Math.max(0, Math.round(Number(body.brainrotPrice) || 0)),
+            img: String(body.brainrotImg || '')
+        }];
+    }
+    return [];
+}
+
+// =========================================================================
+// СОСТОЯНИЕ ИГРОКА (SERVER-AUTHORITATIVE)
+// =========================================================================
+app.get('/api/state', (req, res) => {
+    const identity = resolveVerifiedUser(req);
+    if (!identity) {
+        return res.status(401).json({ error: 'Откройте приложение через Telegram WebApp' });
+    }
+
+    const db = loadDB();
+    const userRec = ensureUserRecord(db, identity);
+    saveDB(db);
+
+    res.json(buildPublicState(db, identity, userRec));
 });
 
-app.post('/api/inventory/sell-all', authMiddleware, async (req, res) => {
-    const client = await pool.connect();
+// =========================================================================
+// СЕРВЕРНОЕ ОТКРЫТИЕ КЕЙСОВ
+// =========================================================================
+app.post('/api/cases/open', async (req, res) => {
+    const identity = resolveVerifiedUser(req);
+    if (!identity) {
+        return res.status(401).json({ error: 'Откройте приложение через Telegram WebApp' });
+    }
+
+    const { caseId, count } = req.body || {};
+    const caseObj = CASE_MAP.get(String(caseId || ''));
+    const mult = Math.round(Number(count) || 1);
+
+    if (!caseObj || caseObj.locked || !Array.isArray(caseObj.poolIds) || caseObj.poolIds.length === 0) {
+        return res.status(400).json({ error: 'Этот кейс недоступен для открытия' });
+    }
+    if (![1, 2, 3, 4, 5].includes(mult)) {
+        return res.status(400).json({ error: 'Некорректное количество кейсов (1–5)' });
+    }
+
     try {
-        await client.query('BEGIN');
-        const uRes = await client.query(`SELECT * FROM users WHERE tg_id = $1 FOR UPDATE`, [req.tgId]);
-        const u = uRes.rows[0];
-        const inv = Array.isArray(u?.inventory) ? [...u.inventory] : [];
+        const result = await withUserLock(identity.identityKey, () => {
+            const db = loadDB();
+            const userRec = ensureUserRecord(db, identity);
 
-        const qRes = await client.query(
-            `SELECT uid, items FROM withdrawals WHERE tg_id = $1 AND status IN ('queued', 'waiting_trade')`,
-            [req.tgId]
-        );
-        const lockedUids = new Set();
-        for (const r of qRes.rows) {
-            if (r.uid) lockedUids.add(String(r.uid));
-            if (Array.isArray(r.items)) r.items.forEach(it => it?.uid && lockedUids.add(String(it.uid)));
-        }
-
-        const { primaryBase } = getAssetBases(appSettings);
-        const { byId } = buildCatalogs(primaryBase);
-
-        let gained = 0;
-        const remaining = [];
-        for (const entry of inv) {
-            if (lockedUids.has(String(entry.uid))) {
-                remaining.push(entry);
-                continue;
+            const totalCost = caseObj.price * mult;
+            if (userRec.balance < totalCost) {
+                return { status: 400, payload: { error: `Недостаточно монет (нужно ${totalCost})` } };
             }
-            const def = byId.get(entry.brainrotId);
-            gained += Number(def?.price) || 0;
-        }
+            if (userRec.inventory.length + mult > MAX_INVENTORY_SIZE) {
+                return { status: 400, payload: { error: `В инвентаре недостаточно места (максимум ${MAX_INVENTORY_SIZE})` } };
+            }
 
-        await client.query(
-            `UPDATE users SET inventory = $1::jsonb, balance = balance + $2, updated_at = NOW() WHERE tg_id = $3`,
-            [JSON.stringify(remaining), gained, req.tgId]
-        );
-        await client.query('COMMIT');
+            userRec.balance -= totalCost;
+            const wonEntries = [];
 
-        const statePayload = await buildUserStatePayload(req.tgId, req.isAdmin);
-        res.json({ ...statePayload, gained });
+            for (let i = 0; i < mult; i++) {
+                const drop = rollCaseDrop(caseObj);
+                if (!drop) {
+                    return { status: 500, payload: { error: 'Ошибка генерации дропа' } };
+                }
+                const entry = {
+                    uid: crypto.randomBytes(5).toString('hex'),
+                    brainrotId: drop.id
+                };
+                userRec.inventory.unshift(entry);
+                updateUserBestDrop(userRec, drop);
+                wonEntries.push({
+                    uid: entry.uid,
+                    brainrotId: drop.id,
+                    name: drop.name,
+                    price: drop.price,
+                    img: drop.img
+                });
+            }
+
+            userRec.updatedAt = new Date().toISOString();
+            saveDB(db);
+
+            return {
+                status: 200,
+                payload: {
+                    ...buildPublicState(db, identity, userRec),
+                    wonItems: wonEntries
+                }
+            };
+        });
+
+        return res.status(result.status).json(result.payload);
     } catch (err) {
-        await client.query('ROLLBACK').catch(() => {});
-        console.error('[SELL ALL ERROR]', err);
-        res.status(500).json({ ok: false, error: 'Ошибка массовой продажи' });
-    } finally {
-        client.release();
+        console.error('Ошибка /api/cases/open:', err);
+        return res.status(500).json({ error: 'Внутренняя ошибка сервера' });
     }
 });
 
-app.post('/api/upgrade', authMiddleware, async (req, res) => {
-    const sourceUid = String(req.body?.sourceUid || '').trim();
-    const targetBrainrotId = String(req.body?.targetBrainrotId || '').trim();
+// =========================================================================
+// СЕРВЕРНЫЙ АПГРЕЙДЕР (75% КАП, RTP 94%, КРИПТО-РАНДОМ)
+// =========================================================================
+app.post('/api/upgrade/spin', async (req, res) => {
+    const identity = resolveVerifiedUser(req);
+    if (!identity) {
+        return res.status(401).json({ error: 'Откройте приложение через Telegram WebApp' });
+    }
+
+    const { sourceUid, targetBrainrotId } = req.body || {};
     if (!sourceUid || !targetBrainrotId) {
-        return res.status(400).json({ ok: false, error: 'Не выбраны исходный или целевой предмет' });
+        return res.status(400).json({ error: 'Выберите исходный и целевой предмет' });
     }
 
-    const client = await pool.connect();
     try {
-        await client.query('BEGIN');
-        const uRes = await client.query(`SELECT * FROM users WHERE tg_id = $1 FOR UPDATE`, [req.tgId]);
-        const u = uRes.rows[0];
-        const inv = Array.isArray(u?.inventory) ? [...u.inventory] : [];
-        const srcIdx = inv.findIndex(i => i.uid === sourceUid);
-        if (srcIdx === -1) {
-            await client.query('ROLLBACK');
-            return res.status(404).json({ ok: false, error: 'Исходный предмет не найден' });
-        }
+        const result = await withUserLock(identity.identityKey, () => {
+            const db = loadDB();
+            const userRec = ensureUserRecord(db, identity);
 
-        const { primaryBase } = getAssetBases(appSettings);
-        const { byId } = buildCatalogs(primaryBase);
-        const srcEntry = inv[srcIdx];
-        const srcItem = byId.get(srcEntry.brainrotId);
-        const tgtItem = byId.get(targetBrainrotId);
-
-        if (!srcItem || !tgtItem || tgtItem.price <= srcItem.price) {
-            await client.query('ROLLBACK');
-            return res.status(400).json({ ok: false, error: 'Некорректная цель апгрейда' });
-        }
-
-        const rtpFactor = Number(appSettings.rtpFactor) || 0.94;
-        const maxChance = Number(appSettings.maxUpgradeChance) || 75;
-        const chance = Math.max(1, Math.min(maxChance, Number(((srcItem.price / tgtItem.price) * rtpFactor * 100).toFixed(2))));
-        const roll = Math.random() * 100;
-        const win = roll < chance;
-
-        const winArcDeg = (chance / 100) * 360;
-        const stopDeg = win
-            ? Number((Math.random() * Math.max(1, winArcDeg - 2)).toFixed(2))
-            : Number((Math.min(359, winArcDeg + 2) + Math.random() * Math.max(1, 358 - winArcDeg)).toFixed(2));
-
-        let nextBestDrop = u.best_drop;
-        if (win) {
-            inv.splice(srcIdx, 1, {
-                uid: `br_${Date.now()}_${crypto.randomBytes(3).toString('hex')}`,
-                brainrotId: tgtItem.id,
-                withdrawableEligible: Boolean(u.has_qualifying_deposit)
-            });
-            nextBestDrop = updateBestDropIfBetter(nextBestDrop, tgtItem, primaryBase);
-        } else {
-            inv.splice(srcIdx, 1);
-        }
-
-        await client.query(
-            `UPDATE users SET inventory = $1::jsonb, best_drop = $2::jsonb, updated_at = NOW() WHERE tg_id = $3`,
-            [JSON.stringify(inv), nextBestDrop ? JSON.stringify(nextBestDrop) : null, req.tgId]
-        );
-        await client.query('COMMIT');
-
-        const statePayload = await buildUserStatePayload(req.tgId, req.isAdmin);
-        res.json({ ...statePayload, win, chance, stopDeg });
-    } catch (err) {
-        await client.query('ROLLBACK').catch(() => {});
-        console.error('[UPGRADE ERROR]', err);
-        res.status(500).json({ ok: false, error: 'Ошибка апгрейда' });
-    } finally {
-        client.release();
-    }
-});
-
-app.post('/api/cases/open', authMiddleware, async (req, res) => {
-    const caseId = String(req.body?.caseId || '').trim();
-    const mult = Math.max(1, Math.min(10, Number(req.body?.mult) || 1));
-
-    const client = await pool.connect();
-    try {
-        await client.query('BEGIN');
-        const uRes = await client.query(`SELECT * FROM users WHERE tg_id = $1 FOR UPDATE`, [req.tgId]);
-        const u = uRes.rows[0];
-
-        const { primaryBase } = getAssetBases(appSettings);
-        const { byId, cases } = buildCatalogs(primaryBase);
-        const caseObj = cases.find(c => c.id === caseId);
-        if (!caseObj) {
-            await client.query('ROLLBACK');
-            return res.status(404).json({ ok: false, error: 'Кейс не найден' });
-        }
-
-        const isFree = caseObj.type === 'free_tg' || caseObj.type === 'free_nick';
-        const nowMs = Date.now();
-        const cooldownMs = Number(appSettings.freeCaseCooldownMs) || 86400000;
-
-        if (isFree) {
-            const nextAt = caseObj.type === 'free_tg' ? Number(u.next_tg_case_at || 0) : Number(u.next_nick_case_at || 0);
-            if (nextAt > nowMs) {
-                await client.query('ROLLBACK');
-                return res.status(429).json({ ok: false, error: 'Бесплатный кейс ещё на перезарядке' });
+            const queuedUids = getActiveQueuedUidsSet(db);
+            if (queuedUids.has(String(sourceUid))) {
+                return { status: 400, payload: { error: 'Этот предмет находится в очереди на вывод' } };
             }
 
-            const rewards = Array.isArray(caseObj.rewards) && caseObj.rewards.length ? caseObj.rewards : [2, 3, 4, 5];
-            const rewardCoins = Number(rewards[Math.floor(Math.random() * rewards.length)]) || 2;
-            const nextTs = nowMs + cooldownMs;
+            const invIdx = userRec.inventory.findIndex(it => it.uid === String(sourceUid));
+            if (invIdx === -1) {
+                return { status: 404, payload: { error: 'Исходный предмет не найден в инвентаре' } };
+            }
 
-            await client.query(
-                `UPDATE users
-                 SET balance = balance + $1,
-                     next_tg_case_at = CASE WHEN $2 = 'free_tg' THEN $3 ELSE next_tg_case_at END,
-                     next_nick_case_at = CASE WHEN $2 = 'free_nick' THEN $3 ELSE next_nick_case_at END,
-                     updated_at = NOW()
-                 WHERE tg_id = $4`,
-                [rewardCoins, caseObj.type, nextTs, req.tgId]
-            );
-            await client.query('COMMIT');
+            const sourceBrainrot = BRAINROT_MAP.get(userRec.inventory[invIdx].brainrotId);
+            const targetBrainrot = BRAINROT_MAP.get(String(targetBrainrotId));
 
-            const statePayload = await buildUserStatePayload(req.tgId, req.isAdmin);
-            return res.json({
-                ...statePayload,
-                isFreeCoinDrop: true,
-                rewardCoins,
-                drops: [{ brainrotId: `coin_${rewardCoins}`, price: rewardCoins, isCoin: true }]
-            });
-        }
+            if (!sourceBrainrot || !targetBrainrot) {
+                return { status: 400, payload: { error: 'Некорректные параметры предметов' } };
+            }
+            if (targetBrainrot.price <= sourceBrainrot.price) {
+                return { status: 400, payload: { error: 'Целевой предмет должен быть дороже исходного' } };
+            }
 
-        const totalCost = Number(caseObj.price) * mult;
-        const curBalance = Number(u.balance) || 0;
-        const inv = Array.isArray(u.inventory) ? [...u.inventory] : [];
+            const chance = computeUpgradeChance(sourceBrainrot.price, targetBrainrot.price);
+            if (chance <= 0) {
+                return { status: 400, payload: { error: 'Некорректный шанс апгрейда' } };
+            }
 
-        if (curBalance < totalCost) {
-            await client.query('ROLLBACK');
-            return res.status(400).json({ ok: false, error: 'Недостаточно монет' });
-        }
-        if (inv.length + mult > 100) {
-            await client.query('ROLLBACK');
-            return res.status(400).json({ ok: false, error: 'Недостаточно места в инвентаре' });
-        }
+            const roll = crypto.randomInt(0, 1000000) / 10000;
+            const isWin = roll < chance;
 
-        const minPrice = Math.floor(caseObj.price * (Number(appSettings.caseMinDropRatio) || 0.48));
-        const poolItems = (caseObj.poolIds || []).map(id => byId.get(id)).filter(b => b && b.price >= minPrice);
-        const finalPool = poolItems.length ? poolItems : Array.from(byId.values());
+            let newEntry = null;
+            if (isWin) {
+                newEntry = {
+                    uid: crypto.randomBytes(5).toString('hex'),
+                    brainrotId: targetBrainrot.id
+                };
+                userRec.inventory[invIdx] = newEntry;
+                updateUserBestDrop(userRec, targetBrainrot);
+            } else {
+                userRec.inventory.splice(invIdx, 1);
+            }
 
-        const drops = [];
-        let bestDrop = u.best_drop;
-        for (let i = 0; i < mult; i++) {
-            const picked = finalPool[Math.floor(Math.random() * finalPool.length)];
-            inv.push({
-                uid: `br_${Date.now()}_${i}_${crypto.randomBytes(2).toString('hex')}`,
-                brainrotId: picked.id,
-                withdrawableEligible: Boolean(u.has_qualifying_deposit)
-            });
-            drops.push({ brainrotId: picked.id, price: picked.price, isCoin: false });
-            bestDrop = updateBestDropIfBetter(bestDrop, picked, primaryBase);
-        }
+            userRec.updatedAt = new Date().toISOString();
+            saveDB(db);
 
-        const balanceAfterDebit = curBalance - totalCost;
-        await client.query(
-            `UPDATE users
-             SET balance = $1, inventory = $2::jsonb, best_drop = $3::jsonb, updated_at = NOW()
-             WHERE tg_id = $4`,
-            [balanceAfterDebit, JSON.stringify(inv), bestDrop ? JSON.stringify(bestDrop) : null, req.tgId]
-        );
-        await client.query('COMMIT');
+            return {
+                status: 200,
+                payload: {
+                    ...buildPublicState(db, identity, userRec),
+                    isWin,
+                    chance,
+                    roll: Math.round(roll * 100) / 100,
+                    sourceBrainrot,
+                    targetBrainrot,
+                    newEntry
+                }
+            };
+        });
 
-        const statePayload = await buildUserStatePayload(req.tgId, req.isAdmin);
-        res.json({ ...statePayload, balanceAfterDebit, drops });
+        return res.status(result.status).json(result.payload);
     } catch (err) {
-        await client.query('ROLLBACK').catch(() => {});
-        console.error('[CASE OPEN ERROR]', err);
-        res.status(500).json({ ok: false, error: 'Ошибка открытия кейса' });
-    } finally {
-        client.release();
+        console.error('Ошибка /api/upgrade/spin:', err);
+        return res.status(500).json({ error: 'Внутренняя ошибка сервера' });
     }
 });
 
-app.post('/api/promos/redeem', authMiddleware, async (req, res) => {
-    const code = String(req.body?.code || '').trim().toUpperCase();
-    if (!code) return res.status(400).json({ ok: false, error: 'Введите промокод' });
+// =========================================================================
+// СЕРВЕРНАЯ ПРОДАЖА ПРЕДМЕТОВ ИЗ ИНВЕНТАРЯ
+// =========================================================================
+app.post('/api/inventory/sell', async (req, res) => {
+    const identity = resolveVerifiedUser(req);
+    if (!identity) {
+        return res.status(401).json({ error: 'Откройте приложение через Telegram WebApp' });
+    }
 
-    const client = await pool.connect();
+    const { uid } = req.body || {};
+    if (!uid) {
+        return res.status(400).json({ error: 'Не передан ID предмета' });
+    }
+
     try {
-        await client.query('BEGIN');
-        const pRes = await client.query(`SELECT * FROM promos WHERE code = $1 FOR UPDATE`, [code]);
-        const promo = pRes.rows[0];
-        if (!promo) {
-            await client.query('ROLLBACK');
-            return res.status(404).json({ ok: false, error: 'Промокод не найден' });
-        }
-        const usedBy = Array.isArray(promo.used_by) ? promo.used_by.map(Number) : [];
-        if (usedBy.includes(Number(req.tgId))) {
-            await client.query('ROLLBACK');
-            return res.status(400).json({ ok: false, error: 'Вы уже активировали этот промокод' });
-        }
-        if (Number(promo.used_count) >= Number(promo.max_uses)) {
-            await client.query('ROLLBACK');
-            return res.status(400).json({ ok: false, error: 'Лимит активаций промокода исчерпан' });
-        }
+        const result = await withUserLock(identity.identityKey, () => {
+            const db = loadDB();
+            const userRec = ensureUserRecord(db, identity);
 
-        const rewardCoins = Number(promo.reward_coins) || 0;
-        usedBy.push(Number(req.tgId));
-        await client.query(
-            `UPDATE promos SET used_count = used_count + 1, used_by = $1::jsonb WHERE code = $2`,
-            [JSON.stringify(usedBy), code]
-        );
-        await client.query(
-            `UPDATE users SET balance = balance + $1, updated_at = NOW() WHERE tg_id = $2`,
-            [rewardCoins, req.tgId]
-        );
-        await client.query('COMMIT');
+            const queuedUids = getActiveQueuedUidsSet(db);
+            if (queuedUids.has(String(uid))) {
+                return { status: 400, payload: { error: 'Нельзя продать предмет, стоящий в очереди на вывод' } };
+            }
 
-        const statePayload = await buildUserStatePayload(req.tgId, req.isAdmin);
-        res.json({ ...statePayload, code, rewardCoins });
+            const idx = userRec.inventory.findIndex(it => it.uid === String(uid));
+            if (idx === -1) {
+                return { status: 404, payload: { error: 'Предмет не найден в инвентаре' } };
+            }
+
+            const b = BRAINROT_MAP.get(userRec.inventory[idx].brainrotId);
+            const gain = b ? b.price : 0;
+
+            userRec.inventory.splice(idx, 1);
+            userRec.balance += gain;
+            userRec.updatedAt = new Date().toISOString();
+            saveDB(db);
+
+            return {
+                status: 200,
+                payload: {
+                    ...buildPublicState(db, identity, userRec),
+                    soldGain: gain,
+                    soldName: b ? b.name : 'Предмет'
+                }
+            };
+        });
+
+        return res.status(result.status).json(result.payload);
     } catch (err) {
-        await client.query('ROLLBACK').catch(() => {});
-        console.error('[PROMO REDEEM ERROR]', err);
-        res.status(500).json({ ok: false, error: 'Ошибка активации промокода' });
-    } finally {
-        client.release();
+        console.error('Ошибка /api/inventory/sell:', err);
+        return res.status(500).json({ error: 'Внутренняя ошибка сервера' });
     }
 });
 
-app.post('/api/deposits', authMiddleware, async (req, res) => {
-    const robloxNick = String(req.body?.robloxNick || '').trim();
-    const rawItems = Array.isArray(req.body?.items) ? req.body.items : [];
-    if (!/^[A-Za-z0-9_]{3,20}$/.test(robloxNick)) {
-        return res.status(400).json({ ok: false, error: 'Некорректный ник Roblox' });
-    }
-    if (!rawItems.length) {
-        return res.status(400).json({ ok: false, error: 'Выберите хотя бы один предмет' });
+app.post('/api/inventory/sell-all', async (req, res) => {
+    const identity = resolveVerifiedUser(req);
+    if (!identity) {
+        return res.status(401).json({ error: 'Откройте приложение через Telegram WebApp' });
     }
 
-    const { primaryBase } = getAssetBases(appSettings);
-    const { depositCatalog } = buildCatalogs(primaryBase);
-    const catById = new Map(depositCatalog.map(d => [d.id, d]));
+    try {
+        const result = await withUserLock(identity.identityKey, () => {
+            const db = loadDB();
+            const userRec = ensureUserRecord(db, identity);
+            const queuedUids = getActiveQueuedUidsSet(db);
 
-    let totalQty = 0;
+            let totalGain = 0;
+            let soldCount = 0;
+            const kept = [];
+
+            for (const item of userRec.inventory) {
+                if (queuedUids.has(String(item.uid))) {
+                    kept.push(item);
+                    continue;
+                }
+                const b = BRAINROT_MAP.get(item.brainrotId);
+                totalGain += b ? b.price : 0;
+                soldCount += 1;
+            }
+
+            if (soldCount === 0) {
+                return { status: 400, payload: { error: 'Нет доступных для продажи предметов' } };
+            }
+
+            userRec.inventory = kept;
+            userRec.balance += totalGain;
+            userRec.updatedAt = new Date().toISOString();
+            saveDB(db);
+
+            return {
+                status: 200,
+                payload: {
+                    ...buildPublicState(db, identity, userRec),
+                    soldGain: totalGain,
+                    soldCount
+                }
+            };
+        });
+
+        return res.status(result.status).json(result.payload);
+    } catch (err) {
+        console.error('Ошибка /api/inventory/sell-all:', err);
+        return res.status(500).json({ error: 'Внутренняя ошибка сервера' });
+    }
+});
+
+// =========================================================================
+// ЗАЩИЩЁННЫЕ АДМИН-ДЕЙСТВИЯ (ПО TELEGRAM ID)
+// =========================================================================
+app.post('/api/admin/give-coins', async (req, res) => {
+    const identity = resolveVerifiedUser(req);
+    if (!isAdminIdentity(identity)) {
+        return res.status(403).json({ error: 'Доступ запрещён' });
+    }
+
+    const amount = Math.round(Number(req.body && req.body.amount) || 0);
+    if (amount <= 0 || amount > 1000000) {
+        return res.status(400).json({ error: 'Некорректная сумма начисления' });
+    }
+
+    const result = await withUserLock(identity.identityKey, () => {
+        const db = loadDB();
+        const userRec = ensureUserRecord(db, identity);
+        userRec.balance += amount;
+        userRec.updatedAt = new Date().toISOString();
+        saveDB(db);
+        return buildPublicState(db, identity, userRec);
+    });
+
+    res.json(result);
+});
+
+app.post('/api/admin/give-item', async (req, res) => {
+    const identity = resolveVerifiedUser(req);
+    if (!isAdminIdentity(identity)) {
+        return res.status(403).json({ error: 'Доступ запрещён' });
+    }
+
+    const brainrotId = String((req.body && req.body.brainrotId) || '');
+    const b = BRAINROT_MAP.get(brainrotId);
+    if (!b) {
+        return res.status(400).json({ error: 'Брейнрот не найден' });
+    }
+
+    const result = await withUserLock(identity.identityKey, () => {
+        const db = loadDB();
+        const userRec = ensureUserRecord(db, identity);
+        if (userRec.inventory.length >= MAX_INVENTORY_SIZE) {
+            return { status: 400, payload: { error: 'Инвентарь переполнен' } };
+        }
+        userRec.inventory.unshift({
+            uid: crypto.randomBytes(5).toString('hex'),
+            brainrotId: b.id
+        });
+        updateUserBestDrop(userRec, b);
+        userRec.updatedAt = new Date().toISOString();
+        saveDB(db);
+        return { status: 200, payload: buildPublicState(db, identity, userRec) };
+    });
+
+    res.status(result.status).json(result.payload);
+});
+
+// =========================================================================
+// СИСТЕМА ПОПОЛНЕНИЙ (СУММА РАССЧИТЫВАЕТСЯ ПО КАТАЛОГУ НА СЕРВЕРЕ)
+// =========================================================================
+function calculateServerDepositItems(rawItems) {
+    if (!Array.isArray(rawItems) || rawItems.length === 0 || rawItems.length > 20) {
+        return null;
+    }
+    const safeItems = [];
     let totalCoins = 0;
-    const items = [];
-    for (const r of rawItems) {
-        const def = catById.get(String(r?.id || ''));
-        const qty = Math.max(0, Math.min(10, Number(r?.qty) || 0));
-        if (!def || qty <= 0) continue;
-        totalQty += qty;
-        totalCoins += Number(def.price) * qty;
-        items.push({ id: def.id, name: def.name, price: def.price, qty });
+
+    for (const raw of rawItems) {
+        if (!raw || typeof raw !== 'object') return null;
+        const qty = Math.round(Number(raw.qty) || 0);
+        if (qty < 1 || qty > 50) return null;
+
+        const catalogItem =
+            (raw.id && DEPOSIT_BY_ID.get(String(raw.id))) ||
+            (raw.name && DEPOSIT_BY_NAME.get(String(raw.name).trim().toLowerCase())) ||
+            null;
+
+        if (!catalogItem) return null;
+
+        safeItems.push({
+            id: catalogItem.id,
+            name: catalogItem.name,
+            unitPrice: catalogItem.price,
+            qty
+        });
+        totalCoins += catalogItem.price * qty;
     }
 
-    if (!items.length || totalQty > 10) {
-        return res.status(400).json({ ok: false, error: 'Некорректный список предметов' });
+    if (totalCoins <= 0 || totalCoins > 1000000) return null;
+    return { safeItems, totalCoins };
+}
+
+app.post('/api/deposits', async (req, res) => {
+    const identity = resolveVerifiedUser(req);
+    if (!identity) {
+        return res.status(401).json({ error: 'Откройте приложение через Telegram WebApp' });
     }
 
-    const id = `DEP-${Date.now().toString().slice(-6)}-${crypto.randomBytes(2).toString('hex').toUpperCase()}`;
-    const createdAt = Date.now();
-    const username = String(req.tgUser?.username || req.tgUser?.first_name || `id${req.tgId}`).replace(/^@/, '');
-
-    await pool.query(
-        `INSERT INTO deposits (id, tg_id, username, roblox_nick, items, total_coins, status, created_at)
-         VALUES ($1, $2, $3, $4, $5::jsonb, $6, 'pending_operator', $7)`,
-        [id, req.tgId, username, robloxNick, JSON.stringify(items), totalCoins, createdAt]
-    );
-
-    if (ADMIN_CHAT_ID) {
-        await sendTelegramMessage(
-            ADMIN_CHAT_ID,
-            `Новая заявка на пополнение ${id}\nИгрок: @${username} (${req.tgId})\nRoblox: ${robloxNick}\nСумма: ${totalCoins} монет`
-        );
+    const { robloxNick, items } = req.body || {};
+    const cleanNick = sanitizeRobloxNick(robloxNick);
+    if (!cleanNick) {
+        return res.status(400).json({ error: 'Некорректный ник в Roblox (3–20 символов: латиница, цифры, _)' });
     }
 
-    res.json({
-        ok: true,
-        deposit: {
-            id,
-            tgId: req.tgId,
-            username,
-            robloxNick,
-            items,
-            totalCoins,
-            status: 'pending_operator',
-            operatorTargetNick: '',
-            tradeExpiresAt: 0,
-            createdAt
-        }
-    });
+    const computed = calculateServerDepositItems(items);
+    if (!computed) {
+        return res.status(400).json({ error: 'Выберите корректные предметы из каталога пополнения' });
+    }
+
+    const db = loadDB();
+    ensureUserRecord(db, identity);
+
+    const deposit = {
+        id: crypto.randomBytes(3).toString('hex').toUpperCase(),
+        identityKey: identity.identityKey,
+        tgId: identity.id,
+        username: identity.displayName,
+        robloxNick: cleanNick,
+        items: computed.safeItems,
+        totalCoins: computed.totalCoins,
+        status: 'pending_operator',
+        operatorTargetNick: '',
+        tradeExpiresAt: null,
+        createdAt: new Date().toISOString()
+    };
+
+    db.deposits.unshift(deposit);
+    if (db.deposits.length > 200) db.deposits = db.deposits.slice(0, 200);
+    saveDB(db);
+
+    const adminChatId = findAdminChatId(db);
+    if (adminChatId) {
+        const lines = computed.safeItems.map(i => `*x${i.qty} ${i.name} (${i.unitPrice * i.qty})`).join('\n');
+        const msg =
+            `Новая заявка на пополнение #${deposit.id}\n` +
+            `${lines}\n` +
+            `Итого монет: ${computed.totalCoins}\n` +
+            `Ник: ${cleanNick}\n` +
+            `Напишите юзернейм на который игрок должен отправить трейд`;
+        await sendTelegramMessage(adminChatId, msg);
+    }
+
+    res.json({ ok: true, deposit });
 });
 
-app.get('/api/deposits/my', authMiddleware, async (req, res) => {
-    const id = String(req.query?.id || '').trim();
-    if (!id) return res.status(400).json({ ok: false, error: 'Не указан ID заявки' });
+app.get('/api/deposits/my', (req, res) => {
+    const identity = resolveVerifiedUser(req);
+    if (!identity) {
+        return res.status(401).json({ error: 'Требуется действующий Telegram initData' });
+    }
 
-    const r = await pool.query(`SELECT * FROM deposits WHERE id = $1 AND tg_id = $2`, [id, req.tgId]);
-    const row = r.rows[0];
-    if (!row) return res.status(404).json({ ok: false, error: 'Заявка не найдена' });
-
-    res.json({
-        ok: true,
-        deposit: {
-            id: row.id,
-            tgId: Number(row.tg_id),
-            username: row.username,
-            robloxNick: row.roblox_nick,
-            items: Array.isArray(row.items) ? row.items : [],
-            totalCoins: Number(row.total_coins) || 0,
-            status: row.status,
-            operatorTargetNick: row.operator_target_nick,
-            tradeExpiresAt: Number(row.trade_expires_at) || 0,
-            createdAt: Number(row.created_at) || 0
-        }
-    });
+    const id = String(req.query.id || '').trim();
+    if (!id) return res.json({ deposit: null });
+    const db = loadDB();
+    const deposit = db.deposits.find(d => d.id === id && d.identityKey === identity.identityKey) || null;
+    res.json({ deposit });
 });
 
-app.post('/api/withdrawals', authMiddleware, async (req, res) => {
-    if (!appSettings.withdrawalsEnabled) {
-        return res.status(400).json({ ok: false, error: 'Выводы временно отключены' });
-    }
-
-    const robloxNick = String(req.body?.robloxNick || '').trim();
-    const itemUids = Array.isArray(req.body?.itemUids) ? req.body.itemUids.map(String) : [];
-    if (!/^[A-Za-z0-9_]{3,20}$/.test(robloxNick)) {
-        return res.status(400).json({ ok: false, error: 'Некорректный ник Roblox' });
-    }
-    if (!itemUids.length) {
-        return res.status(400).json({ ok: false, error: 'Выберите предметы для вывода' });
-    }
-
-    const client = await pool.connect();
+app.get('/api/admin/deposits', (req, res) => {
     try {
-        await client.query('BEGIN');
-        const uRes = await client.query(`SELECT * FROM users WHERE tg_id = $1 FOR UPDATE`, [req.tgId]);
-        const u = uRes.rows[0];
+        const identity = resolveVerifiedUser(req);
+        if (!isAdminIdentity(identity)) {
+            return res.status(403).json({ error: 'Доступ запрещён' });
+        }
+        const db = loadDB();
+        res.json({ ok: true, deposits: db.deposits || [] });
+    } catch (err) {
+        console.error('Ошибка /api/admin/deposits:', err);
+        res.status(500).json({ error: 'Внутренняя ошибка сервера' });
+    }
+});
 
-        const minDep = Number(appSettings.minDepositForWithdraw) || 41;
-        if (!u.has_qualifying_deposit || Number(u.total_deposited || 0) < minDep) {
-            await client.query('ROLLBACK');
-            return res.status(403).json({ ok: false, error: `Требуется пополнение от ${minDep} монет` });
+app.post('/api/admin/deposits/assign', async (req, res) => {
+    try {
+        const identity = resolveVerifiedUser(req);
+        if (!isAdminIdentity(identity)) {
+            return res.status(403).json({ error: 'Доступ запрещён' });
         }
 
-        const inv = Array.isArray(u.inventory) ? [...u.inventory] : [];
-        const { primaryBase } = getAssetBases(appSettings);
-        const { byId } = buildCatalogs(primaryBase);
+        const { depositId, targetNick } = req.body || {};
+        const cleanTarget = sanitizeRobloxNick(targetNick);
+        if (!depositId || !cleanTarget) {
+            return res.status(400).json({ error: 'Укажите ID заявки и корректный ник аккаунта для трейда' });
+        }
 
-        const pickedItems = [];
-        let totalPrice = 0;
-        for (const uid of itemUids) {
-            const entry = inv.find(i => i.uid === uid);
-            const def = entry ? byId.get(entry.brainrotId) : null;
-            if (!entry || !def || !WITHDRAWABLE_IDS.has(def.id) || !entry.withdrawableEligible) {
-                await client.query('ROLLBACK');
-                return res.status(400).json({ ok: false, error: 'Один из предметов нельзя вывести' });
+        const db = loadDB();
+        const dep = db.deposits.find(d => d.id === depositId);
+        if (!dep) {
+            return res.status(404).json({ error: 'Заявка не найдена' });
+        }
+
+        dep.operatorTargetNick = cleanTarget;
+        dep.status = 'waiting_trade';
+        dep.tradeExpiresAt = Date.now() + 5 * 60 * 1000;
+        saveDB(db);
+
+        const playerChatId = findPlayerChatId(db, dep);
+        if (playerChatId) {
+            await sendTelegramMessage(
+                playerChatId,
+                `У вас есть 5 минут чтобы отправить трейд на аккаунт ${cleanTarget}`
+            );
+        }
+
+        res.json({ ok: true, deposit: dep });
+    } catch (err) {
+        console.error('Ошибка /api/admin/deposits/assign:', err);
+        res.status(500).json({ error: 'Внутренняя ошибка сервера' });
+    }
+});
+
+app.post('/api/admin/deposits/complete', async (req, res) => {
+    try {
+        const identity = resolveVerifiedUser(req);
+        if (!isAdminIdentity(identity)) {
+            return res.status(403).json({ error: 'Доступ запрещён' });
+        }
+
+        const { depositId, verifiedCoins } = req.body || {};
+        if (!depositId) {
+            return res.status(400).json({ error: 'Не передан ID заявки' });
+        }
+
+        const db = loadDB();
+        const dep = db.deposits.find(d => d.id === depositId);
+        if (!dep) {
+            return res.status(404).json({ error: 'Заявка не найдена' });
+        }
+
+        if (dep.status !== 'completed') {
+            const serverCatalogSum = Array.isArray(dep.items)
+                ? dep.items.reduce((acc, it) => {
+                    const cat = (it.id && DEPOSIT_BY_ID.get(it.id)) || (it.name && DEPOSIT_BY_NAME.get(String(it.name).toLowerCase()));
+                    const unit = cat ? cat.price : Math.max(0, Number(it.unitPrice) || 0);
+                    return acc + unit * Math.max(1, Number(it.qty) || 1);
+                }, 0)
+                : 0;
+
+            const baseCoins = serverCatalogSum > 0 ? serverCatalogSum : Math.max(0, Math.round(Number(dep.totalCoins) || 0));
+            const overrideCoins = verifiedCoins !== undefined && verifiedCoins !== null && verifiedCoins !== ''
+                ? Math.round(Number(verifiedCoins))
+                : null;
+            const finalCoins = (overrideCoins !== null && Number.isFinite(overrideCoins) && overrideCoins > 0 && overrideCoins <= 1000000)
+                ? overrideCoins
+                : baseCoins;
+
+            dep.totalCoins = finalCoins;
+            dep.status = 'completed';
+            dep.completedAt = new Date().toISOString();
+
+            const userKey = String(dep.identityKey || (dep.tgId ? `id:${dep.tgId}` : '') || '').toLowerCase();
+            if (userKey) {
+                if (!db.users[userKey]) {
+                    db.users[userKey] = {
+                        username: dep.username || '',
+                        tgId: dep.tgId || '',
+                        balance: 1000,
+                        totalDeposited: 0,
+                        inventory: [],
+                        consoleLogs: [],
+                        updatedAt: new Date().toISOString()
+                    };
+                }
+                db.users[userKey].balance = Math.max(0, Math.round(Number(db.users[userKey].balance) || 0)) + finalCoins;
+                db.users[userKey].totalDeposited = Math.max(0, Math.round(Number(db.users[userKey].totalDeposited) || 0)) + finalCoins;
+                db.users[userKey].updatedAt = new Date().toISOString();
             }
-            pickedItems.push({ uid: entry.uid, id: def.id, name: def.name, price: def.price });
-            totalPrice += Number(def.price) || 0;
+
+            saveDB(db);
+
+            const playerChatId = findPlayerChatId(db, dep);
+            if (playerChatId) {
+                await sendTelegramMessage(
+                    playerChatId,
+                    `Пополнение успешно! На ваш баланс начислено ${finalCoins} монет.`
+                );
+            }
         }
 
-        const id = `WD-${Date.now().toString().slice(-6)}-${crypto.randomBytes(2).toString('hex').toUpperCase()}`;
-        const createdAt = Date.now();
-        const username = String(req.tgUser?.username || req.tgUser?.first_name || `id${req.tgId}`).replace(/^@/, '');
-        const summaryNames = pickedItems.map(i => i.name).join(', ');
+        res.json({ ok: true, deposit: dep });
+    } catch (err) {
+        console.error('Ошибка /api/admin/deposits/complete:', err);
+        res.status(500).json({ error: 'Внутренняя ошибка сервера' });
+    }
+});
 
-        await client.query(
-            `INSERT INTO withdrawals (id, tg_id, username, roblox_nick, uid, items, brainrot_name, brainrot_price, status, created_at)
-             VALUES ($1, $2, $3, $4, $5, $6::jsonb, $7, $8, 'queued', $9)`,
-            [id, req.tgId, username, robloxNick, pickedItems[0].uid, JSON.stringify(pickedItems), summaryNames, totalPrice, createdAt]
-        );
-        await client.query('COMMIT');
+// =========================================================================
+// СИСТЕМА ВЫВОДОВ И ОЧЕРЕДИ
+// =========================================================================
+app.get('/api/withdrawals/status', (req, res) => {
+    const identity = resolveVerifiedUser(req);
+    const db = loadDB();
+    const activeQueue = getActiveWithdrawQueue(db);
 
-        const qAll = await pool.query(`SELECT id FROM withdrawals WHERE status IN ('queued', 'waiting_trade') ORDER BY created_at ASC`);
-        const position = qAll.rows.findIndex(r => r.id === id) + 1 || 1;
+    let myRequests = [];
+    if (identity) {
+        myRequests = (db.withdrawQueue || [])
+            .filter(w => {
+                const sameKey = w.identityKey && w.identityKey === identity.identityKey;
+                const sameId = identity.id && w.tgId && String(w.tgId) === identity.id;
+                const sameLegacyUser = !w.identityKey && !w.tgId && identity.username && w.username &&
+                    String(w.username).replace(/^@/, '').toLowerCase() === identity.username.toLowerCase();
+                return sameKey || sameId || sameLegacyUser;
+            })
+            .map(w => {
+                const posIdx = activeQueue.findIndex(a => a.id === w.id);
+                return {
+                    ...w,
+                    position: posIdx !== -1 ? posIdx + 1 : null
+                };
+            });
+    }
+
+    res.json({
+        ok: true,
+        withdrawalsEnabled: Boolean(db.withdrawalsEnabled),
+        canWithdrawByDeposit: identity ? hasQualifyingDeposit(db, identity) : false,
+        totalDeposited: identity ? getUserCompletedDepositsTotal(db, identity.identityKey, identity.id, identity.username) : 0,
+        minDepositRequired: MIN_DEPOSIT_FOR_WITHDRAW,
+        queueLength: activeQueue.length,
+        myRequests
+    });
+});
+
+app.post('/api/withdrawals', async (req, res) => {
+    const identity = resolveVerifiedUser(req);
+    if (!identity) {
+        return res.status(401).json({ error: 'Откройте приложение через Telegram WebApp' });
+    }
+
+    const { robloxNick } = req.body || {};
+    const cleanNick = sanitizeRobloxNick(robloxNick);
+    const rawItems = normalizeWithdrawItems(req.body || {});
+
+    if (!cleanNick) {
+        return res.status(400).json({ error: 'Некорректный ник в Roblox (3–20 символов: латиница, цифры, _)' });
+    }
+    if (rawItems.length === 0) {
+        return res.status(400).json({ error: 'Выберите хотя бы один предмет для вывода' });
+    }
+
+    try {
+        const result = await withUserLock(identity.identityKey, async () => {
+            const db = loadDB();
+
+            if (!db.withdrawalsEnabled) {
+                return { status: 403, payload: { error: 'Выводы сейчас закрыты администратором' } };
+            }
+            if (!hasQualifyingDeposit(db, identity)) {
+                return {
+                    status: 403,
+                    payload: { error: `Вывод доступен только после пополнения баланса от ${MIN_DEPOSIT_FOR_WITHDRAW} монет` }
+                };
+            }
+
+            const userRec = ensureUserRecord(db, identity);
+            const activeUids = getActiveQueuedUidsSet(db);
+            const seenInReq = new Set();
+            const verifiedItems = [];
+
+            for (const it of rawItems) {
+                if (!it.uid || seenInReq.has(it.uid)) {
+                    return { status: 400, payload: { error: 'Обнаружены дублирующиеся или некорректные предметы' } };
+                }
+                seenInReq.add(it.uid);
+
+                if (activeUids.has(it.uid)) {
+                    return { status: 400, payload: { error: 'Один из предметов уже находится в очереди на вывод' } };
+                }
+
+                const invEntry = userRec.inventory.find(entry => entry.uid === it.uid);
+                if (!invEntry) {
+                    return { status: 400, payload: { error: 'Предмет не найден в вашем инвентаре' } };
+                }
+
+                const brainrot = BRAINROT_MAP.get(invEntry.brainrotId);
+                if (!brainrot || !WITHDRAW_ALLOWED_NAMES.has(brainrot.name)) {
+                    return {
+                        status: 400,
+                        payload: { error: 'Вывод доступен только для: Garama and Madundung, Burguro and Fryuro, Cerberus, Dragon Cannelloni' }
+                    };
+                }
+
+                verifiedItems.push({
+                    uid: invEntry.uid,
+                    brainrotId: brainrot.id,
+                    name: brainrot.name,
+                    price: brainrot.price,
+                    img: brainrot.img
+                });
+            }
+
+            const totalPrice = verifiedItems.reduce((sum, it) => sum + it.price, 0);
+            const summaryTitle = verifiedItems.length === 1
+                ? verifiedItems[0].name
+                : `${verifiedItems[0].name} и ещё ${verifiedItems.length - 1}`;
+
+            const request = {
+                id: crypto.randomBytes(3).toString('hex').toUpperCase(),
+                identityKey: identity.identityKey,
+                tgId: identity.id,
+                username: identity.displayName,
+                robloxNick: cleanNick,
+                uid: verifiedItems[0].uid,
+                brainrotId: verifiedItems[0].brainrotId,
+                brainrotName: summaryTitle,
+                brainrotPrice: totalPrice,
+                brainrotImg: verifiedItems[0].img,
+                items: verifiedItems,
+                status: 'queued',
+                operatorTargetNick: '',
+                tradeExpiresAt: null,
+                createdAt: new Date().toISOString()
+            };
+
+            db.withdrawQueue.push(request);
+            if (db.withdrawQueue.length > 300) {
+                db.withdrawQueue = db.withdrawQueue.slice(-300);
+            }
+            saveDB(db);
+
+            const activeQueue = getActiveWithdrawQueue(db);
+            const position = activeQueue.findIndex(w => w.id === request.id) + 1;
+
+            const adminChatId = findAdminChatId(db);
+            if (adminChatId) {
+                const itemsLines = verifiedItems.map(i => `- ${i.name} (${i.price} м.)`).join('\n');
+                const msg =
+                    `Новая заявка на вывод #${request.id}\n` +
+                    `Предметы (${verifiedItems.length}):\n${itemsLines}\n` +
+                    `Игрок: @${identity.displayName} (ID: ${identity.id}) | Roblox: ${cleanNick}\n` +
+                    `Позиция в очереди: #${position}`;
+                await sendTelegramMessage(adminChatId, msg);
+            }
+
+            return {
+                status: 200,
+                payload: {
+                    ok: true,
+                    request: { ...request, position },
+                    queueLength: activeQueue.length
+                }
+            };
+        });
+
+        return res.status(result.status).json(result.payload);
+    } catch (err) {
+        console.error('Ошибка /api/withdrawals:', err);
+        return res.status(500).json({ error: 'Внутренняя ошибка сервера' });
+    }
+});
+
+app.get('/api/admin/withdrawals', (req, res) => {
+    try {
+        const identity = resolveVerifiedUser(req);
+        if (!isAdminIdentity(identity)) {
+            return res.status(403).json({ error: 'Доступ запрещён' });
+        }
+        const db = loadDB();
+        const activeQueue = getActiveWithdrawQueue(db).map((item, index) => ({
+            ...item,
+            items: Array.isArray(item.items) && item.items.length > 0 ? item.items : [{
+                uid: item.uid,
+                brainrotId: item.brainrotId,
+                name: item.brainrotName,
+                price: item.brainrotPrice,
+                img: item.brainrotImg
+            }],
+            position: index + 1
+        }));
+        const history = (db.withdrawQueue || [])
+            .filter(w => w.status === 'completed' || w.status === 'cancelled')
+            .slice(-30)
+            .reverse();
 
         res.json({
             ok: true,
-            request: { id, position, items: pickedItems, brainrotName: summaryNames, brainrotPrice: totalPrice }
+            withdrawalsEnabled: Boolean(db.withdrawalsEnabled),
+            queueLength: activeQueue.length,
+            queue: activeQueue,
+            history
         });
     } catch (err) {
-        await client.query('ROLLBACK').catch(() => {});
-        console.error('[WITHDRAW CREATE ERROR]', err);
-        res.status(500).json({ ok: false, error: 'Ошибка создания заявки на вывод' });
-    } finally {
-        client.release();
+        console.error('Ошибка /api/admin/withdrawals:', err);
+        res.status(500).json({ error: 'Внутренняя ошибка сервера' });
     }
 });
 
-/* ================= АДМИН-МАРШРУТЫ ================= */
+app.post('/api/admin/withdrawals/toggle', (req, res) => {
+    try {
+        const identity = resolveVerifiedUser(req);
+        if (!isAdminIdentity(identity)) {
+            return res.status(403).json({ error: 'Доступ запрещён' });
+        }
+        const db = loadDB();
+        const { enabled } = req.body || {};
+        db.withdrawalsEnabled = typeof enabled === 'boolean' ? enabled : !db.withdrawalsEnabled;
+        saveDB(db);
 
-function requireAdmin(req, res, next) {
-    if (!req.isAdmin) {
-        return res.status(403).json({ ok: false, error: 'Доступ запрещён' });
+        res.json({
+            ok: true,
+            withdrawalsEnabled: db.withdrawalsEnabled
+        });
+    } catch (err) {
+        console.error('Ошибка /api/admin/withdrawals/toggle:', err);
+        res.status(500).json({ error: 'Внутренняя ошибка сервера' });
     }
-    next();
+});
+
+app.post('/api/admin/withdrawals/assign', async (req, res) => {
+    try {
+        const identity = resolveVerifiedUser(req);
+        if (!isAdminIdentity(identity)) {
+            return res.status(403).json({ error: 'Доступ запрещён' });
+        }
+
+        const { withdrawId, targetNick } = req.body || {};
+        const cleanTarget = sanitizeRobloxNick(targetNick);
+        if (!withdrawId || !cleanTarget) {
+            return res.status(400).json({ error: 'Укажите ID вывода и корректный ник аккаунта для трейда' });
+        }
+
+        const db = loadDB();
+        const item = (db.withdrawQueue || []).find(w => w.id === withdrawId);
+        if (!item) {
+            return res.status(404).json({ error: 'Заявка на вывод не найдена' });
+        }
+
+        item.operatorTargetNick = cleanTarget;
+        item.status = 'waiting_trade';
+        item.tradeExpiresAt = Date.now() + 5 * 60 * 1000;
+        saveDB(db);
+
+        const playerChatId = findPlayerChatId(db, item);
+        if (playerChatId) {
+            await sendTelegramMessage(
+                playerChatId,
+                `Назначен ник на вывод: ${cleanTarget}\nКинь заявку чтобы вывести браинрота в роблокс`
+            );
+        }
+
+        res.json({ ok: true, item });
+    } catch (err) {
+        console.error('Ошибка /api/admin/withdrawals/assign:', err);
+        res.status(500).json({ error: 'Внутренняя ошибка сервера' });
+    }
+});
+
+app.post('/api/admin/withdrawals/complete', async (req, res) => {
+    try {
+        const identity = resolveVerifiedUser(req);
+        if (!isAdminIdentity(identity)) {
+            return res.status(403).json({ error: 'Доступ запрещён' });
+        }
+
+        const { withdrawId } = req.body || {};
+        if (!withdrawId) {
+            return res.status(400).json({ error: 'Не передан ID вывода' });
+        }
+
+        const db = loadDB();
+        const item = (db.withdrawQueue || []).find(w => w.id === withdrawId);
+        if (!item) {
+            return res.status(404).json({ error: 'Заявка на вывод не найдена' });
+        }
+
+        if (item.status !== 'completed') {
+            item.status = 'completed';
+            item.completedAt = new Date().toISOString();
+
+            const itemsToRemove = Array.isArray(item.items) && item.items.length > 0
+                ? item.items
+                : [{ uid: item.uid, brainrotId: item.brainrotId, name: item.brainrotName }];
+
+            const userKey = String(item.identityKey || (item.tgId ? `id:${item.tgId}` : '') || '').toLowerCase();
+            if (userKey && db.users[userKey] && Array.isArray(db.users[userKey].inventory)) {
+                for (const rem of itemsToRemove) {
+                    if (rem.uid) {
+                        const idx = db.users[userKey].inventory.findIndex(it => it.uid === rem.uid);
+                        if (idx !== -1) {
+                            db.users[userKey].inventory.splice(idx, 1);
+                        }
+                    }
+                }
+                db.users[userKey].updatedAt = new Date().toISOString();
+            }
+
+            saveDB(db);
+
+            const playerChatId = findPlayerChatId(db, item);
+            if (playerChatId) {
+                await sendTelegramMessage(
+                    playerChatId,
+                    `Вывод (${item.brainrotName}) успешно завершён.`
+                );
+            }
+
+            const remainingQueue = getActiveWithdrawQueue(db);
+            if (remainingQueue.length > 0) {
+                const nextPlayer = remainingQueue[0];
+                const nextChatId = findPlayerChatId(db, nextPlayer);
+                if (nextChatId && nextPlayer.status === 'queued') {
+                    await sendTelegramMessage(
+                        nextChatId,
+                        `Очередь сдвинулась: вы следующий (#1) на вывод (${nextPlayer.brainrotName}). Ожидайте ник для трейда.`
+                    );
+                }
+            }
+        }
+
+        res.json({ ok: true, item });
+    } catch (err) {
+        console.error('Ошибка /api/admin/withdrawals/complete:', err);
+        res.status(500).json({ error: 'Внутренняя ошибка сервера' });
+    }
+});
+
+app.post('/api/admin/withdrawals/cancel', async (req, res) => {
+    try {
+        const identity = resolveVerifiedUser(req);
+        if (!isAdminIdentity(identity)) {
+            return res.status(403).json({ error: 'Доступ запрещён' });
+        }
+
+        const { withdrawId, reason } = req.body || {};
+        if (!withdrawId) {
+            return res.status(400).json({ error: 'Не передан ID вывода' });
+        }
+
+        const db = loadDB();
+        const item = (db.withdrawQueue || []).find(w => w.id === withdrawId);
+        if (!item) {
+            return res.status(404).json({ error: 'Заявка на вывод не найдена' });
+        }
+
+        if (item.status === 'queued' || item.status === 'waiting_trade') {
+            item.status = 'cancelled';
+            item.cancelledAt = new Date().toISOString();
+            saveDB(db);
+
+            const playerChatId = findPlayerChatId(db, item);
+            if (playerChatId) {
+                const safeReason = String(reason || '').replace(/[\r\n]+/g, ' ').slice(0, 120);
+                const note = safeReason ? ` Причина: ${safeReason}` : ' Время ожидания истекло или заявка отменена оператором.';
+                await sendTelegramMessage(
+                    playerChatId,
+                    `Заявка на вывод (${item.brainrotName}) отменена.${note} Предметы остаются в вашем инвентаре.`
+                );
+            }
+        }
+
+        res.json({ ok: true, item });
+    } catch (err) {
+        console.error('Ошибка /api/admin/withdrawals/cancel:', err);
+        res.status(500).json({ error: 'Внутренняя ошибка сервера' });
+    }
+});
+
+// =========================================================================
+// WEBHOOK ДЛЯ TELEGRAM-БОТА (С ПРОВЕРКОЙ SECRET_TOKEN)
+// =========================================================================
+function isValidTelegramWebhookSecret(req) {
+    if (!WEBHOOK_SECRET) return true;
+    const headerToken = String(req.headers['x-telegram-bot-api-secret-token'] || '');
+    if (!headerToken) return false;
+    const a = Buffer.from(headerToken, 'utf8');
+    const b = Buffer.from(WEBHOOK_SECRET, 'utf8');
+    return a.length === b.length && crypto.timingSafeEqual(a, b);
 }
 
-app.get('/api/admin/stats', authMiddleware, requireAdmin, async (_req, res) => {
-    const [onlineRes, totalRes] = await Promise.all([
-        pool.query(`SELECT COUNT(*)::int AS cnt FROM users WHERE last_seen_at >= NOW() - INTERVAL '5 minutes'`),
-        pool.query(`SELECT COUNT(*)::int AS cnt FROM users`)
-    ]);
-    res.json({
-        ok: true,
-        onlineCount: Number(onlineRes.rows[0]?.cnt) || 1,
-        totalUsers: Number(totalRes.rows[0]?.cnt) || 1
-    });
-});
-
-app.get('/api/admin/deposits', authMiddleware, requireAdmin, async (_req, res) => {
-    const r = await pool.query(`SELECT * FROM deposits ORDER BY created_at DESC LIMIT 50`);
-    res.json({
-        ok: true,
-        deposits: r.rows.map(row => ({
-            id: row.id,
-            tgId: Number(row.tg_id),
-            username: row.username,
-            robloxNick: row.roblox_nick,
-            items: Array.isArray(row.items) ? row.items : [],
-            totalCoins: Number(row.total_coins) || 0,
-            status: row.status,
-            operatorTargetNick: row.operator_target_nick,
-            tradeExpiresAt: Number(row.trade_expires_at) || 0,
-            createdAt: Number(row.created_at) || 0
-        }))
-    });
-});
-
-app.post('/api/admin/deposits/assign', authMiddleware, requireAdmin, async (req, res) => {
-    const depositId = String(req.body?.depositId || '').trim();
-    const targetNick = String(req.body?.targetNick || '').trim();
-    const tradeExpiresAt = Date.now() + 5 * 60 * 1000;
-
-    const r = await pool.query(
-        `UPDATE deposits
-         SET status = 'waiting_trade', operator_target_nick = $1, trade_expires_at = $2
-         WHERE id = $3 RETURNING *`,
-        [targetNick, tradeExpiresAt, depositId]
-    );
-    if (r.rows[0]) {
-        await sendTelegramMessage(
-            r.rows[0].tg_id,
-            `По заявке ${depositId} назначен ник для трейда в Roblox: ${targetNick}. У вас есть 5 минут.`
-        );
+app.post('/telegram/webhook', async (req, res) => {
+    if (!isValidTelegramWebhookSecret(req)) {
+        return res.status(401).json({ error: 'Неверный secret token webhook' });
     }
-    res.json({ ok: true });
-});
 
-app.post('/api/admin/deposits/complete', authMiddleware, requireAdmin, async (req, res) => {
-    const depositId = String(req.body?.depositId || '').trim();
-    const client = await pool.connect();
-    try {
-        await client.query('BEGIN');
-        const dRes = await client.query(`SELECT * FROM deposits WHERE id = $1 FOR UPDATE`, [depositId]);
-        const dep = dRes.rows[0];
-        if (!dep || dep.status === 'completed') {
-            await client.query('ROLLBACK');
-            return res.status(400).json({ ok: false, error: 'Заявка уже завершена или не найдена' });
+    res.sendStatus(200);
+    if (!BOT_TOKEN) return;
+
+    const update = req.body;
+    const message = update && update.message;
+    if (!message || !message.chat || message.chat.type !== 'private') return;
+
+    const chatId = message.chat.id;
+    const text = typeof message.text === 'string' ? message.text : '';
+    const from = message.from || {};
+    if (!from.id) return;
+
+    const tgId = String(from.id).trim();
+    const tgUsername = String(from.username || '').replace(/^@/, '').trim();
+    const displayName = tgUsername ? `@${tgUsername}` : (from.first_name || `tg_${tgId}`);
+    const botKey = `id:${tgId}`;
+
+    const dbPre = loadDB();
+    if (!dbPre.botUsers[botKey]) {
+        dbPre.botUsers[botKey] = { identityKey: botKey, username: tgUsername, tgId, chatId };
+    } else {
+        dbPre.botUsers[botKey].chatId = chatId;
+        dbPre.botUsers[botKey].tgId = tgId;
+        if (tgUsername) dbPre.botUsers[botKey].username = tgUsername;
+    }
+    saveDB(dbPre);
+
+    if (text.trim().startsWith('/start')) {
+        const db = loadDB();
+        let isNew = false;
+
+        if (!db.botUsers[botKey] || !db.botUsers[botKey].startedAt) {
+            isNew = true;
+        }
+        db.botUsers[botKey] = {
+            identityKey: botKey,
+            username: tgUsername || (db.botUsers[botKey] && db.botUsers[botKey].username) || '',
+            tgId,
+            chatId,
+            startedAt: (db.botUsers[botKey] && db.botUsers[botKey].startedAt) || new Date().toISOString()
+        };
+        saveDB(db);
+
+        const totalUsers = Object.keys(db.botUsers).filter(k => db.botUsers[k].startedAt).length;
+
+        const adminChatId = findAdminChatId(db);
+        const isSelfAdmin = ADMIN_TG_ID
+            ? tgId === ADMIN_TG_ID
+            : (tgUsername && tgUsername.toLowerCase() === ADMIN_USERNAME.toLowerCase());
+
+        if (adminChatId && !isSelfAdmin) {
+            const note = isNew ? 'первый раз зашёл' : 'повторно зашёл';
+            await sendTelegramMessage(
+                adminChatId,
+                `зашел ${displayName} (ID: ${tgId})\n${note}\nчеловек всего: ${totalUsers}`
+            );
         }
 
-        const coins = Number(dep.total_coins) || 0;
-        const minDep = Number(appSettings.minDepositForWithdraw) || 41;
-
-        await client.query(`UPDATE deposits SET status = 'completed' WHERE id = $1`, [depositId]);
-        await client.query(
-            `UPDATE users
-             SET balance = balance + $1,
-                 total_deposited = total_deposited + $1,
-                 has_qualifying_deposit = CASE WHEN (total_deposited + $1) >= $2 THEN TRUE ELSE has_qualifying_deposit END,
-                 updated_at = NOW()
-             WHERE tg_id = $3`,
-            [coins, minDep, dep.tg_id]
-        );
-        await client.query('COMMIT');
-
-        await sendTelegramMessage(dep.tg_id, `Пополнение по заявке ${depositId} подтверждено! Начислено ${coins} монет.`);
-        res.json({ ok: true });
-    } catch (err) {
-        await client.query('ROLLBACK').catch(() => {});
-        console.error('[ADMIN DEP COMPLETE]', err);
-        res.status(500).json({ ok: false, error: 'Ошибка подтверждения пополнения' });
-    } finally {
-        client.release();
-    }
-});
-
-app.get('/api/admin/withdrawals', authMiddleware, requireAdmin, async (_req, res) => {
-    const r = await pool.query(`SELECT * FROM withdrawals WHERE status IN ('queued', 'waiting_trade') ORDER BY created_at ASC`);
-    res.json({
-        ok: true,
-        withdrawalsEnabled: Boolean(appSettings.withdrawalsEnabled),
-        queue: r.rows.map((row, idx) => ({
-            id: row.id,
-            position: idx + 1,
-            tgId: Number(row.tg_id),
-            username: row.username,
-            robloxNick: row.roblox_nick,
-            uid: row.uid,
-            items: Array.isArray(row.items) ? row.items : [],
-            brainrotName: row.brainrot_name,
-            brainrotPrice: Number(row.brainrot_price) || 0,
-            status: row.status,
-            operatorTargetNick: row.operator_target_nick,
-            tradeExpiresAt: Number(row.trade_expires_at) || 0
-        }))
-    });
-});
-
-app.post('/api/admin/withdrawals/toggle', authMiddleware, requireAdmin, async (req, res) => {
-    appSettings.withdrawalsEnabled = Boolean(req.body?.enabled);
-    await pool.query(
-        `INSERT INTO app_config (key, value, updated_at) VALUES ('settings', $1::jsonb, NOW())
-         ON CONFLICT (key) DO UPDATE SET value = EXCLUDED.value, updated_at = NOW()`,
-        [JSON.stringify(appSettings)]
-    );
-    res.json({ ok: true, withdrawalsEnabled: appSettings.withdrawalsEnabled });
-});
-
-app.post('/api/admin/withdrawals/assign', authMiddleware, requireAdmin, async (req, res) => {
-    const withdrawId = String(req.body?.withdrawId || '').trim();
-    const targetNick = String(req.body?.targetNick || '').trim();
-    const tradeExpiresAt = Date.now() + 5 * 60 * 1000;
-
-    const r = await pool.query(
-        `UPDATE withdrawals
-         SET status = 'waiting_trade', operator_target_nick = $1, trade_expires_at = $2
-         WHERE id = $3 RETURNING *`,
-        [targetNick, tradeExpiresAt, withdrawId]
-    );
-    if (r.rows[0]) {
-        await sendTelegramMessage(
-            r.rows[0].tg_id,
-            `Назначен ник на вывод (${withdrawId}): ${targetNick}. Отправьте заявку в Roblox в течение 5 минут.`
-        );
-    }
-    res.json({ ok: true });
-});
-
-app.post('/api/admin/withdrawals/complete', authMiddleware, requireAdmin, async (req, res) => {
-    const withdrawId = String(req.body?.withdrawId || '').trim();
-    const client = await pool.connect();
-    try {
-        await client.query('BEGIN');
-        const wRes = await client.query(`SELECT * FROM withdrawals WHERE id = $1 FOR UPDATE`, [withdrawId]);
-        const w = wRes.rows[0];
-        if (!w) {
-            await client.query('ROLLBACK');
-            return res.status(404).json({ ok: false, error: 'Заявка не найдена' });
-        }
-
-        const removeUids = new Set();
-        if (w.uid) removeUids.add(String(w.uid));
-        if (Array.isArray(w.items)) w.items.forEach(it => it?.uid && removeUids.add(String(it.uid)));
-
-        const uRes = await client.query(`SELECT inventory FROM users WHERE tg_id = $1 FOR UPDATE`, [w.tg_id]);
-        const inv = Array.isArray(uRes.rows[0]?.inventory) ? uRes.rows[0].inventory : [];
-        const nextInv = inv.filter(entry => !removeUids.has(String(entry.uid)));
-
-        await client.query(`UPDATE users SET inventory = $1::jsonb, updated_at = NOW() WHERE tg_id = $2`, [JSON.stringify(nextInv), w.tg_id]);
-        await client.query(`UPDATE withdrawals SET status = 'completed' WHERE id = $1`, [withdrawId]);
-        await client.query('COMMIT');
-
-        await sendTelegramMessage(w.tg_id, `Вывод по заявке ${withdrawId} (${w.brainrot_name}) выполнен!`);
-        res.json({ ok: true });
-    } catch (err) {
-        await client.query('ROLLBACK').catch(() => {});
-        console.error('[ADMIN W COMPLETE]', err);
-        res.status(500).json({ ok: false, error: 'Ошибка завершения вывода' });
-    } finally {
-        client.release();
-    }
-});
-
-app.post('/api/admin/withdrawals/cancel', authMiddleware, requireAdmin, async (req, res) => {
-    const withdrawId = String(req.body?.withdrawId || '').trim();
-    const r = await pool.query(`UPDATE withdrawals SET status = 'cancelled' WHERE id = $1 RETURNING *`, [withdrawId]);
-    if (r.rows[0]) {
-        await sendTelegramMessage(r.rows[0].tg_id, `Заявка на вывод ${withdrawId} отменена оператором.`);
-    }
-    res.json({ ok: true });
-});
-
-app.post('/api/admin/grant-coins', authMiddleware, requireAdmin, async (req, res) => {
-    const coins = Math.max(1, Math.min(1000000, Math.round(Number(req.body?.coins) || 0)));
-    const countAsDeposit = Boolean(req.body?.countAsDeposit);
-    const minDep = Number(appSettings.minDepositForWithdraw) || 41;
-
-    await pool.query(
-        `UPDATE users
-         SET balance = balance + $1,
-             total_deposited = CASE WHEN $2 THEN total_deposited + $1 ELSE total_deposited END,
-             has_qualifying_deposit = CASE WHEN $2 AND (total_deposited + $1) >= $3 THEN TRUE ELSE has_qualifying_deposit END,
-             updated_at = NOW()
-         WHERE tg_id = $4`,
-        [coins, countAsDeposit, minDep, req.tgId]
-    );
-    const payload = await buildUserStatePayload(req.tgId, req.isAdmin);
-    res.json(payload);
-});
-
-app.post('/api/admin/grant-item', authMiddleware, requireAdmin, async (req, res) => {
-    const brainrotId = String(req.body?.brainrotId || '').trim();
-    const { primaryBase } = getAssetBases(appSettings);
-    const { byId } = buildCatalogs(primaryBase);
-    const def = byId.get(brainrotId);
-    if (!def) return res.status(404).json({ ok: false, error: 'Предмет не найден' });
-
-    const uRes = await pool.query(`SELECT inventory, best_drop, has_qualifying_deposit FROM users WHERE tg_id = $1`, [req.tgId]);
-    const u = uRes.rows[0];
-    const inv = Array.isArray(u?.inventory) ? [...u.inventory] : [];
-    inv.push({
-        uid: `br_${Date.now()}_${crypto.randomBytes(2).toString('hex')}`,
-        brainrotId: def.id,
-        withdrawableEligible: Boolean(u?.has_qualifying_deposit)
-    });
-    const bestDrop = updateBestDropIfBetter(u?.best_drop, def, primaryBase);
-
-    await pool.query(
-        `UPDATE users SET inventory = $1::jsonb, best_drop = $2::jsonb, updated_at = NOW() WHERE tg_id = $3`,
-        [JSON.stringify(inv), bestDrop ? JSON.stringify(bestDrop) : null, req.tgId]
-    );
-    const payload = await buildUserStatePayload(req.tgId, req.isAdmin);
-    res.json(payload);
-});
-
-app.post('/api/admin/global-grant', authMiddleware, requireAdmin, async (req, res) => {
-    const coins = Math.max(1, Math.min(1000000, Math.round(Number(req.body?.coins) || 0)));
-    const countAsDeposit = Boolean(req.body?.countAsDeposit);
-    const minDep = Number(appSettings.minDepositForWithdraw) || 41;
-
-    const r = await pool.query(
-        `UPDATE users
-         SET balance = balance + $1,
-             total_deposited = CASE WHEN $2 THEN total_deposited + $1 ELSE total_deposited END,
-             has_qualifying_deposit = CASE WHEN $2 AND (total_deposited + $1) >= $3 THEN TRUE ELSE has_qualifying_deposit END,
-             updated_at = NOW()`
-        ,
-        [coins, countAsDeposit, minDep]
-    );
-    const payload = await buildUserStatePayload(req.tgId, req.isAdmin);
-    res.json({ ...payload, affectedUsers: r.rowCount || 0 });
-});
-
-app.post('/api/admin/global-reset', authMiddleware, requireAdmin, async (req, res) => {
-    const r = await pool.query(`UPDATE users SET balance = 0, updated_at = NOW()`);
-    const payload = await buildUserStatePayload(req.tgId, req.isAdmin);
-    res.json({ ...payload, affectedUsers: r.rowCount || 0 });
-});
-
-app.get('/api/admin/promos', authMiddleware, requireAdmin, async (_req, res) => {
-    const r = await pool.query(`SELECT * FROM promos ORDER BY created_at DESC`);
-    res.json({
-        ok: true,
-        promos: r.rows.map(row => ({
-            code: row.code,
-            rewardCoins: Number(row.reward_coins) || 0,
-            maxUses: Number(row.max_uses) || 1,
-            usedCount: Number(row.used_count) || 0
-        }))
-    });
-});
-
-app.post('/api/admin/promos/create', authMiddleware, requireAdmin, async (req, res) => {
-    const code = String(req.body?.code || '').trim().toUpperCase();
-    const rewardCoins = Math.max(1, Math.min(1000000, Math.round(Number(req.body?.rewardCoins) || 0)));
-    const maxUses = Math.max(1, Math.min(100000, Math.round(Number(req.body?.maxUses) || 1)));
-    if (!code) return res.status(400).json({ ok: false, error: 'Укажите код промокода' });
-
-    await pool.query(
-        `INSERT INTO promos (code, reward_coins, max_uses, used_count, used_by, created_at)
-         VALUES ($1, $2, $3, 0, '[]'::jsonb, $4)
-         ON CONFLICT (code) DO UPDATE SET reward_coins = EXCLUDED.reward_coins, max_uses = EXCLUDED.max_uses`,
-        [code, rewardCoins, maxUses, Date.now()]
-    );
-    res.json({ ok: true });
-});
-
-app.post('/api/admin/promos/delete', authMiddleware, requireAdmin, async (req, res) => {
-    const code = String(req.body?.code || '').trim().toUpperCase();
-    await pool.query(`DELETE FROM promos WHERE code = $1`, [code]);
-    res.json({ ok: true });
-});
-
-/* ================= TELEGRAM WEBHOOK ================= */
-
-app.post('/api/telegram/webhook', async (req, res) => {
-    if (WEBHOOK_SECRET) {
-        const tokenHeader = req.header('x-telegram-bot-api-secret-token');
-        if (tokenHeader !== WEBHOOK_SECRET) {
-            return res.status(401).json({ ok: false });
+        try {
+            await fetch(`https://api.telegram.org/bot${BOT_TOKEN}/sendPhoto`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    chat_id: chatId,
+                    photo: BANNER_URL,
+                    caption: 'Добро пожаловать в BrainAero! Нажмите кнопку ниже, чтобы запустить бота',
+                    reply_markup: {
+                        inline_keyboard: [[
+                            {
+                                text: 'Открыть BrainAero',
+                                web_app: { url: WEBAPP_URL }
+                            }
+                        ]]
+                    }
+                })
+            });
+        } catch (e) {
+            console.error('Ошибка отправки баннера в Telegram:', e);
         }
     }
-
-    const msg = req.body?.message;
-    if (msg?.chat?.id && typeof msg.text === 'string' && msg.text.startsWith('/start')) {
-        await sendTelegramMessage(
-            msg.chat.id,
-            `Добро пожаловать в BrainAero! Откройте мини-приложение по ссылке: ${WEBAPP_URL}`
-        );
-    }
-    res.json({ ok: true });
 });
 
-/* ================= СТАТИКА И ЗАПУСК ================= */
-
-app.get('/', (_req, res) => {
+app.get('/', (req, res) => {
     res.sendFile(path.join(__dirname, 'index.html'));
 });
-app.use(express.static(__dirname, { index: false }));
 
-(async () => {
-    try {
-        await initDatabase();
-        app.listen(PORT, '0.0.0.0', () => {
-            console.log(`[SERVER] BrainAero listening on port ${PORT}`);
-        });
-    } catch (err) {
-        console.error('[STARTUP ERROR]', err);
-        process.exit(1);
+ensureStorageDir();
+app.listen(PORT, '0.0.0.0', () => {
+    console.log(`Aero Upgrader server запущен на порту ${PORT}`);
+    console.log(`Хранилище БД: ${DB_FILE}`);
+    console.log(`Администратор панели: @${ADMIN_USERNAME}${ADMIN_TG_ID ? ` (ID: ${ADMIN_TG_ID})` : ''}`);
+    if (!ADMIN_CHAT_ID) {
+        console.log('ADMIN_CHAT_ID не задан — админ получит уведомления после того, как сам напишет боту /start');
     }
-})();
+    setupTelegramWebhook();
+});
