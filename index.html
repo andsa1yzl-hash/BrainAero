@@ -414,16 +414,43 @@
             filter: drop-shadow(0 6px 12px rgba(0, 0, 0, 0.6));
         }
 
-        .fallback-monogram {
-            display: inline-flex;
+        .pedestal-sprite img.placeholder-art {
+            opacity: 0.92;
+        }
+
+        .multi-source-stack {
+            display: flex;
             align-items: center;
             justify-content: center;
-            width: 56px;
-            height: 56px;
-            border-radius: 16px;
-            background: rgba(34, 181, 115, 0.12);
-            border: 1px solid rgba(34, 181, 115, 0.25);
+            gap: 4px;
+            width: 100%;
+            height: 100%;
+        }
+
+        .multi-source-item {
+            position: relative;
+            flex: 1;
+            max-width: 54px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            background: rgba(6, 26, 18, 0.9);
+            border: 1px solid rgba(74, 222, 128, 0.38);
+            border-radius: 10px;
+            padding: 3px;
+        }
+
+        .multi-source-item img {
+            width: 42px;
+            height: 42px;
+            object-fit: contain;
+        }
+
+        .multi-source-item span {
+            font-size: 7.5px;
+            font-weight: 800;
             color: #4ade80;
+            margin-top: 1px;
         }
 
         .pedestal-meta {
@@ -1137,16 +1164,27 @@
             color: #ffffff;
         }
 
+        .case-roulettes-stack {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            width: 100%;
+        }
+
         .case-roulette-box {
             position: relative;
             width: 100%;
-            height: 128px;
+            height: 120px;
             overflow: hidden;
-            border-radius: 18px;
+            border-radius: 16px;
             background: rgba(4, 15, 11, 0.95);
             border: 2px solid rgba(239, 43, 68, 0.45);
             display: flex;
             align-items: center;
+        }
+
+        .case-roulette-box.compact {
+            height: 96px;
         }
 
         .case-roulette-pointer {
@@ -1171,19 +1209,24 @@
         }
 
         .roulette-slot {
-            width: 106px;
-            height: 106px;
+            width: 102px;
+            height: 100px;
             flex-shrink: 0;
             border-radius: 13px;
             background: linear-gradient(160deg, rgba(12, 44, 31, 0.95) 0%, rgba(5, 20, 14, 0.98) 100%);
             border: 1px solid rgba(34, 181, 115, 0.3);
-            padding: 7px 5px;
+            padding: 6px 5px;
             display: flex;
             flex-direction: column;
             align-items: center;
             justify-content: center;
             text-align: center;
-            gap: 4px;
+            gap: 3px;
+        }
+
+        .case-roulette-box.compact .roulette-slot {
+            width: 90px;
+            height: 80px;
         }
 
         .roulette-slot.winner {
@@ -1192,23 +1235,28 @@
         }
 
         .roulette-slot img {
-            width: 54px;
-            height: 54px;
+            width: 48px;
+            height: 48px;
             object-fit: contain;
         }
 
+        .case-roulette-box.compact .roulette-slot img {
+            width: 38px;
+            height: 38px;
+        }
+
         .roulette-slot-name {
-            font-size: 8.5px;
+            font-size: 8px;
             font-weight: 700;
             color: #ffffff;
             white-space: nowrap;
             overflow: hidden;
             text-overflow: ellipsis;
-            max-width: 96px;
+            max-width: 90px;
         }
 
         .roulette-slot-price {
-            font-size: 9px;
+            font-size: 8.5px;
             font-weight: 800;
             color: #4ade80;
         }
@@ -1772,6 +1820,11 @@
                 height: 82px;
             }
 
+            .multi-source-item img {
+                width: 30px;
+                height: 30px;
+            }
+
             .pedestal-name {
                 font-size: 10px;
                 min-height: 26px;
@@ -1959,32 +2012,32 @@
     </section>
 
     <main class="upgrader-layout" id="section-upgrader">
-        <div class="status-toast" id="status-toast">Выберите предмет из инвентаря и цель для прокачки</div>
+        <div class="status-toast" id="status-toast">Выберите до 3 предметов из инвентаря и цель для прокачки</div>
 
         <div class="upg-top-stage">
             <div class="pedestal-card" id="source-pedestal">
-                <div class="pedestal-top-pill">Твой вклад</div>
+                <div class="pedestal-top-pill" id="source-pill">Твой вклад (0/3)</div>
 
                 <div class="orbit-stage">
                     <div class="orbit-ring"></div>
                     <div class="orbit-ring inner"></div>
                     <div class="pedestal-glow"></div>
                     <div class="pedestal-sprite" id="source-sprite">
-                        <span class="fallback-monogram">
-                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
-                                <polyline points="7 7 12 12 17 7"></polyline>
-                                <polyline points="7 13 12 18 17 13"></polyline>
-                            </svg>
-                        </span>
+                        <img class="placeholder-art" src="https://github.com/andsa1yzl-hash/BrainAero/blob/main/GaramaBG.png?raw=true" alt="Твой вклад">
                     </div>
                 </div>
 
                 <div class="pedestal-meta">
                     <div class="pedestal-name" id="source-name">Выбрать из инвентаря</div>
                     <div class="pedestal-price" id="source-price">—</div>
-                    <button class="pedestal-btn" id="sell-selected-btn" onclick="sellSelectedBrainrot()" disabled>
-                        Продать
-                    </button>
+                    <div style="display: flex; gap: 5px; justify-content: center; flex-wrap: wrap;">
+                        <button class="pedestal-btn" id="sell-selected-btn" onclick="sellSelectedBrainrot()" disabled>
+                            Продать
+                        </button>
+                        <button class="pedestal-btn" id="clear-selected-btn" onclick="clearSelectedItems()" style="display: none;">
+                            Сбросить
+                        </button>
+                    </div>
                 </div>
             </div>
 
@@ -2052,12 +2105,7 @@
                     <div class="orbit-ring inner"></div>
                     <div class="pedestal-glow"></div>
                     <div class="pedestal-sprite" id="target-sprite">
-                        <span class="fallback-monogram">
-                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
-                                <polyline points="17 11 12 6 7 11"></polyline>
-                                <polyline points="17 17 12 12 7 17"></polyline>
-                            </svg>
-                        </span>
+                        <img class="placeholder-art" src="https://github.com/andsa1yzl-hash/BrainAero/blob/main/DragonBG.png?raw=true" alt="Цель">
                     </div>
                 </div>
 
@@ -2088,7 +2136,7 @@
                                 <path d="M16 10a4 4 0 0 1-8 0"></path>
                             </svg>
                         </span>
-                        <span>Мои брейнроты</span>
+                        <span>Мои брейнроты (до 3)</span>
                     </div>
 
                     <div class="box-controls-right">
@@ -2285,6 +2333,8 @@
 
         const DRAGON_CANNELLONI_IMG = 'https://github.com/forerer-afk/brainroterX/blob/main/dragoncannelloni.png?raw=true';
         const COIN_IMG = 'https://github.com/andsa1yzl-hash/BrainAero/blob/main/Moneta.png?raw=true';
+        const SOURCE_BG_IMG = 'https://github.com/andsa1yzl-hash/BrainAero/blob/main/GaramaBG.png?raw=true';
+        const TARGET_BG_IMG = 'https://github.com/andsa1yzl-hash/BrainAero/blob/main/DragonBG.png?raw=true';
         const MIN_DEPOSIT_FOR_WITHDRAW = 41;
 
         const BRAINROTS = [
@@ -2384,7 +2434,6 @@
 
         const RTP_FACTOR = 0.94;
         const MAX_UPGRADE_CHANCE = 75;
-        const ADMIN_USER = 'Saintezz7';
         const API_BASE = (window.location.hostname.includes('onrender.com') || window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1')
             ? ''
             : 'https://brainaero.onrender.com';
@@ -2419,7 +2468,7 @@
             tgBonusLastAt: 0,
             nickBonusLastAt: 0,
             bonusCooldownMs: 20 * 60 * 60 * 1000,
-            selectedUid: null,
+            selectedUids: [],
             targetBrainrotId: null,
             sortMode: 'desc',
             targetSortMode: 'asc',
@@ -2604,8 +2653,9 @@
             if (typeof srv.withdrawalsEnabled === 'boolean') appState.withdrawalsEnabled = srv.withdrawalsEnabled;
             if (Array.isArray(srv.consoleLogs)) appState.consoleLogs = srv.consoleLogs;
 
-            if (appState.selectedUid && !appState.inventory.some(i => i.uid === appState.selectedUid)) {
-                appState.selectedUid = null;
+            const validInvUids = new Set(appState.inventory.map(i => i.uid));
+            appState.selectedUids = appState.selectedUids.filter(uid => validInvUids.has(uid)).slice(0, 3);
+            if (appState.selectedUids.length === 0) {
                 appState.targetBrainrotId = null;
             }
             renderBalance(animateBalance);
@@ -2686,8 +2736,30 @@
             }
         }
 
-        function getSelectedEntry() {
-            return appState.inventory.find(item => item.uid === appState.selectedUid) || null;
+        function getSelectedEntries() {
+            const queuedUids = getActiveWithdrawUidsSet();
+            return appState.selectedUids
+                .filter(uid => !queuedUids.has(uid))
+                .map(uid => {
+                    const entry = appState.inventory.find(i => i.uid === uid);
+                    const b = entry ? getBrainrotById(entry.brainrotId) : null;
+                    return (entry && b) ? { entry, b } : null;
+                })
+                .filter(Boolean);
+        }
+
+        function getSelectedTotalPrice() {
+            return getSelectedEntries().reduce((sum, item) => sum + item.b.price, 0);
+        }
+
+        function clearSelectedItems() {
+            if (appState.isSpinning) return;
+            SoundFX.click(680, 0.02, 0.05);
+            appState.selectedUids = [];
+            appState.targetBrainrotId = null;
+            renderInventory();
+            renderTargetCatalog();
+            syncArenaUI();
         }
 
         function toggleSortMode() {
@@ -2708,30 +2780,43 @@
 
         function selectInventoryItem(uid) {
             if (appState.isSpinning) return;
-            SoundFX.click(780, 0.022, 0.055);
-            triggerHaptic('light');
-            const wasSelected = appState.selectedUid === uid;
-            appState.selectedUid = wasSelected ? null : uid;
-            appState.targetBrainrotId = null;
+            const idx = appState.selectedUids.indexOf(uid);
+            if (idx !== -1) {
+                SoundFX.click(700, 0.02, 0.05);
+                triggerHaptic('light');
+                appState.selectedUids.splice(idx, 1);
+            } else {
+                if (appState.selectedUids.length >= 3) {
+                    SoundFX.lose();
+                    triggerHaptic('error');
+                    setStatusToast('Можно выбрать максимум 3 предмета в апгрейдере', 'lose');
+                    return;
+                }
+                SoundFX.click(780, 0.022, 0.055);
+                triggerHaptic('light');
+                appState.selectedUids.push(uid);
+            }
+
+            const totalSrcPrice = getSelectedTotalPrice();
+            const currentTgt = getBrainrotById(appState.targetBrainrotId);
+            if (totalSrcPrice === 0 || (currentTgt && currentTgt.price <= totalSrcPrice)) {
+                appState.targetBrainrotId = null;
+            }
+
             renderInventory();
             renderTargetCatalog();
             syncArenaUI();
-
-            if (!wasSelected && window.innerWidth <= 860) {
-                switchMobileListTab('targets');
-            }
         }
 
         function pickTargetBrainrot(id) {
             if (appState.isSpinning) return;
-            const entry = getSelectedEntry();
-            if (!entry) {
-                setStatusToast('Сначала выберите предмет из инвентаря');
+            const totalSrcPrice = getSelectedTotalPrice();
+            if (totalSrcPrice <= 0) {
+                setStatusToast('Сначала выберите хотя бы 1 предмет из инвентаря');
                 return;
             }
-            const src = getBrainrotById(entry.brainrotId);
             const tgt = getBrainrotById(id);
-            if (!src || !tgt || tgt.price <= src.price) return;
+            if (!tgt || tgt.price <= totalSrcPrice) return;
 
             SoundFX.click(820, 0.022, 0.055);
             triggerHaptic('light');
@@ -2740,15 +2825,17 @@
             syncArenaUI();
         }
 
-        async function sellInventoryItem(uid, event) {
+        async function sellInventoryItems(uids, event) {
             if (event) event.stopPropagation();
             if (appState.isSpinning) return;
+            const list = Array.isArray(uids) ? uids : [uids];
+            if (list.length === 0) return;
 
             try {
                 const res = await fetch(`${API_BASE}/api/inventory/sell`, {
                     method: 'POST',
                     headers: getAuthHeaders(),
-                    body: JSON.stringify({ uid })
+                    body: JSON.stringify({ uids: list })
                 });
                 const data = await res.json();
                 if (!res.ok) {
@@ -2758,7 +2845,8 @@
 
                 SoundFX.click(920, 0.03, 0.07);
                 triggerHaptic('success');
-                appState.selectedWithdrawUids.delete(uid);
+                list.forEach(u => appState.selectedWithdrawUids.delete(u));
+                appState.selectedUids = appState.selectedUids.filter(u => !list.includes(u));
                 applyServerState(data, true);
                 setStatusToast(`Продано за +${data.soldGain} монет`, 'win');
                 renderInventory();
@@ -2771,8 +2859,8 @@
         }
 
         function sellSelectedBrainrot() {
-            if (!appState.selectedUid) return;
-            sellInventoryItem(appState.selectedUid);
+            if (appState.selectedUids.length === 0) return;
+            sellInventoryItems([...appState.selectedUids]);
         }
 
         async function handleSellAllClick() {
@@ -2808,7 +2896,7 @@
                 SoundFX.click(940, 0.035, 0.075);
                 triggerHaptic('success');
                 appState.selectedWithdrawUids.clear();
-                appState.selectedUid = null;
+                appState.selectedUids = [];
                 appState.targetBrainrotId = null;
                 applyServerState(data, true);
                 setStatusToast(`Инвентарь продан за +${data.soldGain} монет`, 'win');
@@ -2880,7 +2968,9 @@
             if (!grid) return;
 
             const queuedUids = getActiveWithdrawUidsSet();
+            const selectedSet = new Set(appState.selectedUids);
             let sumAll = 0;
+
             const enriched = appState.inventory
                 .filter(entry => !queuedUids.has(entry.uid))
                 .map(entry => {
@@ -2900,7 +2990,7 @@
 
             const safeCoin = escapeHtml(sanitizeUrl(COIN_IMG));
             grid.innerHTML = enriched.map(({ entry, b }) => {
-                const isSel = entry.uid === appState.selectedUid;
+                const isSel = selectedSet.has(entry.uid);
                 const safeUid = escapeHtml(entry.uid);
                 const safeName = escapeHtml(b.name);
                 const safeImg = escapeHtml(sanitizeUrl(b.img));
@@ -2914,7 +3004,7 @@
                         <img class="slot-card-img" src="${safeImg}" alt="${safeName}" loading="lazy" onerror="if('${safeFallback}') this.src='${safeFallback}'">
                         <div class="slot-card-bottom">
                             <span class="slot-card-name">${safeName}</span>
-                            <button class="slot-sell-btn" data-uid="${safeUid}" onclick="sellInventoryItem(this.dataset.uid, event)">Продать</button>
+                            <button class="slot-sell-btn" data-uid="${safeUid}" onclick="sellInventoryItems([this.dataset.uid], event)">Продать</button>
                         </div>
                     </div>
                 `;
@@ -2925,8 +3015,7 @@
             const grid = document.getElementById('target-catalog-grid');
             if (!grid) return;
 
-            const entry = getSelectedEntry();
-            const src = entry ? getBrainrotById(entry.brainrotId) : null;
+            const totalSrcPrice = getSelectedTotalPrice();
 
             const minEl = document.getElementById('target-min-price');
             const maxEl = document.getElementById('target-max-price');
@@ -2937,7 +3026,7 @@
             const query = searchEl ? searchEl.value.trim().toLowerCase() : '';
 
             const list = BRAINROTS
-                .filter(b => (!src || b.price > src.price))
+                .filter(b => (totalSrcPrice <= 0 || b.price > totalSrcPrice))
                 .filter(b => b.price >= minVal && b.price <= maxVal)
                 .filter(b => !query || b.name.toLowerCase().includes(query))
                 .sort((a, b) => appState.targetSortMode === 'asc' ? a.price - b.price : b.price - a.price);
@@ -2954,7 +3043,7 @@
                 const safeName = escapeHtml(b.name);
                 const safeImg = escapeHtml(sanitizeUrl(b.img));
                 const safeFb = escapeHtml(sanitizeUrl(b.fallbackImg || ''));
-                const chanceTag = src ? `${calcChance(src.price, b.price).toFixed(0)}%` : '-%';
+                const chanceTag = totalSrcPrice > 0 ? `${calcChance(totalSrcPrice, b.price).toFixed(0)}%` : '-%';
 
                 return `
                     <div class="slot-card ${isSel ? 'selected' : ''}" data-id="${safeId}" onclick="pickTargetBrainrot(this.dataset.id)">
@@ -3112,16 +3201,19 @@
                                         Назначен ник на вывод: <span style="color: #4ade80; text-decoration: underline;">${safeTargetNick}</span>. Отправьте заявку для получения предмета в Roblox
                                     </div>
                                     <div style="font-size: 10px; color: #d6ede0; margin-top: 4px;">
-                                        Предметы: <b>${safeBrainrotName}</b> (${safePrice} м.) • Ваш Roblox: <b>${safeRobloxNick}</b>
+                                        Предметы: <b>${safeBrainrotName}</b> (${safePrice} м.) • Ваш ник: <b>${safeRobloxNick}</b>
                                     </div>
                                 </div>
                             `;
                         }
                         return `
-                            <div class="dep-req-card" style="border-color: #22b573; margin-bottom: 10px;">
-                                <div style="font-size: 11px; font-weight: 800; color: #4ade80;">Позиция ${pos} в очереди на вывод</div>
-                                <div style="font-size: 10px; color: #d6ede0; margin-top: 4px;">
-                                    Предметы: <b>${safeBrainrotName}</b> (${safePrice} м.) • Ожидайте назначения ника от оператора @Saintezz7.
+                            <div class="dep-req-card" style="border-color: rgba(74, 222, 128, 0.45); margin-bottom: 10px;">
+                                <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap;">
+                                    <span style="font-size: 10.5px; font-weight: 800; color: #4ade80;">ВЫ В ОЧЕРЕДИ НА ВЫВОД • ПОЗИЦИЯ ${pos}</span>
+                                    <span style="font-size: 9.5px; color: #98bfa9;">Ник Roblox: ${safeRobloxNick}</span>
+                                </div>
+                                <div style="font-size: 10.5px; color: #f4faf6; margin-top: 4px;">
+                                    Предметы: <b>${safeBrainrotName}</b> (${safePrice} м.) • Ожидайте назначения ника для получения предмета
                                 </div>
                             </div>
                         `;
@@ -3131,194 +3223,123 @@
                 }
             }
 
-            if (invGrid) {
-                if (appState.inventory.length === 0) {
-                    invGrid.innerHTML = `<div style="grid-column: 1 / -1; text-align: center; padding: 22px; color: #98bfa9; font-size: 10.5px; font-weight: 700;">Инвентарь пуст</div>`;
-                    return;
-                }
-                invGrid.innerHTML = appState.inventory.map(entry => {
-                    const b = getBrainrotById(entry.brainrotId);
-                    if (!b) return '';
-                    const inQueue = activeUids.has(entry.uid);
-                    const canWithdrawItem = isBrainrotWithdrawable(b);
-                    const isPicked = eligibleWithdraw && appState.selectedWithdrawUids.has(entry.uid);
-
-                    const reqForItem = (appState.myWithdrawRequests || []).find(
-                        w => (w.status === 'queued' || w.status === 'waiting_trade') &&
-                             (w.uid === entry.uid || (Array.isArray(w.items) && w.items.some(sub => sub.uid === entry.uid)))
-                    );
-                    const posLabel = reqForItem && reqForItem.position ? `#${Number(reqForItem.position)}` : 'в очереди';
-                    const safeUid = escapeHtml(entry.uid);
-                    const safeName = escapeHtml(b.name);
-                    const safeImg = escapeHtml(sanitizeUrl(b.img));
-                    const safeFallback = escapeHtml(sanitizeUrl(b.fallbackImg || ''));
-
-                    return `
-                        <div class="profile-item-card ${isPicked ? 'withdraw-picked' : ''}" style="${inQueue ? 'border-color: #ef2b44;' : ''}">
-                            <img src="${safeImg}" alt="${safeName}" loading="lazy" onerror="if('${safeFallback}') this.src='${safeFallback}'">
-                            <div style="font-size: 10px; font-weight: 700; color: #f4faf6; margin-bottom: 3px;">${safeName}</div>
-                            <div style="font-size: 10px; font-weight: 700; color: #4ade80;">${Number(b.price) || 0} монет</div>
-                            ${inQueue
-                                ? `<div style="margin-top: 7px; width: 100%; padding: 6px 5px; border-radius: 9px; background: rgba(201, 28, 50, 0.35); border: 1px solid rgba(239, 43, 68, 0.55); font-size: 9px; font-weight: 800; color: #ff9aa8;">В очереди ${posLabel}</div>`
-                                : `
-                                    <div class="profile-item-actions">
-                                        <button class="prof-act-btn sell" data-uid="${safeUid}" onclick="sellInventoryItem(this.dataset.uid)">Продать</button>
-                                        ${canWithdrawItem
-                                            ? `<button class="prof-act-btn withdraw ${isPicked ? 'picked' : ''}" data-uid="${safeUid}" onclick="toggleWithdrawSelection(this.dataset.uid, event)">${isPicked ? 'Выбрано' : 'В вывод'}</button>`
-                                            : `<button class="prof-act-btn withdraw" data-uid="${safeUid}" onclick="openWithdrawModal(this.dataset.uid)">Вывести</button>`
-                                        }
-                                    </div>
-                                `
-                            }
-                        </div>
-                    `;
-                }).join('');
-            }
-        }
-
-        function openPromoModal() {
-            const overlay = document.getElementById('hub-modal');
-            const title = document.getElementById('modal-title');
-            const body = document.getElementById('modal-body');
-            if (!overlay || !title || !body) return;
-
-            SoundFX.click(760, 0.025, 0.055);
-            title.textContent = 'Активация промокода';
-            overlay.classList.add('open');
-
-            body.innerHTML = `
-                <div class="dep-req-card" style="padding: 14px;">
-                    <div style="font-size: 11px; font-weight: 700; color: #d6ede0; margin-bottom: 6px;">Введите промокод, чтобы получить монеты на баланс:</div>
-                    <input type="text" class="dep-input" id="promo-code-input" placeholder="Например: AERO2026" maxlength="32" style="text-transform: uppercase; font-weight: 800;">
-                    <div id="promo-msg-box" style="font-size: 10px; font-weight: 700; margin-bottom: 10px; min-height: 14px;"></div>
-                    <button class="upgrade-cta" style="width: 100%; padding: 12px;" onclick="submitPromoCode()">Активировать промокод</button>
-                </div>
-            `;
-        }
-
-        async function submitPromoCode() {
-            const inp = document.getElementById('promo-code-input');
-            const msgBox = document.getElementById('promo-msg-box');
-            const code = inp ? inp.value.trim().toUpperCase() : '';
-
-            if (!code) {
-                if (msgBox) {
-                    msgBox.style.color = '#ff8fa0';
-                    msgBox.textContent = 'Введите название промокода';
-                }
+            if (!invGrid) return;
+            if (appState.inventory.length === 0) {
+                invGrid.innerHTML = `<div style="grid-column: 1 / -1; text-align: center; padding: 34px 10px; color: #98bfa9; font-size: 11px; font-weight: 600;">Инвентарь пуст. Открывайте кейсы или прокачивайте предметы в апгрейдере.</div>`;
                 return;
             }
 
-            try {
-                const res = await fetch(`${API_BASE}/api/promocodes/redeem`, {
-                    method: 'POST',
-                    headers: getAuthHeaders(),
-                    body: JSON.stringify({ code })
-                });
-                const data = await res.json();
-                if (!res.ok) {
-                    SoundFX.lose();
-                    if (msgBox) {
-                        msgBox.style.color = '#ff8fa0';
-                        msgBox.textContent = data.error || 'Не удалось активировать промокод';
-                    }
-                    return;
-                }
+            const sorted = [...appState.inventory]
+                .map(entry => ({ entry, b: getBrainrotById(entry.brainrotId) }))
+                .filter(x => x.b)
+                .sort((a, b) => b.b.price - a.b.price);
 
-                SoundFX.win();
-                triggerHaptic('success');
-                applyServerState(data, true);
-                renderProfileView();
-                if (msgBox) {
-                    msgBox.style.color = '#4ade80';
-                    msgBox.textContent = `Промокод ${data.code} активирован! +${data.reward} монет`;
-                }
-                if (inp) inp.value = '';
-            } catch (e) {
-                if (msgBox) {
-                    msgBox.style.color = '#ff8fa0';
-                    msgBox.textContent = 'Ошибка соединения с сервером';
-                }
-            }
-        }
-
-        function getCasePool(c) {
-            const minAllowed = Math.floor(c.price * 0.35);
-            const items = c.poolIds
-                .map(id => getBrainrotById(id))
-                .filter(b => b && b.price >= minAllowed);
-            return items.length > 0 ? items : BRAINROTS.slice(0, 5);
-        }
-
-        function renderCasesShowcase() {
-            const grid = document.getElementById('cases-showcase-grid');
-            if (!grid) return;
-
-            const now = Date.now();
             const safeCoin = escapeHtml(sanitizeUrl(COIN_IMG));
+            invGrid.innerHTML = sorted.map(({ entry, b }) => {
+                const isQueued = activeUids.has(entry.uid);
+                const isPicked = appState.selectedWithdrawUids.has(entry.uid);
+                const withdrawAllowed = isBrainrotWithdrawable(b);
+                const safeUid = escapeHtml(entry.uid);
+                const safeName = escapeHtml(b.name);
+                const safeImg = escapeHtml(sanitizeUrl(b.img));
+                const safeFb = escapeHtml(sanitizeUrl(b.fallbackImg || ''));
 
-            grid.innerHTML = CASES_DATA.map(c => {
-                const safeId = escapeHtml(c.id);
-                const safeName = escapeHtml(c.name);
-                const safeImg = escapeHtml(sanitizeUrl(c.img));
-                const safeBar = escapeHtml(c.barColor);
-
-                if (c.bonusType) {
-                    const lastAt = c.bonusType === 'tg_channel' ? appState.tgBonusLastAt : appState.nickBonusLastAt;
-                    const remain = Math.max(0, (lastAt + appState.bonusCooldownMs) - now);
-                    const statusLabel = remain > 0 ? `Через ${formatCooldownRemaining(remain)}` : '2–5 м.';
-                    return `
-                        <div class="case-tile bonus-case" style="--case-bar-color: ${safeBar};" data-id="${safeId}" onclick="openCaseScene(this.dataset.id)">
-                            <div class="case-art-wrap">
-                                <div class="case-art-glow"></div>
-                                <img class="case-art-img" src="${safeImg}" alt="${safeName}" loading="lazy">
-                            </div>
-                            <div class="case-tile-title">${safeName}</div>
-                            <div class="case-tile-sub">${escapeHtml(c.requirementText)} • раз в 20ч</div>
-                            <div class="case-price-pill">
-                                <span class="aero-coin" style="width: 15px; height: 15px;">
-                                    <img src="${safeCoin}" alt="C" onerror="this.parentElement.textContent='A'">
-                                </span>
-                                <span>${escapeHtml(statusLabel)}</span>
-                            </div>
-                        </div>
-                    `;
+                let withdrawBtnHtml = '';
+                if (isQueued) {
+                    withdrawBtnHtml = `<button class="prof-act-btn withdraw" disabled style="opacity: 0.6; cursor: default;">В очереди</button>`;
+                } else if (!withdrawAllowed) {
+                    withdrawBtnHtml = `<button class="prof-act-btn withdraw" disabled style="opacity: 0.45; cursor: not-allowed; font-size: 8px;" title="Этот брейнрот недоступен для вывода">Не выводится</button>`;
+                } else if (!eligibleWithdraw) {
+                    withdrawBtnHtml = `<button class="prof-act-btn withdraw" data-uid="${safeUid}" onclick="toggleWithdrawSelection(this.dataset.uid, event)" style="opacity: 0.72;" title="Требуется пополнение от ${MIN_DEPOSIT_FOR_WITHDRAW} монет">От ${MIN_DEPOSIT_FOR_WITHDRAW} м.</button>`;
+                } else {
+                    withdrawBtnHtml = `<button class="prof-act-btn withdraw ${isPicked ? 'picked' : ''}" data-uid="${safeUid}" onclick="toggleWithdrawSelection(this.dataset.uid, event)">${isPicked ? 'Выбрано' : 'Вывести'}</button>`;
                 }
 
-                const pool = getCasePool(c);
-                const maxDrop = pool.reduce((m, b) => Math.max(m, b.price), 0);
                 return `
-                    <div class="case-tile" style="--case-bar-color: ${safeBar};" data-id="${safeId}" onclick="openCaseScene(this.dataset.id)">
-                        <div class="case-art-wrap">
-                            <div class="case-art-glow"></div>
-                            <img class="case-art-img" src="${safeImg}" alt="${safeName}" loading="lazy">
+                    <div class="profile-item-card ${isPicked ? 'withdraw-picked' : ''}" data-uid="${safeUid}" onclick="toggleWithdrawSelection(this.dataset.uid, event)">
+                        <img src="${safeImg}" alt="${safeName}" loading="lazy" onerror="if('${safeFb}') this.src='${safeFb}'">
+                        <div style="font-size: 9.5px; font-weight: 700; margin-bottom: 3px; line-height: 1.25;">${safeName}</div>
+                        <div style="font-size: 10px; font-weight: 800; color: #4ade80; display: inline-flex; align-items: center; gap: 3px;">
+                            <span class="aero-coin" style="width: 12px; height: 12px;"><img src="${safeCoin}" alt="C"></span>
+                            <span>${Number(b.price) || 0}</span>
                         </div>
-                        <div class="case-tile-title">${safeName}</div>
-                        <div class="case-tile-sub">Дроп до ${maxDrop} м.</div>
-                        <div class="case-price-pill">
-                            <span class="aero-coin" style="width: 15px; height: 15px;">
-                                <img src="${safeCoin}" alt="C" onerror="this.parentElement.textContent='A'">
-                            </span>
-                            <span>${Number(c.price) || 0}</span>
+                        <div class="profile-item-actions" onclick="event.stopPropagation()">
+                            <button class="prof-act-btn sell" data-uid="${safeUid}" ${isQueued ? 'disabled style="opacity: 0.4;"' : ''} onclick="sellInventoryItems([this.dataset.uid], event)">Продать</button>
+                            ${withdrawBtnHtml}
                         </div>
                     </div>
                 `;
             }).join('');
         }
 
+        function renderCasesShowcase() {
+            const grid = document.getElementById('cases-showcase-grid');
+            if (!grid) return;
+
+            const safeCoin = escapeHtml(sanitizeUrl(COIN_IMG));
+            const now = Date.now();
+
+            grid.innerHTML = CASES_DATA.map(c => {
+                const isBonus = Boolean(c.bonusType);
+                let pillHtml = '';
+
+                if (isBonus) {
+                    const lastAt = c.bonusType === 'tg_channel' ? appState.tgBonusLastAt : appState.nickBonusLastAt;
+                    const diff = now - (lastAt || 0);
+                    if (lastAt && diff < appState.bonusCooldownMs) {
+                        const rem = formatCooldownRemaining(appState.bonusCooldownMs - diff);
+                        pillHtml = `<div class="case-price-pill" style="color: #ffb3be; border-color: rgba(239, 43, 68, 0.45);"><span>Через ${escapeHtml(rem)}</span></div>`;
+                    } else {
+                        pillHtml = `
+                            <div class="case-price-pill">
+                                <span class="aero-coin" style="width: 14px; height: 14px;"><img src="${safeCoin}" alt="C"></span>
+                                <span>2–5</span>
+                            </div>
+                        `;
+                    }
+                } else {
+                    pillHtml = `
+                        <div class="case-price-pill">
+                            <span class="aero-coin" style="width: 14px; height: 14px;"><img src="${safeCoin}" alt="C"></span>
+                            <span>${Number(c.price) || 0}</span>
+                        </div>
+                    `;
+                }
+
+                return `
+                    <div class="case-tile ${isBonus ? 'bonus-case' : ''}" style="--case-bar-color: ${c.barColor};" data-cid="${escapeHtml(c.id)}" onclick="openCaseScene(this.dataset.cid)">
+                        <div class="case-art-wrap">
+                            <div class="case-art-glow"></div>
+                            <img class="case-art-img" src="${escapeHtml(sanitizeUrl(c.img))}" alt="${escapeHtml(c.name)}" loading="lazy">
+                        </div>
+                        <div class="case-tile-title">${escapeHtml(c.name)}</div>
+                        ${isBonus ? `<div class="case-tile-sub">${escapeHtml(c.requirementText || '')}</div>` : ''}
+                        ${pillHtml}
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function getCasePool(c) {
+            if (!c || !Array.isArray(c.poolIds)) return [];
+            return c.poolIds.map(id => getBrainrotById(id)).filter(Boolean);
+        }
+
         function openCaseScene(caseId) {
             const c = CASES_DATA.find(x => x.id === caseId);
             if (!c) return;
-
-            SoundFX.click(760, 0.025, 0.06);
+            SoundFX.click(780, 0.025, 0.06);
             triggerHaptic('light');
             appState.activeCaseId = caseId;
+            appState.caseSpinSpeed = 'normal';
+            appState.caseOpenMult = 1;
+
             const grid = document.getElementById('cases-showcase-grid');
             const opener = document.getElementById('case-opener-view');
             if (grid) grid.style.display = 'none';
             if (opener) opener.classList.add('active');
 
-            renderCaseOpenerContent();
+            renderCaseOpenerView();
         }
 
         function closeCaseScene() {
@@ -3331,70 +3352,74 @@
             renderCasesShowcase();
         }
 
-        function setCaseSpeed(speed) {
+        function setCaseSpeed(spd) {
             if (appState.isCaseOpening) return;
             SoundFX.click(700, 0.02, 0.05);
-            appState.caseSpinSpeed = speed === 'fast' ? 'fast' : 'normal';
-            renderCaseOpenerContent();
+            appState.caseSpinSpeed = spd;
+            renderCaseOpenerView();
         }
 
-        function setCaseMult(mult) {
+        function setCaseMult(m) {
             if (appState.isCaseOpening) return;
             SoundFX.click(740, 0.02, 0.05);
-            appState.caseOpenMult = Number(mult) || 1;
-            renderCaseOpenerContent();
+            appState.caseOpenMult = m;
+            renderCaseOpenerView();
         }
 
-        function renderCaseOpenerContent() {
+        function buildRouletteSlotsHtml(pool) {
+            if (!pool || pool.length === 0) return '';
+            const safeCoin = escapeHtml(sanitizeUrl(COIN_IMG));
+            const items = [];
+            for (let i = 0; i < 42; i++) {
+                items.push(pool[i % pool.length]);
+            }
+            return items.map(b => `
+                <div class="roulette-slot">
+                    <img src="${escapeHtml(sanitizeUrl(b.img))}" alt="${escapeHtml(b.name)}">
+                    <div class="roulette-slot-name">${escapeHtml(b.name)}</div>
+                    <div class="roulette-slot-price">
+                        <span class="aero-coin" style="width: 11px; height: 11px; vertical-align: middle;"><img src="${safeCoin}" alt="C"></span>
+                        ${Number(b.price) || 0}
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function renderCaseOpenerView() {
             const opener = document.getElementById('case-opener-view');
             const c = CASES_DATA.find(x => x.id === appState.activeCaseId);
             if (!opener || !c) return;
 
-            const safeCaseName = escapeHtml(c.name);
-            const safeCaseImg = escapeHtml(sanitizeUrl(c.img));
             const safeCoin = escapeHtml(sanitizeUrl(COIN_IMG));
+            const isBonus = Boolean(c.bonusType);
 
-            if (c.bonusType) {
+            if (isBonus) {
                 const lastAt = c.bonusType === 'tg_channel' ? appState.tgBonusLastAt : appState.nickBonusLastAt;
-                const remain = Math.max(0, (lastAt + appState.bonusCooldownMs) - Date.now());
-                const isTg = c.bonusType === 'tg_channel';
-                const coinSlots = [2, 3, 4, 5, 2, 4, 3, 5, 2, 3, 4, 5];
+                const diff = Date.now() - (lastAt || 0);
+                const onCooldown = Boolean(lastAt && diff < appState.bonusCooldownMs);
+                const remText = onCooldown ? formatCooldownRemaining(appState.bonusCooldownMs - diff) : '';
 
                 opener.innerHTML = `
                     <div class="case-scene-header">
                         <button class="back-cases-btn" onclick="closeCaseScene()">‹ Назад к кейсам</button>
-                        <span style="font-size: 10px; font-weight: 700; color: #98bfa9;">Доступен раз в 20 часов • Награда 2–5 монет</span>
                     </div>
 
-                    <div class="case-hero-stage">
-                        <img class="case-hero-img" src="${safeCaseImg}" alt="${safeCaseName}">
-                        <div class="case-hero-name">${safeCaseName}</div>
-                        <div style="font-size: 10.5px; font-weight: 700; color: #b7f5d4; text-align: center; max-width: 380px;">
-                            ${isTg
-                                ? 'Подпишитесь на Telegram-канал @BrainrotAero и забирайте бесплатные монеты каждые 20 часов.'
-                                : 'Укажите @BrainrotAero в имени или фамилии вашего Telegram-профиля и открывайте кейс каждые 20 часов.'
-                            }
+                    <div class="case-hero-stage" style="padding: 20px 14px;">
+                        <img class="case-hero-img" src="${escapeHtml(sanitizeUrl(c.img))}" alt="${escapeHtml(c.name)}">
+                        <div class="case-hero-name">${escapeHtml(c.name)}</div>
+                        <div style="font-size: 11px; font-weight: 700; color: #b7f5d4; text-align: center; max-width: 340px; line-height: 1.4;">
+                            ${escapeHtml(c.requirementText || '')}
                         </div>
-                        ${isTg ? `<a href="https://t.me/BrainrotAero" target="_blank" rel="noopener" class="mini-btn" style="text-decoration: none; margin-top: 4px; color: #4ade80;">Перейти в @BrainrotAero</a>` : ''}
-                    </div>
-
-                    <div class="case-roulette-box" id="case-roulette-box">
-                        <div class="case-roulette-pointer"></div>
-                        <div class="case-roulette-track" id="case-roulette-track">
-                            ${coinSlots.map(val => `
-                                <div class="roulette-slot">
-                                    <img src="${safeCoin}" alt="Монеты">
-                                    <div class="roulette-slot-name">Награда</div>
-                                    <div class="roulette-slot-price">+${val} м.</div>
-                                </div>
-                            `).join('')}
+                        <div class="case-price-pill" style="margin-top: 6px;">
+                            <span class="aero-coin" style="width: 15px; height: 15px;"><img src="${safeCoin}" alt="C"></span>
+                            <span>2–5 монет раз в 20 часов</span>
                         </div>
                     </div>
 
-                    <div id="bonus-case-msg" style="text-align: center; font-size: 10.5px; font-weight: 700; color: #ff9aa8; min-height: 15px;"></div>
+                    <div id="case-result-banner" style="text-align: center; font-size: 11px; font-weight: 700; color: #d6ede0; min-height: 22px;"></div>
 
-                    <button class="case-open-cta" id="case-open-btn" onclick="claimBonusCase()" ${remain > 0 ? 'disabled' : ''}>
-                        ${remain > 0 ? `ДОСТУПНО ЧЕРЕЗ ${formatCooldownRemaining(remain)}` : 'ПРОВЕРИТЬ И ОТКРЫТЬ БЕСПЛАТНО'}
+                    <button class="case-open-cta" id="case-spin-btn" ${onCooldown ? 'disabled' : ''} onclick="claimBonusCase()">
+                        ${onCooldown ? `Доступно через ${escapeHtml(remText)}` : 'Проверить и забрать награду'}
                     </button>
                 `;
                 return;
@@ -3402,49 +3427,48 @@
 
             const pool = getCasePool(c);
             const totalCost = c.price * appState.caseOpenMult;
-            const initialSlots = Array.from({ length: 18 }, (_, i) => pool[i % pool.length]);
+            const paradeItems = pool.slice(0, 6);
+            const reelCount = appState.caseOpenMult;
+            const isCompact = reelCount >= 3;
+            const initialSlotsHtml = buildRouletteSlotsHtml(pool);
+
+            let reelsHtml = '';
+            for (let rIdx = 0; rIdx < reelCount; rIdx++) {
+                reelsHtml += `
+                    <div class="case-roulette-box ${isCompact ? 'compact' : ''}" id="case-roulette-box-${rIdx}">
+                        <div class="case-roulette-pointer"></div>
+                        <div class="case-roulette-track" id="case-roulette-track-${rIdx}">${initialSlotsHtml}</div>
+                    </div>
+                `;
+            }
 
             opener.innerHTML = `
                 <div class="case-scene-header">
                     <button class="back-cases-btn" onclick="closeCaseScene()">‹ Назад к кейсам</button>
-                    <span style="font-size: 10px; font-weight: 700; color: #98bfa9;">Шанс окупа: 31% • Мин. дроп: 35%</span>
+                    <div class="case-price-pill">
+                        <span class="aero-coin" style="width: 15px; height: 15px;"><img src="${safeCoin}" alt="C"></span>
+                        <span>${Number(c.price) || 0} за 1 шт.</span>
+                    </div>
                 </div>
 
                 <div class="case-hero-stage">
                     <div class="case-bg-parade">
-                        ${pool.slice(0, 6).map(b => {
-                            const sImg = escapeHtml(sanitizeUrl(b.img));
-                            const sName = escapeHtml(b.name);
-                            const sFb = escapeHtml(sanitizeUrl(b.fallbackImg || ''));
-                            return `<img src="${sImg}" alt="${sName}" onerror="if('${sFb}') this.src='${sFb}'">`;
-                        }).join('')}
+                        ${paradeItems.map(b => `<img src="${escapeHtml(sanitizeUrl(b.img))}" alt="">`).join('')}
                     </div>
-                    <img class="case-hero-img" src="${safeCaseImg}" alt="${safeCaseName}">
-                    <div class="case-hero-name">${safeCaseName}</div>
+                    <img class="case-hero-img" src="${escapeHtml(sanitizeUrl(c.img))}" alt="${escapeHtml(c.name)}">
+                    <div class="case-hero-name">${escapeHtml(c.name)}</div>
                 </div>
 
-                <div class="case-roulette-box" id="case-roulette-box">
-                    <div class="case-roulette-pointer"></div>
-                    <div class="case-roulette-track" id="case-roulette-track">
-                        ${initialSlots.map(b => {
-                            const sImg = escapeHtml(sanitizeUrl(b.img));
-                            const sName = escapeHtml(b.name);
-                            const sFb = escapeHtml(sanitizeUrl(b.fallbackImg || ''));
-                            return `
-                                <div class="roulette-slot">
-                                    <img src="${sImg}" alt="${sName}" onerror="if('${sFb}') this.src='${sFb}'">
-                                    <div class="roulette-slot-name">${sName}</div>
-                                    <div class="roulette-slot-price">${Number(b.price) || 0} м.</div>
-                                </div>
-                            `;
-                        }).join('')}
-                    </div>
+                <div class="case-roulettes-stack" id="case-roulettes-stack">
+                    ${reelsHtml}
                 </div>
+
+                <div id="case-result-banner" style="text-align: center; font-size: 11px; font-weight: 700; color: #d6ede0; min-height: 22px;"></div>
 
                 <div class="case-controls-stack">
                     <div class="case-seg-row">
-                        <button class="case-seg-btn ${appState.caseSpinSpeed === 'normal' ? 'active' : ''}" onclick="setCaseSpeed('normal')">ОБЫЧНОЕ</button>
-                        <button class="case-seg-btn ${appState.caseSpinSpeed === 'fast' ? 'active' : ''}" onclick="setCaseSpeed('fast')">БЫСТРОЕ</button>
+                        <button class="case-seg-btn ${appState.caseSpinSpeed === 'normal' ? 'active' : ''}" onclick="setCaseSpeed('normal')">Обычное</button>
+                        <button class="case-seg-btn ${appState.caseSpinSpeed === 'fast' ? 'active' : ''}" onclick="setCaseSpeed('fast')">Быстрое</button>
                     </div>
                     <div class="case-seg-row five-cols">
                         ${[1, 2, 3, 5, 10].map(m => `
@@ -3453,55 +3477,34 @@
                     </div>
                 </div>
 
-                <button class="case-open-cta" id="case-open-btn" onclick="spinActiveCase()">
-                    ОТКРЫТЬ ЗА ${totalCost} МОНЕТ${appState.caseOpenMult > 1 ? ` (${appState.caseOpenMult} ШТ.)` : ''}
+                <button class="case-open-cta" id="case-spin-btn" onclick="spinActiveCase()">
+                    Открыть за ${Number(totalCost) || 0} монет
                 </button>
 
-                <div class="case-loot-list-title">Содержимое кейса (${pool.length})</div>
+                <div class="case-loot-list-title">Содержимое кейса</div>
                 <div class="case-loot-grid">
-                    ${pool.map(b => {
-                        const sImg = escapeHtml(sanitizeUrl(b.img));
-                        const sName = escapeHtml(b.name);
-                        const sFb = escapeHtml(sanitizeUrl(b.fallbackImg || ''));
-                        return `
-                            <div class="loot-preview-card">
-                                <img src="${sImg}" alt="${sName}" loading="lazy" onerror="if('${sFb}') this.src='${sFb}'">
-                                <div class="loot-preview-name">${sName}</div>
-                                <div class="loot-preview-price">${Number(b.price) || 0} м.</div>
+                    ${pool.map(b => `
+                        <div class="loot-preview-card">
+                            <img src="${escapeHtml(sanitizeUrl(b.img))}" alt="${escapeHtml(b.name)}" loading="lazy">
+                            <div class="loot-preview-name">${escapeHtml(b.name)}</div>
+                            <div class="loot-preview-price">
+                                <span class="aero-coin" style="width: 11px; height: 11px; vertical-align: middle;"><img src="${safeCoin}" alt="C"></span>
+                                ${Number(b.price) || 0}
                             </div>
-                        `;
-                    }).join('')}
+                        </div>
+                    `).join('')}
                 </div>
             `;
         }
 
-        /* Звуковые щелчки при пролёте ячеек единой ленты кейса */
-        function trackReelTicks(trackEl, slotStepPx, totalDurationMs) {
-            let lastIdx = -1;
-            const start = performance.now();
-            function step(now) {
-                if (now - start > totalDurationMs + 50) return;
-                const matrix = new DOMMatrixReadOnly(getComputedStyle(trackEl).transform);
-                const passed = Math.floor(Math.abs(matrix.m41) / slotStepPx);
-                if (passed !== lastIdx) {
-                    lastIdx = passed;
-                    SoundFX.reelTick(passed);
-                    triggerHaptic('light');
-                }
-                requestAnimationFrame(step);
-            }
-            requestAnimationFrame(step);
-        }
-
         async function claimBonusCase() {
-            if (appState.isCaseOpening) return;
             const c = CASES_DATA.find(x => x.id === appState.activeCaseId);
-            if (!c || !c.bonusType) return;
+            if (!c || !c.bonusType || appState.isCaseOpening) return;
 
-            const openBtn = document.getElementById('case-open-btn');
-            const msgEl = document.getElementById('bonus-case-msg');
-            if (openBtn) openBtn.disabled = true;
-            if (msgEl) msgEl.textContent = '';
+            const btn = document.getElementById('case-spin-btn');
+            const banner = document.getElementById('case-result-banner');
+            appState.isCaseOpening = true;
+            if (btn) btn.disabled = true;
 
             try {
                 const res = await fetch(`${API_BASE}/api/cases/bonus`, {
@@ -3510,336 +3513,258 @@
                     body: JSON.stringify({ type: c.bonusType })
                 });
                 const data = await res.json();
+                appState.isCaseOpening = false;
+
                 if (!res.ok) {
                     SoundFX.lose();
-                    if (openBtn) openBtn.disabled = false;
-                    if (msgEl) msgEl.textContent = data.error || 'Условие не выполнено';
+                    triggerHaptic('error');
+                    if (banner) {
+                        banner.style.color = '#ffb3be';
+                        banner.textContent = data.error || 'Условие не выполнено';
+                    }
+                    if (btn) btn.disabled = false;
                     return;
                 }
 
-                appState.isCaseOpening = true;
-                const reward = Number(data.reward) || 2;
-                const safeCoin = escapeHtml(sanitizeUrl(COIN_IMG));
-                const totalSlots = 36;
-                const winnerIndex = 28;
-                const tape = Array.from({ length: totalSlots }, (_, i) => (i === winnerIndex ? reward : (2 + (i % 4))));
+                SoundFX.win();
+                triggerHaptic('success');
+                applyServerState(data, true);
+                renderCaseOpenerView();
 
-                const box = document.getElementById('case-roulette-box');
-                const track = document.getElementById('case-roulette-track');
-                if (box && track) {
-                    track.style.transition = 'none';
-                    track.style.transform = 'translate3d(0px, 0, 0)';
-                    track.innerHTML = tape.map((val, idx) => `
-                        <div class="roulette-slot" data-slot-idx="${idx}">
-                            <img src="${safeCoin}" alt="Монеты">
-                            <div class="roulette-slot-name">Награда</div>
-                            <div class="roulette-slot-price">+${val} м.</div>
-                        </div>
-                    `).join('');
-                    void track.offsetWidth;
-
-                    const boxRect = box.getBoundingClientRect();
-                    const winSlot = track.querySelector(`[data-slot-idx="${winnerIndex}"]`);
-                    const slotRect = winSlot.getBoundingClientRect();
-                    const finalShift = (slotRect.left - boxRect.left) + (slotRect.width / 2) - (boxRect.width / 2);
-
-                    const durationMs = 2200;
-                    track.style.transition = `transform ${durationMs}ms cubic-bezier(0.12, 0.85, 0.2, 1)`;
-                    track.style.transform = `translate3d(${-finalShift}px, 0, 0)`;
-                    trackReelTicks(track, 114, durationMs);
-
-                    setTimeout(() => {
-                        if (winSlot) winSlot.classList.add('winner');
-                        applyServerState(data, true);
-                        SoundFX.win();
-                        triggerHaptic('success');
-                        appState.isCaseOpening = false;
-                        renderCaseOpenerContent();
-                        const newMsg = document.getElementById('bonus-case-msg');
-                        if (newMsg) {
-                            newMsg.style.color = '#4ade80';
-                            newMsg.textContent = `Получено +${reward} монет! Следующее открытие через 20 часов.`;
-                        }
-                    }, durationMs + 70);
-                } else {
-                    applyServerState(data, true);
-                    appState.isCaseOpening = false;
-                    renderCaseOpenerContent();
+                const newBanner = document.getElementById('case-result-banner');
+                if (newBanner) {
+                    newBanner.style.color = '#4ade80';
+                    newBanner.textContent = `Начислено +${data.reward} монет!`;
                 }
             } catch (e) {
                 appState.isCaseOpening = false;
-                if (openBtn) openBtn.disabled = false;
-                if (msgEl) msgEl.textContent = 'Ошибка соединения с сервером';
+                if (btn) btn.disabled = false;
+                if (banner) {
+                    banner.style.color = '#ffb3be';
+                    banner.textContent = 'Ошибка соединения с сервером';
+                }
             }
         }
 
         async function spinActiveCase() {
-            if (appState.isCaseOpening) return;
             const c = CASES_DATA.find(x => x.id === appState.activeCaseId);
-            if (!c || c.bonusType) return;
+            if (!c || c.bonusType || appState.isCaseOpening) return;
 
             const mult = appState.caseOpenMult;
             const totalCost = c.price * mult;
+            const banner = document.getElementById('case-result-banner');
+            const btn = document.getElementById('case-spin-btn');
 
             if (appState.balance < totalCost) {
-                setStatusToast(`Недостаточно монет. Нужно ${totalCost} м.`, 'lose');
                 SoundFX.lose();
                 triggerHaptic('error');
+                if (banner) {
+                    banner.style.color = '#ffb3be';
+                    banner.textContent = `Недостаточно монет. Нужно ${totalCost} м.`;
+                }
                 return;
             }
 
-            SoundFX.click(820, 0.03, 0.07);
-            triggerHaptic('medium');
-            appState.isCaseOpening = true;
-            const openBtn = document.getElementById('case-open-btn');
-            if (openBtn) openBtn.disabled = true;
+            if (appState.inventory.length + mult > 100) {
+                SoundFX.lose();
+                triggerHaptic('error');
+                if (banner) {
+                    banner.style.color = '#ffb3be';
+                    banner.textContent = 'Недостаточно места в инвентаре (макс. 100).';
+                }
+                return;
+            }
 
+            appState.isCaseOpening = true;
+            if (btn) btn.disabled = true;
+            if (banner) {
+                banner.style.color = '#d6ede0';
+                banner.textContent = 'Открываем...';
+            }
+
+            let serverData = null;
             try {
                 const res = await fetch(`${API_BASE}/api/cases/open`, {
                     method: 'POST',
                     headers: getAuthHeaders(),
                     body: JSON.stringify({ caseId: c.id, count: mult })
                 });
-                const data = await res.json();
-                if (!res.ok || !Array.isArray(data.wonItems) || data.wonItems.length === 0) {
+                serverData = await res.json();
+                if (!res.ok) {
                     appState.isCaseOpening = false;
-                    if (openBtn) openBtn.disabled = false;
-                    setStatusToast(data.error || 'Не удалось открыть кейс', 'lose');
+                    if (btn) btn.disabled = false;
+                    if (banner) {
+                        banner.style.color = '#ffb3be';
+                        banner.textContent = serverData.error || 'Ошибка открытия кейса';
+                    }
                     return;
                 }
+            } catch (e) {
+                appState.isCaseOpening = false;
+                if (btn) btn.disabled = false;
+                if (banner) {
+                    banner.style.color = '#ffb3be';
+                    banner.textContent = 'Ошибка соединения с сервером';
+                }
+                return;
+            }
 
-                /* Одна единая лента даже при открытии 3x / 5x / 10x */
-                const wonDrops = data.wonItems.map(w => getBrainrotById(w.id) || w);
-                const mainWinner = wonDrops.reduce((best, cur) => cur.price > best.price ? cur : best, wonDrops[0]);
-                const pool = getCasePool(c);
-                const totalSlots = 46;
-                const winnerIndex = 36;
-                const tape = [];
-                for (let i = 0; i < totalSlots; i++) {
-                    if (i === winnerIndex) tape.push(mainWinner);
-                    else tape.push(pool[Math.floor(Math.random() * pool.length)]);
+            const wonItems = Array.isArray(serverData.wonItems) ? serverData.wonItems : [];
+            const pool = getCasePool(c);
+            const safeCoin = escapeHtml(sanitizeUrl(COIN_IMG));
+            const duration = appState.caseSpinSpeed === 'fast' ? 1100 : 2800;
+            const slotWidth = mult >= 3 ? 98 : 110;
+            const winIndex = 34;
+
+            const reelStates = [];
+
+            for (let rIdx = 0; rIdx < mult; rIdx++) {
+                const track = document.getElementById(`case-roulette-track-${rIdx}`);
+                const box = document.getElementById(`case-roulette-box-${rIdx}`);
+                if (!track || !box) continue;
+
+                const winRaw = wonItems[rIdx] || wonItems[0];
+                const winningDrop = (winRaw && getBrainrotById(winRaw.id)) || pool[0];
+
+                const strip = [];
+                for (let i = 0; i < 42; i++) {
+                    if (i === winIndex) strip.push(winningDrop);
+                    else strip.push(pool[(i + rIdx * 3 + Math.floor(Math.random() * pool.length)) % pool.length]);
                 }
 
-                const box = document.getElementById('case-roulette-box');
-                const track = document.getElementById('case-roulette-track');
-                if (!box || !track) {
-                    applyServerState(data, true);
-                    appState.isCaseOpening = false;
-                    if (openBtn) openBtn.disabled = false;
-                    return;
-                }
-
-                track.style.transition = 'none';
-                track.style.transform = 'translate3d(0px, 0, 0)';
-                track.innerHTML = tape.map((b, idx) => {
-                    const sImg = escapeHtml(sanitizeUrl(b.img));
-                    const sName = escapeHtml(b.name);
-                    const sFb = escapeHtml(sanitizeUrl(b.fallbackImg || ''));
-                    return `
-                        <div class="roulette-slot" data-slot-idx="${idx}">
-                            <img src="${sImg}" alt="${sName}" onerror="if('${sFb}') this.src='${sFb}'">
-                            <div class="roulette-slot-name">${sName}</div>
-                            <div class="roulette-slot-price">${Number(b.price) || 0} м.</div>
+                track.innerHTML = strip.map((b, idx) => `
+                    <div class="roulette-slot" data-idx="${idx}">
+                        <img src="${escapeHtml(sanitizeUrl(b.img))}" alt="${escapeHtml(b.name)}">
+                        <div class="roulette-slot-name">${escapeHtml(b.name)}</div>
+                        <div class="roulette-slot-price">
+                            <span class="aero-coin" style="width: 11px; height: 11px; vertical-align: middle;"><img src="${safeCoin}" alt="C"></span>
+                            ${Number(b.price) || 0}
                         </div>
-                    `;
-                }).join('');
+                    </div>
+                `).join('');
 
-                void track.offsetWidth;
+                const boxCenter = box.clientWidth / 2;
+                const jitter = ((rIdx % 3) - 1) * 7;
+                const targetX = -(winIndex * slotWidth + (slotWidth - 8) / 2 - boxCenter + 12 + jitter);
+                track.style.transform = 'translate3d(0px, 0, 0)';
+                reelStates.push({ track, targetX, winIndex });
+            }
 
-                const boxRect = box.getBoundingClientRect();
-                const winSlot = track.querySelector(`[data-slot-idx="${winnerIndex}"]`);
-                const slotRect = winSlot.getBoundingClientRect();
-                const offsetToCenter = (slotRect.left - boxRect.left) + (slotRect.width / 2) - (boxRect.width / 2);
-                const jitter = (Math.random() - 0.5) * 32;
-                const finalShift = offsetToCenter + jitter;
+            let lastSoundSlot = -1;
+            const startTime = performance.now();
 
-                const durationMs = appState.caseSpinSpeed === 'fast' ? 1050 : 3600;
-                track.style.transition = `transform ${durationMs}ms cubic-bezier(0.12, 0.85, 0.2, 1)`;
-                track.style.transform = `translate3d(${-finalShift}px, 0, 0)`;
-                trackReelTicks(track, 114, durationMs);
+            function step(now) {
+                const elapsed = now - startTime;
+                const t = Math.min(1, elapsed / duration);
+                const eased = 1 - Math.pow(1 - t, 3.3);
 
-                setTimeout(() => {
-                    if (winSlot) winSlot.classList.add('winner');
-                    applyServerState(data, true);
+                if (reelStates.length > 0) {
+                    const primary = reelStates[0];
+                    const curSlot = Math.floor(Math.abs(primary.targetX * eased) / slotWidth);
+                    if (curSlot !== lastSoundSlot) {
+                        lastSoundSlot = curSlot;
+                        SoundFX.reelTick(curSlot);
+                        triggerHaptic('light');
+                    }
+                }
+
+                for (let i = 0; i < reelStates.length; i++) {
+                    const st = reelStates[i];
+                    st.track.style.transform = `translate3d(${st.targetX * eased}px, 0, 0)`;
+                }
+
+                if (t < 1) {
+                    requestAnimationFrame(step);
+                } else {
+                    for (let i = 0; i < reelStates.length; i++) {
+                        const st = reelStates[i];
+                        const winCard = st.track.querySelector(`.roulette-slot[data-idx="${st.winIndex}"]`);
+                        if (winCard) winCard.classList.add('winner');
+                    }
+
+                    applyServerState(serverData, true);
                     SoundFX.win();
                     triggerHaptic('success');
 
-                    const totalWonPrice = wonDrops.reduce((s, d) => s + d.price, 0);
-                    const summary = mult === 1
-                        ? `Получен предмет: ${mainWinner.name} (${mainWinner.price} м.)`
-                        : `Открыто ${mult} шт.: лучший дроп ${mainWinner.name} (всего на ${totalWonPrice} м.)`;
+                    if (banner) {
+                        const summary = wonItems.map(x => `${x.name} (${x.price})`).join(', ');
+                        banner.style.color = '#4ade80';
+                        banner.textContent = `Выпало: ${summary}`;
+                    }
 
-                    setStatusToast(summary, totalWonPrice >= totalCost ? 'win' : '');
                     appState.isCaseOpening = false;
-                    if (openBtn) openBtn.disabled = false;
+                    if (btn) btn.disabled = false;
                     renderInventory();
                     renderTargetCatalog();
                     renderProfileView();
-                }, durationMs + 70);
-            } catch (e) {
-                appState.isCaseOpening = false;
-                if (openBtn) openBtn.disabled = false;
-                setStatusToast('Ошибка соединения с сервером', 'lose');
+                }
             }
+
+            requestAnimationFrame(step);
         }
 
-        function buildReactorTicks() {
-            const container = document.getElementById('reactor-ticks');
-            if (!container) return;
+        function calcChance(srcPrice, tgtPrice) {
+            if (!srcPrice || !tgtPrice || tgtPrice <= srcPrice) return 0;
+            const raw = (srcPrice / tgtPrice) * RTP_FACTOR * 100;
+            return Math.max(1, Math.min(MAX_UPGRADE_CHANCE, raw));
+        }
+
+        function renderReactorTicks() {
+            const box = document.getElementById('reactor-ticks');
+            if (!box) return;
             let html = '';
             for (let i = 0; i < 60; i++) {
                 const deg = i * 6;
                 const major = i % 5 === 0 ? 'major' : '';
-                html += `<div class="wheel-tick ${major}" style="transform: rotate(${deg}deg);"></div>`;
+                html += `<div class="wheel-tick ${major}" style="transform: rotate(${deg}deg)"></div>`;
             }
-            container.innerHTML = html;
-        }
-
-        function getEligibleTargets(sourcePrice) {
-            return BRAINROTS.filter(b => b.price > sourcePrice);
-        }
-
-        function calcChance(sourcePrice, targetPrice) {
-            if (!sourcePrice || !targetPrice || targetPrice <= sourcePrice) return 0;
-            const raw = (sourcePrice / targetPrice) * RTP_FACTOR * 100;
-            return Math.max(1, Math.min(MAX_UPGRADE_CHANCE, Number(raw.toFixed(2))));
-        }
-
-        function stepTargetBrainrot(dir) {
-            if (appState.isSpinning) return;
-            const entry = getSelectedEntry();
-            if (!entry) return;
-            const src = getBrainrotById(entry.brainrotId);
-            if (!src) return;
-            const targets = getEligibleTargets(src.price);
-            if (targets.length === 0) return;
-
-            SoundFX.click(760, 0.02, 0.05);
-            triggerHaptic('light');
-            let idx = targets.findIndex(t => t.id === appState.targetBrainrotId);
-            if (idx === -1) idx = 0;
-            else idx = (idx + dir + targets.length) % targets.length;
-
-            appState.targetBrainrotId = targets[idx].id;
-            renderTargetCatalog();
-            syncArenaUI();
-        }
-
-        function selectTargetByMultiplier(mult) {
-            const entry = getSelectedEntry();
-            if (!entry) return;
-            const src = getBrainrotById(entry.brainrotId);
-            if (!src) return;
-            const targets = getEligibleTargets(src.price);
-            if (targets.length === 0) return;
-
-            const desiredPrice = src.price * mult;
-            let best = targets[0];
-            let minDiff = Math.abs(best.price - desiredPrice);
-            for (const t of targets) {
-                const diff = Math.abs(t.price - desiredPrice);
-                if (diff < minDiff) {
-                    minDiff = diff;
-                    best = t;
-                }
-            }
-            appState.targetBrainrotId = best.id;
-            renderTargetCatalog();
-            syncArenaUI();
-        }
-
-        function selectTargetByChance(val) {
-            const entry = getSelectedEntry();
-            if (!entry) return;
-            const src = getBrainrotById(entry.brainrotId);
-            if (!src) return;
-            const targets = getEligibleTargets(src.price);
-            if (targets.length === 0) return;
-
-            const desiredChance = Math.min(MAX_UPGRADE_CHANCE, Number(val));
-            let best = targets[0];
-            let minDiff = Infinity;
-            for (const t of targets) {
-                const c = calcChance(src.price, t.price);
-                const diff = Math.abs(c - desiredChance);
-                if (diff < minDiff) {
-                    minDiff = diff;
-                    best = t;
-                }
-            }
-            appState.targetBrainrotId = best.id;
-            renderTargetCatalog();
-            syncArenaUI();
-        }
-
-        function bindDeckPills() {
-            document.querySelectorAll('.p-opt').forEach(btn => {
-                btn.addEventListener('click', () => {
-                    if (appState.isSpinning) return;
-                    const entry = getSelectedEntry();
-                    if (!entry) {
-                        setStatusToast('Сначала выберите предмет в инвентаре');
-                        return;
-                    }
-                    SoundFX.click(780, 0.02, 0.05);
-                    triggerHaptic('light');
-                    const mode = btn.dataset.mode;
-                    const val = Number(btn.dataset.val);
-
-                    document.querySelectorAll('.p-opt').forEach(b => b.classList.remove('active'));
-                    btn.classList.add('active');
-
-                    if (mode === 'mult') selectTargetByMultiplier(val);
-                    else if (mode === 'chance') selectTargetByChance(val);
-                });
-            });
-        }
-
-        function toggleTurbo() {
-            SoundFX.click(860, 0.025, 0.06);
-            triggerHaptic('light');
-            appState.turboMode = !appState.turboMode;
-            const btn = document.getElementById('turbo-btn');
-            if (btn) btn.classList.toggle('active', appState.turboMode);
+            box.innerHTML = html;
         }
 
         function syncArenaUI() {
-            const entry = getSelectedEntry();
-            const src = entry ? getBrainrotById(entry.brainrotId) : null;
-            const targets = src ? getEligibleTargets(src.price) : [];
+            const selectedItems = getSelectedEntries();
+            const totalSrcPrice = selectedItems.reduce((sum, x) => sum + x.b.price, 0);
+            const tgt = getBrainrotById(appState.targetBrainrotId);
 
-            if (src && targets.length > 0 && !targets.some(t => t.id === appState.targetBrainrotId)) {
-                appState.targetBrainrotId = targets[0].id;
-            }
-            const tgt = src ? getBrainrotById(appState.targetBrainrotId) : null;
-
+            const srcPill = document.getElementById('source-pill');
             const srcSprite = document.getElementById('source-sprite');
             const srcName = document.getElementById('source-name');
             const srcPrice = document.getElementById('source-price');
-            const sellBtn = document.getElementById('sell-selected-btn');
+            const sellSelBtn = document.getElementById('sell-selected-btn');
+            const clearSelBtn = document.getElementById('clear-selected-btn');
 
-            if (src) {
-                const safeSrcImg = escapeHtml(sanitizeUrl(src.img));
-                const safeSrcName = escapeHtml(src.name);
-                const safeSrcFb = escapeHtml(sanitizeUrl(src.fallbackImg || ''));
-                if (srcSprite) srcSprite.innerHTML = `<img src="${safeSrcImg}" alt="${safeSrcName}" onerror="if('${safeSrcFb}') this.src='${safeSrcFb}'">`;
-                if (srcName) srcName.textContent = src.name;
-                if (srcPrice) srcPrice.textContent = `${src.price} монет`;
-                if (sellBtn) sellBtn.disabled = appState.isSpinning;
-            } else {
-                if (srcSprite) {
+            if (srcPill) srcPill.textContent = `Твой вклад (${selectedItems.length}/3)`;
+
+            if (selectedItems.length > 0) {
+                if (selectedItems.length === 1) {
+                    const b = selectedItems[0].b;
+                    srcSprite.innerHTML = `<img src="${escapeHtml(sanitizeUrl(b.img))}" alt="${escapeHtml(b.name)}" onerror="if('${escapeHtml(sanitizeUrl(b.fallbackImg || ''))}') this.src='${escapeHtml(sanitizeUrl(b.fallbackImg || ''))}'">`;
+                    srcName.textContent = b.name;
+                } else {
                     srcSprite.innerHTML = `
-                        <span class="fallback-monogram">
-                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
-                                <polyline points="7 7 12 12 17 7"></polyline>
-                                <polyline points="7 13 12 18 17 13"></polyline>
-                            </svg>
-                        </span>
+                        <div class="multi-source-stack">
+                            ${selectedItems.map(({ b }) => `
+                                <div class="multi-source-item">
+                                    <img src="${escapeHtml(sanitizeUrl(b.img))}" alt="${escapeHtml(b.name)}">
+                                    <span>${Number(b.price) || 0}</span>
+                                </div>
+                            `).join('')}
+                        </div>
                     `;
+                    srcName.textContent = `Выбрано: ${selectedItems.length} шт.`;
                 }
-                if (srcName) srcName.textContent = 'Выбрать из инвентаря';
-                if (srcPrice) srcPrice.textContent = '—';
-                if (sellBtn) sellBtn.disabled = true;
+
+                srcPrice.textContent = `${totalSrcPrice} монет`;
+                sellSelBtn.disabled = false;
+                sellSelBtn.textContent = `Продать (${totalSrcPrice})`;
+                if (clearSelBtn) clearSelBtn.style.display = 'inline-block';
+            } else {
+                srcSprite.innerHTML = `<img class="placeholder-art" src="${escapeHtml(sanitizeUrl(SOURCE_BG_IMG))}" alt="Твой вклад">`;
+                srcName.textContent = 'Выбрать из инвентаря';
+                srcPrice.textContent = '—';
+                sellSelBtn.disabled = true;
+                sellSelBtn.textContent = 'Продать';
+                if (clearSelBtn) clearSelBtn.style.display = 'none';
             }
 
             const tgtSprite = document.getElementById('target-sprite');
@@ -3849,153 +3774,197 @@
             const nextBtn = document.getElementById('next-target-btn');
 
             if (tgt) {
-                const safeTgtImg = escapeHtml(sanitizeUrl(tgt.img));
-                const safeTgtName = escapeHtml(tgt.name);
-                const safeTgtFb = escapeHtml(sanitizeUrl(tgt.fallbackImg || ''));
-                if (tgtSprite) tgtSprite.innerHTML = `<img src="${safeTgtImg}" alt="${safeTgtName}" onerror="if('${safeTgtFb}') this.src='${safeTgtFb}'">`;
-                if (tgtName) tgtName.textContent = tgt.name;
-                if (tgtPrice) tgtPrice.textContent = `${tgt.price} монет`;
+                tgtSprite.innerHTML = `<img src="${escapeHtml(sanitizeUrl(tgt.img))}" alt="${escapeHtml(tgt.name)}" onerror="if('${escapeHtml(sanitizeUrl(tgt.fallbackImg || ''))}') this.src='${escapeHtml(sanitizeUrl(tgt.fallbackImg || ''))}'">`;
+                tgtName.textContent = tgt.name;
+                tgtPrice.textContent = `${tgt.price} монет`;
             } else {
-                if (tgtSprite) {
-                    tgtSprite.innerHTML = `
-                        <span class="fallback-monogram">
-                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
-                                <polyline points="17 11 12 6 7 11"></polyline>
-                                <polyline points="17 17 12 12 7 17"></polyline>
-                            </svg>
-                        </span>
-                    `;
-                }
-                if (tgtName) tgtName.textContent = src ? 'Максимальный уровень' : 'Выбрать цель';
-                if (tgtPrice) tgtPrice.textContent = '—';
+                tgtSprite.innerHTML = `<img class="placeholder-art" src="${escapeHtml(sanitizeUrl(TARGET_BG_IMG))}" alt="Цель">`;
+                tgtName.textContent = 'Выбрать цель';
+                tgtPrice.textContent = '—';
             }
 
-            const hasTargets = Boolean(src && targets.length > 0);
-            if (prevBtn) prevBtn.disabled = !hasTargets || appState.isSpinning;
-            if (nextBtn) nextBtn.disabled = !hasTargets || appState.isSpinning;
+            const eligibleTargets = totalSrcPrice > 0 ? BRAINROTS.filter(b => b.price > totalSrcPrice) : [];
+            prevBtn.disabled = eligibleTargets.length <= 1;
+            nextBtn.disabled = eligibleTargets.length <= 1;
 
-            const hasPair = Boolean(src && tgt);
-            const chance = hasPair ? calcChance(src.price, tgt.price) : 0;
-            const mult = hasPair ? (tgt.price / src.price).toFixed(2) : '1.00';
-
+            const arc = document.getElementById('sector-arc');
             const hubChance = document.getElementById('hub-chance');
             const hubMult = document.getElementById('hub-mult');
-            const arc = document.getElementById('sector-arc');
             const upgBtn = document.getElementById('upgrade-btn');
+            const circum = 791.7;
 
-            if (hubChance) hubChance.textContent = hasPair ? `${chance.toFixed(1)}%` : '—';
-            if (hubMult) hubMult.textContent = `x${mult}`;
-
-            if (arc) {
-                const circumference = 2 * Math.PI * 126;
-                arc.style.strokeDasharray = circumference.toFixed(1);
-                const offset = circumference * (1 - (hasPair ? chance : 0) / 100);
-                arc.style.strokeDashoffset = offset.toFixed(1);
+            if (totalSrcPrice > 0 && tgt && tgt.price > totalSrcPrice) {
+                const chance = calcChance(totalSrcPrice, tgt.price);
+                const mult = tgt.price / totalSrcPrice;
+                const offset = circum * (1 - chance / 100);
+                if (arc) arc.style.strokeDashoffset = offset.toFixed(1);
+                if (hubChance) hubChance.textContent = `${chance.toFixed(2)}%`;
+                if (hubMult) hubMult.textContent = `x${mult.toFixed(2)}`;
+                if (upgBtn) upgBtn.disabled = appState.isSpinning;
+            } else {
+                if (arc) arc.style.strokeDashoffset = String(circum);
+                if (hubChance) hubChance.textContent = '—';
+                if (hubMult) hubMult.textContent = 'x1.00';
+                if (upgBtn) upgBtn.disabled = true;
             }
-
-            if (upgBtn) upgBtn.disabled = !hasPair || appState.isSpinning;
         }
 
-        function trackWheelTicks(rotorEl, durationMs) {
-            let lastSector = -1;
-            const start = performance.now();
-            function step(now) {
-                if (now - start > durationMs + 50) return;
-                const st = getComputedStyle(rotorEl).transform;
-                if (st && st !== 'none') {
-                    const m = new DOMMatrixReadOnly(st);
-                    const angle = (Math.atan2(m.b, m.a) * 180 / Math.PI + 360) % 360;
-                    const sector = Math.floor(angle / 15);
-                    if (sector !== lastSector) {
-                        lastSector = sector;
-                        SoundFX.wheelTick();
-                    }
-                }
-                requestAnimationFrame(step);
+        function stepTargetBrainrot(dir) {
+            if (appState.isSpinning) return;
+            const totalSrcPrice = getSelectedTotalPrice();
+            if (totalSrcPrice <= 0) return;
+
+            const list = BRAINROTS.filter(b => b.price > totalSrcPrice);
+            if (list.length === 0) return;
+
+            SoundFX.click(750, 0.02, 0.05);
+            const curIdx = list.findIndex(b => b.id === appState.targetBrainrotId);
+            const nextIdx = curIdx === -1 ? 0 : (curIdx + dir + list.length) % list.length;
+            appState.targetBrainrotId = list[nextIdx].id;
+            renderTargetCatalog();
+            syncArenaUI();
+        }
+
+        function applyPresetTarget(mode, val) {
+            if (appState.isSpinning) return;
+            const totalSrcPrice = getSelectedTotalPrice();
+            if (totalSrcPrice <= 0) {
+                setStatusToast('Сначала выберите хотя бы 1 предмет из инвентаря');
+                return;
             }
-            requestAnimationFrame(step);
+
+            const list = BRAINROTS.filter(b => b.price > totalSrcPrice);
+            if (list.length === 0) return;
+
+            SoundFX.click(760, 0.02, 0.05);
+            let best = list[0];
+            let bestDiff = Infinity;
+
+            list.forEach(b => {
+                const metric = mode === 'mult' ? (b.price / totalSrcPrice) : calcChance(totalSrcPrice, b.price);
+                const diff = Math.abs(metric - val);
+                if (diff < bestDiff) {
+                    bestDiff = diff;
+                    best = b;
+                }
+            });
+
+            appState.targetBrainrotId = best.id;
+            renderTargetCatalog();
+            syncArenaUI();
+        }
+
+        function toggleTurbo() {
+            SoundFX.click(860, 0.025, 0.06);
+            appState.turboMode = !appState.turboMode;
+            const btn = document.getElementById('turbo-btn');
+            if (btn) btn.classList.toggle('active', appState.turboMode);
+            triggerHaptic('light');
         }
 
         async function launchUpgrade() {
             if (appState.isSpinning) return;
-            const entry = getSelectedEntry();
-            if (!entry) return;
-            const src = getBrainrotById(entry.brainrotId);
+            const selectedItems = getSelectedEntries();
             const tgt = getBrainrotById(appState.targetBrainrotId);
-            if (!src || !tgt) return;
+            const totalSrcPrice = selectedItems.reduce((sum, x) => sum + x.b.price, 0);
 
-            SoundFX.click(820, 0.03, 0.07);
-            triggerHaptic('medium');
+            if (selectedItems.length === 0 || !tgt || tgt.price <= totalSrcPrice) return;
+
             appState.isSpinning = true;
             syncArenaUI();
+            setStatusToast('Крутим колесо шанса...');
 
+            let serverRes = null;
             try {
                 const res = await fetch(`${API_BASE}/api/upgrade/spin`, {
                     method: 'POST',
                     headers: getAuthHeaders(),
                     body: JSON.stringify({
-                        sourceUid: entry.uid,
+                        sourceUids: selectedItems.map(x => x.entry.uid),
                         targetBrainrotId: tgt.id
                     })
                 });
-                const data = await res.json();
+                serverRes = await res.json();
                 if (!res.ok) {
                     appState.isSpinning = false;
+                    setStatusToast(serverRes.error || 'Ошибка апгрейда', 'lose');
                     syncArenaUI();
-                    setStatusToast(data.error || 'Ошибка выполнения апгрейда', 'lose');
                     return;
                 }
+            } catch (e) {
+                appState.isSpinning = false;
+                setStatusToast('Ошибка соединения с сервером', 'lose');
+                syncArenaUI();
+                return;
+            }
 
-                const isWin = Boolean(data.isWin);
-                const chance = Number(data.chance) || calcChance(src.price, tgt.price);
-                const winAngleLimit = (chance / 100) * 360;
+            const isWin = Boolean(serverRes.isWin);
+            const chance = Number(serverRes.chance) || calcChance(totalSrcPrice, tgt.price);
+            const sectorAngle = (chance / 100) * 360;
 
-                let stopDeg;
-                if (isWin) {
-                    stopDeg = 2 + Math.random() * Math.max(1, winAngleLimit - 4);
+            let stopAngle;
+            if (isWin) {
+                stopAngle = 3 + Math.random() * Math.max(2, sectorAngle - 6);
+            } else {
+                const failSpan = Math.max(5, 360 - sectorAngle - 6);
+                stopAngle = sectorAngle + 3 + Math.random() * failSpan;
+            }
+
+            const fullSpins = appState.turboMode ? 3 : 6;
+            const startRot = appState.currentRotation;
+            const currentMod = ((startRot % 360) + 360) % 360;
+            const delta = fullSpins * 360 + ((stopAngle - currentMod + 360) % 360);
+            const endRot = startRot + delta;
+
+            const duration = appState.turboMode ? 1100 : 3200;
+            const startTime = performance.now();
+            const arm = document.getElementById('rotor-arm');
+            let lastTickStep = Math.floor(startRot / 18);
+
+            function animateWheel(now) {
+                const elapsed = now - startTime;
+                const t = Math.min(1, elapsed / duration);
+                const eased = 1 - Math.pow(1 - t, 3.6);
+                const curRot = startRot + delta * eased;
+
+                if (arm) arm.style.transform = `rotate(${curRot}deg)`;
+
+                const tickStep = Math.floor(curRot / 18);
+                if (tickStep !== lastTickStep) {
+                    lastTickStep = tickStep;
+                    SoundFX.wheelTick();
+                    triggerHaptic('light');
+                }
+
+                if (t < 1) {
+                    requestAnimationFrame(animateWheel);
                 } else {
-                    stopDeg = winAngleLimit + 2 + Math.random() * Math.max(1, 360 - winAngleLimit - 4);
-                }
+                    appState.currentRotation = endRot % 360;
+                    if (arm) arm.style.transform = `rotate(${appState.currentRotation}deg)`;
 
-                const spins = appState.turboMode ? 3 : 6;
-                const baseMod = ((appState.currentRotation % 360) + 360) % 360;
-                const delta = (spins * 360) + ((stopDeg - baseMod + 360) % 360);
-                appState.currentRotation += delta;
+                    const sw1 = document.getElementById('shockwave-ring');
+                    const sw2 = document.getElementById('shockwave-ring-2');
+                    if (sw1) { sw1.classList.remove('active'); void sw1.offsetWidth; sw1.classList.add('active'); }
+                    if (sw2) { sw2.classList.remove('active'); void sw2.offsetWidth; sw2.classList.add('active'); }
 
-                const rotor = document.getElementById('rotor-arm');
-                const duration = appState.turboMode ? 700 : 2600;
+                    applyServerState(serverRes, false);
 
-                if (rotor) {
-                    rotor.style.transition = `transform ${duration}ms cubic-bezier(0.12, 0.88, 0.22, 1)`;
-                    rotor.style.transform = `rotate(${appState.currentRotation}deg)`;
-                    trackWheelTicks(rotor, duration);
-                }
-
-                setTimeout(() => {
-                    applyServerState(data, false);
-                    if (isWin && data.newEntry && data.newEntry.uid) {
+                    if (isWin) {
                         SoundFX.win();
                         triggerHaptic('success');
-                        appState.selectedUid = data.newEntry.uid;
+                        if (serverRes.newEntry && serverRes.newEntry.uid) {
+                            appState.selectedUids = [serverRes.newEntry.uid];
+                        } else {
+                            appState.selectedUids = [];
+                        }
                         appState.targetBrainrotId = null;
-                        setStatusToast(`Успешно! Получен предмет ${tgt.name} (${tgt.price} м.)`, 'win');
-
-                        const sw1 = document.getElementById('shockwave-ring');
-                        const sw2 = document.getElementById('shockwave-ring-2');
-                        [sw1, sw2].forEach(el => {
-                            if (el) {
-                                el.classList.remove('active');
-                                void el.offsetWidth;
-                                el.classList.add('active');
-                            }
-                        });
+                        setStatusToast(`Успех! Получен ${tgt.name} (${tgt.price} м.)`, 'win');
                     } else {
                         SoundFX.lose();
                         triggerHaptic('error');
-                        appState.selectedWithdrawUids.delete(entry.uid);
-                        appState.selectedUid = null;
+                        appState.selectedUids = [];
                         appState.targetBrainrotId = null;
-                        setStatusToast(`Неудача. Предмет ${src.name} утерян`, 'lose');
+                        setStatusToast(`Неудача! Предметы сгорели (шанс был ${chance.toFixed(2)}%)`, 'lose');
                     }
 
                     appState.isSpinning = false;
@@ -4003,716 +3972,734 @@
                     renderTargetCatalog();
                     renderProfileView();
                     syncArenaUI();
-                }, duration + 60);
-            } catch (e) {
-                appState.isSpinning = false;
-                syncArenaUI();
-                setStatusToast('Ошибка соединения с сервером', 'lose');
+                }
             }
+
+            requestAnimationFrame(animateWheel);
         }
 
-        function openModal(mode) {
-            const overlay = document.getElementById('hub-modal');
+        function openModal(type) {
+            SoundFX.click(740, 0.022, 0.055);
+            const modal = document.getElementById('hub-modal');
             const title = document.getElementById('modal-title');
             const body = document.getElementById('modal-body');
-            if (!overlay || !title || !body) return;
+            if (!modal || !title || !body) return;
+            modal.classList.add('open');
 
-            SoundFX.click(740, 0.025, 0.055);
-            overlay.classList.add('open');
-
-            if (mode === 'admin') {
-                if (!appState.isAdmin) {
-                    closeModal();
-                    return;
-                }
-                title.textContent = 'Панель оператора @Saintezz7';
-                renderAdminModalBody();
+            if (type === 'admin') {
+                title.textContent = 'Панель управления';
+                renderAdminModal();
             }
         }
 
         function closeModal() {
-            const overlay = document.getElementById('hub-modal');
-            if (overlay) overlay.classList.remove('open');
+            const modal = document.getElementById('hub-modal');
+            if (modal) modal.classList.remove('open');
         }
 
-        function openWithdrawRequirementModal() {
-            const overlay = document.getElementById('hub-modal');
+        function openPromoModal() {
+            SoundFX.click(780, 0.025, 0.06);
+            triggerHaptic('light');
+            const modal = document.getElementById('hub-modal');
             const title = document.getElementById('modal-title');
             const body = document.getElementById('modal-body');
-            if (!overlay || !title || !body) return;
+            if (!modal || !title || !body) return;
 
-            const depositedSum = Math.round(Number(appState.totalDeposited || 0));
-            title.textContent = 'Требование для вывода';
-            overlay.classList.add('open');
+            title.textContent = 'Активация промокода';
             body.innerHTML = `
-                <div class="dep-req-card" style="border-color: #ef2b44; text-align: center; padding: 20px 14px;">
-                    <div style="font-size: 12.5px; font-weight: 800; color: #ff8fa0; margin-bottom: 8px;">Недостаточно пополнений для вывода</div>
-                    <div style="font-size: 10.5px; color: #d6ede0; line-height: 1.5; margin-bottom: 11px;">
-                        Чтобы открывать заявки на вывод предметов, необходимо совершить хотя бы одно пополнение от <b>${MIN_DEPOSIT_FOR_WITHDRAW} монет</b>.
-                    </div>
-                    <div style="font-size: 11px; font-weight: 800; color: #4ade80; margin-bottom: 14px;">
-                        Ваши пополнения: ${depositedSum} / ${MIN_DEPOSIT_FOR_WITHDRAW} монет
-                    </div>
-                    <div style="display: flex; gap: 8px; justify-content: center; flex-wrap: wrap;">
-                        <button class="pedestal-btn" style="flex: 1; min-width: 120px;" onclick="closeModal()">Закрыть</button>
-                        <button class="upgrade-cta" style="flex: 1; min-width: 150px; padding: 10px 14px;" onclick="openDepositModal()">Пополнить баланс</button>
-                    </div>
+                <div style="font-size: 11px; color: #d6ede0; line-height: 1.45; margin-bottom: 10px;">
+                    Введите промокод, чтобы мгновенно получить монеты на баланс.
                 </div>
+                <input type="text" id="player-promo-input" class="dep-input" placeholder="Например: AERO2026" maxlength="32" style="text-transform: uppercase; font-weight: 800; letter-spacing: 0.05em;">
+                <div id="player-promo-status" style="font-size: 10.5px; font-weight: 700; min-height: 20px; margin: 6px 0;"></div>
+                <button class="upgrade-cta" id="player-promo-btn" style="width: 100%; margin-top: 4px;" onclick="submitPlayerPromoCode()">Активировать промокод</button>
             `;
+            modal.classList.add('open');
+            setTimeout(() => {
+                const inp = document.getElementById('player-promo-input');
+                if (inp) inp.focus();
+            }, 60);
+        }
+
+        async function submitPlayerPromoCode() {
+            const inp = document.getElementById('player-promo-input');
+            const st = document.getElementById('player-promo-status');
+            const btn = document.getElementById('player-promo-btn');
+            const code = inp ? inp.value.trim().toUpperCase() : '';
+
+            if (!code) {
+                if (st) {
+                    st.style.color = '#ffb3be';
+                    st.textContent = 'Введите промокод';
+                }
+                return;
+            }
+
+            if (btn) btn.disabled = true;
+            try {
+                const res = await fetch(`${API_BASE}/api/promocodes/redeem`, {
+                    method: 'POST',
+                    headers: getAuthHeaders(),
+                    body: JSON.stringify({ code })
+                });
+                const data = await res.json();
+                if (!res.ok) {
+                    SoundFX.lose();
+                    triggerHaptic('error');
+                    if (st) {
+                        st.style.color = '#ffb3be';
+                        st.textContent = data.error || 'Не удалось активировать промокод';
+                    }
+                    if (btn) btn.disabled = false;
+                    return;
+                }
+
+                SoundFX.win();
+                triggerHaptic('success');
+                applyServerState(data, true);
+                renderProfileView();
+                if (st) {
+                    st.style.color = '#4ade80';
+                    st.textContent = `Промокод ${data.code} активирован! Начислено +${data.reward} монет.`;
+                }
+                if (inp) inp.value = '';
+                if (btn) btn.disabled = false;
+            } catch (e) {
+                if (st) {
+                    st.style.color = '#ffb3be';
+                    st.textContent = 'Ошибка соединения с сервером';
+                }
+                if (btn) btn.disabled = false;
+            }
         }
 
         function openDepositModal() {
-            const overlay = document.getElementById('hub-modal');
+            SoundFX.click(760, 0.024, 0.06);
+            appState.depositCart = {};
+            appState.depositStep = 'catalog';
+            appState.activeDepositReq = null;
+            const modal = document.getElementById('hub-modal');
             const title = document.getElementById('modal-title');
-            if (!overlay || !title) return;
-            SoundFX.click(740, 0.025, 0.055);
-            title.textContent = 'Пополнение баланса через трейд';
-            overlay.classList.add('open');
-            renderDepositModalBody();
+            if (modal && title) {
+                title.textContent = 'Пополнение баланса';
+                modal.classList.add('open');
+                renderDepositModal();
+            }
         }
 
         function changeDepositQty(itemId, delta) {
             SoundFX.click(700, 0.02, 0.05);
-            const totalQty = Object.values(appState.depositCart).reduce((a, b) => a + b, 0);
+            const curTotal = Object.values(appState.depositCart).reduce((a, b) => a + b, 0);
             const cur = appState.depositCart[itemId] || 0;
-            if (delta > 0 && totalQty >= 10) return;
+            if (delta > 0 && curTotal >= 10) return;
             const next = Math.max(0, cur + delta);
             if (next === 0) delete appState.depositCart[itemId];
             else appState.depositCart[itemId] = next;
-            renderDepositModalBody();
+            renderDepositModal();
         }
 
-        function goDepositStep(step) {
-            SoundFX.click(740, 0.02, 0.05);
-            appState.depositStep = step;
-            renderDepositModalBody();
+        function goToDepositConfirm() {
+            const totalQty = Object.values(appState.depositCart).reduce((a, b) => a + b, 0);
+            if (totalQty === 0) return;
+            SoundFX.click(760, 0.022, 0.055);
+            appState.depositStep = 'confirm';
+            renderDepositModal();
         }
 
-        function renderDepositModalBody() {
+        function backToDepositCatalog() {
+            appState.depositStep = 'catalog';
+            renderDepositModal();
+        }
+
+        async function submitDepositRequest() {
+            const nickInput = document.getElementById('dep-roblox-nick');
+            const nick = nickInput ? nickInput.value.trim() : '';
+            if (nick.length < 3) {
+                alert('Введите корректный ник в Roblox (минимум 3 символа).');
+                return;
+            }
+
+            const items = Object.entries(appState.depositCart)
+                .filter(([, qty]) => qty > 0)
+                .map(([id, qty]) => {
+                    const spec = DEPOSIT_CATALOG.find(x => x.id === id);
+                    return { id, name: spec.name, price: spec.price, qty };
+                });
+
+            const totalCoins = items.reduce((sum, x) => sum + x.price * x.qty, 0);
+
+            try {
+                const res = await fetch(`${API_BASE}/api/deposits`, {
+                    method: 'POST',
+                    headers: getAuthHeaders(),
+                    body: JSON.stringify({ robloxNick: nick, items })
+                });
+                const data = await res.json();
+                if (!res.ok) {
+                    alert(data.error || 'Ошибка создания заявки');
+                    return;
+                }
+                SoundFX.win();
+                appState.activeDepositReq = data.deposit;
+                appState.depositStep = 'waiting';
+                renderDepositModal();
+                pollDepositStatus();
+            } catch (e) {
+                alert('Ошибка соединения с сервером');
+            }
+        }
+
+        async function pollDepositStatus() {
+            if (!appState.activeDepositReq || appState.depositStep !== 'waiting') return;
+            const modal = document.getElementById('hub-modal');
+            if (!modal || !modal.classList.contains('open')) return;
+
+            try {
+                const res = await fetch(`${API_BASE}/api/deposits/my?id=${encodeURIComponent(appState.activeDepositReq.id)}`, {
+                    headers: getAuthHeaders()
+                });
+                if (res.ok) {
+                    const data = await res.json();
+                    if (data.deposit) {
+                        const prevStatus = appState.activeDepositReq.status;
+                        appState.activeDepositReq = data.deposit;
+                        renderDepositModal();
+
+                        if (data.deposit.status === 'completed' && prevStatus !== 'completed') {
+                            registerDepositCoins(data.deposit.totalCoins);
+                            renderBalance(true);
+                            renderProfileView();
+                            setStatusToast(`Баланс пополнен на +${data.deposit.totalCoins} монет!`, 'win');
+                            return;
+                        }
+                    }
+                }
+            } catch (e) {}
+
+            setTimeout(pollDepositStatus, 3000);
+        }
+
+        function renderDepositModal() {
             const body = document.getElementById('modal-body');
             if (!body) return;
+            const safeCoin = escapeHtml(sanitizeUrl(COIN_IMG));
 
-            const selectedList = DEPOSIT_CATALOG
-                .filter(it => (appState.depositCart[it.id] || 0) > 0)
-                .map(it => ({ ...it, qty: appState.depositCart[it.id] }));
-
-            const totalQty = selectedList.reduce((s, i) => s + i.qty, 0);
-            const totalCoins = selectedList.reduce((s, i) => s + i.price * i.qty, 0);
-
-            if (appState.depositStep === 'active' && appState.activeDepositReq) {
-                const req = appState.activeDepositReq;
-                const safeId = escapeHtml(req.id);
-                const safeNick = escapeHtml(req.robloxNick);
-                const safeTargetNick = escapeHtml(req.operatorTargetNick);
-                const safeCoins = Number(req.totalCoins) || 0;
-
-                const statusText = req.status === 'completed'
-                    ? `Пополнение успешно. +${safeCoins} монет зачислено.`
-                    : req.operatorTargetNick
-                        ? `У вас есть 5 минут чтобы отправить трейд на аккаунт: ${safeTargetNick}`
-                        : `Заявка #${safeId} отправлена оператору @Saintezz7. Ожидайте ник аккаунта для трейда...`;
+            if (appState.depositStep === 'catalog') {
+                const totalQty = Object.values(appState.depositCart).reduce((a, b) => a + b, 0);
+                const totalCoins = Object.entries(appState.depositCart).reduce((sum, [id, qty]) => {
+                    const spec = DEPOSIT_CATALOG.find(x => x.id === id);
+                    return sum + (spec ? spec.price * qty : 0);
+                }, 0);
 
                 body.innerHTML = `
-                    <div class="dep-req-card">
-                        <div style="font-size: 11.5px; font-weight: 800; color: #4ade80; margin-bottom: 8px;">${escapeHtml(statusText)}</div>
-                        <div style="font-size: 10.5px; color: #d6ede0; margin-bottom: 6px;">Ваш Roblox ник: <b>${safeNick}</b></div>
-                        <div style="font-size: 10.5px; color: #d6ede0; margin-bottom: 12px;">Сумма к зачислению: <b>${safeCoins} монет</b></div>
-                        <button class="pedestal-btn" onclick="appState.depositStep='catalog'; appState.activeDepositReq=null; renderDepositModalBody();">Создать новую заявку</button>
+                    <div style="font-size: 10.5px; color: #b7dcc7; margin-bottom: 10px; line-height: 1.4;">
+                        Выберите брейнротов для передачи в Roblox (максимум 10 шт. за одну заявку). Для открытия вывода требуется пополнение от <b>${MIN_DEPOSIT_FOR_WITHDRAW} монет</b>.
+                    </div>
+                    <div class="dep-catalog-grid">
+                        ${DEPOSIT_CATALOG.map(item => {
+                            const qty = appState.depositCart[item.id] || 0;
+                            const safeId = escapeHtml(item.id);
+                            const safeName = escapeHtml(item.name);
+                            const safeImg = escapeHtml(sanitizeUrl(item.img));
+                            const safeFb = escapeHtml(sanitizeUrl(item.fallbackImg || ''));
+                            return `
+                                <div class="dep-item-card ${qty > 0 ? 'selected' : ''}">
+                                    <img src="${safeImg}" alt="${safeName}" onerror="if('${safeFb}') this.src='${safeFb}'">
+                                    <div style="font-size: 10px; font-weight: 800; color: #ffffff;">${safeName}</div>
+                                    <div style="font-size: 10.5px; font-weight: 800; color: #4ade80; display: inline-flex; align-items: center; gap: 3px;">
+                                        <span class="aero-coin" style="width: 12px; height: 12px;"><img src="${safeCoin}" alt="C"></span>
+                                        <span>${Number(item.price) || 0}</span>
+                                    </div>
+                                    <div class="dep-qty-row">
+                                        <button class="dep-qty-btn" data-id="${safeId}" onclick="changeDepositQty(this.dataset.id, -1)" ${qty === 0 ? 'disabled' : ''}>−</button>
+                                        <span style="font-size: 11px; font-weight: 800;">${qty}</span>
+                                        <button class="dep-qty-btn" data-id="${safeId}" onclick="changeDepositQty(this.dataset.id, 1)" ${totalQty >= 10 ? 'disabled' : ''}>+</button>
+                                    </div>
+                                </div>
+                            `;
+                        }).join('')}
+                    </div>
+                    <div class="dep-footer-bar">
+                        <div>
+                            <div style="font-size: 10px; color: #98bfa9;">Выбрано: <b>${totalQty} / 10</b></div>
+                            <div style="font-size: 12px; font-weight: 800; color: #4ade80;">Итого: +${totalCoins} монет</div>
+                        </div>
+                        <button class="upgrade-cta" style="flex: 0 0 auto; padding: 10px 18px;" ${totalQty === 0 ? 'disabled' : ''} onclick="goToDepositConfirm()">Пополнить</button>
                     </div>
                 `;
                 return;
             }
 
-            if (appState.depositStep === 'nick') {
+            if (appState.depositStep === 'confirm') {
+                const items = Object.entries(appState.depositCart)
+                    .filter(([, qty]) => qty > 0)
+                    .map(([id, qty]) => {
+                        const spec = DEPOSIT_CATALOG.find(x => x.id === id);
+                        return { ...spec, qty };
+                    });
+                const totalCoins = items.reduce((sum, x) => sum + x.price * x.qty, 0);
+
                 body.innerHTML = `
-                    <div style="font-size: 11px; font-weight: 700; color: #f4faf6;">Выбрано предметов: ${totalQty} шт. на сумму <span style="color: #4ade80;">${totalCoins} монет</span></div>
-                    <div style="font-size: 10px; color: #98bfa9; margin-top: 6px;">Введите ваш никнейм в Roblox (минимум 3 символа):</div>
-                    <input type="text" class="dep-input" id="dep-roblox-nick" placeholder="Ваш ник в Roblox" minlength="3">
-                    <div id="dep-err-msg" style="color: #ff8fa0; font-size: 10px; font-weight: 700; margin-bottom: 10px;"></div>
-                    <div style="display: flex; gap: 8px;">
-                        <button class="pedestal-btn" style="flex: 1;" onclick="goDepositStep('catalog')">‹ Назад</button>
+                    <div class="dep-req-card">
+                        <div style="font-size: 11px; font-weight: 800; margin-bottom: 6px; color: #4ade80;">Состав пополнения (+${totalCoins} монет):</div>
+                        ${items.map(x => `<div style="font-size: 10.5px; color: #f4faf6; margin-bottom: 3px;">• ${escapeHtml(x.name)} × ${Number(x.qty) || 0} шт. (${Number(x.price * x.qty) || 0} м.)</div>`).join('')}
+                    </div>
+                    <div style="font-size: 11px; font-weight: 700; color: #ffffff; margin-top: 8px;">Введите ваш ник в Roblox:</div>
+                    <input type="text" id="dep-roblox-nick" class="dep-input" placeholder="Ваш точный ник в Roblox" maxlength="40">
+                    <div style="display: flex; gap: 8px; margin-top: 10px;">
+                        <button class="mini-btn" style="flex: 1; padding: 11px;" onclick="backToDepositCatalog()">Назад</button>
                         <button class="upgrade-cta" style="flex: 2; padding: 11px;" onclick="submitDepositRequest()">Отправить заявку</button>
                     </div>
                 `;
                 return;
             }
 
+            const req = appState.activeDepositReq;
+            if (!req) return;
+            const safeReqId = escapeHtml(req.id);
+            const safeRobloxNick = escapeHtml(req.robloxNick);
+            const safeTargetNick = escapeHtml(req.operatorTargetNick);
+
+            if (req.status === 'completed') {
+                body.innerHTML = `
+                    <div class="dep-req-card" style="text-align: center; padding: 20px;">
+                        <div style="font-size: 14px; font-weight: 800; color: #4ade80; margin-bottom: 6px;">Пополнение подтверждено!</div>
+                        <div style="font-size: 11px; color: #f4faf6; margin-bottom: 14px;">На ваш баланс начислено <b>+${Number(req.totalCoins) || 0} монет</b>.</div>
+                        <button class="upgrade-cta" style="width: 100%;" onclick="closeModal()">Отлично</button>
+                    </div>
+                `;
+                return;
+            }
+
             body.innerHTML = `
-                <div style="font-size: 10px; color: #98bfa9; margin-bottom: 9px; line-height: 1.4;">Выберите предметы для передачи в трейде (максимум 10 штук). Для вывода требуется пополнение от ${MIN_DEPOSIT_FOR_WITHDRAW} м.:</div>
-                <div class="dep-catalog-grid">
-                    ${DEPOSIT_CATALOG.map(it => {
-                        const qty = appState.depositCart[it.id] || 0;
-                        const safeId = escapeHtml(it.id);
-                        const safeName = escapeHtml(it.name);
-                        const safeImg = escapeHtml(sanitizeUrl(it.img));
-                        const safeFb = escapeHtml(sanitizeUrl(it.fallbackImg || ''));
-                        return `
-                            <div class="dep-item-card ${qty > 0 ? 'selected' : ''}">
-                                <img src="${safeImg}" alt="${safeName}" onerror="if('${safeFb}') this.src='${safeFb}'">
-                                <div style="font-size: 10.5px; font-weight: 700; color: #f4faf6;">${safeName}</div>
-                                <div style="font-size: 10px; color: #4ade80; font-weight: 700;">${Number(it.price) || 0} монет</div>
-                                <div class="dep-qty-row">
-                                    <button class="dep-qty-btn" data-id="${safeId}" onclick="changeDepositQty(this.dataset.id, -1)" ${qty === 0 ? 'disabled' : ''}>−</button>
-                                    <span style="font-weight: 800; min-width: 18px; font-size: 11.5px;">${qty}</span>
-                                    <button class="dep-qty-btn" data-id="${safeId}" onclick="changeDepositQty(this.dataset.id, 1)" ${totalQty >= 10 ? 'disabled' : ''}>+</button>
-                                </div>
-                            </div>
-                        `;
-                    }).join('')}
-                </div>
-                <div class="dep-footer-bar">
-                    <div style="font-size: 10.5px; font-weight: 700;">Выбрано: <b>${totalQty}/10</b> • Итого: <span style="color: #4ade80;">${totalCoins} монет</span></div>
-                    <button class="upgrade-cta" style="flex: 0 0 auto; padding: 10px 18px;" onclick="goDepositStep('nick')" ${totalQty === 0 ? 'disabled' : ''}>Далее ›</button>
+                <div class="dep-req-card" style="text-align: center; padding: 18px;">
+                    <div style="font-size: 11px; font-weight: 800; color: #ff9aa8; margin-bottom: 6px;">ЗАЯВКА #${safeReqId} • ${Number(req.totalCoins) || 0} МОНЕТ</div>
+                    <div style="font-size: 10.5px; color: #98bfa9; margin-bottom: 12px;">Ваш ник: <b>${safeRobloxNick}</b></div>
+
+                    ${req.operatorTargetNick
+                        ? `<div style="padding: 12px; border-radius: 14px; background: rgba(201, 28, 50, 0.25); border: 1px solid #ef2b44; margin-bottom: 12px;">
+                               <div style="font-size: 11.5px; font-weight: 800; color: #ffffff; line-height: 1.4;">
+                                   Добавьте аккаунт <span style="color: #4ade80; text-decoration: underline;">${safeTargetNick}</span> и отдайте ему предмет в Roblox
+                               </div>
+                           </div>
+                           <div style="font-size: 10px; color: #98bfa9;">После передачи предметов администратор подтвердит заявку, и монеты поступят на баланс.</div>`
+                        : `<div style="font-size: 11px; font-weight: 700; color: #f4faf6; line-height: 1.45;">
+                               Ожидайте... Администратор проверяет заявку и скоро назначит ник аккаунта Roblox для передачи предметов.
+                           </div>`
+                    }
                 </div>
             `;
         }
 
-        async function submitDepositRequest() {
-            const nickInput = document.getElementById('dep-roblox-nick');
-            const errBox = document.getElementById('dep-err-msg');
-            const robloxNick = nickInput ? nickInput.value.trim() : '';
-
-            if (robloxNick.length < 3) {
-                if (errBox) errBox.textContent = 'Ник в Roblox должен содержать минимум 3 символа';
-                return;
-            }
-
-            const items = DEPOSIT_CATALOG
-                .filter(it => (appState.depositCart[it.id] || 0) > 0)
-                .map(it => ({ id: it.id, name: it.name, price: it.price, qty: appState.depositCart[it.id] }));
-
-            const totalCoins = items.reduce((s, i) => s + i.price * i.qty, 0);
-
-            try {
-                const res = await fetch(`${API_BASE}/api/deposits`, {
-                    method: 'POST',
-                    headers: getAuthHeaders(),
-                    body: JSON.stringify({
-                        robloxNick,
-                        items,
-                        totalCoins
-                    })
-                });
-                const data = await res.json();
-                if (!res.ok) {
-                    if (errBox) errBox.textContent = data.error || 'Ошибка отправки заявки';
-                    return;
-                }
-                SoundFX.win();
-                appState.depositCart = {};
-                appState.activeDepositReq = data.deposit;
-                appState.depositStep = 'active';
-                renderDepositModalBody();
-                pollActiveDeposit();
-            } catch (e) {
-                if (errBox) errBox.textContent = 'Сервер недоступен. Попробуйте позже.';
-            }
-        }
-
-        function pollActiveDeposit() {
-            if (!appState.activeDepositReq || appState.activeDepositReq.status === 'completed') return;
-            setTimeout(async () => {
-                if (!appState.activeDepositReq) return;
-                try {
-                    const res = await fetch(`${API_BASE}/api/deposits/my?id=${encodeURIComponent(appState.activeDepositReq.id)}`, {
-                        headers: getAuthHeaders()
-                    });
-                    if (res.ok) {
-                        const data = await res.json();
-                        if (data.deposit) {
-                            const prevStatus = appState.activeDepositReq.status;
-                            const prevNick = appState.activeDepositReq.operatorTargetNick;
-                            appState.activeDepositReq = data.deposit;
-
-                            if (!prevNick && data.deposit.operatorTargetNick) {
-                                setStatusToast(`У вас есть 5 минут чтобы отправить трейд на аккаунт ${data.deposit.operatorTargetNick}`, 'win');
-                                renderDepositModalBody();
-                            }
-
-                            if (prevStatus !== 'completed' && data.deposit.status === 'completed') {
-                                registerDepositCoins(data.deposit.totalCoins);
-                                renderBalance(true);
-                                renderProfileView();
-                                setStatusToast(`Пополнение успешно. +${data.deposit.totalCoins} монет`, 'win');
-                                renderDepositModalBody();
-                                return;
-                            }
-                        }
-                    }
-                } catch (e) {}
-                pollActiveDeposit();
-            }, 4000);
-        }
-
-        async function fetchWithdrawalsState() {
-            try {
-                const headers = getAuthHeaders();
-                const res = await fetch(`${API_BASE}/api/withdrawals/status`, { headers });
-                if (res.ok) {
-                    const data = await res.json();
-                    if (typeof data.withdrawalsEnabled === 'boolean') appState.withdrawalsEnabled = data.withdrawalsEnabled;
-                    if (typeof data.totalDeposited === 'number') appState.totalDeposited = Math.max(appState.totalDeposited, data.totalDeposited);
-                    if (typeof data.canWithdrawByDeposit === 'boolean') appState.hasQualifyingDeposit = appState.hasQualifyingDeposit || data.canWithdrawByDeposit;
-                    if (Array.isArray(data.myRequests)) appState.myWithdrawRequests = data.myRequests;
-                    if (typeof data.queueLength === 'number') appState.withdrawQueueLength = data.queueLength;
-                }
-
-                const stRes = await fetch(`${API_BASE}/api/state`, { headers });
-                if (stRes.ok) {
-                    const srv = await stRes.json();
-                    applyServerState(srv, false);
-                    renderInventory();
-                    renderTargetCatalog();
-                }
-            } catch (e) {}
-        }
-
-        function openWithdrawModal(itemUid) {
-            const overlay = document.getElementById('hub-modal');
+        function openWithdrawRequirementModal() {
+            const modal = document.getElementById('hub-modal');
             const title = document.getElementById('modal-title');
             const body = document.getElementById('modal-body');
-            if (!overlay || !title || !body) return;
+            if (!modal || !title || !body) return;
 
-            if (!canUserWithdraw()) {
-                openWithdrawRequirementModal();
-                return;
-            }
+            const depositedSum = Math.round(Number(appState.totalDeposited || 0));
+            const remaining = Math.max(0, MIN_DEPOSIT_FOR_WITHDRAW - depositedSum);
 
-            title.textContent = 'Вывод предмета в Roblox';
-            overlay.classList.add('open');
-
-            if (!appState.withdrawalsEnabled) {
-                body.innerHTML = `
-                    <div class="dep-req-card" style="border-color: #ef2b44; text-align: center; padding: 22px 16px;">
-                        <div style="font-size: 12.5px; font-weight: 800; color: #ff8fa0; margin-bottom: 8px;">Выводы временно закрыты</div>
-                        <div style="font-size: 10.5px; color: #d6ede0; line-height: 1.5; margin-bottom: 16px;">Оператор временно приостановил приём заявок на вывод. Попробуйте повторить попытку позже.</div>
-                        <button class="pedestal-btn" onclick="closeModal()">Закрыть окно</button>
-                    </div>
-                `;
-                return;
-            }
-
-            const entry = appState.inventory.find(i => i.uid === itemUid);
-            const b = entry ? getBrainrotById(entry.brainrotId) : null;
-            if (!entry || !b) {
-                closeModal();
-                return;
-            }
-
-            if (!isBrainrotWithdrawable(b)) {
-                body.innerHTML = `
-                    <div class="dep-req-card" style="border-color: #ef2b44; text-align: center; padding: 20px 14px;">
-                        <div style="font-size: 12.5px; font-weight: 800; color: #ff8fa0; margin-bottom: 8px;">Недоступно для вывода</div>
-                        <div style="font-size: 10.5px; color: #d6ede0; line-height: 1.5; margin-bottom: 14px;">
-                            Вывод доступен только для: Garama and Madundung, Burguro and Fryuro, Cerberus и Dragon Cannelloni.
-                        </div>
-                        <button class="pedestal-btn" onclick="closeModal()">Понятно</button>
-                    </div>
-                `;
-                return;
-            }
-
-            const safeUid = escapeHtml(entry.uid);
-            const safeName = escapeHtml(b.name);
-            const safeImg = escapeHtml(sanitizeUrl(b.img));
-            const safeFb = escapeHtml(sanitizeUrl(b.fallbackImg || ''));
-
+            title.textContent = 'Условие вывода предметов';
             body.innerHTML = `
-                <div class="dep-req-card" style="text-align: center;">
-                    <img src="${safeImg}" alt="${safeName}" style="width: 78px; height: 78px; object-fit: contain; margin-bottom: 6px;" onerror="if('${safeFb}') this.src='${safeFb}'">
-                    <div style="font-size: 12.5px; font-weight: 800; color: #f4faf6;">${safeName}</div>
-                    <div style="font-size: 11px; color: #4ade80; font-weight: 700; margin-top: 2px;">${Number(b.price) || 0} монет</div>
+                <div class="dep-req-card" style="border-color: rgba(239, 43, 68, 0.55); background: rgba(110, 18, 32, 0.32);">
+                    <div style="font-size: 12px; font-weight: 800; color: #ffffff; margin-bottom: 6px;">
+                        Вывод доступен после пополнения от ${MIN_DEPOSIT_FOR_WITHDRAW} монет
+                    </div>
+                    <div style="font-size: 10.5px; color: #d6ede0; line-height: 1.45; margin-bottom: 8px;">
+                        Чтобы вывести Garama and Madundung, Burguro and Fryuro, Cerberus или Dragon Cannelloni, необходимо пополнить баланс минимум на <b>${MIN_DEPOSIT_FOR_WITHDRAW} монет</b>.
+                    </div>
+                    <div style="font-size: 10.5px; font-weight: 700; color: #4ade80;">
+                        Ваш прогресс пополнений: ${depositedSum} / ${MIN_DEPOSIT_FOR_WITHDRAW} м. ${remaining > 0 ? `(осталось ${remaining} м.)` : ''}
+                    </div>
                 </div>
-                <div style="font-size: 10.5px; color: #98bfa9; margin-top: 6px;">Введите ваш никнейм в Roblox для получения предмета:</div>
-                <input type="text" class="dep-input" id="withdraw-roblox-nick" placeholder="Ваш ник в Roblox" minlength="3">
-                <div id="withdraw-err-msg" style="color: #ff8fa0; font-size: 10px; font-weight: 700; margin-bottom: 10px;"></div>
-                <button class="upgrade-cta" style="width: 100%; padding: 12px;" data-uid="${safeUid}" onclick="submitWithdrawRequest([this.dataset.uid])">Отправить заявку на вывод</button>
+                <div style="display: flex; gap: 8px; margin-top: 12px;">
+                    <button class="mini-btn" style="flex: 1; padding: 11px;" onclick="closeModal()">Закрыть</button>
+                    <button class="upgrade-cta" style="flex: 2; padding: 11px;" onclick="openDepositModal()">Пополнить баланс</button>
+                </div>
             `;
+            modal.classList.add('open');
         }
 
         function openMultiWithdrawModal() {
-            const overlay = document.getElementById('hub-modal');
-            const title = document.getElementById('modal-title');
-            const body = document.getElementById('modal-body');
-            if (!overlay || !title || !body) return;
-
             if (!canUserWithdraw()) {
                 openWithdrawRequirementModal();
                 return;
             }
 
-            const uids = Array.from(appState.selectedWithdrawUids);
-            const items = uids
+            const activeUids = getActiveWithdrawUidsSet();
+            const pickedItems = Array.from(appState.selectedWithdrawUids)
+                .filter(uid => !activeUids.has(uid))
                 .map(uid => {
                     const entry = appState.inventory.find(i => i.uid === uid);
                     const b = entry ? getBrainrotById(entry.brainrotId) : null;
-                    return (entry && b && isBrainrotWithdrawable(b)) ? { entry, b } : null;
+                    return (entry && b && isBrainrotWithdrawable(b)) ? { uid: entry.uid, brainrotId: b.id, name: b.name, price: b.price } : null;
+                })
+                .filter(Boolean);
+
+            if (pickedItems.length === 0) return;
+
+            const modal = document.getElementById('hub-modal');
+            const title = document.getElementById('modal-title');
+            const body = document.getElementById('modal-body');
+            if (!modal || !title || !body) return;
+
+            if (!appState.withdrawalsEnabled) {
+                title.textContent = 'Вывод временно недоступен';
+                body.innerHTML = `
+                    <div class="dep-req-card" style="text-align: center; border-color: #ef2b44; padding: 18px;">
+                        <div style="font-size: 13px; font-weight: 800; color: #ff9aa8; margin-bottom: 6px;">Выводы закрыты</div>
+                        <div style="font-size: 11px; color: #d6ede0; line-height: 1.45;">
+                            Сейчас приём заявок на вывод отключён администратором. Попробуйте позже.
+                        </div>
+                    </div>
+                `;
+                modal.classList.add('open');
+                return;
+            }
+
+            const totalSum = pickedItems.reduce((s, x) => s + x.price, 0);
+            const nextPos = (appState.withdrawQueueLength || 0) + 1;
+
+            title.textContent = `Заявка на вывод (${pickedItems.length} шт.)`;
+            body.innerHTML = `
+                <div class="dep-req-card">
+                    <div style="font-size: 11px; font-weight: 800; color: #4ade80; margin-bottom: 6px;">
+                        Выбрано предметов: ${pickedItems.length} шт. • Сумма: ${totalSum} м.
+                    </div>
+                    <div style="max-height: 130px; overflow-y: auto; margin-bottom: 6px;">
+                        ${pickedItems.map(it => `<div style="font-size: 10px; color: #f4faf6; margin-bottom: 2px;">• ${escapeHtml(it.name)} (${Number(it.price) || 0} м.)</div>`).join('')}
+                    </div>
+                    <div style="font-size: 10px; color: #b7dcc7; margin-top: 4px;">
+                        Ваше место в очереди после отправки: <b>#${nextPos}</b>
+                    </div>
+                </div>
+                <div style="font-size: 11px; font-weight: 700; color: #ffffff; margin-top: 8px;">Введите ваш ник в Roblox:</div>
+                <input type="text" id="withdraw-roblox-nick" class="dep-input" placeholder="Ваш точный ник в Roblox" maxlength="40">
+                <div style="display: flex; gap: 8px; margin-top: 10px;">
+                    <button class="mini-btn" style="flex: 1; padding: 11px;" onclick="closeModal()">Отмена</button>
+                    <button class="upgrade-cta" style="flex: 2; padding: 11px;" onclick="submitMultiWithdrawRequest()">Встать в очередь</button>
+                </div>
+            `;
+            modal.classList.add('open');
+        }
+
+        async function submitMultiWithdrawRequest() {
+            const nickInput = document.getElementById('withdraw-roblox-nick');
+            const nick = nickInput ? nickInput.value.trim() : '';
+            if (nick.length < 3) {
+                alert('Введите корректный ник в Roblox (минимум 3 символа).');
+                return;
+            }
+
+            const activeUids = getActiveWithdrawUidsSet();
+            const items = Array.from(appState.selectedWithdrawUids)
+                .filter(uid => !activeUids.has(uid))
+                .map(uid => {
+                    const entry = appState.inventory.find(i => i.uid === uid);
+                    const b = entry ? getBrainrotById(entry.brainrotId) : null;
+                    return (entry && b && isBrainrotWithdrawable(b)) ? { uid: entry.uid, brainrotId: b.id, name: b.name, price: b.price } : null;
                 })
                 .filter(Boolean);
 
             if (items.length === 0) return;
 
-            const totalSum = items.reduce((s, x) => s + x.b.price, 0);
-            const encodedUids = escapeHtml(JSON.stringify(items.map(x => x.entry.uid)));
-
-            title.textContent = `Вывод выбранных предметов (${items.length} шт.)`;
-            overlay.classList.add('open');
-
-            body.innerHTML = `
-                <div class="dep-req-card">
-                    <div style="font-size: 11px; font-weight: 800; color: #4ade80; margin-bottom: 8px;">Выбранные предметы (${items.length} шт. • ${totalSum} м.):</div>
-                    <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(105px, 1fr)); gap: 7px;">
-                        ${items.map(({ b }) => `
-                            <div style="padding: 7px; border-radius: 11px; background: rgba(4, 20, 14, 0.85); border: 1px solid rgba(34, 181, 115, 0.3); text-align: center;">
-                                <img src="${escapeHtml(sanitizeUrl(b.img))}" alt="${escapeHtml(b.name)}" style="width: 44px; height: 44px; object-fit: contain;">
-                                <div style="font-size: 9px; font-weight: 700; color: #f4faf6; margin-top: 3px;">${escapeHtml(b.name)}</div>
-                                <div style="font-size: 9px; color: #4ade80; font-weight: 700;">${Number(b.price) || 0} м.</div>
-                            </div>
-                        `).join('')}
-                    </div>
-                </div>
-                <div style="font-size: 10.5px; color: #98bfa9; margin-top: 6px;">Введите ваш никнейм в Roblox для получения всех выбранных предметов:</div>
-                <input type="text" class="dep-input" id="withdraw-roblox-nick" placeholder="Ваш ник в Roblox" minlength="3">
-                <div id="withdraw-err-msg" style="color: #ff8fa0; font-size: 10px; font-weight: 700; margin-bottom: 10px;"></div>
-                <button class="upgrade-cta" style="width: 100%; padding: 12px;" data-uids="${encodedUids}" onclick="submitWithdrawRequest(JSON.parse(this.dataset.uids))">Отправить заявку (${items.length} шт.)</button>
-            `;
-        }
-
-        async function submitWithdrawRequest(uids) {
-            const nickInput = document.getElementById('withdraw-roblox-nick');
-            const errBox = document.getElementById('withdraw-err-msg');
-            const robloxNick = nickInput ? nickInput.value.trim() : '';
-
-            if (robloxNick.length < 3) {
-                if (errBox) errBox.textContent = 'Ник в Roblox должен содержать минимум 3 символа';
-                return;
-            }
-
-            const itemsPayload = (Array.isArray(uids) ? uids : [uids])
-                .map(uid => {
-                    const entry = appState.inventory.find(i => i.uid === uid);
-                    const b = entry ? getBrainrotById(entry.brainrotId) : null;
-                    return (entry && b) ? { uid: entry.uid, brainrotId: b.id, name: b.name, price: b.price } : null;
-                })
-                .filter(Boolean);
-
-            if (itemsPayload.length === 0) {
-                if (errBox) errBox.textContent = 'Не выбраны предметы для вывода';
-                return;
-            }
-
             try {
                 const res = await fetch(`${API_BASE}/api/withdrawals`, {
                     method: 'POST',
                     headers: getAuthHeaders(),
-                    body: JSON.stringify({
-                        robloxNick,
-                        items: itemsPayload
-                    })
+                    body: JSON.stringify({ robloxNick: nick, items })
                 });
                 const data = await res.json();
                 if (!res.ok) {
-                    if (errBox) errBox.textContent = data.error || 'Ошибка создания заявки на вывод';
+                    alert(data.error || 'Не удалось создать заявку на вывод');
                     return;
                 }
-
                 SoundFX.win();
-                itemsPayload.forEach(it => appState.selectedWithdrawUids.delete(it.uid));
-                await fetchWithdrawalsState();
+                appState.selectedWithdrawUids.clear();
                 closeModal();
-                setStatusToast(`Заявка на вывод создана (позиция #${data.request.position} в очереди)`, 'win');
+                setStatusToast(`Заявка #${data.request.id} добавлена в очередь (позиция #${data.request.position})`, 'win');
+                await fetchWithdrawalsState();
                 renderInventory();
-                renderTargetCatalog();
                 renderProfileView();
             } catch (e) {
-                if (errBox) errBox.textContent = 'Сервер недоступен. Попробуйте позже.';
+                alert('Ошибка соединения с сервером');
             }
+        }
+
+        async function fetchWithdrawalsState() {
+            try {
+                const res = await fetch(`${API_BASE}/api/withdrawals/status`, { headers: getAuthHeaders() });
+                if (!res.ok) return;
+                const data = await res.json();
+                appState.withdrawalsEnabled = Boolean(data.withdrawalsEnabled);
+                if (typeof data.totalDeposited === 'number') appState.totalDeposited = data.totalDeposited;
+                if (typeof data.canWithdrawByDeposit === 'boolean') appState.hasQualifyingDeposit = data.canWithdrawByDeposit;
+                appState.myWithdrawRequests = Array.isArray(data.myRequests) ? data.myRequests : [];
+                appState.withdrawQueueLength = Number(data.queueLength) || 0;
+            } catch (e) {}
         }
 
         function startWithdrawalTicker() {
             setInterval(() => {
                 document.querySelectorAll('.player-w-timer').forEach(el => {
-                    const exp = Number(el.dataset.expires || 0);
+                    const exp = Number(el.getAttribute('data-expires') || 0);
                     if (exp > 0) el.textContent = formatExpiryTime(exp);
                 });
             }, 1000);
 
-            setInterval(() => {
-                fetchWithdrawalsState().then(() => {
-                    const profSec = document.getElementById('section-profile');
-                    if (profSec && profSec.classList.contains('active')) renderProfileView();
+            setInterval(async () => {
+                const prevActiveUids = getActiveWithdrawUidsSet();
+                await fetchWithdrawalsState();
+                const nextActiveUids = getActiveWithdrawUidsSet();
+
+                let finished = false;
+                prevActiveUids.forEach(uid => {
+                    if (!nextActiveUids.has(uid)) finished = true;
                 });
-            }, 9000);
+
+                if (finished) {
+                    try {
+                        const stRes = await fetch(`${API_BASE}/api/state`, { headers: getAuthHeaders() });
+                        if (stRes.ok) {
+                            const srv = await stRes.json();
+                            applyServerState(srv, false);
+                            renderInventory();
+                        }
+                    } catch (e) {}
+                }
+
+                const profileSec = document.getElementById('section-profile');
+                if (profileSec && profileSec.classList.contains('active')) renderProfileView();
+            }, 5000);
         }
 
-        function renderAdminModalBody() {
+        /* Админ панель */
+        function switchAdminTab(tab) {
+            appState.adminTab = tab;
+            renderAdminModal();
+        }
+
+        async function renderAdminModal() {
             const body = document.getElementById('modal-body');
             if (!body) return;
 
+            const logsHtml = (appState.consoleLogs || []).map(l => `<div>${escapeHtml(l)}</div>`).join('');
+
             body.innerHTML = `
-                <div style="display: flex; gap: 6px; margin-bottom: 12px; flex-wrap: wrap;">
-                    <button class="mini-btn ${appState.adminTab === 'general' ? 'sell-all' : ''}" onclick="appState.adminTab='general'; renderAdminModalBody();">Выдача и логи</button>
-                    <button class="mini-btn ${appState.adminTab === 'promocodes' ? 'sell-all' : ''}" onclick="appState.adminTab='promocodes'; loadAdminPromocodes();">Промокоды</button>
-                    <button class="mini-btn ${appState.adminTab === 'deposits' ? 'sell-all' : ''}" onclick="appState.adminTab='deposits'; loadAdminDeposits();">Пополнения</button>
-                    <button class="mini-btn ${appState.adminTab === 'withdrawals' ? 'sell-all' : ''}" onclick="appState.adminTab='withdrawals'; loadAdminWithdrawals();">Выводы</button>
+                <div style="display: flex; gap: 6px; margin-bottom: 11px; flex-wrap: wrap;">
+                    <button class="mini-btn" style="flex: 1; padding: 8px; ${appState.adminTab === 'general' ? 'border-color: #ef2b44; background: rgba(201, 28, 50, 0.35); color: #fff;' : ''}" onclick="switchAdminTab('general')">Выдача и логи</button>
+                    <button class="mini-btn" style="flex: 1; padding: 8px; ${appState.adminTab === 'promos' ? 'border-color: #ef2b44; background: rgba(201, 28, 50, 0.35); color: #fff;' : ''}" onclick="switchAdminTab('promos')">Промокоды</button>
+                    <button class="mini-btn" style="flex: 1; padding: 8px; ${appState.adminTab === 'deposits' ? 'border-color: #ef2b44; background: rgba(201, 28, 50, 0.35); color: #fff;' : ''}" onclick="switchAdminTab('deposits')">Пополнения</button>
+                    <button class="mini-btn" style="flex: 1; padding: 8px; ${appState.adminTab === 'withdrawals' ? 'border-color: #ef2b44; background: rgba(201, 28, 50, 0.35); color: #fff;' : ''}" onclick="switchAdminTab('withdrawals')">Очередь выводов</button>
                 </div>
                 <div id="admin-tab-content"></div>
             `;
 
-            if (appState.adminTab === 'promocodes') {
-                loadAdminPromocodes();
-                return;
-            }
-            if (appState.adminTab === 'deposits') {
-                loadAdminDeposits();
-                return;
-            }
-            if (appState.adminTab === 'withdrawals') {
-                loadAdminWithdrawals();
-                return;
-            }
+            const tabContent = document.getElementById('admin-tab-content');
+            if (!tabContent) return;
 
-            const tabBox = document.getElementById('admin-tab-content');
-            if (!tabBox) return;
-            tabBox.innerHTML = `
-                <div class="admin-grid">
-                    <div class="admin-box">
-                        <div style="font-size: 10.5px; font-weight: 700; margin-bottom: 6px;">Монеты себе</div>
-                        <div style="display: flex; gap: 5px; flex-wrap: wrap;">
-                            <button class="mini-btn" onclick="adminGiveCoins(50)">+50</button>
-                            <button class="mini-btn" onclick="adminGiveCoins(100)">+100</button>
-                            <button class="mini-btn" onclick="adminGiveCoins(500)">+500</button>
-                            <button class="mini-btn" onclick="adminGiveCoins(2000)">+2000</button>
+            if (appState.adminTab === 'general') {
+                tabContent.innerHTML = `
+                    <div class="admin-grid">
+                        <div class="admin-box">
+                            <div style="font-size: 10px; font-weight: 700; margin-bottom: 6px;">Выдать монеты себе</div>
+                            <input type="number" id="adm-coins-input" value="1000" min="1" max="100000" style="width: 100%; padding: 6px 8px; border-radius: 8px; border: 1px solid rgba(34, 181, 115, 0.35); background: rgba(4, 16, 11, 0.9); color: #fff; font-size: 10.5px;">
+                            <label style="display: flex; align-items: center; gap: 6px; font-size: 9px; color: #b7dcc7; margin-top: 6px; cursor: pointer;">
+                                <input type="checkbox" id="adm-coins-as-deposit" checked>
+                                <span>Засчитать в лимит пополнений (${MIN_DEPOSIT_FOR_WITHDRAW} м.)</span>
+                            </label>
+                            <button class="mini-btn" style="width: 100%; margin-top: 6px; border-color: #4ade80; color: #4ade80;" onclick="adminGiveCoins()">Начислить</button>
+                        </div>
+                        <div class="admin-box">
+                            <div style="font-size: 10px; font-weight: 700; margin-bottom: 6px;">Выдать брейнрота себе</div>
+                            <select id="adm-item-select" style="width: 100%; padding: 6px 8px; border-radius: 8px; border: 1px solid rgba(34, 181, 115, 0.35); background: #04100b; color: #fff; font-size: 10px;">
+                                ${BRAINROTS.map(b => `<option value="${escapeHtml(b.id)}">${escapeHtml(b.name)} (${Number(b.price) || 0})</option>`).join('')}
+                            </select>
+                            <button class="mini-btn" style="width: 100%; margin-top: 6px; border-color: #ef2b44; color: #ff9aa8;" onclick="adminGiveItem()">Выдать</button>
                         </div>
                     </div>
-                    <div class="admin-box">
-                        <div style="font-size: 10.5px; font-weight: 700; margin-bottom: 6px;">Выдать себе предмет</div>
-                        <div style="display: flex; gap: 5px; flex-wrap: wrap;">
-                            <button class="mini-btn" onclick="adminGiveItem('garama')">Garama</button>
-                            <button class="mini-btn" onclick="adminGiveItem('burguro')">Burguro</button>
-                            <button class="mini-btn" onclick="adminGiveItem('cerberus')">Cerberus</button>
-                            <button class="mini-btn" onclick="adminGiveItem('dragon_cannelloni')">Dragon</button>
-                        </div>
-                    </div>
-                </div>
-                <div style="font-size: 10px; font-weight: 700; color: #98bfa9; margin-bottom: 5px;">Журнал событий</div>
-                <div class="cmd-console" id="admin-console-log">${appState.consoleLogs.slice().reverse().map(l => escapeHtml(l)).join('<br>')}</div>
-            `;
-        }
-
-        async function loadAdminPromocodes() {
-            const tabBox = document.getElementById('admin-tab-content');
-            if (!tabBox) return;
-            tabBox.innerHTML = `<div style="text-align:center; padding: 14px; font-size: 10.5px; color: #98bfa9;">Загрузка промокодов...</div>`;
-
-            try {
-                const res = await fetch(`${API_BASE}/api/admin/promocodes`, { headers: getAuthHeaders() });
-                const data = await res.json();
-                const list = Array.isArray(data.promocodes) ? data.promocodes : [];
-                renderAdminPromocodesUI(list);
-            } catch (e) {
-                tabBox.innerHTML = `<div style="color:#ff8fa0; font-size: 10.5px;">Ошибка загрузки промокодов</div>`;
+                    <div style="font-size: 10px; font-weight: 700; color: #b7dcc7; margin-top: 6px;">Консоль событий сервера</div>
+                    <div class="cmd-console">${logsHtml || '<div>Ожидание событий...</div>'}</div>
+                `;
+                return;
             }
-        }
 
-        function renderAdminPromocodesUI(list) {
-            const tabBox = document.getElementById('admin-tab-content');
-            if (!tabBox) return;
+            if (appState.adminTab === 'promos') {
+                tabContent.innerHTML = `<div style="text-align: center; padding: 14px; font-size: 11px; color: #98bfa9;">Загрузка промокодов...</div>`;
+                try {
+                    const res = await fetch(`${API_BASE}/api/admin/promocodes`, { headers: getAuthHeaders() });
+                    const data = await res.json();
+                    const list = Array.isArray(data.promocodes) ? data.promocodes : [];
 
-            tabBox.innerHTML = `
-                <div class="dep-req-card" style="margin-bottom: 12px;">
-                    <div style="font-size: 11px; font-weight: 800; color: #4ade80; margin-bottom: 6px;">Создать новый промокод</div>
-                    <input type="text" class="dep-input" id="adm-promo-code" placeholder="Название промокода (например: AERO100)" maxlength="24" style="text-transform: uppercase;">
-                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 7px;">
-                        <input type="number" class="dep-input" id="adm-promo-activations" placeholder="Кол-во активаций" min="1" max="100000" style="margin-top: 0;">
-                        <input type="number" class="dep-input" id="adm-promo-reward" placeholder="Сколько монет даёт" min="1" max="100000" style="margin-top: 0;">
-                    </div>
-                    <div id="adm-promo-err" style="font-size: 10px; font-weight: 700; color: #ff8fa0; margin-bottom: 6px;"></div>
-                    <button class="upgrade-cta" style="width: 100%; padding: 10px;" onclick="adminCreatePromocode()">Создать промокод</button>
-                </div>
+                    tabContent.innerHTML = `
+                        <div class="admin-box" style="margin-bottom: 10px;">
+                            <div style="font-size: 11px; font-weight: 800; color: #4ade80; margin-bottom: 6px;">Создать промокод</div>
+                            <input type="text" id="adm-promo-code" class="dep-input" placeholder="Название промокода (напр. AERO50)" maxlength="24" style="text-transform: uppercase; margin: 4px 0;">
+                            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 4px;">
+                                <input type="number" id="adm-promo-max" class="dep-input" placeholder="Кол-во активаций" min="1" max="100000" style="margin: 0;">
+                                <input type="number" id="adm-promo-reward" class="dep-input" placeholder="Монет за ввод" min="1" max="100000" style="margin: 0;">
+                            </div>
+                            <button class="upgrade-cta" style="width: 100%; margin-top: 8px; padding: 10px;" onclick="adminCreatePromocode()">Создать промокод</button>
+                        </div>
 
-                <div style="font-size: 10.5px; font-weight: 800; color: #d6ede0; margin-bottom: 7px;">Активные промокоды (${list.length})</div>
-                ${list.length === 0
-                    ? `<div style="text-align:center; padding: 16px; color: #98bfa9; font-size: 10px;">Промокодов пока нет</div>`
-                    : list.map(p => {
-                        const safeCode = escapeHtml(p.code);
-                        return `
-                            <div class="dep-req-card" style="display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap;">
-                                <div>
-                                    <div style="font-size: 11.5px; font-weight: 800; color: #4ade80;">${safeCode}</div>
-                                    <div style="font-size: 10px; color: #d6ede0; margin-top: 2px;">
-                                        Награда: <b>${Number(p.reward) || 0} м.</b> • Использовано: <b>${Number(p.usedCount) || 0} / ${Number(p.maxActivations) || 0}</b>
+                        <div style="font-size: 10.5px; font-weight: 800; color: #d6ede0; margin-bottom: 6px;">Активные промокоды (${list.length})</div>
+                        ${list.length === 0
+                            ? `<div style="text-align: center; padding: 16px; font-size: 10.5px; color: #98bfa9;">Промокодов пока нет</div>`
+                            : list.map(p => {
+                                const safeCode = escapeHtml(p.code);
+                                return `
+                                    <div class="dep-req-card" style="display: flex; justify-content: space-between; align-items: center; gap: 8px;">
+                                        <div>
+                                            <div style="font-size: 11.5px; font-weight: 800; color: #ffffff;">${safeCode} • <span style="color: #4ade80;">+${Number(p.reward) || 0} м.</span></div>
+                                            <div style="font-size: 9.5px; color: #98bfa9; margin-top: 2px;">Использовано: ${Number(p.usedCount) || 0} / ${Number(p.maxActivations) || 0}</div>
+                                        </div>
+                                        <button class="mini-btn sell-all" data-code="${safeCode}" onclick="adminDeletePromocode(this.dataset.code)">Удалить</button>
                                     </div>
+                                `;
+                            }).join('')
+                        }
+                    `;
+                } catch (e) {
+                    tabContent.innerHTML = `<div style="color: #ff9aa8; font-size: 11px;">Ошибка загрузки промокодов</div>`;
+                }
+                return;
+            }
+
+            if (appState.adminTab === 'deposits') {
+                tabContent.innerHTML = `<div style="text-align: center; padding: 16px; font-size: 11px; color: #98bfa9;">Загрузка заявок...</div>`;
+                try {
+                    const res = await fetch(`${API_BASE}/api/admin/deposits`, { headers: getAuthHeaders() });
+                    const data = await res.json();
+                    const deps = Array.isArray(data.deposits) ? data.deposits : [];
+
+                    if (deps.length === 0) {
+                        tabContent.innerHTML = `<div style="text-align: center; padding: 20px; font-size: 11px; color: #98bfa9;">Заявок на пополнение пока нет</div>`;
+                        return;
+                    }
+
+                    tabContent.innerHTML = deps.map(d => {
+                        const safeId = escapeHtml(d.id);
+                        const safeUsername = escapeHtml(d.username);
+                        const safeRobloxNick = escapeHtml(d.robloxNick);
+                        const safeTargetNick = escapeHtml(d.operatorTargetNick);
+                        return `
+                            <div class="dep-req-card">
+                                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 5px;">
+                                    <span style="font-size: 11px; font-weight: 800; color: #ffffff;">#${safeId} • @${safeUsername}</span>
+                                    <span style="font-size: 10px; font-weight: 800; color: ${d.status === 'completed' ? '#4ade80' : '#ff9aa8'};">${d.status === 'completed' ? 'Выполнено' : 'Ожидает'}</span>
                                 </div>
-                                <button class="mini-btn sell-all" data-code="${safeCode}" onclick="adminDeletePromocode(this.dataset.code)">Удалить</button>
+                                <div style="font-size: 10px; color: #d6ede0; margin-bottom: 4px;">Ник игрока Roblox: <b>${safeRobloxNick}</b> • Сумма: <b>+${Number(d.totalCoins) || 0} м.</b></div>
+                                <div style="font-size: 9.5px; color: #98bfa9; margin-bottom: 7px;">
+                                    ${(d.items || []).map(it => `${escapeHtml(it.name)} ×${Number(it.qty) || 0}`).join(', ')}
+                                </div>
+                                ${d.status !== 'completed' ? `
+                                    <div style="display: flex; gap: 6px; margin-bottom: 6px;">
+                                        <input type="text" id="assign-nick-${safeId}" value="${safeTargetNick}" placeholder="Ник Roblox для трейда" style="flex: 1; padding: 6px 8px; border-radius: 8px; border: 1px solid rgba(34, 181, 115, 0.4); background: #030e09; color: #fff; font-size: 10px;">
+                                        <button class="mini-btn" data-did="${safeId}" onclick="adminAssignTargetNick(this.dataset.did)">Назначить</button>
+                                    </div>
+                                    <button class="upgrade-cta" data-did="${safeId}" style="width: 100%; padding: 8px; font-size: 10px;" onclick="adminCompleteDeposit(this.dataset.did)">Подтвердить получение и начислить</button>
+                                ` : ''}
                             </div>
                         `;
-                    }).join('')
+                    }).join('');
+                } catch (e) {
+                    tabContent.innerHTML = `<div style="color: #ff9aa8; font-size: 11px;">Ошибка загрузки заявок</div>`;
                 }
-            `;
+                return;
+            }
+
+            if (appState.adminTab === 'withdrawals') {
+                tabContent.innerHTML = `<div style="text-align: center; padding: 16px; font-size: 11px; color: #98bfa9;">Загрузка очереди выводов...</div>`;
+                try {
+                    const res = await fetch(`${API_BASE}/api/admin/withdrawals`, { headers: getAuthHeaders() });
+                    const data = await res.json();
+                    const queue = Array.isArray(data.queue) ? data.queue : [];
+                    const enabled = Boolean(data.withdrawalsEnabled);
+
+                    const toggleCard = `
+                        <div class="dep-req-card" style="display: flex; justify-content: space-between; align-items: center; gap: 8px; border-color: ${enabled ? '#4ade80' : '#ef2b44'};">
+                            <div>
+                                <div style="font-size: 11px; font-weight: 800; color: #ffffff;">Статус выводов: <span style="color: ${enabled ? '#4ade80' : '#ff9aa8'};">${enabled ? 'ОТКРЫТЫ' : 'ЗАКРЫТЫ'}</span></div>
+                                <div style="font-size: 9.5px; color: #98bfa9;">В очереди сейчас: ${queue.length} чел.</div>
+                            </div>
+                            <button class="mini-btn ${enabled ? 'sell-all' : ''}" onclick="adminToggleWithdrawals(${!enabled})">
+                                ${enabled ? 'Закрыть выводы' : 'Открыть выводы'}
+                            </button>
+                        </div>
+                    `;
+
+                    if (queue.length === 0) {
+                        tabContent.innerHTML = `${toggleCard}<div style="text-align: center; padding: 18px; font-size: 11px; color: #98bfa9;">Очередь на вывод пуста</div>`;
+                        return;
+                    }
+
+                    const listHtml = queue.map(w => {
+                        const safeId = escapeHtml(w.id);
+                        const safeUsername = escapeHtml(w.username);
+                        const safeRobloxNick = escapeHtml(w.robloxNick);
+                        const safeBrainrotName = escapeHtml(w.brainrotName);
+                        const safeTargetNick = escapeHtml(w.operatorTargetNick);
+                        const timerText = w.tradeExpiresAt ? escapeHtml(formatExpiryTime(w.tradeExpiresAt)) : '—';
+                        return `
+                            <div class="dep-req-card">
+                                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 5px;">
+                                    <span style="font-size: 11px; font-weight: 800; color: #4ade80;">Позиция #${Number(w.position) || 0} • #${safeId} • @${safeUsername}</span>
+                                    <span style="font-size: 10px; font-weight: 800; color: #ff9aa8;">Таймер: ${timerText}</span>
+                                </div>
+                                <div style="font-size: 10px; color: #d6ede0; margin-bottom: 4px;">
+                                    Игрок Roblox: <b>${safeRobloxNick}</b> • Предметы: <b>${safeBrainrotName}</b> (${Number(w.brainrotPrice) || 0} м.)
+                                </div>
+                                <div style="display: flex; gap: 6px; margin-bottom: 6px;">
+                                    <input type="text" id="assign-w-nick-${safeId}" value="${safeTargetNick}" placeholder="Ваш ник Roblox для выдачи" style="flex: 1; padding: 6px 8px; border-radius: 8px; border: 1px solid rgba(34, 181, 115, 0.4); background: #030e09; color: #fff; font-size: 10px;">
+                                    <button class="mini-btn" data-wid="${safeId}" onclick="adminAssignWithdrawNick(this.dataset.wid)">Назначить (5 мин)</button>
+                                </div>
+                                <div style="display: grid; grid-template-columns: 2fr 1fr; gap: 6px;">
+                                    <button class="upgrade-cta" data-wid="${safeId}" style="padding: 8px; font-size: 10px;" onclick="adminCompleteWithdraw(this.dataset.wid)">Выдано</button>
+                                    <button class="mini-btn sell-all" data-wid="${safeId}" style="padding: 8px; font-size: 10px;" onclick="adminCancelWithdraw(this.dataset.wid)">Отменить</button>
+                                </div>
+                            </div>
+                        `;
+                    }).join('');
+
+                    tabContent.innerHTML = `${toggleCard}${listHtml}`;
+                } catch (e) {
+                    tabContent.innerHTML = `<div style="color: #ff9aa8; font-size: 11px;">Ошибка загрузки очереди выводов</div>`;
+                }
+            }
         }
 
         async function adminCreatePromocode() {
-            const codeEl = document.getElementById('adm-promo-code');
-            const actEl = document.getElementById('adm-promo-activations');
-            const rewEl = document.getElementById('adm-promo-reward');
-            const errEl = document.getElementById('adm-promo-err');
+            const code = (document.getElementById('adm-promo-code')?.value || '').trim().toUpperCase();
+            const maxActivations = Number(document.getElementById('adm-promo-max')?.value || 0);
+            const reward = Number(document.getElementById('adm-promo-reward')?.value || 0);
 
-            const code = codeEl ? codeEl.value.trim().toUpperCase() : '';
-            const maxActivations = actEl ? Number(actEl.value) : 0;
-            const reward = rewEl ? Number(rewEl.value) : 0;
-
-            try {
-                const res = await fetch(`${API_BASE}/api/admin/promocodes`, {
-                    method: 'POST',
-                    headers: getAuthHeaders(),
-                    body: JSON.stringify({ code, maxActivations, reward })
-                });
-                const data = await res.json();
-                if (!res.ok) {
-                    if (errEl) errEl.textContent = data.error || 'Ошибка создания промокода';
-                    return;
-                }
-                SoundFX.win();
-                renderAdminPromocodesUI(data.promocodes || []);
-            } catch (e) {
-                if (errEl) errEl.textContent = 'Ошибка соединения с сервером';
+            if (!code || maxActivations < 1 || reward < 1) {
+                alert('Заполните все поля промокода корректно.');
+                return;
             }
+
+            const res = await fetch(`${API_BASE}/api/admin/promocodes`, {
+                method: 'POST',
+                headers: getAuthHeaders(),
+                body: JSON.stringify({ code, maxActivations, reward })
+            });
+            const data = await res.json();
+            if (!res.ok) {
+                alert(data.error || 'Ошибка создания промокода');
+                return;
+            }
+            SoundFX.win();
+            renderAdminModal();
         }
 
         async function adminDeletePromocode(code) {
-            try {
-                const res = await fetch(`${API_BASE}/api/admin/promocodes/delete`, {
-                    method: 'POST',
-                    headers: getAuthHeaders(),
-                    body: JSON.stringify({ code })
-                });
-                const data = await res.json();
-                if (res.ok) renderAdminPromocodesUI(data.promocodes || []);
-            } catch (e) {}
-        }
-
-        async function loadAdminDeposits() {
-            const tabBox = document.getElementById('admin-tab-content');
-            if (!tabBox) return;
-            tabBox.innerHTML = `<div style="text-align:center; padding: 14px; font-size: 10.5px; color: #98bfa9;">Загрузка заявок...</div>`;
-
-            try {
-                const res = await fetch(`${API_BASE}/api/admin/deposits`, { headers: getAuthHeaders() });
-                const data = await res.json();
-                const list = Array.isArray(data.deposits) ? data.deposits : [];
-                if (list.length === 0) {
-                    tabBox.innerHTML = `<div style="text-align:center; padding: 18px; color: #98bfa9; font-size: 10.5px;">Заявок на пополнение пока нет</div>`;
-                    return;
-                }
-
-                tabBox.innerHTML = list.map(d => {
-                    const itemsText = (d.items || []).map(i => `${escapeHtml(i.name)} x${Number(i.qty) || 0}`).join(', ');
-                    const safeId = escapeHtml(d.id);
-                    const safeUser = escapeHtml(d.username);
-                    const safeNick = escapeHtml(d.robloxNick);
-                    const safeOpNick = escapeHtml(d.operatorTargetNick);
-                    return `
-                        <div class="dep-req-card">
-                            <div style="display:flex; justify-content:space-between; font-size: 10.5px; font-weight: 800; margin-bottom: 4px;">
-                                <span>#${safeId} • @${safeUser}</span>
-                                <span style="color: ${d.status === 'completed' ? '#4ade80' : '#ff9aa8'};">${d.status === 'completed' ? 'ВЫПОЛНЕНО' : 'ОЖИДАЕТ'}</span>
-                            </div>
-                            <div style="font-size: 10px; color: #d6ede0; margin-bottom: 4px;">Roblox игрока: <b>${safeNick}</b> • Сумма: <b>${Number(d.totalCoins) || 0} м.</b></div>
-                            <div style="font-size: 9.5px; color: #98bfa9; margin-bottom: 7px;">Предметы: ${itemsText}</div>
-                            ${d.status !== 'completed' ? `
-                                <div style="display: flex; gap: 5px; flex-wrap: wrap;">
-                                    <input type="text" class="dep-input" style="margin:0; flex:1; min-width: 130px; padding: 7px;" id="op-nick-${safeId}" value="${safeOpNick}" placeholder="Ник трейд-аккаунта">
-                                    <button class="mini-btn" data-id="${safeId}" onclick="adminAssignTargetNick(this.dataset.id)">Отправить ник</button>
-                                    <button class="mini-btn sell-all" data-id="${safeId}" onclick="adminCompleteDeposit(this.dataset.id)">Подтвердить +${Number(d.totalCoins) || 0}</button>
-                                </div>
-                            ` : ''}
-                        </div>
-                    `;
-                }).join('');
-            } catch (e) {
-                tabBox.innerHTML = `<div style="color:#ff8fa0; font-size: 10.5px;">Ошибка загрузки заявок</div>`;
-            }
-        }
-
-        async function adminAssignTargetNick(depositId) {
-            const inp = document.getElementById(`op-nick-${depositId}`);
-            const targetNick = inp ? inp.value.trim() : '';
-            if (!targetNick) return;
-            await fetch(`${API_BASE}/api/admin/deposits/assign`, {
+            await fetch(`${API_BASE}/api/admin/promocodes/delete`, {
                 method: 'POST',
                 headers: getAuthHeaders(),
-                body: JSON.stringify({ depositId, targetNick })
+                body: JSON.stringify({ code })
             });
-            loadAdminDeposits();
-        }
-
-        async function adminCompleteDeposit(depositId) {
-            await fetch(`${API_BASE}/api/admin/deposits/complete`, {
-                method: 'POST',
-                headers: getAuthHeaders(),
-                body: JSON.stringify({ depositId })
-            });
-            loadAdminDeposits();
-        }
-
-        async function loadAdminWithdrawals() {
-            const tabBox = document.getElementById('admin-tab-content');
-            if (!tabBox) return;
-            tabBox.innerHTML = `<div style="text-align:center; padding: 14px; font-size: 10.5px; color: #98bfa9;">Загрузка очереди выводов...</div>`;
-
-            try {
-                const res = await fetch(`${API_BASE}/api/admin/withdrawals`, { headers: getAuthHeaders() });
-                const data = await res.json();
-                const enabled = data.withdrawalsEnabled !== false;
-                const queue = Array.isArray(data.queue) ? data.queue : [];
-
-                tabBox.innerHTML = `
-                    <div class="dep-req-card" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 12px;">
-                        <div>
-                            <div style="font-size: 11px; font-weight: 800; color: ${enabled ? '#4ade80' : '#ff8fa0'};">
-                                Статус выводов: ${enabled ? 'ОТКРЫТЫ' : 'ЗАКРЫТЫ'}
-                            </div>
-                            <div style="font-size: 9.5px; color: #98bfa9;">В очереди сейчас: ${queue.length} заявок</div>
-                        </div>
-                        <button class="mini-btn ${enabled ? 'sell-all' : ''}" onclick="adminToggleWithdrawals(${!enabled})">
-                            ${enabled ? 'Закрыть выводы' : 'Открыть выводы'}
-                        </button>
-                    </div>
-                    ${queue.length === 0
-                        ? `<div style="text-align:center; padding: 18px; color: #98bfa9; font-size: 10.5px;">Активных заявок на вывод нет</div>`
-                        : queue.map((w, idx) => {
-                            const safeId = escapeHtml(w.id);
-                            const safeUser = escapeHtml(w.username);
-                            const safeBName = escapeHtml(w.brainrotName);
-                            const safeRNick = escapeHtml(w.robloxNick);
-                            const safeOpNick = escapeHtml(w.operatorTargetNick);
-                            const safePrice = Number(w.brainrotPrice) || 0;
-                            const safePos = Number(w.position) || (idx + 1);
-                            const safeExpires = Number(w.tradeExpiresAt) || 0;
-
-                            return `
-                                <div class="dep-req-card">
-                                    <div style="display:flex; justify-content:space-between; font-size: 10.5px; font-weight: 800; margin-bottom: 4px;">
-                                        <span>Позиция #${safePos} • #${safeId} • @${safeUser}</span>
-                                        <span style="color: #4ade80;">${w.operatorTargetNick ? `Таймер: ${escapeHtml(formatExpiryTime(safeExpires))}` : 'В ОЧЕРЕДИ'}</span>
-                                    </div>
-                                    <div style="font-size: 10px; color: #d6ede0; margin-bottom: 4px;">Предметы: <b>${safeBName}</b> (${safePrice} м.)</div>
-                                    <div style="font-size: 10px; color: #d6ede0; margin-bottom: 7px;">Roblox игрока: <b>${safeRNick}</b></div>
-                                    <div style="display: flex; gap: 5px; flex-wrap: wrap;">
-                                        <input type="text" class="dep-input" style="margin:0; flex:1; min-width: 120px; padding: 7px;" id="op-wnick-${safeId}" value="${safeOpNick}" placeholder="Ник для выдачи">
-                                        <button class="mini-btn" data-id="${safeId}" onclick="adminAssignWithdrawNick(this.dataset.id)">Назначить ник</button>
-                                        <button class="mini-btn" style="border-color: #4ade80; color: #4ade80;" data-id="${safeId}" onclick="adminCompleteWithdrawal(this.dataset.id)">Выдано</button>
-                                        <button class="mini-btn sell-all" data-id="${safeId}" onclick="adminCancelWithdrawal(this.dataset.id)">Отмена</button>
-                                    </div>
-                                </div>
-                            `;
-                        }).join('')
-                    }
-                `;
-            } catch (e) {
-                tabBox.innerHTML = `<div style="color:#ff8fa0; font-size: 10.5px;">Ошибка загрузки очереди выводов</div>`;
-            }
+            renderAdminModal();
         }
 
         async function adminToggleWithdrawals(enabled) {
@@ -4721,12 +4708,12 @@
                 headers: getAuthHeaders(),
                 body: JSON.stringify({ enabled })
             });
-            appState.withdrawalsEnabled = enabled;
-            loadAdminWithdrawals();
+            await fetchWithdrawalsState();
+            renderAdminModal();
         }
 
         async function adminAssignWithdrawNick(withdrawId) {
-            const inp = document.getElementById(`op-wnick-${withdrawId}`);
+            const inp = document.getElementById(`assign-w-nick-${withdrawId}`);
             const targetNick = inp ? inp.value.trim() : '';
             if (!targetNick) return;
             await fetch(`${API_BASE}/api/admin/withdrawals/assign`, {
@@ -4734,98 +4721,137 @@
                 headers: getAuthHeaders(),
                 body: JSON.stringify({ withdrawId, targetNick })
             });
-            loadAdminWithdrawals();
+            renderAdminModal();
         }
 
-        async function adminCompleteWithdrawal(withdrawId) {
+        async function adminCompleteWithdraw(withdrawId) {
             await fetch(`${API_BASE}/api/admin/withdrawals/complete`, {
                 method: 'POST',
                 headers: getAuthHeaders(),
                 body: JSON.stringify({ withdrawId })
             });
             await fetchWithdrawalsState();
+            const stRes = await fetch(`${API_BASE}/api/state`, { headers: getAuthHeaders() });
+            if (stRes.ok) applyServerState(await stRes.json(), false);
+            renderInventory();
             renderProfileView();
-            loadAdminWithdrawals();
+            renderAdminModal();
         }
 
-        async function adminCancelWithdrawal(withdrawId) {
+        async function adminCancelWithdraw(withdrawId) {
             await fetch(`${API_BASE}/api/admin/withdrawals/cancel`, {
                 method: 'POST',
                 headers: getAuthHeaders(),
                 body: JSON.stringify({ withdrawId })
             });
             await fetchWithdrawalsState();
+            renderInventory();
             renderProfileView();
-            loadAdminWithdrawals();
+            renderAdminModal();
         }
 
-        async function adminGiveCoins(amount) {
-            if (!appState.isAdmin) return;
-            try {
-                const res = await fetch(`${API_BASE}/api/admin/give-coins`, {
-                    method: 'POST',
-                    headers: getAuthHeaders(),
-                    body: JSON.stringify({ amount, asDepositQuota: true })
-                });
-                const data = await res.json();
-                if (res.ok) {
-                    applyServerState(data, true);
-                    renderProfileView();
-                    renderAdminModalBody();
-                }
-            } catch (e) {}
+        async function adminAssignTargetNick(depositId) {
+            const inp = document.getElementById(`assign-nick-${depositId}`);
+            const targetNick = inp ? inp.value.trim() : '';
+            if (!targetNick) return;
+            await fetch(`${API_BASE}/api/admin/deposits/assign`, {
+                method: 'POST',
+                headers: getAuthHeaders(),
+                body: JSON.stringify({ depositId, targetNick })
+            });
+            renderAdminModal();
         }
 
-        async function adminGiveItem(brainrotId) {
-            if (!appState.isAdmin) return;
-            try {
-                const res = await fetch(`${API_BASE}/api/admin/give-item`, {
-                    method: 'POST',
-                    headers: getAuthHeaders(),
-                    body: JSON.stringify({ brainrotId })
-                });
-                const data = await res.json();
-                if (res.ok) {
-                    applyServerState(data, false);
-                    renderInventory();
-                    renderProfileView();
-                    renderAdminModalBody();
-                }
-            } catch (e) {}
+        async function adminCompleteDeposit(depositId) {
+            await fetch(`${API_BASE}/api/admin/deposits/complete`, {
+                method: 'POST',
+                headers: getAuthHeaders(),
+                body: JSON.stringify({ depositId })
+            });
+            const res = await fetch(`${API_BASE}/api/state`, { headers: getAuthHeaders() });
+            if (res.ok) applyServerState(await res.json(), true);
+            renderProfileView();
+            renderAdminModal();
         }
 
-        function initHolidayGarland() {
-            const bar = document.getElementById('xmas-garland-bar');
-            const topbarLights = document.getElementById('topbar-fairy-lights');
-            const colors = ['#ef2b44', '#22b573', '#ff4d67', '#4ade80', '#d91c34'];
-            const count = window.innerWidth <= 860 ? 18 : 28;
-            if (bar) {
+        async function adminGiveCoins() {
+            const inp = document.getElementById('adm-coins-input');
+            const asDepEl = document.getElementById('adm-coins-as-deposit');
+            const amount = Number(inp ? inp.value : 0);
+            const asDepositQuota = Boolean(asDepEl && asDepEl.checked);
+            if (!amount || amount <= 0) return;
+            const res = await fetch(`${API_BASE}/api/admin/give-coins`, {
+                method: 'POST',
+                headers: getAuthHeaders(),
+                body: JSON.stringify({ amount, asDepositQuota })
+            });
+            if (res.ok) {
+                applyServerState(await res.json(), true);
+                renderProfileView();
+                renderAdminModal();
+            }
+        }
+
+        async function adminGiveItem() {
+            const sel = document.getElementById('adm-item-select');
+            const brainrotId = sel ? sel.value : '';
+            if (!brainrotId) return;
+            const res = await fetch(`${API_BASE}/api/admin/give-item`, {
+                method: 'POST',
+                headers: getAuthHeaders(),
+                body: JSON.stringify({ brainrotId })
+            });
+            if (res.ok) {
+                applyServerState(await res.json(), false);
+                renderInventory();
+                renderProfileView();
+                renderAdminModal();
+            }
+        }
+
+        function initChristmasLights() {
+            const palette = ['#ef2b44', '#22b573', '#fbbf24', '#f4faf6'];
+            const topBar = document.getElementById('xmas-garland-bar');
+            const headerBar = document.getElementById('topbar-fairy-lights');
+            const isMobile = window.innerWidth <= 860;
+
+            if (topBar) {
+                const count = Math.max(10, Math.floor(window.innerWidth / (isMobile ? 54 : 44)));
                 let html = '';
                 for (let i = 0; i < count; i++) {
-                    const color = colors[i % colors.length];
-                    const delay = (i * 0.24) % 2.4;
-                    const dur = 1.6 + (i % 4) * 0.25;
-                    html += `<span class="garland-bulb" style="--bulb-color:${color};--twinkle-delay:${delay.toFixed(2)}s;--twinkle-dur:${dur.toFixed(2)}s;"></span>`;
+                    const color = palette[i % palette.length];
+                    const dur = (1.5 + (i % 5) * 0.25).toFixed(2) + 's';
+                    const delay = ((i % 7) * 0.22).toFixed(2) + 's';
+                    html += `<span class="garland-bulb" style="--bulb-color:${color};--twinkle-dur:${dur};--twinkle-delay:${delay};"></span>`;
                 }
-                bar.innerHTML = html;
+                topBar.innerHTML = html;
             }
-            if (topbarLights) {
-                const miniCount = window.innerWidth <= 860 ? 14 : 26;
+
+            if (headerBar) {
+                const miniCount = isMobile ? 16 : 26;
                 let miniHtml = '';
-                for (let j = 0; j < miniCount; j++) {
-                    const c = colors[(j + 1) % colors.length];
-                    const d = (j * 0.19) % 2.2;
-                    miniHtml += `<span class="mini-fairy-dot" style="--dot-c:${c};--dot-d:${d.toFixed(2)}s;"></span>`;
+                for (let i = 0; i < miniCount; i++) {
+                    const color = palette[(i + 1) % palette.length];
+                    const delay = ((i % 6) * 0.25).toFixed(2) + 's';
+                    miniHtml += `<span class="mini-fairy-dot" style="--dot-c:${color};--dot-d:${delay};"></span>`;
                 }
-                topbarLights.innerHTML = miniHtml;
+                headerBar.innerHTML = miniHtml;
             }
         }
 
         document.addEventListener('DOMContentLoaded', () => {
-            initHolidayGarland();
+            initChristmasLights();
             new AeroParticleField(document.getElementById('aero-canvas'));
-            buildReactorTicks();
-            bindDeckPills();
+            renderReactorTicks();
+
+            document.querySelectorAll('.p-opt').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    document.querySelectorAll('.p-opt').forEach(b => b.classList.remove('active'));
+                    btn.classList.add('active');
+                    applyPresetTarget(btn.dataset.mode, Number(btn.dataset.val));
+                });
+            });
+
             initTelegramAndState();
         });
     </script>
