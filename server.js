@@ -272,6 +272,7 @@ function getOrCreateUser(tgUser) {
             bestDrop: null,
             tgBonusLastAt: 0,
             nickBonusLastAt: 0,
+            tgShareCount: 0,
             usedPromos: []
         };
         scheduleSave();
@@ -281,6 +282,7 @@ function getOrCreateUser(tgUser) {
         if (tgUser.first_name !== undefined) u.firstName = tgUser.first_name || u.firstName;
         if (tgUser.last_name !== undefined) u.lastName = tgUser.last_name || '';
         if (tgUser.photo_url) u.photoUrl = tgUser.photo_url;
+        if (typeof u.tgShareCount !== 'number') u.tgShareCount = 0;
         if (!Array.isArray(u.usedPromos)) u.usedPromos = [];
     }
     return store.users[idKey];
@@ -309,6 +311,7 @@ function buildPublicState(u) {
         bestDrop: u.bestDrop || null,
         tgBonusLastAt: Number(u.tgBonusLastAt) || 0,
         nickBonusLastAt: Number(u.nickBonusLastAt) || 0,
+        tgShareCount: Number(u.tgShareCount) || 0,
         bonusCooldownMs: BONUS_COOLDOWN_MS,
         isAdmin,
         withdrawalsEnabled: store.withdrawalsEnabled !== false,
@@ -432,6 +435,20 @@ app.post('/api/cases/open', authMiddleware, (req, res) => {
     });
 });
 
+/* Фиксация пересылки сообщения для ТГК кейса */
+app.post('/api/cases/tg-share', authMiddleware, (req, res) => {
+    const u = req.dbUser;
+    return withUserLock(String(u.id), () => {
+        const now = Date.now();
+        if (now - (u.tgBonusLastAt || 0) < BONUS_COOLDOWN_MS) {
+            return res.status(400).json({ error: 'Кейс доступен раз в 20 часов' });
+        }
+        u.tgShareCount = Math.min(3, (Number(u.tgShareCount) || 0) + 1);
+        scheduleSave();
+        return res.json(buildPublicState(u));
+    });
+});
+
 /* Бонусные кейсы раз в 20 часов (ТГК @BrainrotAero и @BrainrotAero в имени) */
 app.post('/api/cases/bonus', authMiddleware, (req, res) => {
     const u = req.dbUser;
@@ -443,6 +460,10 @@ app.post('/api/cases/bonus', authMiddleware, (req, res) => {
             if (now - (u.tgBonusLastAt || 0) < BONUS_COOLDOWN_MS) {
                 return res.status(400).json({ error: 'Кейс доступен раз в 20 часов' });
             }
+            const shareCount = Number(u.tgShareCount) || 0;
+            if (shareCount < 3) {
+                return res.status(400).json({ error: `Перешлите сообщение 3 друзьям (${shareCount}/3)` });
+            }
             const subscribed = await checkChannelSubscription(u.id);
             if (!subscribed) {
                 return res.status(400).json({ error: `Подпишитесь на канал ${BONUS_CHANNEL} для получения` });
@@ -450,6 +471,7 @@ app.post('/api/cases/bonus', authMiddleware, (req, res) => {
             const reward = 2 + crypto.randomInt(0, 4);
             u.balance += reward;
             u.tgBonusLastAt = now;
+            u.tgShareCount = 0;
             addLog(`@${u.username || u.id} забрал ТГК кейс (+${reward} м.)`);
             scheduleSave();
             return res.json({ ...buildPublicState(u), reward });
