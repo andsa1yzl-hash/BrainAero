@@ -12,7 +12,7 @@
 :root{--bg-deep:#030d08;--bg-card:rgba(7,26,18,.82);--bg-card-strong:rgba(9,32,22,.92);--border-green:rgba(34,181,115,.34);--border-green-bright:rgba(74,222,128,.55);--border-red:rgba(239,43,68,.48);--red-main:#ef2b44;--red-dark:#b8142b;--green-main:#22b573;--green-bright:#4ade80;--text-main:#f5fbf7;--text-muted:#9bc2ac;--sidebar-w:216px;--radius-lg:22px;--radius-md:16px}
 *{box-sizing:border-box;margin:0;padding:0;font-family:'Unbounded',sans-serif;-webkit-tap-highlight-color:transparent}
 html,body{width:100%;min-height:100vh;background:#030e09 url('https://github.com/andsa1yzl-hash/BrainAero/blob/main/Phon.png?raw=true') center top/cover no-repeat fixed;background-image:radial-gradient(circle at 18% 12%,rgba(34,181,115,.16),transparent 42%),radial-gradient(circle at 86% 18%,rgba(239,43,68,.14),transparent 40%),linear-gradient(180deg,rgba(3,14,9,.70) 0%,rgba(4,18,12,.84) 55%,rgba(2,10,7,.95) 100%),url('https://github.com/andsa1yzl-hash/BrainAero/blob/main/Phon.png?raw=true');color:var(--text-main);overflow-x:hidden;-webkit-font-smoothing:antialiased}
-button,input{font-family:inherit}
+button,input,textarea,select{font-family:inherit}
 ::-webkit-scrollbar{width:6px;height:6px}
 ::-webkit-scrollbar-track{background:rgba(4,16,11,.5);border-radius:999px}
 ::-webkit-scrollbar-thumb{background:rgba(34,181,115,.42);border-radius:999px}
@@ -250,7 +250,7 @@ button,input{font-family:inherit}
 .prof-act-btn.withdraw.picked{background:#22b573;color:#03150d}
 .modal-overlay{position:fixed;inset:0;background:rgba(2,10,7,.84);backdrop-filter:blur(9px);-webkit-backdrop-filter:blur(9px);z-index:100;display:none;align-items:center;justify-content:center;padding:12px}
 .modal-overlay.open{display:flex}
-.hub-modal{width:100%;max-width:540px;max-height:86vh;overflow-y:auto;-webkit-overflow-scrolling:touch;border-radius:24px;background:linear-gradient(160deg,#0c3122,#04140e);border:1px solid rgba(74,222,128,.45);box-shadow:0 24px 56px rgba(0,0,0,.78),inset 0 1px 0 rgba(255,255,255,.08);padding:18px}
+.hub-modal{width:100%;max-width:560px;max-height:86vh;overflow-y:auto;-webkit-overflow-scrolling:touch;border-radius:24px;background:linear-gradient(160deg,#0c3122,#04140e);border:1px solid rgba(74,222,128,.45);box-shadow:0 24px 56px rgba(0,0,0,.78),inset 0 1px 0 rgba(255,255,255,.08);padding:18px}
 .modal-top{display:flex;align-items:center;justify-content:space-between;gap:10px;padding-bottom:11px;margin-bottom:12px;border-bottom:1px solid rgba(34,181,115,.28)}
 .modal-title{font-size:13.5px;font-weight:800;color:#fff}
 .close-modal-btn{width:32px;height:32px;border-radius:10px;border:1px solid rgba(239,43,68,.48);background:rgba(201,28,50,.32);color:#fff;font-size:18px;line-height:1;cursor:pointer;transition:background .15s}
@@ -266,9 +266,18 @@ button,input{font-family:inherit}
 .dep-input{width:100%;margin:8px 0;padding:11px 12px;border-radius:12px;border:1px solid rgba(34,181,115,.45);background:rgba(4,16,11,.94);color:#fff;font-size:11.5px;outline:none}
 .dep-input:focus{border-color:var(--green-bright)}
 .dep-req-card{padding:12px;border-radius:15px;background:rgba(5,20,14,.92);border:1px solid rgba(34,181,115,.38);margin-bottom:9px}
+.admin-stats-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:10px}
+.admin-stat-tile{padding:10px 8px;border-radius:14px;background:rgba(5,20,14,.94);border:1px solid rgba(34,181,115,.36);text-align:center}
+.admin-stat-k{font-size:8.5px;color:#9bc2ac;margin-bottom:4px;font-weight:700}
+.admin-stat-v{font-size:15px;font-weight:800;color:#4ade80}
+.admin-stat-v.red{color:#ff8fa0}
 .admin-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px}
 .admin-box{padding:10px;border-radius:14px;background:rgba(5,20,14,.9);border:1px solid rgba(34,181,115,.3)}
-.cmd-console{margin-top:6px;max-height:160px;overflow-y:auto;padding:10px;border-radius:12px;background:#020b07;border:1px solid rgba(34,181,115,.28);font-size:9.5px;line-height:1.5;color:#9bc2ac}
+.admin-textarea{width:100%;min-height:66px;resize:vertical;margin:6px 0;padding:9px 10px;border-radius:10px;border:1px solid rgba(34,181,115,.4);background:rgba(4,16,11,.94);color:#fff;font-size:10.5px;outline:none}
+.admin-textarea:focus{border-color:var(--green-bright)}
+.admin-player-inv{display:flex;flex-direction:column;gap:6px;max-height:220px;overflow-y:auto;margin-top:8px}
+.admin-player-row{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 9px;border-radius:10px;background:rgba(4,16,11,.92);border:1px solid rgba(34,181,115,.26)}
+.cmd-console{margin-top:6px;max-height:140px;overflow-y:auto;padding:10px;border-radius:12px;background:#020b07;border:1px solid rgba(34,181,115,.28);font-size:9.5px;line-height:1.5;color:#9bc2ac}
 @media(max-width:960px){:root{--sidebar-w:184px}}
 @media(max-width:860px){
 body{background-attachment:scroll}.app-shell{display:block;padding:0}.side-nav{display:none}.app-main-area{margin-left:0;width:100%;max-width:100%}.top-wrapper{padding:12px 12px 6px}.upgrader-layout,.cases-empty-view,.profile-view,.mines-view{padding-left:12px;padding-right:12px}.burger-btn{display:inline-flex}
@@ -283,7 +292,7 @@ body{background-attachment:scroll}.app-shell{display:block;padding:0}.side-nav{d
 }
 @media(max-width:480px){
 .top-wrapper{padding:10px 8px 4px}.top-bar{padding:8px 9px;border-radius:16px}.logo{height:24px}.hud-btn{padding:6px 9px;font-size:9.5px}
-.balance-capsule{padding:4px 9px 4px 6px}.balance-val{font-size:11px}.upgrader-layout,.cases-empty-view,.profile-view,.mines-view{padding-left:8px;padding-right:8px}.admin-grid{grid-template-columns:1fr}
+.balance-capsule{padding:4px 9px 4px 6px}.balance-val{font-size:11px}.upgrader-layout,.cases-empty-view,.profile-view,.mines-view{padding-left:8px;padding-right:8px}.admin-grid{grid-template-columns:1fr}.admin-stats-grid{grid-template-columns:1fr}
 }
 </style>
 </head>
@@ -514,7 +523,7 @@ const DEPOSIT_CATALOG=[
 ];
 const WITHDRAWABLE_IDS=new Set(['garama','burguro','cerberus','dragon_cannelloni']);
 const WITHDRAWABLE_NAMES=new Set(['Garama and Madundung','Burguro and Fryuro','Cerberus','Dragon Cannelloni']);
-const appState={userProfile:{id:0,username:'',fullName:'Игрок',photoUrl:''},balance:0,totalDeposited:0,hasQualifyingDeposit:false,inventory:[],bestDrop:null,tgBonusLastAt:0,nickBonusLastAt:0,tgShareCount:0,bonusCooldownMs:72e6,selectedUids:[],targetBrainrotId:null,sortMode:'desc',targetSortMode:'asc',mobileListTab:'inv',isSpinning:false,turboMode:false,currentRotation:0,sellAllArmed:false,sellAllTimer:null,isAdmin:false,consoleLogs:[],activeCaseId:null,caseSpinSpeed:'normal',caseOpenMult:1,isCaseOpening:false,depositCart:{},depositStep:'catalog',activeDepositReq:null,adminTab:'general',withdrawalsEnabled:true,myWithdrawRequests:[],withdrawQueueLength:0,selectedWithdrawUids:new Set()};
+const appState={userProfile:{id:0,username:'',fullName:'Игрок',photoUrl:''},balance:0,totalDeposited:0,hasQualifyingDeposit:false,inventory:[],bestDrop:null,tgBonusLastAt:0,nickBonusLastAt:0,tgShareCount:0,bonusCooldownMs:72e6,selectedUids:[],targetBrainrotId:null,sortMode:'desc',targetSortMode:'asc',mobileListTab:'inv',isSpinning:false,turboMode:false,currentRotation:0,sellAllArmed:false,sellAllTimer:null,isAdmin:false,consoleLogs:[],activeCaseId:null,caseSpinSpeed:'normal',caseOpenMult:1,isCaseOpening:false,depositCart:{},depositStep:'catalog',activeDepositReq:null,adminTab:'general',adminPlayer:null,adminPlayerQuery:'',adminAnnounceStatus:'',withdrawalsEnabled:true,myWithdrawRequests:[],withdrawQueueLength:0,selectedWithdrawUids:new Set()};
 class AeroParticleField{
 constructor(c){this.canvas=c;this.ctx=c.getContext('2d');this.particles=[];this.resize();addEventListener('resize',()=>this.resize(),{passive:true});for(let i=0;i<(innerWidth<=860?26:52);i++)this.particles.push(this.cp(true));this.loop()}
 resize(){this.canvas.width=innerWidth;this.canvas.height=innerHeight}
@@ -692,32 +701,15 @@ function setCaseMult(m){if(appState.isCaseOpening)return;SoundFX.click(740,.02,.
 const buildRouletteSlotsHtml=p=>{if(!p?.length)return'';const sc=escapeHtml(sanitizeUrl(COIN_IMG));return Array.from({length:42},(_,i)=>p[i%p.length]).map(b=>`<div class="roulette-slot"><img src="${escapeHtml(sanitizeUrl(b.img))}" alt="${escapeHtml(b.name)}"><div class="roulette-slot-name">${escapeHtml(b.name)}</div><div class="roulette-slot-price"><span class="aero-coin" style="width:11px;height:11px;vertical-align:middle"><img src="${sc}" alt="C"></span>${Number(b.price)||0}</div></div>`).join('')};
 async function shareTgCaseMessage(){
 const shareUrl=`https://t.me/share/url?url=${encodeURIComponent('https://t.me/BrainrotAero')}&text=${encodeURIComponent('Привет, нашел кейсы по Steal a Brainrot\nЗаходи тоже!')}`;
-try{
-const tg=window.Telegram?.WebApp;
-if(tg?.openTelegramLink)tg.openTelegramLink(shareUrl);
-else window.open(shareUrl,'_blank');
-}catch{window.open(shareUrl,'_blank')}
-try{
-const r=await api('/api/cases/tg-share',{method:'POST'}),d=await r.json();
-if(r.ok){
-applyServerState(d,false);
-SoundFX.click(820,.025,.06);
-triggerHaptic('light');
-renderCaseOpenerView();
-}
-}catch{}
+try{const tg=window.Telegram?.WebApp;if(tg?.openTelegramLink)tg.openTelegramLink(shareUrl);else window.open(shareUrl,'_blank')}catch{window.open(shareUrl,'_blank')}
+try{const r=await api('/api/cases/tg-share',{method:'POST'}),d=await r.json();if(r.ok){applyServerState(d,false);SoundFX.click(820,.025,.06);triggerHaptic('light');renderCaseOpenerView()}}catch{}
 }
 function renderCaseOpenerView(){
 const op=$('case-opener-view'),c=CASES_DATA.find(x=>x.id===appState.activeCaseId);if(!op||!c)return;
 const sc=escapeHtml(sanitizeUrl(COIN_IMG));
 if(c.bonusType){
-const isTg=c.bonusType==='tg_channel';
-const la=isTg?appState.tgBonusLastAt:appState.nickBonusLastAt,df=Date.now()-(la||0),cd=!!(la&&df<appState.bonusCooldownMs),rt=cd?formatCooldownRemaining(appState.bonusCooldownMs-df):'';
-const scount=Math.min(3,Number(appState.tgShareCount)||0);
-const shareBlock=isTg&&!cd?`<div style="display:flex;flex-direction:column;gap:7px;max-width:440px;width:100%;margin:0 auto">
-<div style="padding:10px 12px;border-radius:14px;background:rgba(5,20,14,.92);border:1px solid rgba(34,181,115,.34);font-size:10px;color:#d6ede0;line-height:1.45;white-space:pre-line;text-align:left">Привет, нашел кейсы по Steal a Brainrot\nЗаходи тоже!\n@BrainrotAero</div>
-<button class="back-cases-btn" style="width:100%;padding:11px;border-color:${scount>=3?'#4ade80':'rgba(239,43,68,.5)'};color:${scount>=3?'#4ade80':'#fff'}" onclick="shareTgCaseMessage()">${scount>=3?'Готово: переслано (3/3)':`Переслать другу (${scount}/3)`}</button>
-</div>`:'';
+const isTg=c.bonusType==='tg_channel',la=isTg?appState.tgBonusLastAt:appState.nickBonusLastAt,df=Date.now()-(la||0),cd=!!(la&&df<appState.bonusCooldownMs),rt=cd?formatCooldownRemaining(appState.bonusCooldownMs-df):'',scount=Math.min(3,Number(appState.tgShareCount)||0);
+const shareBlock=isTg&&!cd?`<div style="display:flex;flex-direction:column;gap:7px;max-width:440px;width:100%;margin:0 auto"><div style="padding:10px 12px;border-radius:14px;background:rgba(5,20,14,.92);border:1px solid rgba(34,181,115,.34);font-size:10px;color:#d6ede0;line-height:1.45;white-space:pre-line;text-align:left">Привет, нашел кейсы по Steal a Brainrot\nЗаходи тоже!\n@BrainrotAero</div><button class="back-cases-btn" style="width:100%;padding:11px;border-color:${scount>=3?'#4ade80':'rgba(239,43,68,.5)'};color:${scount>=3?'#4ade80':'#fff'}" onclick="shareTgCaseMessage()">${scount>=3?'Готово: переслано (3/3)':`Переслать другу (${scount}/3)`}</button></div>`:'';
 const btnDisabled=cd||(isTg&&scount<3);
 op.innerHTML=`<div class="case-scene-header"><button class="back-cases-btn" onclick="closeCaseScene()">‹ Назад к кейсам</button></div><div class="case-hero-stage" style="padding:20px 14px"><img class="case-hero-img" src="${escapeHtml(sanitizeUrl(c.img))}" alt="${escapeHtml(c.name)}"><div class="case-hero-name">${escapeHtml(c.name)}</div><div style="font-size:11px;font-weight:700;color:#b7f5d4;text-align:center;max-width:340px;line-height:1.4">${escapeHtml(c.requirementText||'')}</div><div class="case-price-pill" style="margin-top:6px"><span class="aero-coin" style="width:15px;height:15px"><img src="${sc}" alt="C"></span><span>2–5 монет раз в 20 часов</span></div></div>${shareBlock}<div id="case-result-banner" style="text-align:center;font-size:11px;font-weight:700;color:#d6ede0;min-height:22px"></div><button class="case-open-cta" id="case-spin-btn" ${btnDisabled?'disabled':''} onclick="claimBonusCase()">${cd?`Доступно через ${escapeHtml(rt)}`:isTg&&scount<3?`Перешлите ещё ${3-scount} друзьям`:'Проверить и забрать награду'}</button>`;return;
 }
@@ -895,14 +887,70 @@ function startWithdrawalTicker(){
 setInterval(()=>document.querySelectorAll('.player-w-timer').forEach(e=>{const x=Number(e.getAttribute('data-expires')||0);if(x>0)e.textContent=formatExpiryTime(x)}),1000);
 setInterval(async()=>{const p=getActiveWithdrawUidsSet();await fetchWithdrawalsState();const n=getActiveWithdrawUidsSet();if([...p].some(u=>!n.has(u))){try{const r=await api('/api/state');if(r.ok){applyServerState(await r.json(),false);renderInventory()}}catch{}}if($('section-profile')?.classList.contains('active'))renderProfileView()},5000);
 }
-const switchAdminTab=t=>{appState.adminTab=t;renderAdminModal()};
+const switchAdminTab=t=>{appState.adminTab=t;if(t!=='general')appState.adminAnnounceStatus='';renderAdminModal()};
 async function renderAdminModal(){
 const body=$('modal-body');if(!body)return;
-const tabs=[['general','Выдача и логи'],['promos','Промокоды'],['deposits','Пополнения'],['withdrawals','Очередь выводов']];
-body.innerHTML=`<div style="display:flex;gap:6px;margin-bottom:11px;flex-wrap:wrap">${tabs.map(([k,l])=>`<button class="mini-btn" style="flex:1;padding:8px;${appState.adminTab===k?'border-color:#ef2b44;background:rgba(201,28,50,.35);color:#fff':''}" onclick="switchAdminTab('${k}')">${l}</button>`).join('')}</div><div id="admin-tab-content"></div>`;
+const tabs=[['general','Общее и анонсы'],['players','Игроки'],['promos','Промокоды'],['deposits','Пополнения'],['withdrawals','Выводы']];
+body.innerHTML=`<div style="display:flex;gap:5px;margin-bottom:11px;flex-wrap:wrap">${tabs.map(([k,l])=>`<button class="mini-btn" style="flex:1;padding:7px 6px;${appState.adminTab===k?'border-color:#ef2b44;background:rgba(201,28,50,.35);color:#fff':''}" onclick="switchAdminTab('${k}')">${l}</button>`).join('')}</div><div id="admin-tab-content"></div>`;
 const tc=$('admin-tab-content');if(!tc)return;
 if(appState.adminTab==='general'){
-tc.innerHTML=`<div class="admin-grid"><div class="admin-box"><div style="font-size:10px;font-weight:700;margin-bottom:6px">Выдать монеты себе</div><input type="number" id="adm-coins-input" value="1000" min="1" max="100000" style="width:100%;padding:6px 8px;border-radius:8px;border:1px solid rgba(34,181,115,.35);background:rgba(4,16,11,.9);color:#fff;font-size:10.5px"><label style="display:flex;align-items:center;gap:6px;font-size:9px;color:#b7dcc7;margin-top:6px;cursor:pointer"><input type="checkbox" id="adm-coins-as-deposit" checked><span>Засчитать в лимит пополнений (${MIN_DEPOSIT_FOR_WITHDRAW} м.)</span></label><button class="mini-btn" style="width:100%;margin-top:6px;border-color:#4ade80;color:#4ade80" onclick="adminGiveCoins()">Начислить</button></div><div class="admin-box"><div style="font-size:10px;font-weight:700;margin-bottom:6px">Выдать брейнрота себе</div><select id="adm-item-select" style="width:100%;padding:6px 8px;border-radius:8px;border:1px solid rgba(34,181,115,.35);background:#04100b;color:#fff;font-size:10px">${BRAINROTS.map(b=>`<option value="${escapeHtml(b.id)}">${escapeHtml(b.name)} (${Number(b.price)||0})</option>`).join('')}</select><button class="mini-btn" style="width:100%;margin-top:6px;border-color:#ef2b44;color:#ff9aa8" onclick="adminGiveItem()">Выдать</button></div></div><div style="font-size:10px;font-weight:700;color:#b7dcc7;margin-top:6px">Консоль событий сервера</div><div class="cmd-console">${(appState.consoleLogs||[]).map(l=>`<div>${escapeHtml(l)}</div>`).join('')||'<div>Ожидание событий...</div>'}</div>`;return;
+let st={onlineCount:0,botVisits:0,totalUsers:0,announcement:'',consoleLogs:appState.consoleLogs||[]};
+try{const r=await api('/api/admin/stats');if(r.ok)st=await r.json()}catch{}
+if(Array.isArray(st.consoleLogs))appState.consoleLogs=st.consoleLogs;
+tc.innerHTML=`
+<div class="admin-stats-grid">
+<div class="admin-stat-tile"><div class="admin-stat-k">Онлайн на сайте</div><div class="admin-stat-v">${Number(st.onlineCount)||0}</div></div>
+<div class="admin-stat-tile"><div class="admin-stat-k">Визиты в боте</div><div class="admin-stat-v red">${Number(st.botVisits)||0}</div></div>
+<div class="admin-stat-tile"><div class="admin-stat-k">Всего игроков</div><div class="admin-stat-v">${Number(st.totalUsers)||0}</div></div>
+</div>
+<div class="admin-box" style="margin-bottom:10px">
+<div style="font-size:10.5px;font-weight:800;color:#4ade80;margin-bottom:4px">Анонс в Telegram-боте</div>
+<textarea id="adm-announce-input" class="admin-textarea" placeholder="Например: привет" maxlength="1500">${escapeHtml(st.announcement||'')}</textarea>
+<div style="display:flex;gap:6px">
+<button class="upgrade-cta" style="flex:2;padding:9px;font-size:9.5px" onclick="adminSendAnnouncement(true)">Сохранить и разослать</button>
+<button class="mini-btn sell-all" style="flex:1;padding:9px" onclick="adminClearAnnouncement()">Очистить</button>
+</div>
+<div id="adm-announce-status" style="font-size:9.5px;color:#b7f5d4;margin-top:6px">${escapeHtml(appState.adminAnnounceStatus||'')}</div>
+</div>
+<div class="admin-grid">
+<div class="admin-box"><div style="font-size:10px;font-weight:700;margin-bottom:6px">Выдать монеты себе</div><input type="number" id="adm-coins-input" value="1000" min="1" max="100000" style="width:100%;padding:6px 8px;border-radius:8px;border:1px solid rgba(34,181,115,.35);background:rgba(4,16,11,.9);color:#fff;font-size:10.5px"><label style="display:flex;align-items:center;gap:6px;font-size:9px;color:#b7dcc7;margin-top:6px;cursor:pointer"><input type="checkbox" id="adm-coins-as-deposit" checked><span>Засчитать в лимит пополнений (${MIN_DEPOSIT_FOR_WITHDRAW} м.)</span></label><button class="mini-btn" style="width:100%;margin-top:6px;border-color:#4ade80;color:#4ade80" onclick="adminGiveCoins()">Начислить</button></div>
+<div class="admin-box"><div style="font-size:10px;font-weight:700;margin-bottom:6px">Выдать брейнрота себе</div><select id="adm-item-select" style="width:100%;padding:6px 8px;border-radius:8px;border:1px solid rgba(34,181,115,.35);background:#04100b;color:#fff;font-size:10px">${BRAINROTS.map(b=>`<option value="${escapeHtml(b.id)}">${escapeHtml(b.name)} (${Number(b.price)||0})</option>`).join('')}</select><button class="mini-btn" style="width:100%;margin-top:6px;border-color:#ef2b44;color:#ff9aa8" onclick="adminGiveItem()">Выдать</button></div>
+</div>
+<div style="font-size:10px;font-weight:700;color:#b7dcc7;margin-top:6px">Консоль событий сервера</div>
+<div class="cmd-console">${(appState.consoleLogs||[]).map(l=>`<div>${escapeHtml(l)}</div>`).join('')||'<div>Ожидание событий...</div>'}</div>`;return;
+}
+if(appState.adminTab==='players'){
+const p=appState.adminPlayer;
+tc.innerHTML=`
+<div class="admin-box" style="margin-bottom:10px">
+<div style="font-size:10.5px;font-weight:800;color:#4ade80;margin-bottom:6px">Поиск профиля игрока</div>
+<div style="display:flex;gap:6px">
+<input type="text" id="adm-player-query" class="dep-input" style="margin:0;flex:1" placeholder="Юзернейм (без @) или ID" value="${escapeHtml(appState.adminPlayerQuery||'')}" onkeydown="if(event.key==='Enter')adminSearchPlayer()">
+<button class="upgrade-cta" style="flex:0 0 auto;padding:0 16px;font-size:10px" onclick="adminSearchPlayer()">Найти</button>
+</div>
+<div id="adm-player-msg" style="font-size:9.5px;color:#ffb3be;margin-top:6px"></div>
+</div>
+${p?`
+<div class="dep-req-card">
+<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px">
+<div>
+<div style="font-size:12px;font-weight:800;color:#fff">${escapeHtml(p.fullName)}</div>
+<div style="font-size:10px;color:#4ade80">${p.username?`@${escapeHtml(p.username)}`:'Без юзернейма'} • ID: ${Number(p.id)||0}</div>
+</div>
+<div style="text-align:right;font-size:10px;color:#d6ede0">
+<div>Баланс: <b style="color:#4ade80">${Number(p.balance)||0}</b> м.</div>
+<div>Пополнено: <b>${Number(p.totalDeposited)||0}</b> м.</div>
+</div>
+</div>
+<div style="display:flex;gap:6px;margin-top:8px">
+<select id="adm-player-add-select" style="flex:1;padding:7px 8px;border-radius:9px;border:1px solid rgba(34,181,115,.4);background:#04100b;color:#fff;font-size:10px">${BRAINROTS.map(b=>`<option value="${escapeHtml(b.id)}">${escapeHtml(b.name)} (${Number(b.price)||0})</option>`).join('')}</select>
+<button class="mini-btn" style="border-color:#4ade80;color:#4ade80;padding:7px 12px" onclick="adminPlayerAddItem(${Number(p.id)||0})">Добавить</button>
+</div>
+<div style="font-size:10px;font-weight:700;color:#b7dcc7;margin-top:10px">Инвентарь игрока (${(p.inventory||[]).length})</div>
+<div class="admin-player-inv">
+${(p.inventory||[]).length?p.inventory.map(it=>`<div class="admin-player-row"><div style="min-width:0"><div style="font-size:10px;font-weight:700;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${escapeHtml(it.name)}</div><div style="font-size:9px;color:#4ade80">${Number(it.price)||0} м.</div></div><button class="mini-btn sell-all" data-uid="${escapeHtml(it.uid)}" onclick="adminPlayerRemoveItem(${Number(p.id)||0},this.dataset.uid)">Удалить</button></div>`).join(''):`<div style="text-align:center;padding:12px;font-size:10px;color:#98bfa9">Инвентарь пуст</div>`}
+</div>
+</div>`:`<div style="text-align:center;padding:22px 10px;font-size:10.5px;color:#98bfa9">Введите юзернейм игрока, чтобы посмотреть профиль, добавить или удалить брейнротов.</div>`}`;return;
 }
 if(appState.adminTab==='promos'){
 tc.innerHTML=`<div style="text-align:center;padding:14px;font-size:11px;color:#98bfa9">Загрузка промокодов...</div>`;
@@ -916,6 +964,53 @@ if(appState.adminTab==='withdrawals'){
 tc.innerHTML=`<div style="text-align:center;padding:16px;font-size:11px;color:#98bfa9">Загрузка очереди выводов...</div>`;
 try{const d=await(await api('/api/admin/withdrawals')).json(),q=Array.isArray(d.queue)?d.queue:[],en=!!d.withdrawalsEnabled;tc.innerHTML=`<div class="dep-req-card" style="display:flex;justify-content:space-between;align-items:center;gap:8px;border-color:${en?'#4ade80':'#ef2b44'}"><div><div style="font-size:11px;font-weight:800;color:#fff">Статус выводов: <span style="color:${en?'#4ade80':'#ff9aa8'}">${en?'ОТКРЫТЫ':'ЗАКРЫТЫ'}</span></div><div style="font-size:9.5px;color:#98bfa9">В очереди сейчас: ${q.length} чел.</div></div><button class="mini-btn ${en?'sell-all':''}" onclick="adminToggleWithdrawals(${!en})">${en?'Закрыть выводы':'Открыть выводы'}</button></div>`+(q.length?q.map(w=>{const id=escapeHtml(w.id);return`<div class="dep-req-card"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:5px"><span style="font-size:11px;font-weight:800;color:#4ade80">Позиция #${Number(w.position)||0} • #${id} • @${escapeHtml(w.username)}</span><span style="font-size:10px;font-weight:800;color:#ff9aa8">Таймер: ${w.tradeExpiresAt?escapeHtml(formatExpiryTime(w.tradeExpiresAt)):'—'}</span></div><div style="font-size:10px;color:#d6ede0;margin-bottom:4px">Игрок Roblox: <b>${escapeHtml(w.robloxNick)}</b> • Предметы: <b>${escapeHtml(w.brainrotName)}</b> (${Number(w.brainrotPrice)||0} м.)</div><div style="display:flex;gap:6px;margin-bottom:6px"><input type="text" id="assign-w-nick-${id}" value="${escapeHtml(w.operatorTargetNick)}" placeholder="Ваш ник Roblox для выдачи" style="flex:1;padding:6px 8px;border-radius:8px;border:1px solid rgba(34,181,115,.4);background:#030e09;color:#fff;font-size:10px"><button class="mini-btn" data-wid="${id}" onclick="adminAssignWithdrawNick(this.dataset.wid)">Назначить (5 мин)</button></div><div style="display:grid;grid-template-columns:2fr 1fr;gap:6px"><button class="upgrade-cta" data-wid="${id}" style="padding:8px;font-size:10px" onclick="adminCompleteWithdraw(this.dataset.wid)">Выдано</button><button class="mini-btn sell-all" data-wid="${id}" style="padding:8px;font-size:10px" onclick="adminCancelWithdraw(this.dataset.wid)">Отменить</button></div></div>`}).join(''):`<div style="text-align:center;padding:18px;font-size:11px;color:#98bfa9">Очередь на вывод пуста</div>`)}catch{tc.innerHTML=`<div style="color:#ff9aa8;font-size:11px">Ошибка загрузки очереди выводов</div>`}
 }
+}
+async function adminSendAnnouncement(broadcast){
+const text=($('adm-announce-input')?.value||'').trim();
+if(!text)return;
+try{
+const r=await api('/api/admin/announcement',{method:'POST',body:JSON.stringify({text,broadcast})}),d=await r.json();
+if(!r.ok)return;
+appState.adminAnnounceStatus=broadcast?`Сохранено и запущена рассылка (${Number(d.recipients)||0} чел.)`:'Сохранено в боте';
+SoundFX.win();renderAdminModal();
+}catch{}
+}
+async function adminClearAnnouncement(){
+try{
+const r=await api('/api/admin/announcement',{method:'POST',body:JSON.stringify({text:'',broadcast:false})});
+if(!r.ok)return;
+appState.adminAnnounceStatus='Анонс очищен';
+renderAdminModal();
+}catch{}
+}
+async function adminSearchPlayer(){
+const query=($('adm-player-query')?.value||'').trim(),msg=$('adm-player-msg');
+appState.adminPlayerQuery=query;
+if(!query){if(msg)msg.textContent='Введите юзернейм или ID';return}
+try{
+const r=await api(`/api/admin/player?query=${encodeURIComponent(query)}`),d=await r.json();
+if(!r.ok){appState.adminPlayer=null;renderAdminModal();const nm=$('adm-player-msg');if(nm)nm.textContent=d.error||'Игрок не найден';return}
+appState.adminPlayer=d.player;SoundFX.click(780,.02,.05);renderAdminModal();
+}catch{if(msg)msg.textContent='Ошибка соединения с сервером'}
+}
+async function adminPlayerAddItem(userId){
+const brainrotId=$('adm-player-add-select')?.value||'';if(!brainrotId)return;
+try{
+const r=await api('/api/admin/player/add-item',{method:'POST',body:JSON.stringify({userId,brainrotId})}),d=await r.json();
+if(!r.ok)return alert(d.error||'Не удалось добавить предмет');
+appState.adminPlayer=d.player;SoundFX.win();
+if(Number(userId)===Number(appState.userProfile.id)){const sr=await api('/api/state');if(sr.ok){applyServerState(await sr.json(),false);renderInventory();renderProfileView()}}
+renderAdminModal();
+}catch{}
+}
+async function adminPlayerRemoveItem(userId,uid){
+try{
+const r=await api('/api/admin/player/remove-item',{method:'POST',body:JSON.stringify({userId,uid})}),d=await r.json();
+if(!r.ok)return alert(d.error||'Не удалось удалить предмет');
+appState.adminPlayer=d.player;SoundFX.click(640,.025,.05);
+if(Number(userId)===Number(appState.userProfile.id)){const sr=await api('/api/state');if(sr.ok){applyServerState(await sr.json(),false);renderInventory();renderProfileView()}}
+renderAdminModal();
+}catch{}
 }
 async function adminCreatePromocode(){const code=($('adm-promo-code')?.value||'').trim().toUpperCase(),maxActivations=Number($('adm-promo-max')?.value||0),reward=Number($('adm-promo-reward')?.value||0);if(!code||maxActivations<1||reward<1)return alert('Заполните все поля промокода корректно.');const r=await api('/api/admin/promocodes',{method:'POST',body:JSON.stringify({code,maxActivations,reward})}),d=await r.json();if(!r.ok)return alert(d.error||'Ошибка создания промокода');SoundFX.win();renderAdminModal()}
 async function adminDeletePromocode(code){await api('/api/admin/promocodes/delete',{method:'POST',body:JSON.stringify({code})});renderAdminModal()}
