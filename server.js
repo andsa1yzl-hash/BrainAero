@@ -383,7 +383,18 @@ async function checkChannelSubscription(userId) {
     return status === 'member' || status === 'administrator' || status === 'creator';
 }
 
+function pickWeighted(items, weightFn) {
+    const weights = items.map(weightFn);
+    let r = (crypto.randomInt(0, 1000000) / 1000000) * weights.reduce((a, b) => a + b, 0);
+    for (let i = 0; i < items.length; i++) {
+        r -= weights[i];
+        if (r <= 0) return items[i];
+    }
+    return items[items.length - 1];
+}
+
 function rollCaseDrop(caseObj) {
+    const PROFIT_TIERS = { small: 28, medium: 13, big: 8 };
     const minPrice = Math.ceil(caseObj.price * 0.39);
     const maxPrice = caseObj.price * 5;
     const pool = caseObj.poolIds
@@ -398,43 +409,29 @@ function rollCaseDrop(caseObj) {
     const cheap = pool.filter(b => b.price < caseObj.price);
     const profit = pool.filter(b => b.price >= caseObj.price);
 
-    const getProfitWeight = b => {
-        const overPct = ((b.price - caseObj.price) / caseObj.price) * 100;
-        if (overPct <= 0) return 59;
-        return Math.max(0.5, 59 / Math.pow(1 + overPct / 12, 2.1));
-    };
-
     if (profit.length > 0 && cheap.length > 0) {
-        const avgOverPct = profit.reduce((s, b) => s + Math.max(0, ((b.price - caseObj.price) / caseObj.price) * 100), 0) / profit.length;
-        const baseProfitChance = Math.min(65, Math.max(5, 59 / Math.pow(1 + avgOverPct / 18, 1.5)));
-        const profitChance = Math.min(69, baseProfitChance + 5);
+        const roll = crypto.randomInt(0, 1000000) / 10000;
+        if (roll < PROFIT_TIERS.small + PROFIT_TIERS.medium + PROFIT_TIERS.big) {
+            const smallPool = profit.filter(b => b.price <= caseObj.price * 1.4);
+            const mediumPool = profit.filter(b => b.price > caseObj.price * 1.4 && b.price <= caseObj.price * 2.2);
+            const bigPool = profit.filter(b => b.price > caseObj.price * 2.2);
 
-        if (Math.random() * 100 < profitChance) {
-            const pWeights = profit.map(getProfitWeight);
-            let r = Math.random() * pWeights.reduce((a, b) => a + b, 0);
-            for (let i = 0; i < profit.length; i++) {
-                r -= pWeights[i];
-                if (r <= 0) return profit[i];
+            let chosenPool;
+            if (roll < PROFIT_TIERS.small) {
+                chosenPool = smallPool.length ? smallPool : (mediumPool.length ? mediumPool : bigPool);
+            } else if (roll < PROFIT_TIERS.small + PROFIT_TIERS.medium) {
+                chosenPool = mediumPool.length ? mediumPool : (smallPool.length ? smallPool : bigPool);
+            } else {
+                chosenPool = bigPool.length ? bigPool : (mediumPool.length ? mediumPool : smallPool);
             }
-            return profit[profit.length - 1];
+
+            return pickWeighted(chosenPool, b => 1 / Math.pow(b.price, 0.8));
         }
 
-        const cWeights = cheap.map(b => 1 / Math.pow(b.price, 1.15));
-        let r = Math.random() * cWeights.reduce((a, b) => a + b, 0);
-        for (let i = 0; i < cheap.length; i++) {
-            r -= cWeights[i];
-            if (r <= 0) return cheap[i];
-        }
-        return cheap[cheap.length - 1];
+        return pickWeighted(cheap, b => 1 / Math.pow(b.price, 1.15));
     }
 
-    const weights = pool.map(b => 1 / Math.pow(b.price, 1.35));
-    let r = Math.random() * weights.reduce((a, b) => a + b, 0);
-    for (let i = 0; i < pool.length; i++) {
-        r -= weights[i];
-        if (r <= 0) return pool[i];
-    }
-    return pool[pool.length - 1];
+    return pickWeighted(pool, b => 1 / Math.pow(b.price, 1.35));
 }
 
 app.get('/api/state', authMiddleware, (req, res) => {
