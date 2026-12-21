@@ -53,35 +53,55 @@ const BRAINROTS = [
     { id: 'orcaledon', name: 'Orcaledon', price: 25 },
     { id: 'yes_my_examen', name: 'Yes my Examen', price: 28 },
     { id: 'money_puggy', name: 'Money Money Puggy', price: 29 },
+    { id: 'money_bros', name: 'Money Bros', price: 33 },
     { id: 'lavadarito', name: 'Lavadarito Spinito', price: 34 },
+    { id: 'la_secret_combinasion', name: 'La Secret Combinasion', price: 39 },
     { id: 'la_jolly_grande', name: 'La Jolly Grande', price: 41 },
     { id: 'garama', name: 'Garama and Madundung', price: 46 },
     { id: 'gold_gold_gold', name: 'Gold Gold Gold', price: 51 },
+    { id: 'santa_sleigh', name: 'Santa Sleigh', price: 51 },
     { id: 'boppin_bunny', name: 'Boppin Bunny', price: 58 },
+    { id: 'jolly_sahur', name: 'Jolly Sahur', price: 67 },
     { id: 'burguro', name: 'Burguro and Fryuro', price: 69 },
+    { id: 'los_tacoritas', name: 'Los Tacoritas', price: 69 },
     { id: 'celestial_pegasus', name: 'Celestial Pegasus', price: 81 },
     { id: 'capitano_moby', name: 'Capitano Moby', price: 102 },
     { id: 'los_amigos_new', name: 'Los Amigos', price: 121 },
+    { id: 'spooky_and_pumpky', name: 'Spooky and Pumpky', price: 121 },
     { id: 'noo_my_examen', name: 'Noo my Examen', price: 123 },
+    { id: 'gym_bros', name: 'Gym Bros', price: 129 },
     { id: 'cerberus', name: 'Cerberus', price: 131 },
     { id: 'cooki_and_milki', name: 'Cooki and Milki', price: 159 },
     { id: 'jolly_jolly_sahur', name: 'Jolly Jolly Sahur', price: 201 },
+    { id: 'guest_666', name: 'Guest 666', price: 209 },
     { id: 'los_amigos_orig', name: 'Los Amigos', price: 241 },
     { id: 'rico_dinero', name: 'Rico Dinero', price: 290 },
     { id: 'quackini_snakini', name: 'Quackini Snakini', price: 291 },
     { id: 'steakini_fattini', name: 'Steakini Fattini', price: 340 },
     { id: 'la_casa_boo', name: 'La Casa Boo', price: 410 },
+    { id: 'foxini_lanternini', name: 'Foxini Lanternini', price: 499 },
     { id: 'dragon_cannelloni', name: 'Dragon Cannelloni', price: 640 },
-    { id: 'la_breakfast', name: 'La Breakfast Combinasion', price: 921 }
+    { id: 'la_breakfast', name: 'La Breakfast Combinasion', price: 921 },
+    { id: 'hydra_bunny', name: 'Hydra Bunny', price: 1899 }
 ];
 
 const BRAINROT_MAP = new Map(BRAINROTS.map(b => [b.id, b]));
 
 const CASES = {
     base_case: { id: 'base_case', name: 'Базовый кейс', price: 9, poolIds: ['la_grande', 'summer_base', 'taco_base', 'nuclearo', 'pot_of_gold_base', 'tang_tang', 'bunny_base', 'tictac_sahur'] },
-    autumn_case: { id: 'autumn_case', name: 'Осенний кейс', price: 49, poolIds: ['ventoliero', 'orcaledon', 'yes_my_examen', 'money_puggy', 'lavadarito', 'la_jolly_grande', 'garama', 'gold_gold_gold', 'boppin_bunny', 'burguro'] },
-    money_case: { id: 'money_case', name: 'Денежный кейс', price: 99, poolIds: ['lavadarito', 'la_jolly_grande', 'garama', 'gold_gold_gold', 'boppin_bunny', 'burguro', 'celestial_pegasus', 'capitano_moby', 'los_amigos_new', 'noo_my_examen', 'cerberus'] },
-    king_case: { id: 'king_case', name: 'Королевский кейс', price: 199, poolIds: ['burguro', 'celestial_pegasus', 'capitano_moby', 'los_amigos_new', 'noo_my_examen', 'cerberus', 'cooki_and_milki', 'jolly_jolly_sahur', 'los_amigos_orig', 'rico_dinero', 'quackini_snakini'] }
+    autumn_case: { id: 'autumn_case', name: 'Осенний кейс', price: 49, poolIds: ['ventoliero', 'orcaledon', 'yes_my_examen', 'money_puggy', 'money_bros', 'lavadarito', 'la_secret_combinasion', 'la_jolly_grande', 'garama', 'gold_gold_gold', 'santa_sleigh', 'boppin_bunny', 'jolly_sahur', 'burguro', 'los_tacoritas'] },
+    syrop_case: { id: 'syrop_case', name: 'Сиропный кейс', price: 59, poolIds: ['ventoliero', 'orcaledon', 'yes_my_examen', 'money_puggy', 'money_bros', 'lavadarito', 'la_secret_combinasion', 'la_jolly_grande', 'garama', 'gold_gold_gold', 'santa_sleigh', 'boppin_bunny', 'jolly_sahur', 'burguro', 'los_tacoritas', 'celestial_pegasus', 'capitano_moby', 'los_amigos_new', 'spooky_and_pumpky', 'noo_my_examen', 'gym_bros', 'cerberus', 'cooki_and_milki', 'jolly_jolly_sahur', 'guest_666', 'los_amigos_orig', 'rico_dinero', 'quackini_snakini'] },
+    orchi_case: { id: 'orchi_case', name: 'Цветочный кейс', price: 69, poolIds: ['yes_my_examen', 'money_puggy', 'money_bros', 'lavadarito', 'la_secret_combinasion', 'la_jolly_grande', 'garama', 'gold_gold_gold', 'santa_sleigh', 'boppin_bunny', 'jolly_sahur', 'burguro', 'los_tacoritas', 'celestial_pegasus', 'capitano_moby', 'los_amigos_new', 'spooky_and_pumpky', 'noo_my_examen', 'gym_bros', 'cerberus', 'cooki_and_milki', 'jolly_jolly_sahur', 'guest_666', 'los_amigos_orig', 'rico_dinero', 'quackini_snakini', 'steakini_fattini'] },
+    money_case: { id: 'money_case', name: 'Денежный кейс', price: 99, poolIds: ['la_secret_combinasion', 'la_jolly_grande', 'garama', 'gold_gold_gold', 'santa_sleigh', 'boppin_bunny', 'jolly_sahur', 'burguro', 'los_tacoritas', 'celestial_pegasus', 'capitano_moby', 'los_amigos_new', 'spooky_and_pumpky', 'noo_my_examen', 'gym_bros', 'cerberus', 'cooki_and_milki', 'jolly_jolly_sahur', 'guest_666', 'los_amigos_orig', 'rico_dinero', 'quackini_snakini', 'steakini_fattini', 'la_casa_boo'] },
+    skeleton_case: { id: 'skeleton_case', name: 'Скелетный кейс', price: 139, poolIds: ['boppin_bunny', 'jolly_sahur', 'burguro', 'los_tacoritas', 'celestial_pegasus', 'capitano_moby', 'los_amigos_new', 'spooky_and_pumpky', 'noo_my_examen', 'gym_bros', 'cerberus', 'cooki_and_milki', 'jolly_jolly_sahur', 'guest_666', 'los_amigos_orig', 'rico_dinero', 'quackini_snakini', 'steakini_fattini', 'la_casa_boo', 'foxini_lanternini'] },
+    boloto_case: { id: 'boloto_case', name: 'Болотный кейс', price: 189, poolIds: ['celestial_pegasus', 'capitano_moby', 'los_amigos_new', 'spooky_and_pumpky', 'noo_my_examen', 'gym_bros', 'cerberus', 'cooki_and_milki', 'jolly_jolly_sahur', 'guest_666', 'los_amigos_orig', 'rico_dinero', 'quackini_snakini', 'steakini_fattini', 'la_casa_boo', 'foxini_lanternini', 'la_breakfast'] },
+    king_case: { id: 'king_case', name: 'Королевский кейс', price: 199, poolIds: ['celestial_pegasus', 'capitano_moby', 'los_amigos_new', 'spooky_and_pumpky', 'noo_my_examen', 'gym_bros', 'cerberus', 'cooki_and_milki', 'jolly_jolly_sahur', 'guest_666', 'los_amigos_orig', 'rico_dinero', 'quackini_snakini', 'steakini_fattini', 'la_casa_boo', 'foxini_lanternini', 'la_breakfast'] },
+    cerber_case: { id: 'cerber_case', name: 'Адский кейс', price: 239, poolIds: ['capitano_moby', 'los_amigos_new', 'spooky_and_pumpky', 'noo_my_examen', 'gym_bros', 'cerberus', 'cooki_and_milki', 'jolly_jolly_sahur', 'guest_666', 'los_amigos_orig', 'rico_dinero', 'quackini_snakini', 'steakini_fattini', 'la_casa_boo', 'foxini_lanternini', 'la_breakfast', 'dragon_cannelloni'] },
+    burger_case: { id: 'burger_case', name: 'Бургер кейс', price: 349, poolIds: ['cooki_and_milki', 'jolly_jolly_sahur', 'guest_666', 'los_amigos_orig', 'rico_dinero', 'quackini_snakini', 'steakini_fattini', 'la_casa_boo', 'foxini_lanternini', 'la_breakfast', 'dragon_cannelloni'] },
+    tennis_case: { id: 'tennis_case', name: 'Теннисный кейс', price: 359, poolIds: ['cooki_and_milki', 'jolly_jolly_sahur', 'guest_666', 'los_amigos_orig', 'rico_dinero', 'quackini_snakini', 'steakini_fattini', 'la_casa_boo', 'foxini_lanternini', 'la_breakfast', 'dragon_cannelloni'] },
+    electric_case: { id: 'electric_case', name: 'Электрический кейс', price: 589, poolIds: ['los_amigos_orig', 'rico_dinero', 'quackini_snakini', 'steakini_fattini', 'la_casa_boo', 'foxini_lanternini', 'la_breakfast', 'dragon_cannelloni', 'hydra_bunny'] },
+    trava_case: { id: 'trava_case', name: 'Лесной кейс', price: 799, poolIds: ['steakini_fattini', 'la_casa_boo', 'foxini_lanternini', 'la_breakfast', 'dragon_cannelloni', 'hydra_bunny'] },
+    kraker_case: { id: 'kraker_case', name: 'Щелкунчик кейс', price: 1899, poolIds: ['la_breakfast', 'dragon_cannelloni', 'hydra_bunny'] }
 };
 
 const DEPOSIT_PRICES = {
@@ -364,19 +384,56 @@ async function checkChannelSubscription(userId) {
 }
 
 function rollCaseDrop(caseObj) {
-    const minPrice = Math.floor(caseObj.price * 0.35);
-    const pool = caseObj.poolIds.map(id => BRAINROT_MAP.get(id)).filter(b => b && b.price >= minPrice);
-    if (pool.length === 0) return BRAINROTS[0];
+    const minPrice = Math.ceil(caseObj.price * 0.39);
+    const maxPrice = caseObj.price * 5;
+    const pool = caseObj.poolIds
+        .map(id => BRAINROT_MAP.get(id))
+        .filter(b => b && b.price >= minPrice && b.price <= maxPrice);
+
+    if (pool.length === 0) {
+        const fallback = BRAINROTS.filter(b => b.price >= minPrice && b.price <= maxPrice);
+        return fallback[0] || BRAINROTS[0];
+    }
+
     const cheap = pool.filter(b => b.price < caseObj.price);
     const profit = pool.filter(b => b.price >= caseObj.price);
-    const bucket = (cheap.length > 0 && profit.length > 0) ? (Math.random() < 0.31 ? profit : cheap) : pool;
-    const weights = bucket.map(b => 1 / Math.pow(b.price, 1.35));
-    let r = Math.random() * weights.reduce((a, b) => a + b, 0);
-    for (let i = 0; i < bucket.length; i++) {
-        r -= weights[i];
-        if (r <= 0) return bucket[i];
+
+    const getProfitWeight = b => {
+        const overPct = ((b.price - caseObj.price) / caseObj.price) * 100;
+        if (overPct <= 0) return 59;
+        return Math.max(0.5, 59 / Math.pow(1 + overPct / 12, 2.1));
+    };
+
+    if (profit.length > 0 && cheap.length > 0) {
+        const avgOverPct = profit.reduce((s, b) => s + Math.max(0, ((b.price - caseObj.price) / caseObj.price) * 100), 0) / profit.length;
+        const profitChance = Math.min(59, Math.max(5, 59 / Math.pow(1 + avgOverPct / 18, 1.5)));
+
+        if (Math.random() * 100 < profitChance) {
+            const pWeights = profit.map(getProfitWeight);
+            let r = Math.random() * pWeights.reduce((a, b) => a + b, 0);
+            for (let i = 0; i < profit.length; i++) {
+                r -= pWeights[i];
+                if (r <= 0) return profit[i];
+            }
+            return profit[profit.length - 1];
+        }
+
+        const cWeights = cheap.map(b => 1 / Math.pow(b.price, 1.15));
+        let r = Math.random() * cWeights.reduce((a, b) => a + b, 0);
+        for (let i = 0; i < cheap.length; i++) {
+            r -= cWeights[i];
+            if (r <= 0) return cheap[i];
+        }
+        return cheap[cheap.length - 1];
     }
-    return bucket[bucket.length - 1];
+
+    const weights = pool.map(b => 1 / Math.pow(b.price, 1.35));
+    let r = Math.random() * weights.reduce((a, b) => a + b, 0);
+    for (let i = 0; i < pool.length; i++) {
+        r -= weights[i];
+        if (r <= 0) return pool[i];
+    }
+    return pool[pool.length - 1];
 }
 
 app.get('/api/state', authMiddleware, (req, res) => {
