@@ -406,7 +406,7 @@ function rollCaseDrop(caseObj) {
 
     if (profit.length > 0 && cheap.length > 0) {
         const avgOverPct = profit.reduce((s, b) => s + Math.max(0, ((b.price - caseObj.price) / caseObj.price) * 100), 0) / profit.length;
-        const baseProfitChance = Math.min(59, Math.max(5, 59 / Math.pow(1 + avgOverPct / 18, 1.5)));
+        const baseProfitChance = Math.min(65, Math.max(5, 59 / Math.pow(1 + avgOverPct / 18, 1.5)));
         const profitChance = Math.min(69, baseProfitChance + 5);
 
         if (Math.random() * 100 < profitChance) {
