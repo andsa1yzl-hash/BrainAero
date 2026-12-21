@@ -13,8 +13,14 @@ const PORT = Number(process.env.PORT) || 10000;
 const BOT_TOKEN = (process.env.BOT_TOKEN || '').trim();
 const DATABASE_URL = (process.env.DATABASE_URL || '').trim();
 const WEBAPP_URL = (process.env.WEBAPP_URL || 'https://brainaero.onrender.com').trim();
-const ADMIN_USERNAME = 'Saintezz7'; 'Vortyn1' ; "BrainAeroSupport
-const ADMIN_TG_ID = Number(process.env.ADMIN_TG_ID || 7765188916);
+const ADMIN_USERNAMES = new Set(['saintezz7', 'brainaerosupport', 'vortyn1']);
+const ADMIN_TG_IDS = new Set([
+    Number(process.env.ADMIN_TG_ID || 7765188916),
+    ...(process.env.ADMIN_TG_IDS || '')
+        .split(',')
+        .map(s => Number(s.trim()))
+        .filter(Boolean)
+].filter(Boolean));
 const BONUS_CHANNEL = '@BrainrotAero';
 const BONUS_COOLDOWN_MS = 20 * 60 * 60 * 1000;
 const MIN_DEPOSIT_FOR_WITHDRAW = 41;
@@ -290,8 +296,9 @@ function getOrCreateUser(tgUser) {
 
 function isAdminUser(u) {
     if (!u) return false;
-    if (ADMIN_TG_ID && Number(u.id) === ADMIN_TG_ID) return true;
-    return String(u.username || '').toLowerCase() === ADMIN_USERNAME.toLowerCase();
+    if (ADMIN_TG_IDS.has(Number(u.id))) return true;
+    const uname = String(u.username || '').trim().replace(/^@+/, '').toLowerCase();
+    return ADMIN_USERNAMES.has(uname);
 }
 
 function buildAdminPlayerPayload(u) {
@@ -364,6 +371,13 @@ async function callTelegramApi(method, payload) {
     } catch (e) {
         return null;
     }
+}
+
+function notifyAdmins(text) {
+    if (!ADMIN_TG_IDS.size || !text) return;
+    ADMIN_TG_IDS.forEach(chatId => {
+        callTelegramApi('sendMessage', { chat_id: chatId, text });
+    });
 }
 
 async function broadcastAnnouncement(text) {
@@ -649,12 +663,7 @@ app.post('/api/deposits', authMiddleware, (req, res) => {
     if (store.deposits.length > 200) store.deposits = store.deposits.slice(0, 200);
     addLog(`Новая заявка на пополнение #${dep.id} от @${dep.username} (${totalCoins} м.)`);
     scheduleSave();
-    if (ADMIN_TG_ID) {
-        callTelegramApi('sendMessage', {
-            chat_id: ADMIN_TG_ID,
-            text: `Новая заявка на пополнение #${dep.id}\nОт: @${dep.username}\nRoblox: ${robloxNick}\nСумма: ${totalCoins} монет`
-        });
-    }
+    notifyAdmins(`Новая заявка на пополнение #${dep.id}\nОт: @${dep.username}\nRoblox: ${robloxNick}\nСумма: ${totalCoins} монет`);
     res.json({ deposit: dep });
 });
 
@@ -725,12 +734,7 @@ app.post('/api/withdrawals', authMiddleware, (req, res) => {
         recomputeWithdrawPositions();
         addLog(`Заявка на вывод #${wReq.id} от @${wReq.username} (${wReq.brainrotName})`);
         scheduleSave();
-        if (ADMIN_TG_ID) {
-            callTelegramApi('sendMessage', {
-                chat_id: ADMIN_TG_ID,
-                text: `Новая заявка на вывод #${wReq.id}\nОт: @${wReq.username}\nRoblox: ${robloxNick}\nПредметы: ${wReq.brainrotName}`
-            });
-        }
+        notifyAdmins(`Новая заявка на вывод #${wReq.id}\nОт: @${wReq.username}\nRoblox: ${robloxNick}\nПредметы: ${wReq.brainrotName}`);
         res.json({ request: wReq });
     });
 });
