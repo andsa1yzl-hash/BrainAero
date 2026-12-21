@@ -478,21 +478,31 @@ const BRAINROTS=[
 ['ventoliero','Ventoliero Pavonero',21,GH+'ventolieropavlino.png?raw=true'],
 ['orcaledon','Orcaledon',25,GH+'orcaledon.png?raw=true'],
 ['money_puggy','Money Money Puggy',29,GH+'moneymoneypuggy.png?raw=true'],
+['money_bros','Money Bros',33,GH+'Money_Money_Bros.webp?raw=true'],
 ['lavadarito','Lavadarito Spinito',34,GH+'lavadorito.png?raw=true'],
+['la_secret_combinasion','La Secret Combinasion',39,GH+'lasecret.png?raw=true'],
 ['la_jolly_grande','La Jolly Grande',41,GH+'lajollygrande.png?raw=true'],
 ['garama','Garama and Madundung',46,GH+'garama.png?raw=true'],
 ['gold_gold_gold','Gold Gold Gold',51,GH+'goldgoldgold.png?raw=true'],
+['santa_sleigh','Santa Sleigh',51,GH+'santas-sleigh.png?raw=true'],
 ['boppin_bunny','Boppin Bunny',58,GH+'bupinbani.png?raw=true'],
+['jolly_sahur','Jolly Sahur',67,GH+'jollyjollysahur.png?raw=true'],
 ['burguro','Burguro and Fryuro',69,GH+'burguru.png?raw=true'],
+['los_tacoritas','Los Tacoritas',69,GH+'lostacoritas.png?raw=true'],
 ['celestial_pegasus','Celestial Pegasus',81,GH+'celestialpegasus.png?raw=true'],
 ['capitano_moby','Capitano Moby',102,GH+'capitano.png?raw=true'],
+['spooky_and_pumpky','Spooky and Pumpky',121,GH+'spookyandpumpky.png?raw=true'],
+['gym_bros','Gym Bros',129,GH+'Gym_Bros.webp?raw=true'],
 ['cerberus','Cerberus',131,GH+'cerberus.png?raw=true'],
 ['cooki_and_milki','Cooki and Milki',159,GH+'cookiandmilki.png?raw=true'],
 ['jolly_jolly_sahur','Jolly Jolly Sahur',201,GH+'jollyjollysahur.png?raw=true'],
+['guest_666','Guest 666',209,GH+'guest666.png?raw=true'],
 ['los_amigos_orig','Los Amigos',241,GH+'losamigos.png?raw=true'],
 ['rico_dinero','Rico Dinero',290,GH+'ricodinero2.png?raw=true'],
 ['steakini_fattini','Steakini Fattini',340,GH+'stekinifatini.png?raw=true'],
 ['la_casa_boo','La Casa Boo',410,GH+'lacasaboo2.png?raw=true'],
+['foxini_lanternini','Foxini Lanternini',499,GH+'Foxini_Lanternini.webp?raw=true'],
+['hydra_bunny','Hydra Bunny',1899,GH+'Hydra_Bunny.webp?raw=true'],
 ['rose_base','Rose Base',2,BA+'Brainrots/RoseBase.webp?raw=true'],
 ['summer_base','Summer Base',4,BA+'Brainrots/SummerBase.webp?raw=true'],
 ['taco_base','Taco Base',6,BA+'Brainrots/TacoBase.webp?raw=true'],
@@ -507,9 +517,19 @@ const BRAINROTS=[
 ].map(([id,name,price,img,fallbackImg])=>({id,name,price,img,...(fallbackImg?{fallbackImg}:{})})).sort((a,b)=>a.price-b.price);
 const CASES_DATA=[
 {id:'base_case',name:'Базовый кейс',price:9,img:BA+'cases/Base_case.png?raw=true',barColor:'linear-gradient(90deg,#c91c32,#157a4c)',bonusType:null,poolIds:['la_grande','summer_base','taco_base','nuclearo','pot_of_gold_base','tang_tang','bunny_base','tictac_sahur']},
-{id:'autumn_case',name:'Осенний кейс',price:49,img:BA+'cases/Autumn_case.png?raw=true',barColor:'linear-gradient(90deg,#c91c32,#22b573)',bonusType:null,poolIds:['ventoliero','orcaledon','yes_my_examen','money_puggy','lavadarito','la_jolly_grande','garama','gold_gold_gold','boppin_bunny','burguro']},
-{id:'money_case',name:'Денежный кейс',price:99,img:BA+'cases/Money_case.png?raw=true',barColor:'linear-gradient(90deg,#157a4c,#c91c32)',bonusType:null,poolIds:['lavadarito','la_jolly_grande','garama','gold_gold_gold','boppin_bunny','burguro','celestial_pegasus','capitano_moby','los_amigos_new','noo_my_examen','cerberus']},
-{id:'king_case',name:'Королевский кейс',price:199,img:BA+'cases/King_case.png?raw=true',barColor:'linear-gradient(90deg,#ef2b44,#157a4c,#ef2b44)',bonusType:null,poolIds:['burguro','celestial_pegasus','capitano_moby','los_amigos_new','noo_my_examen','cerberus','cooki_and_milki','jolly_jolly_sahur','los_amigos_orig','rico_dinero','quackini_snakini']},
+{id:'autumn_case',name:'Осенний кейс',price:49,img:BA+'cases/Autumn_case.png?raw=true',barColor:'linear-gradient(90deg,#c91c32,#22b573)',bonusType:null,poolIds:['ventoliero','orcaledon','yes_my_examen','money_puggy','money_bros','lavadarito','la_secret_combinasion','la_jolly_grande','garama','gold_gold_gold','santa_sleigh','boppin_bunny','jolly_sahur','burguro','los_tacoritas']},
+{id:'syrop_case',name:'Сиропный кейс',price:59,img:BA+'cases/Syrop_case.png?raw=true',barColor:'linear-gradient(90deg,#d97706,#92400e)',bonusType:null,poolIds:['ventoliero','orcaledon','yes_my_examen','money_puggy','money_bros','lavadarito','la_secret_combinasion','la_jolly_grande','garama','gold_gold_gold','santa_sleigh','boppin_bunny','jolly_sahur','burguro','los_tacoritas','celestial_pegasus','capitano_moby','los_amigos_new','spooky_and_pumpky','noo_my_examen','gym_bros','cerberus','cooki_and_milki','jolly_jolly_sahur','guest_666','los_amigos_orig','rico_dinero','quackini_snakini']},
+{id:'orchi_case',name:'Цветочный кейс',price:69,img:BA+'cases/Orchi_case.png?raw=true',barColor:'linear-gradient(90deg,#ec4899,#8b5cf6)',bonusType:null,poolIds:['yes_my_examen','money_puggy','money_bros','lavadarito','la_secret_combinasion','la_jolly_grande','garama','gold_gold_gold','santa_sleigh','boppin_bunny','jolly_sahur','burguro','los_tacoritas','celestial_pegasus','capitano_moby','los_amigos_new','spooky_and_pumpky','noo_my_examen','gym_bros','cerberus','cooki_and_milki','jolly_jolly_sahur','guest_666','los_amigos_orig','rico_dinero','quackini_snakini','steakini_fattini']},
+{id:'money_case',name:'Денежный кейс',price:99,img:BA+'cases/Money_case.png?raw=true',barColor:'linear-gradient(90deg,#157a4c,#c91c32)',bonusType:null,poolIds:['la_secret_combinasion','la_jolly_grande','garama','gold_gold_gold','santa_sleigh','boppin_bunny','jolly_sahur','burguro','los_tacoritas','celestial_pegasus','capitano_moby','los_amigos_new','spooky_and_pumpky','noo_my_examen','gym_bros','cerberus','cooki_and_milki','jolly_jolly_sahur','guest_666','los_amigos_orig','rico_dinero','quackini_snakini','steakini_fattini','la_casa_boo']},
+{id:'skeleton_case',name:'Скелетный кейс',price:139,img:BA+'cases/Skeleton_case.png?raw=true',barColor:'linear-gradient(90deg,#94a3b8,#1e293b)',bonusType:null,poolIds:['boppin_bunny','jolly_sahur','burguro','los_tacoritas','celestial_pegasus','capitano_moby','los_amigos_new','spooky_and_pumpky','noo_my_examen','gym_bros','cerberus','cooki_and_milki','jolly_jolly_sahur','guest_666','los_amigos_orig','rico_dinero','quackini_snakini','steakini_fattini','la_casa_boo','foxini_lanternini']},
+{id:'boloto_case',name:'Болотный кейс',price:189,img:BA+'cases/Boloto_case.png?raw=true',barColor:'linear-gradient(90deg,#14532d,#4ade80)',bonusType:null,poolIds:['celestial_pegasus','capitano_moby','los_amigos_new','spooky_and_pumpky','noo_my_examen','gym_bros','cerberus','cooki_and_milki','jolly_jolly_sahur','guest_666','los_amigos_orig','rico_dinero','quackini_snakini','steakini_fattini','la_casa_boo','foxini_lanternini','la_breakfast']},
+{id:'king_case',name:'Королевский кейс',price:199,img:BA+'cases/King_case.png?raw=true',barColor:'linear-gradient(90deg,#ef2b44,#157a4c,#ef2b44)',bonusType:null,poolIds:['celestial_pegasus','capitano_moby','los_amigos_new','spooky_and_pumpky','noo_my_examen','gym_bros','cerberus','cooki_and_milki','jolly_jolly_sahur','guest_666','los_amigos_orig','rico_dinero','quackini_snakini','steakini_fattini','la_casa_boo','foxini_lanternini','la_breakfast']},
+{id:'cerber_case',name:'Адский кейс',price:239,img:BA+'cases/Cerber_case.png?raw=true',barColor:'linear-gradient(90deg,#dc2626,#7f1d1d)',bonusType:null,poolIds:['capitano_moby','los_amigos_new','spooky_and_pumpky','noo_my_examen','gym_bros','cerberus','cooki_and_milki','jolly_jolly_sahur','guest_666','los_amigos_orig','rico_dinero','quackini_snakini','steakini_fattini','la_casa_boo','foxini_lanternini','la_breakfast','dragon_cannelloni']},
+{id:'burger_case',name:'Бургер кейс',price:349,img:BA+'cases/Burger_case.png?raw=true',barColor:'linear-gradient(90deg,#f59e0b,#b45309)',bonusType:null,poolIds:['cooki_and_milki','jolly_jolly_sahur','guest_666','los_amigos_orig','rico_dinero','quackini_snakini','steakini_fattini','la_casa_boo','foxini_lanternini','la_breakfast','dragon_cannelloni']},
+{id:'tennis_case',name:'Теннисный кейс',price:359,img:BA+'cases/Tennis_case.png?raw=true',barColor:'linear-gradient(90deg,#a3e635,#15803d)',bonusType:null,poolIds:['cooki_and_milki','jolly_jolly_sahur','guest_666','los_amigos_orig','rico_dinero','quackini_snakini','steakini_fattini','la_casa_boo','foxini_lanternini','la_breakfast','dragon_cannelloni']},
+{id:'electric_case',name:'Электрический кейс',price:589,img:BA+'cases/Electric_case.png?raw=true',barColor:'linear-gradient(90deg,#06b6d4,#1d4ed8)',bonusType:null,poolIds:['los_amigos_orig','rico_dinero','quackini_snakini','steakini_fattini','la_casa_boo','foxini_lanternini','la_breakfast','dragon_cannelloni','hydra_bunny']},
+{id:'trava_case',name:'Лесной кейс',price:799,img:BA+'cases/Trava_case.png?raw=true',barColor:'linear-gradient(90deg,#166534,#22b573)',bonusType:null,poolIds:['steakini_fattini','la_casa_boo','foxini_lanternini','la_breakfast','dragon_cannelloni','hydra_bunny']},
+{id:'kraker_case',name:'Щелкунчик кейс',price:1899,img:BA+'cases/Kraker_case.png?raw=true',barColor:'linear-gradient(90deg,#dc2626,#fbbf24,#15803d)',bonusType:null,poolIds:['la_breakfast','dragon_cannelloni','hydra_bunny']},
 {id:'telegram_case',name:'ТГК кейс',price:0,img:BA+'cases/Telegram_case.png?raw=true',barColor:'linear-gradient(90deg,#c91c32,#157a4c)',bonusType:'tg_channel',requirementText:'Подписка на @BrainrotAero и пересылка 3 друзьям',poolIds:[]},
 {id:'user_case',name:'Юзернейм кейс',price:0,img:BA+'cases/User_case.png?raw=true',barColor:'linear-gradient(90deg,#157a4c,#c91c32)',bonusType:'tg_nickname',requirementText:'@BrainrotAero в имени ТГ',poolIds:[]}
 ];
@@ -704,26 +724,56 @@ const shareUrl=`https://t.me/share/url?url=${encodeURIComponent('https://t.me/Br
 try{const tg=window.Telegram?.WebApp;if(tg?.openTelegramLink)tg.openTelegramLink(shareUrl);else window.open(shareUrl,'_blank')}catch{window.open(shareUrl,'_blank')}
 try{const r=await api('/api/cases/tg-share',{method:'POST'}),d=await r.json();if(r.ok){applyServerState(d,false);SoundFX.click(820,.025,.06);triggerHaptic('light');renderCaseOpenerView()}}catch{}
 }
+const buildBonusCoinSlotsHtml=values=>{
+const sc=escapeHtml(sanitizeUrl(COIN_IMG));
+return values.map((v,i)=>`<div class="roulette-slot" data-idx="${i}" style="justify-content:center;gap:6px"><img src="${sc}" alt="Монета" style="width:52px;height:52px"><div class="roulette-slot-price" style="font-size:13px;font-weight:800;text-align:center">${Number(v)||0}</div></div>`).join('');
+};
 function renderCaseOpenerView(){
 const op=$('case-opener-view'),c=CASES_DATA.find(x=>x.id===appState.activeCaseId);if(!op||!c)return;
 const sc=escapeHtml(sanitizeUrl(COIN_IMG));
 if(c.bonusType){
 const isTg=c.bonusType==='tg_channel',la=isTg?appState.tgBonusLastAt:appState.nickBonusLastAt,df=Date.now()-(la||0),cd=!!(la&&df<appState.bonusCooldownMs),rt=cd?formatCooldownRemaining(appState.bonusCooldownMs-df):'',scount=Math.min(3,Number(appState.tgShareCount)||0);
+const bonusPool=Array.from({length:42},()=>2+Math.floor(Math.random()*4));
 const shareBlock=isTg&&!cd?`<div style="display:flex;flex-direction:column;gap:7px;max-width:440px;width:100%;margin:0 auto"><div style="padding:10px 12px;border-radius:14px;background:rgba(5,20,14,.92);border:1px solid rgba(34,181,115,.34);font-size:10px;color:#d6ede0;line-height:1.45;white-space:pre-line;text-align:left">Привет, нашел кейсы по Steal a Brainrot\nЗаходи тоже!\n@BrainrotAero</div><button class="back-cases-btn" style="width:100%;padding:11px;border-color:${scount>=3?'#4ade80':'rgba(239,43,68,.5)'};color:${scount>=3?'#4ade80':'#fff'}" onclick="shareTgCaseMessage()">${scount>=3?'Готово: переслано (3/3)':`Переслать другу (${scount}/3)`}</button></div>`:'';
 const btnDisabled=cd||(isTg&&scount<3);
-op.innerHTML=`<div class="case-scene-header"><button class="back-cases-btn" onclick="closeCaseScene()">‹ Назад к кейсам</button></div><div class="case-hero-stage" style="padding:20px 14px"><img class="case-hero-img" src="${escapeHtml(sanitizeUrl(c.img))}" alt="${escapeHtml(c.name)}"><div class="case-hero-name">${escapeHtml(c.name)}</div><div style="font-size:11px;font-weight:700;color:#b7f5d4;text-align:center;max-width:340px;line-height:1.4">${escapeHtml(c.requirementText||'')}</div><div class="case-price-pill" style="margin-top:6px"><span class="aero-coin" style="width:15px;height:15px"><img src="${sc}" alt="C"></span><span>2–5 монет раз в 20 часов</span></div></div>${shareBlock}<div id="case-result-banner" style="text-align:center;font-size:11px;font-weight:700;color:#d6ede0;min-height:22px"></div><button class="case-open-cta" id="case-spin-btn" ${btnDisabled?'disabled':''} onclick="claimBonusCase()">${cd?`Доступно через ${escapeHtml(rt)}`:isTg&&scount<3?`Перешлите ещё ${3-scount} друзьям`:'Проверить и забрать награду'}</button>`;return;
+op.innerHTML=`<div class="case-scene-header"><button class="back-cases-btn" onclick="closeCaseScene()">‹ Назад к кейсам</button></div><div class="case-hero-stage" style="padding:20px 14px"><img class="case-hero-img" src="${escapeHtml(sanitizeUrl(c.img))}" alt="${escapeHtml(c.name)}"><div class="case-hero-name">${escapeHtml(c.name)}</div><div style="font-size:11px;font-weight:700;color:#b7f5d4;text-align:center;max-width:340px;line-height:1.4">${escapeHtml(c.requirementText||'')}</div><div class="case-price-pill" style="margin-top:6px"><span class="aero-coin" style="width:15px;height:15px"><img src="${sc}" alt="C"></span><span>2–5 монет раз в 20 часов</span></div></div><div class="case-roulettes-stack"><div class="case-roulette-box" id="bonus-roulette-box"><div class="case-roulette-pointer"></div><div class="case-roulette-track" id="bonus-roulette-track">${buildBonusCoinSlotsHtml(bonusPool)}</div></div></div>${shareBlock}<div id="case-result-banner" style="text-align:center;font-size:11px;font-weight:700;color:#d6ede0;min-height:22px"></div><button class="case-open-cta" id="case-spin-btn" ${btnDisabled?'disabled':''} onclick="claimBonusCase()">${cd?`Доступно через ${escapeHtml(rt)}`:isTg&&scount<3?`Перешлите ещё ${3-scount} друзьям`:'Проверить и забрать награду'}</button>`;return;
 }
 const pool=getCasePool(c),tc=c.price*appState.caseOpenMult,rc=appState.caseOpenMult,slots=buildRouletteSlotsHtml(pool);
 op.innerHTML=`<div class="case-scene-header"><button class="back-cases-btn" onclick="closeCaseScene()">‹ Назад к кейсам</button><div class="case-price-pill"><span class="aero-coin" style="width:15px;height:15px"><img src="${sc}" alt="C"></span><span>${Number(c.price)||0} за 1 шт.</span></div></div><div class="case-hero-stage"><div class="case-bg-parade">${pool.slice(0,6).map(b=>`<img src="${escapeHtml(sanitizeUrl(b.img))}" alt="">`).join('')}</div><img class="case-hero-img" src="${escapeHtml(sanitizeUrl(c.img))}" alt="${escapeHtml(c.name)}"><div class="case-hero-name">${escapeHtml(c.name)}</div></div><div class="case-roulettes-stack" id="case-roulettes-stack">${Array.from({length:rc},(_,i)=>`<div class="case-roulette-box ${rc>=3?'compact':''}" id="case-roulette-box-${i}"><div class="case-roulette-pointer"></div><div class="case-roulette-track" id="case-roulette-track-${i}">${slots}</div></div>`).join('')}</div><div id="case-result-banner" style="text-align:center;font-size:11px;font-weight:700;color:#d6ede0;min-height:22px"></div><div class="case-controls-stack"><div class="case-seg-row"><button class="case-seg-btn ${appState.caseSpinSpeed==='normal'?'active':''}" onclick="setCaseSpeed('normal')">Обычное</button><button class="case-seg-btn ${appState.caseSpinSpeed==='fast'?'active':''}" onclick="setCaseSpeed('fast')">Быстрое</button></div><div class="case-seg-row five-cols">${[1,2,3,5,10].map(m=>`<button class="case-seg-btn ${appState.caseOpenMult===m?'active':''}" onclick="setCaseMult(${m})">${m}X</button>`).join('')}</div></div><button class="case-open-cta" id="case-spin-btn" onclick="spinActiveCase()">Открыть за ${Number(tc)||0} монет</button><div class="case-loot-list-title">Содержимое кейса</div><div class="case-loot-grid">${pool.map(b=>`<div class="loot-preview-card"><img src="${escapeHtml(sanitizeUrl(b.img))}" alt="${escapeHtml(b.name)}" loading="lazy"><div class="loot-preview-name">${escapeHtml(b.name)}</div><div class="loot-preview-price"><span class="aero-coin" style="width:11px;height:11px;vertical-align:middle"><img src="${sc}" alt="C"></span>${Number(b.price)||0}</div></div>`).join('')}</div>`;
 }
 async function claimBonusCase(){
 const c=CASES_DATA.find(x=>x.id===appState.activeCaseId);if(!c?.bonusType||appState.isCaseOpening)return;
-const btn=$('case-spin-btn'),bn=$('case-result-banner');appState.isCaseOpening=true;if(btn)btn.disabled=true;
+const btn=$('case-spin-btn'),bn=$('case-result-banner'),tr=$('bonus-roulette-track'),bx=$('bonus-roulette-box');
+appState.isCaseOpening=true;if(btn)btn.disabled=true;if(bn){bn.style.color='#d6ede0';bn.textContent='Проверяем и крутим...'}
 try{
-const r=await api('/api/cases/bonus',{method:'POST',body:JSON.stringify({type:c.bonusType})}),d=await r.json();appState.isCaseOpening=false;
-if(!r.ok){SoundFX.lose();triggerHaptic('error');if(bn){bn.style.color='#ffb3be';bn.textContent=d.error||'Условие не выполнено'}if(btn)btn.disabled=false;return}
-SoundFX.win();triggerHaptic('success');applyServerState(d,true);renderCaseOpenerView();
-const nb=$('case-result-banner');if(nb){nb.style.color='#4ade80';nb.textContent=`Начислено +${d.reward} монет!`}
+const r=await api('/api/cases/bonus',{method:'POST',body:JSON.stringify({type:c.bonusType})}),d=await r.json();
+if(!r.ok){appState.isCaseOpening=false;SoundFX.lose();triggerHaptic('error');if(bn){bn.style.color='#ffb3be';bn.textContent=d.error||'Условие не выполнено'}if(btn)btn.disabled=false;return}
+const reward=Number(d.reward)||2,wi=34,sw=110;
+const vals=Array.from({length:42},(_,i)=>i===wi?reward:2+Math.floor(Math.random()*4));
+if(tr&&bx){
+tr.innerHTML=buildBonusCoinSlotsHtml(vals);
+tr.style.transform='translate3d(0px,0,0)';
+const tx=-(wi*sw+(sw-8)/2-bx.clientWidth/2+12),dur=2400,st=performance.now();
+let ls=-1;
+const step=now=>{
+const t=Math.min(1,(now-st)/dur),e=1-Math.pow(1-t,3.3);
+const cs=Math.floor(Math.abs(tx*e)/sw);
+if(cs!==ls){ls=cs;SoundFX.reelTick(cs);triggerHaptic('light')}
+tr.style.transform=`translate3d(${tx*e}px,0,0)`;
+if(t<1)requestAnimationFrame(step);
+else{
+tr.querySelector(`.roulette-slot[data-idx="${wi}"]`)?.classList.add('winner');
+SoundFX.win();triggerHaptic('success');applyServerState(d,true);
+appState.isCaseOpening=false;
+if(bn){bn.style.color='#4ade80';bn.textContent=`Начислено +${reward} монет!`}
+if(btn){btn.disabled=true;btn.textContent=`Доступно через ${formatCooldownRemaining(appState.bonusCooldownMs)}`}
+}
+};
+requestAnimationFrame(step);
+}else{
+SoundFX.win();triggerHaptic('success');applyServerState(d,true);appState.isCaseOpening=false;renderCaseOpenerView();
+const nb=$('case-result-banner');if(nb){nb.style.color='#4ade80';nb.textContent=`Начислено +${reward} монет!`}
+}
 }catch{appState.isCaseOpening=false;if(btn)btn.disabled=false;if(bn){bn.style.color='#ffb3be';bn.textContent='Ошибка соединения с сервером'}}
 }
 async function spinActiveCase(){
