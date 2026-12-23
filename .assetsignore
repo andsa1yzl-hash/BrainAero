@@ -1,0 +1,22 @@
+# Служебные папки
+.git
+.wrangler
+node_modules
+data
+
+# Серверный код и конфиги
+worker.js
+server.js
+wrangler.jsonc
+wrangler.toml
+package.json
+package-lock.json
+bun.lock
+bun.lockb
+
+# Секреты и прочее
+.env
+.env.*
+.gitignore
+.assetsignore
+README.md
