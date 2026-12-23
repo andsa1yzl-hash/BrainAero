@@ -1,4 +1,5 @@
 import crypto from 'node:crypto';
+import { Buffer } from 'node:buffer';
 import { neon } from '@neondatabase/serverless';
 
 const ADMIN_USERNAMES = new Set(['saintezz7', 'brainaerosupport', 'vortyn1']);
@@ -217,14 +218,15 @@ async function readJsonBody(request) {
 }
 
 function verifyTelegramInitData(initDataRaw, botToken) {
-  if (!initDataRaw || typeof initDataRaw !== 'string' || !botToken) return null;
+  if (!botToken) return { error: 'NO_BOT_TOKEN' };
+  if (!initDataRaw || typeof initDataRaw !== 'string') return { error: 'EMPTY_INIT_DATA' };
   try {
     const params = new URLSearchParams(initDataRaw);
     const hash = params.get('hash');
-    if (!hash) return null;
+    if (!hash) return { error: 'NO_HASH' };
     const authDate = Number(params.get('auth_date') || 0);
     const nowSec = Math.floor(Date.now() / 1000);
-    if (!authDate || Math.abs(nowSec - authDate) > 86400) return null;
+    if (!authDate || Math.abs(nowSec - authDate) > 86400) return { error: 'BAD_AUTH_DATE' };
     const pairs = [];
     for (const [k, v] of params.entries()) {
       if (k !== 'hash') pairs.push(`${k}=${v}`);
@@ -234,11 +236,11 @@ function verifyTelegramInitData(initDataRaw, botToken) {
     const computedHash = crypto.createHmac('sha256', secretKey).update(pairs.join('\n')).digest('hex');
     const a = Buffer.from(computedHash, 'hex');
     const b = Buffer.from(hash, 'hex');
-    if (a.length !== b.length || !crypto.timingSafeEqual(a, b)) return null;
+    if (a.length !== b.length || !crypto.timingSafeEqual(a, b)) return { error: 'BAD_HASH' };
     const userStr = params.get('user');
-    return userStr ? JSON.parse(userStr) : null;
-  } catch {
-    return null;
+    return userStr ? { user: JSON.parse(userStr) } : { error: 'NO_USER' };
+  } catch (e) {
+    return { error: `EXCEPTION: ${e.message}` };
   }
 }
 
@@ -492,10 +494,11 @@ export default {
 
     // Auth middleware for all /api/* routes
     const initData = request.headers.get('x-telegram-init-data');
-    const tgUser = verifyTelegramInitData(initData, cfg.botToken);
-    if (!tgUser || !tgUser.id) {
-      return jsonResponse({ error: 'Откройте приложение внутри Telegram' }, 401, cors);
+    const auth = verifyTelegramInitData(initData, cfg.botToken);
+    if (!auth.user || !auth.user.id) {
+      return jsonResponse({ error: `Ошибка входа: ${auth.error}` }, 401, cors);
     }
+    const tgUser = auth.user;
 
     const body = method === 'POST' ? await readJsonBody(request) : {};
     if (body === null) {
