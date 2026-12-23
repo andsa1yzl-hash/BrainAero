@@ -1,8 +1,12 @@
 {
   "name": "brainaero",
+  "version": "2.0.0",
   "private": true,
-  "type": "module",
+  "scripts": {
+    "start": "node server.js"
+  },
   "dependencies": {
-    "@neondatabase/serverless": "^0.10.4"
+    "express": "^4.21.2",
+    "pg": "^8.13.1"
   }
 }
