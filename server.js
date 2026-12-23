@@ -27,6 +27,9 @@ const MIN_DEPOSIT_FOR_WITHDRAW = 41;
 const RTP_FACTOR = 0.94;
 const MAX_UPGRADE_CHANCE = 75;
 const ONLINE_WINDOW_MS = 60 * 1000;
+const ARENA_ACTIVE_MS = 15 * 1000;
+const ARENA_MSG_TTL_MS = 7 * 1000;
+const ARENA_CHAT_LIMIT = 40;
 const WEBHOOK_SECRET = (process.env.WEBHOOK_SECRET || (BOT_TOKEN ? crypto.createHash('sha256').update(BOT_TOKEN).digest('hex').slice(0, 32) : '')).trim();
 
 app.disable('x-powered-by');
@@ -128,6 +131,7 @@ let store = {
     withdrawals: [],
     promocodes: {},
     withdrawalsEnabled: true,
+    arenaEnabled: true,
     consoleLogs: [],
     botVisits: 0,
     announcement: ''
@@ -145,6 +149,17 @@ function getOnlineCount() {
     return onlineUsers.size;
 }
 
+const arenaPlayers = new Map();
+let arenaChat = [];
+
+function cleanupArena() {
+    const now = Date.now();
+    for (const [id, p] of arenaPlayers.entries()) {
+        if (now - p.lastSeen > ARENA_ACTIVE_MS) arenaPlayers.delete(id);
+    }
+    arenaChat = arenaChat.filter(m => now - m.ts < 5 * 60 * 1000).slice(-ARENA_CHAT_LIMIT);
+}
+
 let pgPool = null;
 if (Pool && DATABASE_URL) {
     pgPool = new Pool({
@@ -160,6 +175,7 @@ function hydrateStore(v) {
         withdrawals: Array.isArray(v.withdrawals) ? v.withdrawals : [],
         promocodes: v.promocodes || {},
         withdrawalsEnabled: v.withdrawalsEnabled !== false,
+        arenaEnabled: v.arenaEnabled !== false,
         consoleLogs: Array.isArray(v.consoleLogs) ? v.consoleLogs : [],
         botVisits: Number(v.botVisits) || 0,
         announcement: typeof v.announcement === 'string' ? v.announcement : ''
@@ -340,6 +356,7 @@ function buildPublicState(u) {
         bonusCooldownMs: BONUS_COOLDOWN_MS,
         isAdmin,
         withdrawalsEnabled: store.withdrawalsEnabled !== false,
+        arenaEnabled: store.arenaEnabled !== false,
         consoleLogs: isAdmin ? store.consoleLogs.slice(-40) : []
     };
 }
@@ -447,6 +464,90 @@ function rollCaseDrop(caseObj) {
 
     return pickWeighted(pool, b => 1 / Math.pow(b.price, 1.35));
 }
+
+app.post('/api/arena/sync', authMiddleware, (req, res) => {
+    cleanupArena();
+    if (store.arenaEnabled === false) {
+        return res.json({ arenaEnabled: false, players: [], chat: [] });
+    }
+    const u = req.dbUser;
+    const idKey = String(u.id);
+    const now = Date.now();
+    const rawX = Number(req.body.x);
+    const rawY = Number(req.body.y);
+    const x = Number.isFinite(rawX) ? Math.max(6, Math.min(94, rawX)) : (arenaPlayers.get(idKey)?.x ?? (20 + crypto.randomInt(0, 60)));
+    const y = Number.isFinite(rawY) ? Math.max(14, Math.min(90, rawY)) : (arenaPlayers.get(idKey)?.y ?? (25 + crypto.randomInt(0, 50)));
+    const dir = req.body.dir === 'left' ? 'left' : (req.body.dir === 'right' ? 'right' : (arenaPlayers.get(idKey)?.dir || 'right'));
+
+    const prev = arenaPlayers.get(idKey);
+    const nick = u.username ? `@${u.username}` : ([u.firstName, u.lastName].filter(Boolean).join(' ').trim() || 'Игрок');
+
+    arenaPlayers.set(idKey, {
+        id: u.id,
+        nick: nick.slice(0, 28),
+        x: Number(x.toFixed(2)),
+        y: Number(y.toFixed(2)),
+        dir,
+        lastMsg: prev && now - prev.lastMsgAt < ARENA_MSG_TTL_MS ? prev.lastMsg : '',
+        lastMsgAt: prev ? prev.lastMsgAt : 0,
+        lastSeen: now
+    });
+
+    res.json({
+        arenaEnabled: true,
+        players: Array.from(arenaPlayers.values()),
+        chat: arenaChat.slice(-25)
+    });
+});
+
+app.post('/api/arena/leave', authMiddleware, (req, res) => {
+    arenaPlayers.delete(String(req.dbUser.id));
+    res.json({ ok: true });
+});
+
+app.post('/api/arena/chat', authMiddleware, (req, res) => {
+    if (store.arenaEnabled === false) return res.status(400).json({ error: 'Арена сейчас отключена' });
+    const u = req.dbUser;
+    const text = String(req.body.text || '').trim().slice(0, 80);
+    if (!text) return res.status(400).json({ error: 'Введите сообщение' });
+
+    const idKey = String(u.id);
+    const now = Date.now();
+    const nick = u.username ? `@${u.username}` : ([u.firstName, u.lastName].filter(Boolean).join(' ').trim() || 'Игрок');
+
+    const p = arenaPlayers.get(idKey) || {
+        id: u.id,
+        nick: nick.slice(0, 28),
+        x: 50,
+        y: 50,
+        dir: 'right',
+        lastSeen: now
+    };
+    p.nick = nick.slice(0, 28);
+    p.lastMsg = text;
+    p.lastMsgAt = now;
+    p.lastSeen = now;
+    arenaPlayers.set(idKey, p);
+
+    arenaChat.push({
+        id: crypto.randomBytes(4).toString('hex'),
+        userId: u.id,
+        nick: p.nick,
+        text,
+        ts: now
+    });
+    if (arenaChat.length > ARENA_CHAT_LIMIT) arenaChat = arenaChat.slice(-ARENA_CHAT_LIMIT);
+
+    res.json({ ok: true, players: Array.from(arenaPlayers.values()), chat: arenaChat.slice(-25) });
+});
+
+app.post('/api/admin/arena/toggle', authMiddleware, adminMiddleware, (req, res) => {
+    store.arenaEnabled = Boolean(req.body.enabled);
+    if (!store.arenaEnabled) arenaPlayers.clear();
+    addLog(`Режим Арена ${store.arenaEnabled ? 'ВКЛЮЧЁН' : 'ВЫКЛЮЧЕН'}`);
+    scheduleSave();
+    res.json({ ok: true, arenaEnabled: store.arenaEnabled });
+});
 
 app.get('/api/state', authMiddleware, (req, res) => {
     res.json(buildPublicState(req.dbUser));
@@ -745,6 +846,7 @@ app.get('/api/admin/stats', authMiddleware, adminMiddleware, (req, res) => {
         botVisits: Number(store.botVisits) || 0,
         totalUsers: Object.keys(store.users).length,
         announcement: store.announcement || '',
+        arenaEnabled: store.arenaEnabled !== false,
         consoleLogs: store.consoleLogs.slice(-40)
     });
 });
