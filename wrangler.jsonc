@@ -3,9 +3,13 @@
   "name": "brainaero",
   "main": "worker.js",
   "compatibility_date": "2026-12-23",
+  "compatibility_flags": ["nodejs_compat"],
+  "keep_vars": true,
   "assets": {
     "directory": ".",
-    "binding": "ASSETS",
-    "run_worker_first": ["/api/*", "/telegram/*"]
+    "binding": "ASSETS"
+  },
+  "observability": {
+    "enabled": true
   }
 }
