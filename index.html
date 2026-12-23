@@ -29,7 +29,7 @@ button,input,textarea,select{font-family:inherit}
 .sidebar-profile-card.active{border-color:var(--red-main);box-shadow:0 12px 26px rgba(0,0,0,.52),0 0 18px rgba(239,43,68,.38)}
 .mini-avatar-ring{width:46px;height:46px;border-radius:50%;padding:2.5px;background:linear-gradient(135deg,#ef2b44,#22b573);box-shadow:0 4px 12px rgba(0,0,0,.45);flex-shrink:0}
 .mini-avatar-inner,.user-avatar-inner{width:100%;height:100%;border-radius:50%;overflow:hidden;background:#061c13;display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:800;color:#4ade80}
-.mini-avatar-inner img,.user-avatar-inner img{width:100%;height:100%;object-fit:cover}q
+.mini-avatar-inner img,.user-avatar-inner img{width:100%;height:100%;object-fit:cover}
 .mini-prof-meta{min-width:0;flex:1;display:flex;flex-direction:column;gap:2px}
 .mini-prof-name{font-size:11px;font-weight:800;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .mini-prof-user{font-size:9px;font-weight:600;color:var(--text-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -71,11 +71,29 @@ button,input,textarea,select{font-family:inherit}
 .topbar-fairy-lights{position:absolute;left:16px;right:16px;bottom:-2px;display:flex;justify-content:space-between;pointer-events:none}
 .mini-fairy-dot{width:3.5px;height:3.5px;border-radius:50%;background:var(--dot-c,#ef2b44);box-shadow:0 0 6px var(--dot-c,#ef2b44);animation:bulbTwinkle 1.6s ease-in-out var(--dot-d,0s) infinite alternate}
 .prism-panel{background:linear-gradient(160deg,rgba(10,34,24,.88),rgba(4,16,11,.92));border:1px solid rgba(34,181,115,.34);border-radius:var(--radius-lg);padding:14px;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);box-shadow:0 14px 32px rgba(0,0,0,.48),inset 0 1px 0 rgba(255,255,255,.07)}
-.mines-view,.cases-empty-view,.profile-view{display:none;position:relative;z-index:5;max-width:1200px;margin:0 auto;padding:8px 0 38px}
-.mines-view.active,.cases-empty-view.active,.profile-view.active{display:block}
+.mines-view,.cases-empty-view,.profile-view,.arena-view{display:none;position:relative;z-index:5;max-width:1200px;margin:0 auto;padding:8px 0 38px}
+.mines-view.active,.cases-empty-view.active,.profile-view.active,.arena-view.active{display:block}
 .mines-placeholder-card{min-height:280px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:10px}
 .mines-placeholder-title{font-size:17px;font-weight:800;color:#fff}
 .mines-placeholder-sub{font-size:11px;font-weight:600;color:var(--text-muted)}
+.arena-topbar{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.arena-subtabs{display:flex;gap:6px}
+.arena-subtab-btn{padding:8px 14px;border-radius:12px;border:1px solid rgba(34,181,115,.36);background:rgba(6,24,17,.92);color:var(--text-muted);font-size:10px;font-weight:800;cursor:pointer;transition:.15s}
+.arena-subtab-btn.active{background:linear-gradient(135deg,#c91c32,#167c4e);border-color:rgba(255,255,255,.35);color:#fff}
+.arena-stage{position:relative;width:100%;height:420px;border-radius:20px;overflow:hidden;border:1px solid rgba(74,222,128,.45);background:radial-gradient(circle at 50% 45%,rgba(34,181,115,.22),rgba(4,16,11,.96) 72%),repeating-linear-gradient(0deg,rgba(74,222,128,.06) 0 1px,transparent 1px 40px),repeating-linear-gradient(90deg,rgba(74,222,128,.06) 0 1px,transparent 1px 40px);box-shadow:inset 0 0 40px rgba(0,0,0,.65);touch-action:none;user-select:none}
+.arena-player{position:absolute;transform:translate(-50%,-80%);display:flex;flex-direction:column;align-items:center;pointer-events:none;transition:left .14s linear,top .14s linear;z-index:2}
+.arena-player.is-me{z-index:4}
+.arena-msg-bubble{max-width:140px;padding:4px 8px;border-radius:10px;background:rgba(4,16,11,.92);border:1px solid rgba(74,222,128,.65);color:#fff;font-size:8.5px;font-weight:700;line-height:1.25;text-align:center;margin-bottom:3px;word-break:break-word;box-shadow:0 4px 10px rgba(0,0,0,.45)}
+.arena-nick{padding:2px 7px;border-radius:999px;background:rgba(3,12,8,.84);border:1px solid rgba(255,255,255,.18);color:#e7f9ee;font-size:8px;font-weight:800;white-space:nowrap;margin-bottom:2px}
+.arena-player.is-me .arena-nick{border-color:#4ade80;color:#4ade80}
+.arena-skin{width:54px;height:54px;object-fit:contain;filter:drop-shadow(0 5px 8px rgba(0,0,0,.65));transition:transform .1s}
+.arena-skin.flip{transform:scaleX(-1)}
+.arena-chat-row{display:flex;gap:8px;margin-top:10px}
+.arena-chat-log{margin-top:8px;max-height:120px;overflow-y:auto;padding:8px 10px;border-radius:12px;background:rgba(3,12,8,.85);border:1px solid rgba(34,181,115,.26);font-size:9.5px;line-height:1.5;color:#dff3e7}
+.arena-dpad{display:none;margin-top:10px;grid-template-columns:repeat(3,48px);grid-template-rows:repeat(2,42px);gap:6px;justify-content:center}
+.arena-dpad button{border-radius:12px;border:1px solid rgba(34,181,115,.45);background:rgba(7,27,19,.92);color:#4ade80;font-size:16px;font-weight:800;cursor:pointer}
+.arena-dpad button:active{background:rgba(34,181,115,.35)}
+.arena-disabled-box{min-height:260px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:8px}
 .upgrader-layout{position:relative;z-index:5;max-width:1200px;margin:0 auto;padding:6px 0 38px;display:flex;flex-direction:column;gap:14px}
 .status-toast{text-align:center;padding:10px 14px;border-radius:14px;background:linear-gradient(135deg,rgba(8,30,21,.9),rgba(5,19,13,.92));border:1px solid rgba(34,181,115,.36);font-size:10.5px;font-weight:700;color:#dff3e7;box-shadow:0 6px 18px rgba(0,0,0,.35)}
 .status-toast.win{border-color:#4ade80;background:linear-gradient(135deg,rgba(16,80,49,.94),rgba(9,46,29,.95));color:#c2f8db;box-shadow:0 0 20px rgba(74,222,128,.22)}
@@ -280,7 +298,8 @@ button,input,textarea,select{font-family:inherit}
 .cmd-console{margin-top:6px;max-height:140px;overflow-y:auto;padding:10px;border-radius:12px;background:#020b07;border:1px solid rgba(34,181,115,.28);font-size:9.5px;line-height:1.5;color:#9bc2ac}
 @media(max-width:960px){:root{--sidebar-w:184px}}
 @media(max-width:860px){
-body{background-attachment:scroll}.app-shell{display:block;padding:0}.side-nav{display:none}.app-main-area{margin-left:0;width:100%;max-width:100%}.top-wrapper{padding:12px 12px 6px}.upgrader-layout,.cases-empty-view,.profile-view,.mines-view{padding-left:12px;padding-right:12px}.burger-btn{display:inline-flex}
+body{background-attachment:scroll}.app-shell{display:block;padding:0}.side-nav{display:none}.app-main-area{margin-left:0;width:100%;max-width:100%}.top-wrapper{padding:12px 12px 6px}.upgrader-layout,.cases-empty-view,.profile-view,.mines-view,.arena-view{padding-left:12px;padding-right:12px}.burger-btn{display:inline-flex}
+.arena-stage{height:340px}.arena-skin{width:48px;height:48px}.arena-dpad{display:grid}
 .upg-top-stage{grid-template-columns:1fr 1fr;grid-template-areas:"wheel wheel" "source target";gap:10px}
 .upg-center-col{grid-area:wheel;gap:10px}#source-pedestal{grid-area:source}#target-pedestal{grid-area:target}
 .wheel-wrap,.wheel-chassis,.wheel-svg{width:268px;height:268px}.wheel-tick{transform-origin:50% 107px}
@@ -292,7 +311,7 @@ body{background-attachment:scroll}.app-shell{display:block;padding:0}.side-nav{d
 }
 @media(max-width:480px){
 .top-wrapper{padding:10px 8px 4px}.top-bar{padding:8px 9px;border-radius:16px}.logo{height:24px}.hud-btn{padding:6px 9px;font-size:9.5px}
-.balance-capsule{padding:4px 9px 4px 6px}.balance-val{font-size:11px}.upgrader-layout,.cases-empty-view,.profile-view,.mines-view{padding-left:8px;padding-right:8px}.admin-grid{grid-template-columns:1fr}.admin-stats-grid{grid-template-columns:1fr}
+.balance-capsule{padding:4px 9px 4px 6px}.balance-val{font-size:11px}.upgrader-layout,.cases-empty-view,.profile-view,.mines-view,.arena-view{padding-left:8px;padding-right:8px}.admin-grid{grid-template-columns:1fr}.admin-stats-grid{grid-template-columns:1fr}
 }
 </style>
 </head>
@@ -310,6 +329,7 @@ body{background-attachment:scroll}.app-shell{display:block;padding:0}.side-nav{d
 <button class="mode-img-btn active" data-section="upgrader" onclick="switchMainSection('upgrader');closeMobileDrawer()" aria-label="Апгрейдер"><img src="https://github.com/andsa1yzl-hash/BrainAero/blob/main/Upgrader.png?raw=true" alt="Апгрейдер"></button>
 <button class="mode-img-btn" data-section="cases" onclick="switchMainSection('cases');closeMobileDrawer()" aria-label="Кейсы"><img src="https://github.com/andsa1yzl-hash/BrainAero/blob/main/Cases.png?raw=true" alt="Кейсы"></button>
 <button class="mode-img-btn" data-section="mines" onclick="switchMainSection('mines');closeMobileDrawer()" aria-label="Мины"><img src="https://github.com/andsa1yzl-hash/BrainAero/blob/main/Mines.png?raw=true" alt="Мины"></button>
+<button class="mode-img-btn" data-section="arena" onclick="switchMainSection('arena');closeMobileDrawer()" aria-label="Арена"><img src="https://github.com/andsa1yzl-hash/BrainAero/blob/main/Arena.png?raw=true" alt="Арена"></button>
 </div>
 </aside>
 <div class="app-shell">
@@ -319,6 +339,7 @@ body{background-attachment:scroll}.app-shell{display:block;padding:0}.side-nav{d
 <button class="mode-img-btn active" data-section="upgrader" onclick="switchMainSection('upgrader')" aria-label="Апгрейдер"><img src="https://github.com/andsa1yzl-hash/BrainAero/blob/main/Upgrader.png?raw=true" alt="Апгрейдер"></button>
 <button class="mode-img-btn" data-section="cases" onclick="switchMainSection('cases')" aria-label="Кейсы"><img src="https://github.com/andsa1yzl-hash/BrainAero/blob/main/Cases.png?raw=true" alt="Кейсы"></button>
 <button class="mode-img-btn" data-section="mines" onclick="switchMainSection('mines')" aria-label="Мины"><img src="https://github.com/andsa1yzl-hash/BrainAero/blob/main/Mines.png?raw=true" alt="Мины"></button>
+<button class="mode-img-btn" data-section="arena" onclick="switchMainSection('arena')" aria-label="Арена"><img src="https://github.com/andsa1yzl-hash/BrainAero/blob/main/Arena.png?raw=true" alt="Арена"></button>
 </div>
 </aside>
 <div class="app-main-area">
@@ -342,6 +363,43 @@ body{background-attachment:scroll}.app-shell{display:block;padding:0}.side-nav{d
 <div class="case-opener-view" id="case-opener-view"></div>
 </section>
 <section class="mines-view" id="section-mines"><div class="prism-panel mines-placeholder-card"><div class="mines-placeholder-title">Мины</div><div class="mines-placeholder-sub">Режим в разработке</div></div></section>
+<section class="arena-view" id="section-arena">
+<div class="prism-panel" id="arena-panel">
+<div class="arena-topbar">
+<div style="display:flex;align-items:center;gap:8px">
+<span style="font-size:13px;font-weight:800;color:#fff">Арена</span>
+<span id="arena-online-pill" style="font-size:9.5px;padding:3px 9px;border-radius:999px;background:rgba(34,181,115,.18);border:1px solid rgba(74,222,128,.45);color:#4ade80;font-weight:800">0 онлайн</span>
+</div>
+<div class="arena-subtabs">
+<button class="arena-subtab-btn active" id="arena-tab-play" onclick="switchArenaSubtab('play')">Арена</button>
+<button class="arena-subtab-btn" id="arena-tab-promo" onclick="switchArenaSubtab('promo')">Промокоды</button>
+</div>
+</div>
+<div id="arena-play-wrap">
+<div class="arena-stage" id="arena-stage" onclick="handleArenaStageTap(event)"></div>
+<div class="arena-dpad" aria-label="Управление">
+<div></div><button onclick="moveArenaBy(0,-6)">↑</button><div></div>
+<button onclick="moveArenaBy(-6,0)">←</button><button onclick="moveArenaBy(0,6)">↓</button><button onclick="moveArenaBy(6,0)">→</button>
+</div>
+<div class="arena-chat-row">
+<input type="text" id="arena-chat-input" class="search-input" style="padding-left:12px" placeholder="Написать сообщение над собой..." maxlength="80" onkeydown="if(event.key==='Enter')sendArenaChat()">
+<button class="upgrade-cta" style="flex:0 0 auto;padding:10px 16px;font-size:10px" onclick="sendArenaChat()">Отправить</button>
+</div>
+<div class="arena-chat-log" id="arena-chat-log"></div>
+</div>
+<div id="arena-promo-wrap" style="display:none;max-width:440px;margin:14px auto">
+<div style="font-size:12px;font-weight:800;color:#fff;margin-bottom:6px">Активация промокода</div>
+<div style="font-size:10px;color:var(--text-muted);margin-bottom:10px;line-height:1.4">Введите стандартный промокод, чтобы получить монеты на баланс.</div>
+<input type="text" id="arena-promo-input" class="dep-input" placeholder="Например: AERO2026" maxlength="32" style="text-transform:uppercase;font-weight:800;letter-spacing:.05em">
+<div id="arena-promo-status" style="font-size:10px;font-weight:700;min-height:18px;margin:6px 0"></div>
+<button class="upgrade-cta" id="arena-promo-btn" style="width:100%" onclick="submitArenaPromoCode()">Активировать</button>
+</div>
+<div id="arena-disabled-wrap" class="arena-disabled-box" style="display:none">
+<div style="font-size:16px;font-weight:800;color:#ff9aa8">Арена временно отключена</div>
+<div style="font-size:10.5px;color:var(--text-muted)">Администратор закрыл вход на арену. Попробуйте позже.</div>
+</div>
+</div>
+</section>
 <section class="profile-view" id="section-profile">
 <div class="profile-layout">
 <div class="profile-left-stack">
@@ -469,7 +527,7 @@ const closeMobileDrawer=()=>{$('mobile-drawer')?.classList.remove('open');$('mob
 const escapeHtml=v=>String(v??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
 const sanitizeUrl=(u,f='')=>{const r=String(u??'').trim();return/^https?:\/\//i.test(r)?r:f};
 const GH='https://github.com/forerer-afk/brainroterX/blob/main/',BA='https://github.com/andsa1yzl-hash/BrainAero/blob/main/';
-const DRAGON_CANNELLONI_IMG=GH+'dragoncannelloni.png?raw=true',COIN_IMG=BA+'Monetka.png?raw=true',SOURCE_BG_IMG=BA+'GaramaBG.png?raw=true',TARGET_BG_IMG=BA+'DragonBG.png?raw=true',MIN_DEPOSIT_FOR_WITHDRAW=41;
+const DRAGON_CANNELLONI_IMG=GH+'dragoncannelloni.png?raw=true',COIN_IMG=BA+'Monetka.png?raw=true',SOURCE_BG_IMG=BA+'GaramaBG.png?raw=true',TARGET_BG_IMG=BA+'DragonBG.png?raw=true',ARENA_SKIN_IMG=BA+'Brainrots/MeowlMG.png?raw=true',MIN_DEPOSIT_FOR_WITHDRAW=41;
 const BRAINROTS=[
 ['la_grande','La Grande Combination',4,GH+'lagrande.webp?raw=true'],
 ['nuclearo','Nuclearo Dinasauro',8,GH+'nuclearo.png?raw=true'],
@@ -543,7 +601,7 @@ const DEPOSIT_CATALOG=[
 ];
 const WITHDRAWABLE_IDS=new Set(['garama','burguro','cerberus','dragon_cannelloni']);
 const WITHDRAWABLE_NAMES=new Set(['Garama and Madundung','Burguro and Fryuro','Cerberus','Dragon Cannelloni']);
-const appState={userProfile:{id:0,username:'',fullName:'Игрок',photoUrl:''},balance:0,totalDeposited:0,hasQualifyingDeposit:false,inventory:[],bestDrop:null,tgBonusLastAt:0,nickBonusLastAt:0,tgShareCount:0,bonusCooldownMs:72e6,selectedUids:[],targetBrainrotId:null,sortMode:'desc',targetSortMode:'asc',mobileListTab:'inv',isSpinning:false,turboMode:false,currentRotation:0,sellAllArmed:false,sellAllTimer:null,isAdmin:false,consoleLogs:[],activeCaseId:null,caseSpinSpeed:'normal',caseOpenMult:1,isCaseOpening:false,depositCart:{},depositStep:'catalog',activeDepositReq:null,adminTab:'general',adminPlayer:null,adminPlayerQuery:'',adminAnnounceStatus:'',withdrawalsEnabled:true,myWithdrawRequests:[],withdrawQueueLength:0,selectedWithdrawUids:new Set()};
+const appState={userProfile:{id:0,username:'',fullName:'Игрок',photoUrl:''},balance:0,totalDeposited:0,hasQualifyingDeposit:false,inventory:[],bestDrop:null,tgBonusLastAt:0,nickBonusLastAt:0,tgShareCount:0,bonusCooldownMs:72e6,selectedUids:[],targetBrainrotId:null,sortMode:'desc',targetSortMode:'asc',mobileListTab:'inv',isSpinning:false,turboMode:false,currentRotation:0,sellAllArmed:false,sellAllTimer:null,isAdmin:false,consoleLogs:[],activeCaseId:null,caseSpinSpeed:'normal',caseOpenMult:1,isCaseOpening:false,depositCart:{},depositStep:'catalog',activeDepositReq:null,adminTab:'general',adminPlayer:null,adminPlayerQuery:'',adminAnnounceStatus:'',withdrawalsEnabled:true,arenaEnabled:true,arenaSubtab:'play',arenaX:50,arenaY:55,arenaDir:'right',arenaPlayers:[],arenaChat:[],arenaTimer:null,arenaIn:false,myWithdrawRequests:[],withdrawQueueLength:0,selectedWithdrawUids:new Set()};
 class AeroParticleField{
 constructor(c){this.canvas=c;this.ctx=c.getContext('2d');this.particles=[];this.resize();addEventListener('resize',()=>this.resize(),{passive:true});for(let i=0;i<(innerWidth<=860?26:52);i++)this.particles.push(this.cp(true));this.loop()}
 resize(){this.canvas.width=innerWidth;this.canvas.height=innerHeight}
@@ -576,12 +634,127 @@ if(Array.isArray(s.inventory))appState.inventory=s.inventory;
 if(s.bestDrop!==undefined)appState.bestDrop=s.bestDrop;
 if(typeof s.isAdmin==='boolean')appState.isAdmin=s.isAdmin;
 if(typeof s.withdrawalsEnabled==='boolean')appState.withdrawalsEnabled=s.withdrawalsEnabled;
+if(typeof s.arenaEnabled==='boolean')appState.arenaEnabled=s.arenaEnabled;
 if(Array.isArray(s.consoleLogs))appState.consoleLogs=s.consoleLogs;
 const valid=new Set(appState.inventory.map(i=>i.uid));
 appState.selectedUids=appState.selectedUids.filter(u=>valid.has(u)).slice(0,3);
 if(!appState.selectedUids.length)appState.targetBrainrotId=null;
 renderBalance(ab);
 }
+function switchArenaSubtab(tab){
+appState.arenaSubtab=tab==='promo'?'promo':'play';
+$('arena-tab-play')?.classList.toggle('active',appState.arenaSubtab==='play');
+$('arena-tab-promo')?.classList.toggle('active',appState.arenaSubtab==='promo');
+if(appState.arenaEnabled!==false){
+if($('arena-play-wrap'))$('arena-play-wrap').style.display=appState.arenaSubtab==='play'?'block':'none';
+if($('arena-promo-wrap'))$('arena-promo-wrap').style.display=appState.arenaSubtab==='promo'?'block':'none';
+}
+}
+function enterArenaSection(){
+appState.arenaIn=true;
+renderArenaState();
+syncArenaServer();
+clearInterval(appState.arenaTimer);
+appState.arenaTimer=setInterval(syncArenaServer,1000);
+}
+function leaveArenaSection(){
+if(!appState.arenaIn)return;
+appState.arenaIn=false;
+clearInterval(appState.arenaTimer);
+appState.arenaTimer=null;
+api('/api/arena/leave',{method:'POST'}).catch(()=>{});
+}
+function moveArenaBy(dx,dy){
+if(!appState.arenaIn||appState.arenaEnabled===false)return;
+if(dx<0)appState.arenaDir='left';
+else if(dx>0)appState.arenaDir='right';
+appState.arenaX=Math.max(6,Math.min(94,appState.arenaX+dx));
+appState.arenaY=Math.max(14,Math.min(90,appState.arenaY+dy));
+const me=appState.arenaPlayers.find(p=>Number(p.id)===Number(appState.userProfile.id));
+if(me){me.x=appState.arenaX;me.y=appState.arenaY;me.dir=appState.arenaDir}
+renderArenaStage();
+}
+function handleArenaStageTap(ev){
+if(!appState.arenaIn||appState.arenaEnabled===false)return;
+const stage=$('arena-stage');if(!stage)return;
+const rect=stage.getBoundingClientRect();
+const nx=((ev.clientX-rect.left)/rect.width)*100;
+const ny=((ev.clientY-rect.top)/rect.height)*100;
+appState.arenaDir=nx<appState.arenaX?'left':'right';
+appState.arenaX=Math.max(6,Math.min(94,nx));
+appState.arenaY=Math.max(14,Math.min(90,ny));
+const me=appState.arenaPlayers.find(p=>Number(p.id)===Number(appState.userProfile.id));
+if(me){me.x=appState.arenaX;me.y=appState.arenaY;me.dir=appState.arenaDir}
+renderArenaStage();
+syncArenaServer();
+}
+async function syncArenaServer(){
+if(!appState.arenaIn)return;
+try{
+const r=await api('/api/arena/sync',{method:'POST',body:JSON.stringify({x:appState.arenaX,y:appState.arenaY,dir:appState.arenaDir})});
+if(!r.ok)return;
+const d=await r.json();
+appState.arenaEnabled=d.arenaEnabled!==false;
+appState.arenaPlayers=Array.isArray(d.players)?d.players:[];
+appState.arenaChat=Array.isArray(d.chat)?d.chat:[];
+renderArenaState();
+}catch{}
+}
+function renderArenaState(){
+const on=appState.arenaEnabled!==false;
+if($('arena-disabled-wrap'))$('arena-disabled-wrap').style.display=on?'none':'flex';
+if($('arena-play-wrap'))$('arena-play-wrap').style.display=(on&&appState.arenaSubtab==='play')?'block':'none';
+if($('arena-promo-wrap'))$('arena-promo-wrap').style.display=(on&&appState.arenaSubtab==='promo')?'block':'none';
+if($('arena-online-pill'))$('arena-online-pill').textContent=`${on?appState.arenaPlayers.length:0} онлайн`;
+if(on)renderArenaStage();
+}
+function renderArenaStage(){
+const st=$('arena-stage'),log=$('arena-chat-log');if(!st)return;
+const myId=Number(appState.userProfile.id);
+const now=Date.now();
+st.innerHTML=appState.arenaPlayers.map(p=>{
+const isMe=Number(p.id)===myId;
+const showMsg=p.lastMsg&&now-Number(p.lastMsgAt||0)<7000;
+return`<div class="arena-player ${isMe?'is-me':''}" style="left:${Number(p.x)||50}%;top:${Number(p.y)||50}%">${showMsg?`<div class="arena-msg-bubble">${escapeHtml(p.lastMsg)}</div>`:''}<div class="arena-nick">${escapeHtml(p.nick||'Игрок')}</div><img class="arena-skin ${p.dir==='left'?'flip':''}" src="${ARENA_SKIN_IMG}" alt="skin"></div>`;
+}).join('');
+if(log){
+log.innerHTML=appState.arenaChat.length?appState.arenaChat.slice(-18).map(m=>`<div><b style="color:#4ade80">${escapeHtml(m.nick)}:</b> ${escapeHtml(m.text)}</div>`).join(''):`<div style="color:#98bfa9">Чат арены пуст. Напишите первое сообщение!</div>`;
+log.scrollTop=log.scrollHeight;
+}
+}
+async function sendArenaChat(){
+const inp=$('arena-chat-input'),text=(inp?.value||'').trim();if(!text)return;
+if(inp)inp.value='';
+try{
+const r=await api('/api/arena/chat',{method:'POST',body:JSON.stringify({text})});
+if(!r.ok)return;
+const d=await r.json();
+appState.arenaPlayers=Array.isArray(d.players)?d.players:appState.arenaPlayers;
+appState.arenaChat=Array.isArray(d.chat)?d.chat:appState.arenaChat;
+SoundFX.click(820,.02,.05);
+renderArenaStage();
+}catch{}
+}
+async function submitArenaPromoCode(){
+const inp=$('arena-promo-input'),st=$('arena-promo-status'),btn=$('arena-promo-btn'),code=(inp?.value||'').trim().toUpperCase();
+if(!code){if(st){st.style.color='#ffb3be';st.textContent='Введите промокод'}return}
+if(btn)btn.disabled=true;
+try{
+const r=await api('/api/promocodes/redeem',{method:'POST',body:JSON.stringify({code})}),d=await r.json();
+if(!r.ok){SoundFX.lose();triggerHaptic('error');if(st){st.style.color='#ffb3be';st.textContent=d.error||'Не удалось активировать'}if(btn)btn.disabled=false;return}
+SoundFX.win();triggerHaptic('success');applyServerState(d,true);renderProfileView();
+if(st){st.style.color='#4ade80';st.textContent=`Промокод ${d.code} активирован! +${d.reward} монет.`}
+if(inp)inp.value='';if(btn)btn.disabled=false;
+}catch{if(st){st.style.color='#ffb3be';st.textContent='Ошибка соединения'}if(btn)btn.disabled=false}
+}
+document.addEventListener('keydown',ev=>{
+if(!appState.arenaIn||appState.arenaSubtab!=='play')return;
+if(document.activeElement&&['INPUT','TEXTAREA'].includes(document.activeElement.tagName))return;
+if(ev.key==='ArrowUp'||ev.key==='w'||ev.key==='W')moveArenaBy(0,-4);
+else if(ev.key==='ArrowDown'||ev.key==='s'||ev.key==='S')moveArenaBy(0,4);
+else if(ev.key==='ArrowLeft'||ev.key==='a'||ev.key==='A')moveArenaBy(-4,0);
+else if(ev.key==='ArrowRight'||ev.key==='d'||ev.key==='D')moveArenaBy(4,0);
+});
 async function initTelegramAndState(){
 try{const tg=window.Telegram?.WebApp;if(tg){tg.ready();tg.expand();const u=tg.initDataUnsafe?.user;if(u)appState.userProfile={id:u.id||0,username:u.username||'',fullName:[u.first_name,u.last_name].filter(Boolean).join(' ').trim()||'Игрок',photoUrl:u.photo_url||''}}}catch{}
 try{const r=await api('/api/state');if(r.ok)applyServerState(await r.json(),false);else setStatusToast('Откройте приложение через Telegram-бота @BrainAeroBot','lose')}catch{setStatusToast('Ошибка подключения к серверу','lose')}
@@ -591,10 +764,11 @@ renderBalance(false);renderInventory();renderTargetCatalog();renderProfileView()
 }
 function switchMainSection(sec){
 SoundFX.click(740,.025,.055);triggerHaptic('light');
-['cases','upgrader','mines','profile'].forEach(k=>{const el=$('section-'+k);if(!el)return;if(k==='upgrader')el.style.display=k===sec?'flex':'none';else el.classList.toggle('active',k===sec)});
+['cases','upgrader','mines','arena','profile'].forEach(k=>{const el=$('section-'+k);if(!el)return;if(k==='upgrader')el.style.display=k===sec?'flex':'none';else el.classList.toggle('active',k===sec)});
 document.querySelectorAll('.mode-img-btn').forEach(b=>b.classList.toggle('active',b.dataset.section===sec));
 $('sidebar-profile-card')?.classList.toggle('active',sec==='profile');
 $('drawer-profile-card')?.classList.toggle('active',sec==='profile');
+if(sec==='arena')enterArenaSection();else leaveArenaSection();
 if(sec==='cases'){closeCaseScene();renderCasesShowcase()}else if(sec==='profile')renderProfileView();else if(sec==='upgrader'){renderInventory();renderTargetCatalog();syncArenaUI()}
 }
 function getSelectedEntries(){const q=getActiveWithdrawUidsSet();return appState.selectedUids.filter(u=>!q.has(u)).map(u=>{const entry=appState.inventory.find(i=>i.uid===u),b=entry?getBrainrotById(entry.brainrotId):null;return entry&&b?{entry,b}:null}).filter(Boolean)}
@@ -944,14 +1118,23 @@ const tabs=[['general','Общее и анонсы'],['players','Игроки'],
 body.innerHTML=`<div style="display:flex;gap:5px;margin-bottom:11px;flex-wrap:wrap">${tabs.map(([k,l])=>`<button class="mini-btn" style="flex:1;padding:7px 6px;${appState.adminTab===k?'border-color:#ef2b44;background:rgba(201,28,50,.35);color:#fff':''}" onclick="switchAdminTab('${k}')">${l}</button>`).join('')}</div><div id="admin-tab-content"></div>`;
 const tc=$('admin-tab-content');if(!tc)return;
 if(appState.adminTab==='general'){
-let st={onlineCount:0,botVisits:0,totalUsers:0,announcement:'',consoleLogs:appState.consoleLogs||[]};
+let st={onlineCount:0,botVisits:0,totalUsers:0,announcement:'',arenaEnabled:appState.arenaEnabled!==false,consoleLogs:appState.consoleLogs||[]};
 try{const r=await api('/api/admin/stats');if(r.ok)st=await r.json()}catch{}
 if(Array.isArray(st.consoleLogs))appState.consoleLogs=st.consoleLogs;
+const aOn=st.arenaEnabled!==false;
+appState.arenaEnabled=aOn;
 tc.innerHTML=`
 <div class="admin-stats-grid">
 <div class="admin-stat-tile"><div class="admin-stat-k">Онлайн на сайте</div><div class="admin-stat-v">${Number(st.onlineCount)||0}</div></div>
 <div class="admin-stat-tile"><div class="admin-stat-k">Визиты в боте</div><div class="admin-stat-v red">${Number(st.botVisits)||0}</div></div>
 <div class="admin-stat-tile"><div class="admin-stat-k">Всего игроков</div><div class="admin-stat-v">${Number(st.totalUsers)||0}</div></div>
+</div>
+<div class="admin-box" style="margin-bottom:10px;display:flex;justify-content:space-between;align-items:center;gap:8px;border-color:${aOn?'#4ade80':'#ef2b44'}">
+<div>
+<div style="font-size:10.5px;font-weight:800;color:#fff">Режим Арена: <span style="color:${aOn?'#4ade80':'#ff9aa8'}">${aOn?'ВКЛЮЧЁН':'ВЫКЛЮЧЕН'}</span></div>
+<div style="font-size:9px;color:#98bfa9">Позволяет игрокам заходить и ходить по арене</div>
+</div>
+<button class="mini-btn ${aOn?'sell-all':''}" onclick="adminToggleArena(${!aOn})">${aOn?'Выключить':'Включить'}</button>
 </div>
 <div class="admin-box" style="margin-bottom:10px">
 <div style="font-size:10.5px;font-weight:800;color:#4ade80;margin-bottom:4px">Анонс в Telegram-боте</div>
@@ -1014,6 +1197,10 @@ if(appState.adminTab==='withdrawals'){
 tc.innerHTML=`<div style="text-align:center;padding:16px;font-size:11px;color:#98bfa9">Загрузка очереди выводов...</div>`;
 try{const d=await(await api('/api/admin/withdrawals')).json(),q=Array.isArray(d.queue)?d.queue:[],en=!!d.withdrawalsEnabled;tc.innerHTML=`<div class="dep-req-card" style="display:flex;justify-content:space-between;align-items:center;gap:8px;border-color:${en?'#4ade80':'#ef2b44'}"><div><div style="font-size:11px;font-weight:800;color:#fff">Статус выводов: <span style="color:${en?'#4ade80':'#ff9aa8'}">${en?'ОТКРЫТЫ':'ЗАКРЫТЫ'}</span></div><div style="font-size:9.5px;color:#98bfa9">В очереди сейчас: ${q.length} чел.</div></div><button class="mini-btn ${en?'sell-all':''}" onclick="adminToggleWithdrawals(${!en})">${en?'Закрыть выводы':'Открыть выводы'}</button></div>`+(q.length?q.map(w=>{const id=escapeHtml(w.id);return`<div class="dep-req-card"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:5px"><span style="font-size:11px;font-weight:800;color:#4ade80">Позиция #${Number(w.position)||0} • #${id} • @${escapeHtml(w.username)}</span><span style="font-size:10px;font-weight:800;color:#ff9aa8">Таймер: ${w.tradeExpiresAt?escapeHtml(formatExpiryTime(w.tradeExpiresAt)):'—'}</span></div><div style="font-size:10px;color:#d6ede0;margin-bottom:4px">Игрок Roblox: <b>${escapeHtml(w.robloxNick)}</b> • Предметы: <b>${escapeHtml(w.brainrotName)}</b> (${Number(w.brainrotPrice)||0} м.)</div><div style="display:flex;gap:6px;margin-bottom:6px"><input type="text" id="assign-w-nick-${id}" value="${escapeHtml(w.operatorTargetNick)}" placeholder="Ваш ник Roblox для выдачи" style="flex:1;padding:6px 8px;border-radius:8px;border:1px solid rgba(34,181,115,.4);background:#030e09;color:#fff;font-size:10px"><button class="mini-btn" data-wid="${id}" onclick="adminAssignWithdrawNick(this.dataset.wid)">Назначить (5 мин)</button></div><div style="display:grid;grid-template-columns:2fr 1fr;gap:6px"><button class="upgrade-cta" data-wid="${id}" style="padding:8px;font-size:10px" onclick="adminCompleteWithdraw(this.dataset.wid)">Выдано</button><button class="mini-btn sell-all" data-wid="${id}" style="padding:8px;font-size:10px" onclick="adminCancelWithdraw(this.dataset.wid)">Отменить</button></div></div>`}).join(''):`<div style="text-align:center;padding:18px;font-size:11px;color:#98bfa9">Очередь на вывод пуста</div>`)}catch{tc.innerHTML=`<div style="color:#ff9aa8;font-size:11px">Ошибка загрузки очереди выводов</div>`}
 }
+}
+async function adminToggleArena(enabled){
+const r=await api('/api/admin/arena/toggle',{method:'POST',body:JSON.stringify({enabled})});
+if(r.ok){appState.arenaEnabled=!!enabled;renderAdminModal();if(appState.arenaIn)renderArenaState()}
 }
 async function adminSendAnnouncement(broadcast){
 const text=($('adm-announce-input')?.value||'').trim();
