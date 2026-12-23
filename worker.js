@@ -433,646 +433,673 @@ export default {
     const url = new URL(request.url);
     const pathname = url.pathname;
     const method = request.method;
-    const cfg = getConfig(env);
-    const cors = buildCorsHeaders(request, cfg.webappUrl);
+    let cors = {
+      'Access-Control-Allow-Headers': 'Content-Type, x-telegram-init-data',
+      'Access-Control-Allow-Methods': 'GET, POST, OPTIONS'
+    };
 
-    if (method === 'OPTIONS') {
-      return new Response(null, { status: 204, headers: cors });
-    }
+    try {
+      const cfg = getConfig(env);
+      cors = buildCorsHeaders(request, cfg.webappUrl);
 
-    const lowerPath = pathname.toLowerCase();
-    if (
-      lowerPath.startsWith('/data/') ||
-      lowerPath === '/server.js' ||
-      lowerPath === '/.env' ||
-      lowerPath === '/package.json'
-    ) {
-      return new Response(null, { status: 403, headers: cors });
-    }
-
-    if (!pathname.startsWith('/api/') && pathname !== '/telegram/webhook') {
-      return env.ASSETS.fetch(request);
-    }
-
-    if (!env.DATABASE_URL) {
-      return jsonResponse({ error: 'DATABASE_URL не настроен' }, 500, cors);
-    }
-
-    const sql = neon(env.DATABASE_URL);
-
-    // Telegram webhook
-    if (pathname === '/telegram/webhook' && method === 'POST') {
-      if (cfg.webhookSecret) {
-        const headerToken = request.headers.get('x-telegram-bot-api-secret-token');
-        if (headerToken !== cfg.webhookSecret) {
-          return new Response(null, { status: 403 });
-        }
-      }
-      const body = await readJsonBody(request);
-      ctx.waitUntil((async () => {
-        const msg = body && body.message;
-        if (!msg || !msg.chat || !msg.text) return;
-        if (msg.text.startsWith('/start')) {
-          const store = await loadStore(sql);
-          store.botVisits = (Number(store.botVisits) || 0) + 1;
-          if (msg.from && msg.from.id) getOrCreateUser(store, msg.from);
-          await saveStore(sql, store);
-          const welcome = store.announcement
-            ? `${store.announcement}\n\nДобро пожаловать в BrainAero! Открывайте кейсы и прокачивайте брейнротов.`
-            : 'Добро пожаловать в BrainAero! Открывайте кейсы и прокачивайте брейнротов.';
-          await callTelegramApi(cfg.botToken, 'sendMessage', {
-            chat_id: msg.chat.id,
-            text: welcome,
-            reply_markup: {
-              inline_keyboard: [[{ text: 'Открыть BrainAero', web_app: { url: cfg.webappUrl || url.origin } }]]
-            }
-          });
-        }
-      })());
-      return new Response(null, { status: 200 });
-    }
-
-    // Auth middleware for all /api/* routes
-    const initData = request.headers.get('x-telegram-init-data');
-    const auth = verifyTelegramInitData(initData, cfg.botToken);
-    if (!auth.user || !auth.user.id) {
-      return jsonResponse({ error: `Ошибка входа: ${auth.error}` }, 401, cors);
-    }
-    const tgUser = auth.user;
-
-    const body = method === 'POST' ? await readJsonBody(request) : {};
-    if (body === null) {
-      return jsonResponse({ error: 'Слишком большой запрос' }, 413, cors);
-    }
-
-    const store = await loadStore(sql);
-    const u = getOrCreateUser(store, tgUser);
-    touchOnline(store, u.id);
-
-    // Public user routes
-    if (pathname === '/api/state' && method === 'GET') {
-      await saveStore(sql, store);
-      return jsonResponse(buildPublicState(store, u, cfg.adminTgIds), 200, cors);
-    }
-
-    if (pathname === '/api/cases/open' && method === 'POST') {
-      const caseId = String(body.caseId || '');
-      const count = Number(body.count);
-      const caseObj = CASES[caseId];
-      if (!caseObj || !new Set([1, 2, 3, 5, 10]).has(count)) {
-        return jsonResponse({ error: 'Некорректные параметры кейса' }, 400, cors);
-      }
-      if (u.inventory.length + count > 100) {
-        return jsonResponse({ error: 'Недостаточно места в инвентаре (макс. 100)' }, 400, cors);
-      }
-      const totalCost = caseObj.price * count;
-      if (u.balance < totalCost) {
-        return jsonResponse({ error: `Недостаточно монет (нужно ${totalCost} м.)` }, 400, cors);
-      }
-      u.balance -= totalCost;
-      const wonItems = [];
-      for (let i = 0; i < count; i++) {
-        const drop = rollCaseDrop(caseObj);
-        const uid = crypto.randomBytes(6).toString('hex');
-        u.inventory.push({ uid, brainrotId: drop.id, obtainedAt: Date.now() });
-        wonItems.push({ uid, id: drop.id, name: drop.name, price: drop.price });
-        if (!u.bestDrop || drop.price > u.bestDrop.price) {
-          u.bestDrop = { id: drop.id, name: drop.name, price: drop.price };
-        }
-      }
-      addLog(store, `@${u.username || u.id} открыл ${caseObj.name} x${count}`);
-      await saveStore(sql, store);
-      return jsonResponse({ ...buildPublicState(store, u, cfg.adminTgIds), wonItems }, 200, cors);
-    }
-
-    if (pathname === '/api/cases/tg-share' && method === 'POST') {
-      if (Date.now() - (u.tgBonusLastAt || 0) < BONUS_COOLDOWN_MS) {
-        return jsonResponse({ error: 'Кейс доступен раз в 20 часов' }, 400, cors);
-      }
-      u.tgShareCount = Math.min(3, (Number(u.tgShareCount) || 0) + 1);
-      await saveStore(sql, store);
-      return jsonResponse(buildPublicState(store, u, cfg.adminTgIds), 200, cors);
-    }
-
-    if (pathname === '/api/cases/bonus' && method === 'POST') {
-      const type = String(body.type || '');
-      const now = Date.now();
-      if (type === 'tg_channel') {
-        if (now - (u.tgBonusLastAt || 0) < BONUS_COOLDOWN_MS) {
-          return jsonResponse({ error: 'Кейс доступен раз в 20 часов' }, 400, cors);
-        }
-        const shareCount = Number(u.tgShareCount) || 0;
-        if (shareCount < 3) {
-          return jsonResponse({ error: `Перешлите сообщение 3 друзьям (${shareCount}/3)` }, 400, cors);
-        }
-        if (!(await checkChannelSubscription(cfg.botToken, u.id))) {
-          return jsonResponse({ error: `Подпишитесь на канал ${BONUS_CHANNEL} для получения` }, 400, cors);
-        }
-        const reward = 2 + crypto.randomInt(0, 4);
-        u.balance += reward;
-        u.tgBonusLastAt = now;
-        u.tgShareCount = 0;
-        addLog(store, `@${u.username || u.id} забрал ТГК кейс (+${reward} м.)`);
-        await saveStore(sql, store);
-        return jsonResponse({ ...buildPublicState(store, u, cfg.adminTgIds), reward }, 200, cors);
-      }
-      if (type === 'tg_nickname') {
-        if (now - (u.nickBonusLastAt || 0) < BONUS_COOLDOWN_MS) {
-          return jsonResponse({ error: 'Кейс доступен раз в 20 часов' }, 400, cors);
-        }
-        const displayStr = `${tgUser.first_name || ''} ${tgUser.last_name || ''}`.toLowerCase();
-        if (!displayStr.includes('@brainrotaero')) {
-          return jsonResponse({ error: 'Добавьте @BrainrotAero в имя профиля Telegram' }, 400, cors);
-        }
-        const reward = 2 + crypto.randomInt(0, 4);
-        u.balance += reward;
-        u.nickBonusLastAt = now;
-        addLog(store, `@${u.username || u.id} забрал Юзернейм кейс (+${reward} м.)`);
-        await saveStore(sql, store);
-        return jsonResponse({ ...buildPublicState(store, u, cfg.adminTgIds), reward }, 200, cors);
-      }
-      return jsonResponse({ error: 'Неизвестный тип бонуса' }, 400, cors);
-    }
-
-    if (pathname === '/api/upgrade/spin' && method === 'POST') {
-      const rawUids = Array.isArray(body.sourceUids)
-        ? body.sourceUids
-        : (body.sourceUid ? [body.sourceUid] : []);
-      const uniqueUids = Array.from(new Set(rawUids.map(x => String(x || '').trim()).filter(Boolean)));
-      if (uniqueUids.length === 0 || uniqueUids.length > 3) {
-        return jsonResponse({ error: 'Выберите от 1 до 3 предметов для прокачки' }, 400, cors);
-      }
-      const tgt = BRAINROT_MAP.get(String(body.targetBrainrotId || ''));
-      if (!tgt) {
-        return jsonResponse({ error: 'Некорректная цель прокачки' }, 400, cors);
-      }
-      const activeWithdrawUids = new Set();
-      store.withdrawals.forEach(w => {
-        if (w.status === 'queued' || w.status === 'waiting_trade') {
-          (w.items || []).forEach(it => activeWithdrawUids.add(it.uid));
-        }
-      });
-      let totalSrcPrice = 0;
-      for (const uid of uniqueUids) {
-        if (activeWithdrawUids.has(uid)) {
-          return jsonResponse({ error: 'Один из предметов находится в очереди на вывод' }, 400, cors);
-        }
-        const entry = u.inventory.find(i => i.uid === uid);
-        if (!entry) {
-          return jsonResponse({ error: 'Предмет не найден в инвентаре' }, 400, cors);
-        }
-        const b = BRAINROT_MAP.get(entry.brainrotId);
-        if (!b) {
-          return jsonResponse({ error: 'Неизвестный предмет в инвентаре' }, 400, cors);
-        }
-        totalSrcPrice += b.price;
-      }
-      if (tgt.price <= totalSrcPrice) {
-        return jsonResponse({ error: 'Цель должна быть дороже суммы выбранных предметов' }, 400, cors);
-      }
-      const chance = Math.max(
-        1,
-        Math.min(MAX_UPGRADE_CHANCE, Number(((totalSrcPrice / tgt.price) * RTP_FACTOR * 100).toFixed(2)))
-      );
-      const isWin = (crypto.randomInt(0, 1000000) / 10000) < chance;
-      const removeSet = new Set(uniqueUids);
-      u.inventory = u.inventory.filter(i => !removeSet.has(i.uid));
-      let newEntry = null;
-      if (isWin) {
-        newEntry = { uid: crypto.randomBytes(6).toString('hex'), brainrotId: tgt.id, obtainedAt: Date.now() };
-        u.inventory.push(newEntry);
-        if (!u.bestDrop || tgt.price > u.bestDrop.price) {
-          u.bestDrop = { id: tgt.id, name: tgt.name, price: tgt.price };
-        }
-        addLog(store, `@${u.username || u.id} апгрейд УСПЕХ (${uniqueUids.length} шт. -> ${tgt.name}, ${chance}%)`);
-      } else {
-        addLog(store, `@${u.username || u.id} апгрейд НЕУДАЧА (${uniqueUids.length} шт. -> ${tgt.name}, ${chance}%)`);
-      }
-      await saveStore(sql, store);
-      return jsonResponse({ ...buildPublicState(store, u, cfg.adminTgIds), isWin, chance, newEntry }, 200, cors);
-    }
-
-    if (pathname === '/api/inventory/sell' && method === 'POST') {
-      const uids = Array.isArray(body.uids)
-        ? body.uids.map(x => String(x || ''))
-        : (body.uid ? [String(body.uid)] : []);
-      const uniqueSet = new Set(uids.filter(Boolean));
-      if (uniqueSet.size === 0) {
-        return jsonResponse({ error: 'Предмет не выбран' }, 400, cors);
-      }
-      const activeWithdrawUids = new Set();
-      store.withdrawals.forEach(w => {
-        if (w.status === 'queued' || w.status === 'waiting_trade') {
-          (w.items || []).forEach(it => activeWithdrawUids.add(it.uid));
-        }
-      });
-      let gain = 0;
-      let soldCount = 0;
-      const kept = [];
-      for (const entry of u.inventory) {
-        if (uniqueSet.has(entry.uid) && !activeWithdrawUids.has(entry.uid)) {
-          const item = BRAINROT_MAP.get(entry.brainrotId);
-          gain += item ? item.price : 0;
-          soldCount++;
-        } else {
-          kept.push(entry);
-        }
-      }
-      if (soldCount === 0) {
-        return jsonResponse({ error: 'Предмет не найден' }, 400, cors);
-      }
-      u.inventory = kept;
-      u.balance += gain;
-      await saveStore(sql, store);
-      return jsonResponse({ ...buildPublicState(store, u, cfg.adminTgIds), soldGain: gain }, 200, cors);
-    }
-
-    if (pathname === '/api/inventory/sell-all' && method === 'POST') {
-      const activeWithdrawUids = new Set();
-      store.withdrawals.forEach(w => {
-        if (w.status === 'queued' || w.status === 'waiting_trade') {
-          (w.items || []).forEach(it => activeWithdrawUids.add(it.uid));
-        }
-      });
-      let gain = 0;
-      const kept = [];
-      for (const entry of u.inventory) {
-        if (activeWithdrawUids.has(entry.uid)) kept.push(entry);
-        else {
-          const b = BRAINROT_MAP.get(entry.brainrotId);
-          gain += b ? b.price : 0;
-        }
-      }
-      u.inventory = kept;
-      u.balance += gain;
-      await saveStore(sql, store);
-      return jsonResponse({ ...buildPublicState(store, u, cfg.adminTgIds), soldGain: gain }, 200, cors);
-    }
-
-    if (pathname === '/api/promocodes/redeem' && method === 'POST') {
-      const rawCode = String(body.code || '').trim().toUpperCase();
-      if (!rawCode || rawCode.length > 32) {
-        return jsonResponse({ error: 'Введите корректный промокод' }, 400, cors);
-      }
-      const promo = store.promocodes[rawCode];
-      if (!promo) return jsonResponse({ error: 'Промокод не найден' }, 404, cors);
-      if ((promo.usedCount || 0) >= promo.maxActivations) {
-        return jsonResponse({ error: 'У промокода закончились активации' }, 400, cors);
-      }
-      if (u.usedPromos.includes(rawCode)) {
-        return jsonResponse({ error: 'Вы уже активировали этот промокод' }, 400, cors);
-      }
-      promo.usedCount = (promo.usedCount || 0) + 1;
-      u.usedPromos.push(rawCode);
-      u.balance += Number(promo.reward) || 0;
-      addLog(store, `@${u.username || u.id} активировал промокод ${rawCode} (+${promo.reward} м.)`);
-      await saveStore(sql, store);
-      return jsonResponse({ ...buildPublicState(store, u, cfg.adminTgIds), reward: promo.reward, code: rawCode }, 200, cors);
-    }
-
-    if (pathname === '/api/deposits' && method === 'POST') {
-      const robloxNick = String(body.robloxNick || '').trim().slice(0, 40);
-      const rawItems = Array.isArray(body.items) ? body.items : [];
-      if (robloxNick.length < 3) {
-        return jsonResponse({ error: 'Ник в Roblox должен быть от 3 символов' }, 400, cors);
-      }
-      let totalQty = 0;
-      let totalCoins = 0;
-      const cleanItems = [];
-      for (const it of rawItems) {
-        const spec = DEPOSIT_PRICES[String(it.id || '')];
-        const qty = Math.floor(Number(it.qty) || 0);
-        if (!spec || qty <= 0) continue;
-        totalQty += qty;
-        totalCoins += spec.price * qty;
-        cleanItems.push({ id: it.id, name: spec.name, price: spec.price, qty });
-      }
-      if (totalQty === 0 || totalQty > 10) {
-        return jsonResponse({ error: 'Выберите от 1 до 10 предметов' }, 400, cors);
-      }
-      const dep = {
-        id: crypto.randomBytes(3).toString('hex').toUpperCase(),
-        userId: u.id,
-        username: u.username || String(u.id),
-        robloxNick,
-        items: cleanItems,
-        totalCoins,
-        status: 'pending',
-        operatorTargetNick: '',
-        createdAt: Date.now()
-      };
-      store.deposits.unshift(dep);
-      if (store.deposits.length > 200) store.deposits = store.deposits.slice(0, 200);
-      addLog(store, `Новая заявка на пополнение #${dep.id} от @${dep.username} (${totalCoins} м.)`);
-      await saveStore(sql, store);
-      ctx.waitUntil(
-        notifyAdmins(
-          cfg.botToken,
-          cfg.adminTgIds,
-          `Новая заявка на пополнение #${dep.id}\nОт: @${dep.username}\nRoblox: ${robloxNick}\nСумма: ${totalCoins} монет`
-        )
-      );
-      return jsonResponse({ deposit: dep }, 200, cors);
-    }
-
-    if (pathname === '/api/deposits/my' && method === 'GET') {
-      const id = String(url.searchParams.get('id') || '');
-      const dep = store.deposits.find(d => d.id === id && Number(d.userId) === Number(u.id));
-      return jsonResponse({ deposit: dep || null }, 200, cors);
-    }
-
-    if (pathname === '/api/withdrawals/status' && method === 'GET') {
-      recomputeWithdrawPositions(store);
-      const myRequests = store.withdrawals.filter(w => Number(w.userId) === Number(u.id));
-      const queueLength = store.withdrawals.filter(w => w.status === 'queued' || w.status === 'waiting_trade').length;
-      return jsonResponse(
-        {
-          withdrawalsEnabled: store.withdrawalsEnabled !== false,
-          totalDeposited: Number(u.totalDeposited) || 0,
-          canWithdrawByDeposit: Number(u.totalDeposited || 0) >= MIN_DEPOSIT_FOR_WITHDRAW,
-          myRequests,
-          queueLength
-        },
-        200,
-        cors
-      );
-    }
-
-    if (pathname === '/api/withdrawals' && method === 'POST') {
-      if (store.withdrawalsEnabled === false) {
-        return jsonResponse({ error: 'Выводы временно закрыты' }, 400, cors);
-      }
-      if (Number(u.totalDeposited || 0) < MIN_DEPOSIT_FOR_WITHDRAW) {
-        return jsonResponse({ error: `Требуется пополнение от ${MIN_DEPOSIT_FOR_WITHDRAW} монет` }, 400, cors);
-      }
-      const robloxNick = String(body.robloxNick || '').trim().slice(0, 40);
-      if (robloxNick.length < 3) {
-        return jsonResponse({ error: 'Ник в Roblox должен быть от 3 символов' }, 400, cors);
-      }
-      const activeUids = new Set();
-      store.withdrawals.forEach(w => {
-        if (w.status === 'queued' || w.status === 'waiting_trade') {
-          (w.items || []).forEach(it => activeUids.add(it.uid));
-        }
-      });
-      const verifiedItems = [];
-      for (const it of (Array.isArray(body.items) ? body.items : [])) {
-        const uid = String(it.uid || '');
-        if (!uid || activeUids.has(uid)) continue;
-        const entry = u.inventory.find(x => x.uid === uid);
-        if (!entry) continue;
-        const b = BRAINROT_MAP.get(entry.brainrotId);
-        if (!b || !WITHDRAWABLE_IDS.has(b.id)) continue;
-        verifiedItems.push({ uid: entry.uid, brainrotId: b.id, name: b.name, price: b.price });
-      }
-      if (verifiedItems.length === 0) {
-        return jsonResponse({ error: 'Нет доступных для вывода предметов' }, 400, cors);
-      }
-      const totalPrice = verifiedItems.reduce((s, x) => s + x.price, 0);
-      const wReq = {
-        id: crypto.randomBytes(3).toString('hex').toUpperCase(),
-        userId: u.id,
-        username: u.username || String(u.id),
-        robloxNick,
-        items: verifiedItems,
-        brainrotName: verifiedItems.map(x => x.name).join(', '),
-        brainrotPrice: totalPrice,
-        status: 'queued',
-        operatorTargetNick: '',
-        tradeExpiresAt: 0,
-        createdAt: Date.now()
-      };
-      store.withdrawals.push(wReq);
-      recomputeWithdrawPositions(store);
-      addLog(store, `Заявка на вывод #${wReq.id} от @${wReq.username} (${wReq.brainrotName})`);
-      await saveStore(sql, store);
-      ctx.waitUntil(
-        notifyAdmins(
-          cfg.botToken,
-          cfg.adminTgIds,
-          `Новая заявка на вывод #${wReq.id}\nОт: @${wReq.username}\nRoblox: ${robloxNick}\nПредметы: ${wReq.brainrotName}`
-        )
-      );
-      return jsonResponse({ request: wReq }, 200, cors);
-    }
-
-    // Admin routes
-    if (pathname.startsWith('/api/admin/')) {
-      if (!isAdminUser(u, cfg.adminTgIds)) {
-        return jsonResponse({ error: 'Доступ запрещён' }, 403, cors);
+      if (method === 'OPTIONS') {
+        return new Response(null, { status: 204, headers: cors });
       }
 
-      if (pathname === '/api/admin/stats' && method === 'GET') {
+      const lowerPath = pathname.toLowerCase();
+      if (
+        lowerPath.startsWith('/data/') ||
+        lowerPath === '/server.js' ||
+        lowerPath === '/.env' ||
+        lowerPath === '/package.json'
+      ) {
+        return new Response(null, { status: 403, headers: cors });
+      }
+
+      if (!pathname.startsWith('/api/') && pathname !== '/telegram/webhook') {
+        return env.ASSETS.fetch(request);
+      }
+
+      if (!env.DATABASE_URL) {
         return jsonResponse(
           {
-            onlineCount: getOnlineCount(store),
-            botVisits: Number(store.botVisits) || 0,
-            totalUsers: Object.keys(store.users).length,
-            announcement: store.announcement || '',
-            consoleLogs: store.consoleLogs.slice(-40)
+            error: 'DATABASE_URL не настроен',
+            hasDbUrl: false,
+            hasBotToken: Boolean(env.BOT_TOKEN),
+            hasWebhookSecret: Boolean(env.WEBHOOK_SECRET)
+          },
+          500,
+          cors
+        );
+      }
+
+      const sql = neon(env.DATABASE_URL);
+
+      // Telegram webhook
+      if (pathname === '/telegram/webhook' && method === 'POST') {
+        if (cfg.webhookSecret) {
+          const headerToken = request.headers.get('x-telegram-bot-api-secret-token');
+          if (headerToken !== cfg.webhookSecret) {
+            return new Response(null, { status: 403 });
+          }
+        }
+        const body = await readJsonBody(request);
+        ctx.waitUntil((async () => {
+          const msg = body && body.message;
+          if (!msg || !msg.chat || !msg.text) return;
+          if (msg.text.startsWith('/start')) {
+            const store = await loadStore(sql);
+            store.botVisits = (Number(store.botVisits) || 0) + 1;
+            if (msg.from && msg.from.id) getOrCreateUser(store, msg.from);
+            await saveStore(sql, store);
+            const welcome = store.announcement
+              ? `${store.announcement}\n\nДобро пожаловать в BrainAero! Открывайте кейсы и прокачивайте брейнротов.`
+              : 'Добро пожаловать в BrainAero! Открывайте кейсы и прокачивайте брейнротов.';
+            await callTelegramApi(cfg.botToken, 'sendMessage', {
+              chat_id: msg.chat.id,
+              text: welcome,
+              reply_markup: {
+                inline_keyboard: [[{ text: 'Открыть BrainAero', web_app: { url: cfg.webappUrl || url.origin } }]]
+              }
+            });
+          }
+        })());
+        return new Response(null, { status: 200 });
+      }
+
+      // Auth middleware for all /api/* routes
+      const initData = request.headers.get('x-telegram-init-data');
+      const auth = verifyTelegramInitData(initData, cfg.botToken);
+      if (!auth.user || !auth.user.id) {
+        return jsonResponse({ error: `Ошибка входа: ${auth.error}` }, 401, cors);
+      }
+      const tgUser = auth.user;
+
+      const body = method === 'POST' ? await readJsonBody(request) : {};
+      if (body === null) {
+        return jsonResponse({ error: 'Слишком большой запрос' }, 413, cors);
+      }
+
+      const store = await loadStore(sql);
+      const u = getOrCreateUser(store, tgUser);
+      touchOnline(store, u.id);
+
+      // Public user routes
+      if (pathname === '/api/state' && method === 'GET') {
+        await saveStore(sql, store);
+        return jsonResponse(buildPublicState(store, u, cfg.adminTgIds), 200, cors);
+      }
+
+      if (pathname === '/api/cases/open' && method === 'POST') {
+        const caseId = String(body.caseId || '');
+        const count = Number(body.count);
+        const caseObj = CASES[caseId];
+        if (!caseObj || !new Set([1, 2, 3, 5, 10]).has(count)) {
+          return jsonResponse({ error: 'Некорректные параметры кейса' }, 400, cors);
+        }
+        if (u.inventory.length + count > 100) {
+          return jsonResponse({ error: 'Недостаточно места в инвентаре (макс. 100)' }, 400, cors);
+        }
+        const totalCost = caseObj.price * count;
+        if (u.balance < totalCost) {
+          return jsonResponse({ error: `Недостаточно монет (нужно ${totalCost} м.)` }, 400, cors);
+        }
+        u.balance -= totalCost;
+        const wonItems = [];
+        for (let i = 0; i < count; i++) {
+          const drop = rollCaseDrop(caseObj);
+          const uid = crypto.randomBytes(6).toString('hex');
+          u.inventory.push({ uid, brainrotId: drop.id, obtainedAt: Date.now() });
+          wonItems.push({ uid, id: drop.id, name: drop.name, price: drop.price });
+          if (!u.bestDrop || drop.price > u.bestDrop.price) {
+            u.bestDrop = { id: drop.id, name: drop.name, price: drop.price };
+          }
+        }
+        addLog(store, `@${u.username || u.id} открыл ${caseObj.name} x${count}`);
+        await saveStore(sql, store);
+        return jsonResponse({ ...buildPublicState(store, u, cfg.adminTgIds), wonItems }, 200, cors);
+      }
+
+      if (pathname === '/api/cases/tg-share' && method === 'POST') {
+        if (Date.now() - (u.tgBonusLastAt || 0) < BONUS_COOLDOWN_MS) {
+          return jsonResponse({ error: 'Кейс доступен раз в 20 часов' }, 400, cors);
+        }
+        u.tgShareCount = Math.min(3, (Number(u.tgShareCount) || 0) + 1);
+        await saveStore(sql, store);
+        return jsonResponse(buildPublicState(store, u, cfg.adminTgIds), 200, cors);
+      }
+
+      if (pathname === '/api/cases/bonus' && method === 'POST') {
+        const type = String(body.type || '');
+        const now = Date.now();
+        if (type === 'tg_channel') {
+          if (now - (u.tgBonusLastAt || 0) < BONUS_COOLDOWN_MS) {
+            return jsonResponse({ error: 'Кейс доступен раз в 20 часов' }, 400, cors);
+          }
+          const shareCount = Number(u.tgShareCount) || 0;
+          if (shareCount < 3) {
+            return jsonResponse({ error: `Перешлите сообщение 3 друзьям (${shareCount}/3)` }, 400, cors);
+          }
+          if (!(await checkChannelSubscription(cfg.botToken, u.id))) {
+            return jsonResponse({ error: `Подпишитесь на канал ${BONUS_CHANNEL} для получения` }, 400, cors);
+          }
+          const reward = 2 + crypto.randomInt(0, 4);
+          u.balance += reward;
+          u.tgBonusLastAt = now;
+          u.tgShareCount = 0;
+          addLog(store, `@${u.username || u.id} забрал ТГК кейс (+${reward} м.)`);
+          await saveStore(sql, store);
+          return jsonResponse({ ...buildPublicState(store, u, cfg.adminTgIds), reward }, 200, cors);
+        }
+        if (type === 'tg_nickname') {
+          if (now - (u.nickBonusLastAt || 0) < BONUS_COOLDOWN_MS) {
+            return jsonResponse({ error: 'Кейс доступен раз в 20 часов' }, 400, cors);
+          }
+          const displayStr = `${tgUser.first_name || ''} ${tgUser.last_name || ''}`.toLowerCase();
+          if (!displayStr.includes('@brainrotaero')) {
+            return jsonResponse({ error: 'Добавьте @BrainrotAero в имя профиля Telegram' }, 400, cors);
+          }
+          const reward = 2 + crypto.randomInt(0, 4);
+          u.balance += reward;
+          u.nickBonusLastAt = now;
+          addLog(store, `@${u.username || u.id} забрал Юзернейм кейс (+${reward} м.)`);
+          await saveStore(sql, store);
+          return jsonResponse({ ...buildPublicState(store, u, cfg.adminTgIds), reward }, 200, cors);
+        }
+        return jsonResponse({ error: 'Неизвестный тип бонуса' }, 400, cors);
+      }
+
+      if (pathname === '/api/upgrade/spin' && method === 'POST') {
+        const rawUids = Array.isArray(body.sourceUids)
+          ? body.sourceUids
+          : (body.sourceUid ? [body.sourceUid] : []);
+        const uniqueUids = Array.from(new Set(rawUids.map(x => String(x || '').trim()).filter(Boolean)));
+        if (uniqueUids.length === 0 || uniqueUids.length > 3) {
+          return jsonResponse({ error: 'Выберите от 1 до 3 предметов для прокачки' }, 400, cors);
+        }
+        const tgt = BRAINROT_MAP.get(String(body.targetBrainrotId || ''));
+        if (!tgt) {
+          return jsonResponse({ error: 'Некорректная цель прокачки' }, 400, cors);
+        }
+        const activeWithdrawUids = new Set();
+        store.withdrawals.forEach(w => {
+          if (w.status === 'queued' || w.status === 'waiting_trade') {
+            (w.items || []).forEach(it => activeWithdrawUids.add(it.uid));
+          }
+        });
+        let totalSrcPrice = 0;
+        for (const uid of uniqueUids) {
+          if (activeWithdrawUids.has(uid)) {
+            return jsonResponse({ error: 'Один из предметов находится в очереди на вывод' }, 400, cors);
+          }
+          const entry = u.inventory.find(i => i.uid === uid);
+          if (!entry) {
+            return jsonResponse({ error: 'Предмет не найден в инвентаре' }, 400, cors);
+          }
+          const b = BRAINROT_MAP.get(entry.brainrotId);
+          if (!b) {
+            return jsonResponse({ error: 'Неизвестный предмет в инвентаре' }, 400, cors);
+          }
+          totalSrcPrice += b.price;
+        }
+        if (tgt.price <= totalSrcPrice) {
+          return jsonResponse({ error: 'Цель должна быть дороже суммы выбранных предметов' }, 400, cors);
+        }
+        const chance = Math.max(
+          1,
+          Math.min(MAX_UPGRADE_CHANCE, Number(((totalSrcPrice / tgt.price) * RTP_FACTOR * 100).toFixed(2)))
+        );
+        const isWin = (crypto.randomInt(0, 1000000) / 10000) < chance;
+        const removeSet = new Set(uniqueUids);
+        u.inventory = u.inventory.filter(i => !removeSet.has(i.uid));
+        let newEntry = null;
+        if (isWin) {
+          newEntry = { uid: crypto.randomBytes(6).toString('hex'), brainrotId: tgt.id, obtainedAt: Date.now() };
+          u.inventory.push(newEntry);
+          if (!u.bestDrop || tgt.price > u.bestDrop.price) {
+            u.bestDrop = { id: tgt.id, name: tgt.name, price: tgt.price };
+          }
+          addLog(store, `@${u.username || u.id} апгрейд УСПЕХ (${uniqueUids.length} шт. -> ${tgt.name}, ${chance}%)`);
+        } else {
+          addLog(store, `@${u.username || u.id} апгрейд НЕУДАЧА (${uniqueUids.length} шт. -> ${tgt.name}, ${chance}%)`);
+        }
+        await saveStore(sql, store);
+        return jsonResponse({ ...buildPublicState(store, u, cfg.adminTgIds), isWin, chance, newEntry }, 200, cors);
+      }
+
+      if (pathname === '/api/inventory/sell' && method === 'POST') {
+        const uids = Array.isArray(body.uids)
+          ? body.uids.map(x => String(x || ''))
+          : (body.uid ? [String(body.uid)] : []);
+        const uniqueSet = new Set(uids.filter(Boolean));
+        if (uniqueSet.size === 0) {
+          return jsonResponse({ error: 'Предмет не выбран' }, 400, cors);
+        }
+        const activeWithdrawUids = new Set();
+        store.withdrawals.forEach(w => {
+          if (w.status === 'queued' || w.status === 'waiting_trade') {
+            (w.items || []).forEach(it => activeWithdrawUids.add(it.uid));
+          }
+        });
+        let gain = 0;
+        let soldCount = 0;
+        const kept = [];
+        for (const entry of u.inventory) {
+          if (uniqueSet.has(entry.uid) && !activeWithdrawUids.has(entry.uid)) {
+            const item = BRAINROT_MAP.get(entry.brainrotId);
+            gain += item ? item.price : 0;
+            soldCount++;
+          } else {
+            kept.push(entry);
+          }
+        }
+        if (soldCount === 0) {
+          return jsonResponse({ error: 'Предмет не найден' }, 400, cors);
+        }
+        u.inventory = kept;
+        u.balance += gain;
+        await saveStore(sql, store);
+        return jsonResponse({ ...buildPublicState(store, u, cfg.adminTgIds), soldGain: gain }, 200, cors);
+      }
+
+      if (pathname === '/api/inventory/sell-all' && method === 'POST') {
+        const activeWithdrawUids = new Set();
+        store.withdrawals.forEach(w => {
+          if (w.status === 'queued' || w.status === 'waiting_trade') {
+            (w.items || []).forEach(it => activeWithdrawUids.add(it.uid));
+          }
+        });
+        let gain = 0;
+        const kept = [];
+        for (const entry of u.inventory) {
+          if (activeWithdrawUids.has(entry.uid)) kept.push(entry);
+          else {
+            const b = BRAINROT_MAP.get(entry.brainrotId);
+            gain += b ? b.price : 0;
+          }
+        }
+        u.inventory = kept;
+        u.balance += gain;
+        await saveStore(sql, store);
+        return jsonResponse({ ...buildPublicState(store, u, cfg.adminTgIds), soldGain: gain }, 200, cors);
+      }
+
+      if (pathname === '/api/promocodes/redeem' && method === 'POST') {
+        const rawCode = String(body.code || '').trim().toUpperCase();
+        if (!rawCode || rawCode.length > 32) {
+          return jsonResponse({ error: 'Введите корректный промокод' }, 400, cors);
+        }
+        const promo = store.promocodes[rawCode];
+        if (!promo) return jsonResponse({ error: 'Промокод не найден' }, 404, cors);
+        if ((promo.usedCount || 0) >= promo.maxActivations) {
+          return jsonResponse({ error: 'У промокода закончились активации' }, 400, cors);
+        }
+        if (u.usedPromos.includes(rawCode)) {
+          return jsonResponse({ error: 'Вы уже активировали этот промокод' }, 400, cors);
+        }
+        promo.usedCount = (promo.usedCount || 0) + 1;
+        u.usedPromos.push(rawCode);
+        u.balance += Number(promo.reward) || 0;
+        addLog(store, `@${u.username || u.id} активировал промокод ${rawCode} (+${promo.reward} м.)`);
+        await saveStore(sql, store);
+        return jsonResponse({ ...buildPublicState(store, u, cfg.adminTgIds), reward: promo.reward, code: rawCode }, 200, cors);
+      }
+
+      if (pathname === '/api/deposits' && method === 'POST') {
+        const robloxNick = String(body.robloxNick || '').trim().slice(0, 40);
+        const rawItems = Array.isArray(body.items) ? body.items : [];
+        if (robloxNick.length < 3) {
+          return jsonResponse({ error: 'Ник в Roblox должен быть от 3 символов' }, 400, cors);
+        }
+        let totalQty = 0;
+        let totalCoins = 0;
+        const cleanItems = [];
+        for (const it of rawItems) {
+          const spec = DEPOSIT_PRICES[String(it.id || '')];
+          const qty = Math.floor(Number(it.qty) || 0);
+          if (!spec || qty <= 0) continue;
+          totalQty += qty;
+          totalCoins += spec.price * qty;
+          cleanItems.push({ id: it.id, name: spec.name, price: spec.price, qty });
+        }
+        if (totalQty === 0 || totalQty > 10) {
+          return jsonResponse({ error: 'Выберите от 1 до 10 предметов' }, 400, cors);
+        }
+        const dep = {
+          id: crypto.randomBytes(3).toString('hex').toUpperCase(),
+          userId: u.id,
+          username: u.username || String(u.id),
+          robloxNick,
+          items: cleanItems,
+          totalCoins,
+          status: 'pending',
+          operatorTargetNick: '',
+          createdAt: Date.now()
+        };
+        store.deposits.unshift(dep);
+        if (store.deposits.length > 200) store.deposits = store.deposits.slice(0, 200);
+        addLog(store, `Новая заявка на пополнение #${dep.id} от @${dep.username} (${totalCoins} м.)`);
+        await saveStore(sql, store);
+        ctx.waitUntil(
+          notifyAdmins(
+            cfg.botToken,
+            cfg.adminTgIds,
+            `Новая заявка на пополнение #${dep.id}\nОт: @${dep.username}\nRoblox: ${robloxNick}\nСумма: ${totalCoins} монет`
+          )
+        );
+        return jsonResponse({ deposit: dep }, 200, cors);
+      }
+
+      if (pathname === '/api/deposits/my' && method === 'GET') {
+        const id = String(url.searchParams.get('id') || '');
+        const dep = store.deposits.find(d => d.id === id && Number(d.userId) === Number(u.id));
+        return jsonResponse({ deposit: dep || null }, 200, cors);
+      }
+
+      if (pathname === '/api/withdrawals/status' && method === 'GET') {
+        recomputeWithdrawPositions(store);
+        const myRequests = store.withdrawals.filter(w => Number(w.userId) === Number(u.id));
+        const queueLength = store.withdrawals.filter(w => w.status === 'queued' || w.status === 'waiting_trade').length;
+        return jsonResponse(
+          {
+            withdrawalsEnabled: store.withdrawalsEnabled !== false,
+            totalDeposited: Number(u.totalDeposited) || 0,
+            canWithdrawByDeposit: Number(u.totalDeposited || 0) >= MIN_DEPOSIT_FOR_WITHDRAW,
+            myRequests,
+            queueLength
           },
           200,
           cors
         );
       }
 
-      if (pathname === '/api/admin/announcement' && method === 'POST') {
-        const text = String(body.text || '').trim().slice(0, 1500);
-        const shouldBroadcast = Boolean(body.broadcast);
-        store.announcement = text;
-        const userIds = Object.keys(store.users);
-        addLog(store, text ? `Админ обновил анонс в боте (${text.slice(0, 40)})` : 'Админ очистил анонс в боте');
-        await saveStore(sql, store);
-        if (shouldBroadcast && text) {
-          ctx.waitUntil(broadcastAnnouncement(cfg.botToken, userIds, text));
+      if (pathname === '/api/withdrawals' && method === 'POST') {
+        if (store.withdrawalsEnabled === false) {
+          return jsonResponse({ error: 'Выводы временно закрыты' }, 400, cors);
         }
-        return jsonResponse(
-          { ok: true, announcement: store.announcement, recipients: shouldBroadcast && text ? userIds.length : 0 },
-          200,
-          cors
-        );
-      }
-
-      if (pathname === '/api/admin/player' && method === 'GET') {
-        const raw = String(url.searchParams.get('query') || '').trim().replace(/^@+/, '').toLowerCase();
-        if (!raw) return jsonResponse({ error: 'Введите юзернейм или ID игрока' }, 400, cors);
-        const found = Object.values(store.users).find(
-          x => String(x.username || '').toLowerCase() === raw || String(x.id) === raw
-        );
-        if (!found) return jsonResponse({ error: 'Игрок не найден' }, 404, cors);
-        return jsonResponse({ player: buildAdminPlayerPayload(found) }, 200, cors);
-      }
-
-      if (pathname === '/api/admin/player/add-item' && method === 'POST') {
-        const userId = String(body.userId || '').trim();
-        const brainrotId = String(body.brainrotId || '').trim();
-        const target = store.users[userId];
-        const b = BRAINROT_MAP.get(brainrotId);
-        if (!target) return jsonResponse({ error: 'Игрок не найден' }, 404, cors);
-        if (!b) return jsonResponse({ error: 'Предмет не найден' }, 400, cors);
-        target.inventory = Array.isArray(target.inventory) ? target.inventory : [];
-        target.inventory.push({ uid: crypto.randomBytes(6).toString('hex'), brainrotId: b.id, obtainedAt: Date.now() });
-        if (!target.bestDrop || b.price > target.bestDrop.price) {
-          target.bestDrop = { id: b.id, name: b.name, price: b.price };
+        if (Number(u.totalDeposited || 0) < MIN_DEPOSIT_FOR_WITHDRAW) {
+          return jsonResponse({ error: `Требуется пополнение от ${MIN_DEPOSIT_FOR_WITHDRAW} монет` }, 400, cors);
         }
-        addLog(store, `Админ выдал ${b.name} игроку @${target.username || target.id}`);
-        await saveStore(sql, store);
-        return jsonResponse({ player: buildAdminPlayerPayload(target) }, 200, cors);
-      }
-
-      if (pathname === '/api/admin/player/remove-item' && method === 'POST') {
-        const userId = String(body.userId || '').trim();
-        const uid = String(body.uid || '').trim();
-        const target = store.users[userId];
-        if (!target) return jsonResponse({ error: 'Игрок не найден' }, 404, cors);
-        const entry = (target.inventory || []).find(i => i.uid === uid);
-        if (!entry) return jsonResponse({ error: 'Предмет не найден в инвентаре' }, 404, cors);
-        const b = BRAINROT_MAP.get(entry.brainrotId);
-        target.inventory = target.inventory.filter(i => i.uid !== uid);
+        const robloxNick = String(body.robloxNick || '').trim().slice(0, 40);
+        if (robloxNick.length < 3) {
+          return jsonResponse({ error: 'Ник в Roblox должен быть от 3 символов' }, 400, cors);
+        }
+        const activeUids = new Set();
         store.withdrawals.forEach(w => {
-          if (String(w.userId) === userId && (w.status === 'queued' || w.status === 'waiting_trade') && Array.isArray(w.items)) {
-            w.items = w.items.filter(it => it.uid !== uid);
-            if (!w.items.length) w.status = 'cancelled';
-            else {
-              w.brainrotName = w.items.map(it => it.name).join(', ');
-              w.brainrotPrice = w.items.reduce((s, it) => s + (Number(it.price) || 0), 0);
-            }
+          if (w.status === 'queued' || w.status === 'waiting_trade') {
+            (w.items || []).forEach(it => activeUids.add(it.uid));
           }
         });
+        const verifiedItems = [];
+        for (const it of (Array.isArray(body.items) ? body.items : [])) {
+          const uid = String(it.uid || '');
+          if (!uid || activeUids.has(uid)) continue;
+          const entry = u.inventory.find(x => x.uid === uid);
+          if (!entry) continue;
+          const b = BRAINROT_MAP.get(entry.brainrotId);
+          if (!b || !WITHDRAWABLE_IDS.has(b.id)) continue;
+          verifiedItems.push({ uid: entry.uid, brainrotId: b.id, name: b.name, price: b.price });
+        }
+        if (verifiedItems.length === 0) {
+          return jsonResponse({ error: 'Нет доступных для вывода предметов' }, 400, cors);
+        }
+        const totalPrice = verifiedItems.reduce((s, x) => s + x.price, 0);
+        const wReq = {
+          id: crypto.randomBytes(3).toString('hex').toUpperCase(),
+          userId: u.id,
+          username: u.username || String(u.id),
+          robloxNick,
+          items: verifiedItems,
+          brainrotName: verifiedItems.map(x => x.name).join(', '),
+          brainrotPrice: totalPrice,
+          status: 'queued',
+          operatorTargetNick: '',
+          tradeExpiresAt: 0,
+          createdAt: Date.now()
+        };
+        store.withdrawals.push(wReq);
         recomputeWithdrawPositions(store);
-        addLog(store, `Админ удалил ${b ? b.name : entry.brainrotId} у @${target.username || target.id}`);
+        addLog(store, `Заявка на вывод #${wReq.id} от @${wReq.username} (${wReq.brainrotName})`);
         await saveStore(sql, store);
-        return jsonResponse({ player: buildAdminPlayerPayload(target) }, 200, cors);
+        ctx.waitUntil(
+          notifyAdmins(
+            cfg.botToken,
+            cfg.adminTgIds,
+            `Новая заявка на вывод #${wReq.id}\nОт: @${wReq.username}\nRoblox: ${robloxNick}\nПредметы: ${wReq.brainrotName}`
+          )
+        );
+        return jsonResponse({ request: wReq }, 200, cors);
       }
 
-      if (pathname === '/api/admin/give-coins' && method === 'POST') {
-        const amount = Math.floor(Number(body.amount) || 0);
-        const asDepositQuota = Boolean(body.asDepositQuota);
-        if (amount <= 0 || amount > 100000) return jsonResponse({ error: 'Неверная сумма' }, 400, cors);
-        u.balance += amount;
-        if (asDepositQuota) u.totalDeposited = (Number(u.totalDeposited) || 0) + amount;
-        addLog(store, `Админ начислил себе +${amount} м.`);
-        await saveStore(sql, store);
-        return jsonResponse(buildPublicState(store, u, cfg.adminTgIds), 200, cors);
-      }
-
-      if (pathname === '/api/admin/give-item' && method === 'POST') {
-        const b = BRAINROT_MAP.get(String(body.brainrotId || ''));
-        if (!b) return jsonResponse({ error: 'Предмет не найден' }, 400, cors);
-        u.inventory.push({ uid: crypto.randomBytes(6).toString('hex'), brainrotId: b.id, obtainedAt: Date.now() });
-        addLog(store, `Админ выдал себе ${b.name}`);
-        await saveStore(sql, store);
-        return jsonResponse(buildPublicState(store, u, cfg.adminTgIds), 200, cors);
-      }
-
-      if (pathname === '/api/admin/promocodes' && method === 'GET') {
-        return jsonResponse({ promocodes: Object.values(store.promocodes) }, 200, cors);
-      }
-
-      if (pathname === '/api/admin/promocodes' && method === 'POST') {
-        const code = String(body.code || '').trim().toUpperCase().replace(/[^A-Z0-9_-]/g, '');
-        const maxActivations = Math.floor(Number(body.maxActivations) || 0);
-        const reward = Math.floor(Number(body.reward) || 0);
-        if (code.length < 2 || code.length > 24) {
-          return jsonResponse({ error: 'Название промокода: от 2 до 24 латинских символов/цифр' }, 400, cors);
+      // Admin routes
+      if (pathname.startsWith('/api/admin/')) {
+        if (!isAdminUser(u, cfg.adminTgIds)) {
+          return jsonResponse({ error: 'Доступ запрещён' }, 403, cors);
         }
-        if (maxActivations < 1 || maxActivations > 100000) {
-          return jsonResponse({ error: 'Количество активаций: от 1 до 100 000' }, 400, cors);
+
+        if (pathname === '/api/admin/stats' && method === 'GET') {
+          return jsonResponse(
+            {
+              onlineCount: getOnlineCount(store),
+              botVisits: Number(store.botVisits) || 0,
+              totalUsers: Object.keys(store.users).length,
+              announcement: store.announcement || '',
+              consoleLogs: store.consoleLogs.slice(-40)
+            },
+            200,
+            cors
+          );
         }
-        if (reward < 1 || reward > 100000) {
-          return jsonResponse({ error: 'Награда: от 1 до 100 000 монет' }, 400, cors);
+
+        if (pathname === '/api/admin/announcement' && method === 'POST') {
+          const text = String(body.text || '').trim().slice(0, 1500);
+          const shouldBroadcast = Boolean(body.broadcast);
+          store.announcement = text;
+          const userIds = Object.keys(store.users);
+          addLog(store, text ? `Админ обновил анонс в боте (${text.slice(0, 40)})` : 'Админ очистил анонс в боте');
+          await saveStore(sql, store);
+          if (shouldBroadcast && text) {
+            ctx.waitUntil(broadcastAnnouncement(cfg.botToken, userIds, text));
+          }
+          return jsonResponse(
+            { ok: true, announcement: store.announcement, recipients: shouldBroadcast && text ? userIds.length : 0 },
+            200,
+            cors
+          );
         }
-        store.promocodes[code] = { code, maxActivations, usedCount: 0, reward, createdAt: Date.now() };
-        addLog(store, `Админ создал промокод ${code} (${reward} м., ${maxActivations} акт.)`);
-        await saveStore(sql, store);
-        return jsonResponse({ promocodes: Object.values(store.promocodes) }, 200, cors);
-      }
 
-      if (pathname === '/api/admin/promocodes/delete' && method === 'POST') {
-        delete store.promocodes[String(body.code || '').trim().toUpperCase()];
-        await saveStore(sql, store);
-        return jsonResponse({ promocodes: Object.values(store.promocodes) }, 200, cors);
-      }
-
-      if (pathname === '/api/admin/deposits' && method === 'GET') {
-        return jsonResponse({ deposits: store.deposits }, 200, cors);
-      }
-
-      if (pathname === '/api/admin/deposits/assign' && method === 'POST') {
-        const dep = store.deposits.find(d => d.id === String(body.depositId || ''));
-        const targetNick = String(body.targetNick || '').trim().slice(0, 40);
-        if (!dep || !targetNick) return jsonResponse({ error: 'Ошибка данных' }, 400, cors);
-        dep.operatorTargetNick = targetNick;
-        addLog(store, `Назначен ник ${targetNick} для пополнения #${dep.id}`);
-        await saveStore(sql, store);
-        return jsonResponse({ ok: true }, 200, cors);
-      }
-
-      if (pathname === '/api/admin/deposits/complete' && method === 'POST') {
-        const dep = store.deposits.find(d => d.id === String(body.depositId || ''));
-        if (!dep || dep.status === 'completed') return jsonResponse({ error: 'Заявка недоступна' }, 400, cors);
-        dep.status = 'completed';
-        const user = store.users[String(dep.userId)];
-        if (user) {
-          user.balance += dep.totalCoins;
-          user.totalDeposited = (Number(user.totalDeposited) || 0) + dep.totalCoins;
+        if (pathname === '/api/admin/player' && method === 'GET') {
+          const raw = String(url.searchParams.get('query') || '').trim().replace(/^@+/, '').toLowerCase();
+          if (!raw) return jsonResponse({ error: 'Введите юзернейм или ID игрока' }, 400, cors);
+          const found = Object.values(store.users).find(
+            x => String(x.username || '').toLowerCase() === raw || String(x.id) === raw
+          );
+          if (!found) return jsonResponse({ error: 'Игрок не найден' }, 404, cors);
+          return jsonResponse({ player: buildAdminPlayerPayload(found) }, 200, cors);
         }
-        addLog(store, `Подтверждено пополнение #${dep.id} (+${dep.totalCoins} м.)`);
-        await saveStore(sql, store);
-        return jsonResponse({ ok: true }, 200, cors);
-      }
 
-      if (pathname === '/api/admin/withdrawals' && method === 'GET') {
-        recomputeWithdrawPositions(store);
-        const queue = store.withdrawals.filter(w => w.status === 'queued' || w.status === 'waiting_trade');
-        return jsonResponse({ withdrawalsEnabled: store.withdrawalsEnabled !== false, queue }, 200, cors);
-      }
-
-      if (pathname === '/api/admin/withdrawals/toggle' && method === 'POST') {
-        store.withdrawalsEnabled = Boolean(body.enabled);
-        addLog(store, `Выводы ${store.withdrawalsEnabled ? 'ОТКРЫТЫ' : 'ЗАКРЫТЫ'}`);
-        await saveStore(sql, store);
-        return jsonResponse({ ok: true }, 200, cors);
-      }
-
-      if (pathname === '/api/admin/withdrawals/assign' && method === 'POST') {
-        const w = store.withdrawals.find(x => x.id === String(body.withdrawId || ''));
-        const targetNick = String(body.targetNick || '').trim().slice(0, 40);
-        if (!w || !targetNick) return jsonResponse({ error: 'Ошибка данных' }, 400, cors);
-        w.operatorTargetNick = targetNick;
-        w.status = 'waiting_trade';
-        w.tradeExpiresAt = Date.now() + 5 * 60 * 1000;
-        addLog(store, `Назначен ник ${targetNick} для вывода #${w.id}`);
-        await saveStore(sql, store);
-        return jsonResponse({ ok: true }, 200, cors);
-      }
-
-      if (pathname === '/api/admin/withdrawals/complete' && method === 'POST') {
-        const w = store.withdrawals.find(x => x.id === String(body.withdrawId || ''));
-        if (!w) return jsonResponse({ error: 'Заявка не найдена' }, 400, cors);
-        w.status = 'completed';
-        const user = store.users[String(w.userId)];
-        if (user && Array.isArray(w.items)) {
-          const removeSet = new Set(w.items.map(it => it.uid));
-          user.inventory = user.inventory.filter(entry => !removeSet.has(entry.uid));
+        if (pathname === '/api/admin/player/add-item' && method === 'POST') {
+          const userId = String(body.userId || '').trim();
+          const brainrotId = String(body.brainrotId || '').trim();
+          const target = store.users[userId];
+          const b = BRAINROT_MAP.get(brainrotId);
+          if (!target) return jsonResponse({ error: 'Игрок не найден' }, 404, cors);
+          if (!b) return jsonResponse({ error: 'Предмет не найден' }, 400, cors);
+          target.inventory = Array.isArray(target.inventory) ? target.inventory : [];
+          target.inventory.push({ uid: crypto.randomBytes(6).toString('hex'), brainrotId: b.id, obtainedAt: Date.now() });
+          if (!target.bestDrop || b.price > target.bestDrop.price) {
+            target.bestDrop = { id: b.id, name: b.name, price: b.price };
+          }
+          addLog(store, `Админ выдал ${b.name} игроку @${target.username || target.id}`);
+          await saveStore(sql, store);
+          return jsonResponse({ player: buildAdminPlayerPayload(target) }, 200, cors);
         }
-        recomputeWithdrawPositions(store);
-        addLog(store, `Выдача по заявке #${w.id} завершена`);
-        await saveStore(sql, store);
-        return jsonResponse({ ok: true }, 200, cors);
+
+        if (pathname === '/api/admin/player/remove-item' && method === 'POST') {
+          const userId = String(body.userId || '').trim();
+          const uid = String(body.uid || '').trim();
+          const target = store.users[userId];
+          if (!target) return jsonResponse({ error: 'Игрок не найден' }, 404, cors);
+          const entry = (target.inventory || []).find(i => i.uid === uid);
+          if (!entry) return jsonResponse({ error: 'Предмет не найден в инвентаре' }, 404, cors);
+          const b = BRAINROT_MAP.get(entry.brainrotId);
+          target.inventory = target.inventory.filter(i => i.uid !== uid);
+          store.withdrawals.forEach(w => {
+            if (String(w.userId) === userId && (w.status === 'queued' || w.status === 'waiting_trade') && Array.isArray(w.items)) {
+              w.items = w.items.filter(it => it.uid !== uid);
+              if (!w.items.length) w.status = 'cancelled';
+              else {
+                w.brainrotName = w.items.map(it => it.name).join(', ');
+                w.brainrotPrice = w.items.reduce((s, it) => s + (Number(it.price) || 0), 0);
+              }
+            }
+          });
+          recomputeWithdrawPositions(store);
+          addLog(store, `Админ удалил ${b ? b.name : entry.brainrotId} у @${target.username || target.id}`);
+          await saveStore(sql, store);
+          return jsonResponse({ player: buildAdminPlayerPayload(target) }, 200, cors);
+        }
+
+        if (pathname === '/api/admin/give-coins' && method === 'POST') {
+          const amount = Math.floor(Number(body.amount) || 0);
+          const asDepositQuota = Boolean(body.asDepositQuota);
+          if (amount <= 0 || amount > 100000) return jsonResponse({ error: 'Неверная сумма' }, 400, cors);
+          u.balance += amount;
+          if (asDepositQuota) u.totalDeposited = (Number(u.totalDeposited) || 0) + amount;
+          addLog(store, `Админ начислил себе +${amount} м.`);
+          await saveStore(sql, store);
+          return jsonResponse(buildPublicState(store, u, cfg.adminTgIds), 200, cors);
+        }
+
+        if (pathname === '/api/admin/give-item' && method === 'POST') {
+          const b = BRAINROT_MAP.get(String(body.brainrotId || ''));
+          if (!b) return jsonResponse({ error: 'Предмет не найден' }, 400, cors);
+          u.inventory.push({ uid: crypto.randomBytes(6).toString('hex'), brainrotId: b.id, obtainedAt: Date.now() });
+          addLog(store, `Админ выдал себе ${b.name}`);
+          await saveStore(sql, store);
+          return jsonResponse(buildPublicState(store, u, cfg.adminTgIds), 200, cors);
+        }
+
+        if (pathname === '/api/admin/promocodes' && method === 'GET') {
+          return jsonResponse({ promocodes: Object.values(store.promocodes) }, 200, cors);
+        }
+
+        if (pathname === '/api/admin/promocodes' && method === 'POST') {
+          const code = String(body.code || '').trim().toUpperCase().replace(/[^A-Z0-9_-]/g, '');
+          const maxActivations = Math.floor(Number(body.maxActivations) || 0);
+          const reward = Math.floor(Number(body.reward) || 0);
+          if (code.length < 2 || code.length > 24) {
+            return jsonResponse({ error: 'Название промокода: от 2 до 24 латинских символов/цифр' }, 400, cors);
+          }
+          if (maxActivations < 1 || maxActivations > 100000) {
+            return jsonResponse({ error: 'Количество активаций: от 1 до 100 000' }, 400, cors);
+          }
+          if (reward < 1 || reward > 100000) {
+            return jsonResponse({ error: 'Награда: от 1 до 100 000 монет' }, 400, cors);
+          }
+          store.promocodes[code] = { code, maxActivations, usedCount: 0, reward, createdAt: Date.now() };
+          addLog(store, `Админ создал промокод ${code} (${reward} м., ${maxActivations} акт.)`);
+          await saveStore(sql, store);
+          return jsonResponse({ promocodes: Object.values(store.promocodes) }, 200, cors);
+        }
+
+        if (pathname === '/api/admin/promocodes/delete' && method === 'POST') {
+          delete store.promocodes[String(body.code || '').trim().toUpperCase()];
+          await saveStore(sql, store);
+          return jsonResponse({ promocodes: Object.values(store.promocodes) }, 200, cors);
+        }
+
+        if (pathname === '/api/admin/deposits' && method === 'GET') {
+          return jsonResponse({ deposits: store.deposits }, 200, cors);
+        }
+
+        if (pathname === '/api/admin/deposits/assign' && method === 'POST') {
+          const dep = store.deposits.find(d => d.id === String(body.depositId || ''));
+          const targetNick = String(body.targetNick || '').trim().slice(0, 40);
+          if (!dep || !targetNick) return jsonResponse({ error: 'Ошибка данных' }, 400, cors);
+          dep.operatorTargetNick = targetNick;
+          addLog(store, `Назначен ник ${targetNick} для пополнения #${dep.id}`);
+          await saveStore(sql, store);
+          return jsonResponse({ ok: true }, 200, cors);
+        }
+
+        if (pathname === '/api/admin/deposits/complete' && method === 'POST') {
+          const dep = store.deposits.find(d => d.id === String(body.depositId || ''));
+          if (!dep || dep.status === 'completed') return jsonResponse({ error: 'Заявка недоступна' }, 400, cors);
+          dep.status = 'completed';
+          const user = store.users[String(dep.userId)];
+          if (user) {
+            user.balance += dep.totalCoins;
+            user.totalDeposited = (Number(user.totalDeposited) || 0) + dep.totalCoins;
+          }
+          addLog(store, `Подтверждено пополнение #${dep.id} (+${dep.totalCoins} м.)`);
+          await saveStore(sql, store);
+          return jsonResponse({ ok: true }, 200, cors);
+        }
+
+        if (pathname === '/api/admin/withdrawals' && method === 'GET') {
+          recomputeWithdrawPositions(store);
+          const queue = store.withdrawals.filter(w => w.status === 'queued' || w.status === 'waiting_trade');
+          return jsonResponse({ withdrawalsEnabled: store.withdrawalsEnabled !== false, queue }, 200, cors);
+        }
+
+        if (pathname === '/api/admin/withdrawals/toggle' && method === 'POST') {
+          store.withdrawalsEnabled = Boolean(body.enabled);
+          addLog(store, `Выводы ${store.withdrawalsEnabled ? 'ОТКРЫТЫ' : 'ЗАКРЫТЫ'}`);
+          await saveStore(sql, store);
+          return jsonResponse({ ok: true }, 200, cors);
+        }
+
+        if (pathname === '/api/admin/withdrawals/assign' && method === 'POST') {
+          const w = store.withdrawals.find(x => x.id === String(body.withdrawId || ''));
+          const targetNick = String(body.targetNick || '').trim().slice(0, 40);
+          if (!w || !targetNick) return jsonResponse({ error: 'Ошибка данных' }, 400, cors);
+          w.operatorTargetNick = targetNick;
+          w.status = 'waiting_trade';
+          w.tradeExpiresAt = Date.now() + 5 * 60 * 1000;
+          addLog(store, `Назначен ник ${targetNick} для вывода #${w.id}`);
+          await saveStore(sql, store);
+          return jsonResponse({ ok: true }, 200, cors);
+        }
+
+        if (pathname === '/api/admin/withdrawals/complete' && method === 'POST') {
+          const w = store.withdrawals.find(x => x.id === String(body.withdrawId || ''));
+          if (!w) return jsonResponse({ error: 'Заявка не найдена' }, 400, cors);
+          w.status = 'completed';
+          const user = store.users[String(w.userId)];
+          if (user && Array.isArray(w.items)) {
+            const removeSet = new Set(w.items.map(it => it.uid));
+            user.inventory = user.inventory.filter(entry => !removeSet.has(entry.uid));
+          }
+          recomputeWithdrawPositions(store);
+          addLog(store, `Выдача по заявке #${w.id} завершена`);
+          await saveStore(sql, store);
+          return jsonResponse({ ok: true }, 200, cors);
+        }
+
+        if (pathname === '/api/admin/withdrawals/cancel' && method === 'POST') {
+          const w = store.withdrawals.find(x => x.id === String(body.withdrawId || ''));
+          if (!w) return jsonResponse({ error: 'Заявка не найдена' }, 400, cors);
+          w.status = 'cancelled';
+          recomputeWithdrawPositions(store);
+          addLog(store, `Заявка на вывод #${w.id} отменена`);
+          await saveStore(sql, store);
+          return jsonResponse({ ok: true }, 200, cors);
+        }
       }
 
-      if (pathname === '/api/admin/withdrawals/cancel' && method === 'POST') {
-        const w = store.withdrawals.find(x => x.id === String(body.withdrawId || ''));
-        if (!w) return jsonResponse({ error: 'Заявка не найдена' }, 400, cors);
-        w.status = 'cancelled';
-        recomputeWithdrawPositions(store);
-        addLog(store, `Заявка на вывод #${w.id} отменена`);
-        await saveStore(sql, store);
-        return jsonResponse({ ok: true }, 200, cors);
-      }
+      return jsonResponse({ error: 'Not found' }, 404, cors);
+    } catch (err) {
+      return jsonResponse(
+        {
+          error: `WORKER_CRASH: ${err && err.message ? err.message : String(err)}`,
+          hasDbUrl: Boolean(env && env.DATABASE_URL),
+          hasBotToken: Boolean(env && env.BOT_TOKEN),
+          hasWebhookSecret: Boolean(env && env.WEBHOOK_SECRET)
+        },
+        500,
+        cors
+      );
     }
-
-    return jsonResponse({ error: 'Not found' }, 404, cors);
   }
 };
