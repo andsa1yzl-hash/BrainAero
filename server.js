@@ -26,9 +26,6 @@ const BONUS_COOLDOWN_MS = 20 * 60 * 60 * 1000;
 const MIN_DEPOSIT_FOR_WITHDRAW = 41;
 const RTP_FACTOR = 0.94;
 const MAX_UPGRADE_CHANCE = 75;
-const MINES_GRID_SIZE = 25;
-const MINES_MIN_BET = 5;
-const MINES_RTP = 0.94;
 const ONLINE_WINDOW_MS = 60 * 1000;
 const ARENA_ACTIVE_MS = 15 * 1000;
 const ARENA_MSG_TTL_MS = 7 * 1000;
@@ -133,7 +130,6 @@ let store = {
     deposits: [],
     withdrawals: [],
     promocodes: {},
-    activeMinesGames: {},
     withdrawalsEnabled: true,
     arenaEnabled: true,
     consoleLogs: [],
@@ -178,7 +174,6 @@ function hydrateStore(v) {
         deposits: Array.isArray(v.deposits) ? v.deposits : [],
         withdrawals: Array.isArray(v.withdrawals) ? v.withdrawals : [],
         promocodes: v.promocodes || {},
-        activeMinesGames: v.activeMinesGames || {},
         withdrawalsEnabled: v.withdrawalsEnabled !== false,
         arenaEnabled: v.arenaEnabled !== false,
         consoleLogs: Array.isArray(v.consoleLogs) ? v.consoleLogs : [],
@@ -345,57 +340,15 @@ function buildAdminPlayerPayload(u) {
     };
 }
 
-function calcMinesMultiplier(minesCount, revealedCount) {
-    if (revealedCount <= 0) return 1.0;
-    let prob = 1;
-    for (let i = 0; i < revealedCount; i++) {
-        prob *= (MINES_GRID_SIZE - minesCount - i) / (MINES_GRID_SIZE - i);
-    }
-    const raw = MINES_RTP / prob;
-    return Math.max(1.01, Math.floor(raw * 100) / 100);
-}
-
-function generateMines(minesCount) {
-    const mines = new Set();
-    while (mines.size < minesCount) {
-        mines.add(crypto.randomInt(0, MINES_GRID_SIZE));
-    }
-    return Array.from(mines);
-}
-
-function getPublicMinesGame(game) {
-    if (!game || game.status !== 'active') return null;
-    const mult = calcMinesMultiplier(game.minesCount, game.revealed.length);
-    return {
-        bet: game.bet,
-        minesCount: game.minesCount,
-        revealed: game.revealed,
-        multiplier: mult,
-        currentPayout: game.revealed.length > 0 ? Math.floor(game.bet * mult) : game.bet,
-        nextMultiplier: calcMinesMultiplier(game.minesCount, game.revealed.length + 1),
-        status: 'active'
-    };
-}
-
 function buildPublicState(u) {
     const isAdmin = isAdminUser(u);
     const fullName = [u.firstName, u.lastName].filter(Boolean).join(' ').trim() || 'Игрок';
-    const inv = (u.inventory || []).map(entry => {
-        const b = BRAINROT_MAP.get(entry.brainrotId);
-        return {
-            uid: entry.uid,
-            brainrotId: entry.brainrotId,
-            name: b ? b.name : entry.brainrotId,
-            price: b ? b.price : 0,
-            obtainedAt: entry.obtainedAt || 0
-        };
-    });
     return {
         user: { id: u.id, username: u.username || '', fullName, photoUrl: u.photoUrl || '' },
         balance: Math.round(Number(u.balance) || 0),
         totalDeposited: Math.round(Number(u.totalDeposited) || 0),
         canWithdrawByDeposit: Number(u.totalDeposited || 0) >= MIN_DEPOSIT_FOR_WITHDRAW,
-        inventory: inv,
+        inventory: u.inventory || [],
         bestDrop: u.bestDrop || null,
         tgBonusLastAt: Number(u.tgBonusLastAt) || 0,
         nickBonusLastAt: Number(u.nickBonusLastAt) || 0,
@@ -404,7 +357,6 @@ function buildPublicState(u) {
         isAdmin,
         withdrawalsEnabled: store.withdrawalsEnabled !== false,
         arenaEnabled: store.arenaEnabled !== false,
-        activeMinesGame: getPublicMinesGame((store.activeMinesGames || {})[String(u.id)]),
         consoleLogs: isAdmin ? store.consoleLogs.slice(-40) : []
     };
 }
@@ -513,144 +465,6 @@ function rollCaseDrop(caseObj) {
     return pickWeighted(pool, b => 1 / Math.pow(b.price, 1.35));
 }
 
-// === МИНЫ ===
-app.get('/api/mines/state', authMiddleware, (req, res) => {
-    const idKey = String(req.dbUser.id);
-    if (!store.activeMinesGames) store.activeMinesGames = {};
-    res.json({
-        balance: Math.round(Number(req.dbUser.balance) || 0),
-        game: getPublicMinesGame(store.activeMinesGames[idKey])
-    });
-});
-
-app.post('/api/mines/start', authMiddleware, (req, res) => {
-    const u = req.dbUser;
-    const idKey = String(u.id);
-    return withUserLock(idKey, () => {
-        if (!store.activeMinesGames) store.activeMinesGames = {};
-        if (store.activeMinesGames[idKey] && store.activeMinesGames[idKey].status === 'active') {
-            return res.status(400).json({ error: 'У вас уже есть активная игра' });
-        }
-        const bet = Math.floor(Number(req.body.bet) || 0);
-        const minesCount = Math.floor(Number(req.body.minesCount) || 3);
-        if (bet < MINES_MIN_BET) {
-            return res.status(400).json({ error: `Минимальная ставка — ${MINES_MIN_BET} монет` });
-        }
-        if (minesCount < 1 || minesCount > 24) {
-            return res.status(400).json({ error: 'Количество мин: от 1 до 24' });
-        }
-        if (u.balance < bet) {
-            return res.status(400).json({ error: `Недостаточно монет (нужно ${bet} м.)` });
-        }
-        u.balance -= bet;
-        const game = {
-            bet,
-            minesCount,
-            mines: generateMines(minesCount),
-            revealed: [],
-            status: 'active',
-            createdAt: Date.now()
-        };
-        store.activeMinesGames[idKey] = game;
-        addLog(`@${u.username || u.id} начал Мины (${bet} м., ${minesCount} мин)`);
-        scheduleSave();
-        res.json({
-            ...buildPublicState(u),
-            game: getPublicMinesGame(game)
-        });
-    });
-});
-
-app.post('/api/mines/reveal', authMiddleware, (req, res) => {
-    const u = req.dbUser;
-    const idKey = String(u.id);
-    return withUserLock(idKey, () => {
-        if (!store.activeMinesGames) store.activeMinesGames = {};
-        const game = store.activeMinesGames[idKey];
-        if (!game || game.status !== 'active') {
-            return res.status(400).json({ error: 'Нет активной игры' });
-        }
-        const index = Math.floor(Number(req.body.index));
-        if (!Number.isFinite(index) || index < 0 || index >= MINES_GRID_SIZE || game.revealed.includes(index)) {
-            return res.status(400).json({ error: 'Некорректная клетка' });
-        }
-
-        if (game.mines.includes(index)) {
-            const mines = game.mines.slice();
-            delete store.activeMinesGames[idKey];
-            addLog(`@${u.username || u.id} проиграл в Мины (${game.bet} м.)`);
-            scheduleSave();
-            return res.json({
-                ...buildPublicState(u),
-                hitMine: true,
-                index,
-                mines,
-                payout: 0,
-                multiplier: 0,
-                game: null
-            });
-        }
-
-        game.revealed.push(index);
-        const mult = calcMinesMultiplier(game.minesCount, game.revealed.length);
-        const safeLeft = MINES_GRID_SIZE - game.minesCount - game.revealed.length;
-
-        if (safeLeft === 0) {
-            const payout = Math.floor(game.bet * mult);
-            const mines = game.mines.slice();
-            u.balance += payout;
-            delete store.activeMinesGames[idKey];
-            addLog(`@${u.username || u.id} очистил все Мины (+${payout} м., x${mult})`);
-            scheduleSave();
-            return res.json({
-                ...buildPublicState(u),
-                hitMine: false,
-                autoCashout: true,
-                index,
-                mines,
-                payout,
-                multiplier: mult,
-                game: null
-            });
-        }
-
-        scheduleSave();
-        res.json({
-            ...buildPublicState(u),
-            hitMine: false,
-            index,
-            game: getPublicMinesGame(game)
-        });
-    });
-});
-
-app.post('/api/mines/cashout', authMiddleware, (req, res) => {
-    const u = req.dbUser;
-    const idKey = String(u.id);
-    return withUserLock(idKey, () => {
-        if (!store.activeMinesGames) store.activeMinesGames = {};
-        const game = store.activeMinesGames[idKey];
-        if (!game || game.status !== 'active' || game.revealed.length === 0) {
-            return res.status(400).json({ error: 'Откройте хотя бы одну клетку' });
-        }
-        const mult = calcMinesMultiplier(game.minesCount, game.revealed.length);
-        const payout = Math.floor(game.bet * mult);
-        const mines = game.mines.slice();
-        u.balance += payout;
-        delete store.activeMinesGames[idKey];
-        addLog(`@${u.username || u.id} забрал в Минах +${payout} м. (x${mult})`);
-        scheduleSave();
-        res.json({
-            ...buildPublicState(u),
-            payout,
-            multiplier: mult,
-            mines,
-            game: null
-        });
-    });
-});
-
-// === АРЕНА ===
 app.post('/api/arena/sync', authMiddleware, (req, res) => {
     cleanupArena();
     if (store.arenaEnabled === false) {
@@ -737,13 +551,6 @@ app.post('/api/admin/arena/toggle', authMiddleware, adminMiddleware, (req, res) 
 
 app.get('/api/state', authMiddleware, (req, res) => {
     res.json(buildPublicState(req.dbUser));
-});
-
-app.get('/api/catalog', (req, res) => {
-    res.json({
-        cases: Object.values(CASES),
-        brainrots: BRAINROTS
-    });
 });
 
 app.post('/api/cases/open', authMiddleware, (req, res) => {
@@ -1040,7 +847,6 @@ app.get('/api/admin/stats', authMiddleware, adminMiddleware, (req, res) => {
         totalUsers: Object.keys(store.users).length,
         announcement: store.announcement || '',
         arenaEnabled: store.arenaEnabled !== false,
-        withdrawalsEnabled: store.withdrawalsEnabled !== false,
         consoleLogs: store.consoleLogs.slice(-40)
     });
 });
@@ -1244,8 +1050,8 @@ app.post('/telegram/webhook', async (req, res) => {
         if (msg.from && msg.from.id) getOrCreateUser(msg.from);
         scheduleSave();
         const welcome = store.announcement
-            ? `${store.announcement}\n\nДобро пожаловать в BrainAero! Открывайте кейсы, играйте в Мины и прокачивайте брейнротов.`
-            : 'Добро пожаловать в BrainAero! Открывайте кейсы, играйте в Мины и прокачивайте брейнротов.';
+            ? `${store.announcement}\n\nДобро пожаловать в BrainAero! Открывайте кейсы и прокачивайте брейнротов.`
+            : 'Добро пожаловать в BrainAero! Открывайте кейсы и прокачивайте брейнротов.';
         await callTelegramApi('sendMessage', {
             chat_id: msg.chat.id,
             text: welcome,
